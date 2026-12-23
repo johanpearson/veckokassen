@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
+import { goTo } from "../navigation/navigation";
 import { isOwn } from "./is-own";
 import { loadRecipe, type Recipe } from "./load-recipe";
 import { OwnRecipeActions } from "./OwnRecipeActions";
@@ -10,14 +11,14 @@ import { RecipeNotes } from "./RecipeNotes";
 import { recipeTexts } from "./recipe.texts";
 import { recipesUrl } from "./recipes-url";
 
-export function RecipeScreen({ id }: { id: string }) {
+export function RecipeScreen({ id, isEditing }: { id: string; isEditing: boolean }) {
   const [recipe, setRecipe] = useState<Recipe | "loading" | "missing" | "unreachable">("loading");
-  const [isEditing, setIsEditing] = useState(false);
-  useEffect(() => void loadRecipe(id).then(setRecipe), [id]);
+  const load = useCallback(() => void loadRecipe(id).then(setRecipe), [id]);
+  useEffect(load, [load]);
   const showSaved = () => {
     setRecipe("loading");
-    setIsEditing(false);
-    void loadRecipe(id).then(setRecipe);
+    load();
+    goTo({ path: `${recipesUrl}/${id}` });
   };
 
   if (typeof recipe === "string") {
@@ -31,7 +32,7 @@ export function RecipeScreen({ id }: { id: string }) {
       </main>
     );
   }
-  if (isEditing) return <OwnRecipeScreen recipe={recipe} onSaved={showSaved} onBack={() => setIsEditing(false)} />;
+  if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} onSaved={showSaved} />;
   return (
     <div className="page">
       <RecipeField recipe={recipe} />
@@ -54,7 +55,7 @@ export function RecipeScreen({ id }: { id: string }) {
             {recipeTexts.stepsAt(recipe.url)}
           </a>
         )}
-        {isOwn(recipe) && <OwnRecipeActions id={recipe.id} onChange={() => setIsEditing(true)} />}
+        {isOwn(recipe) && <OwnRecipeActions id={recipe.id} />}
       </main>
     </div>
   );

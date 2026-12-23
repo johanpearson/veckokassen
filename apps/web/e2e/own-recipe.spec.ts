@@ -74,10 +74,10 @@ test("BR-12-B ett eget recept ändras", async ({ page }) => {
   await page.getByLabel("Egna anteckningar").fill("dubbel sats");
   await press(page, "Spara anteckningar");
   await expect(page.getByText("Anteckningarna är sparade.")).toBeVisible();
-  await press(page, "Ändra receptet");
-  await press(page, "Avbryt");
+  await page.getByRole("link", { name: "Ändra receptet" }).click();
+  await page.getByRole("link", { name: "Avbryt" }).click();
   await expect(page.getByLabel("Egna anteckningar")).toHaveValue("dubbel sats");
-  await press(page, "Ändra receptet");
+  await page.getByRole("link", { name: "Ändra receptet" }).click();
   await expect(page.getByLabel("Gör så här")).toHaveValue(meatballs.own_steps);
   await page.getByLabel("Titel").fill("Farmors köttbullar");
   await press(page, "Ändra: 1 dl lingon");
@@ -147,6 +147,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
   await saveRecipe(account, meatballs);
   await saveRecipe(account, salmon);
   await page.reload();
+  await press(page, "Alla");
   await expect(cards(page)).toHaveCount(2);
   await press(page, "Från nätet");
   await expect(cards(page)).toHaveText(["Ugnslax med dill och potatisexempel.se"]);
@@ -185,7 +186,7 @@ test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbil
   await page.goto(`vara-recept/${id}`);
   await expect(page.getByRole("heading", { name: "Gör så här" })).toBeVisible();
   await expectScreen("own-recipe.png");
-  await press(page, "Ändra receptet");
+  await page.getByRole("link", { name: "Ändra receptet" }).click();
   await writeRow(page, "smör");
   await expectScreen("own-recipe-form.png");
 });
