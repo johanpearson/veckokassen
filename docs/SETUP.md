@@ -6,7 +6,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    - Regeln för `main` kräver en PR, grön `check` och ett resultat från CodeQL. Slå därför på CodeQL (Default setup) under Settings, Advanced Security. Utan det går ingen PR att merga.
    - En PR som pushades innan CodeQL slogs på behöver en ny commit för att skannas.
 2. **Supabase:** skapa ett gratisprojekt i en EU-region. Högst två projekt kan vara aktiva på gratisnivån, så pausa eller ta bort ett gammalt om det behövs. Kontrollera innehållet först, borttagning går inte att ångra. Slå på Data API, men låt inte nya tabeller få rättigheter automatiskt. Migrationerna sätter dem.
-3. **Supabase, Project Settings, Integrations, GitHub:** välj repot, Working directory `.`, Production branch `main` och slå på Deploy to production. Då körs nya migrationer när en PR mergas till `main`. Låt Automatic branching vara av, så att PR:er aldrig når Supabase.
+3. **Supabase, Project Settings, Integrations, GitHub:** välj repot, Working directory `.`, Production branch `main` och slå på Deploy to production. Då körs nya migrationer, och funktionerna i `supabase/config.toml` publiceras, när en PR mergas till `main`. Låt Automatic branching vara av, så att PR:er aldrig når Supabase.
 4. **Inloggning i Supabase Auth:** låt e-post och lösenord vara på, stäng av kravet på bekräftelsemejl och sätt minsta längd på lösenord till 10. Ingen mejltjänst behövs, och alla adresser fungerar (live.se, hotmail och så vidare).
 5. **Adresser i Supabase Auth:** lägg in appens adress på GitHub Pages som Site URL och tillåten omdirigering.
 6. **GitHub, Settings, Secrets and variables, Actions:**

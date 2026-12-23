@@ -1,8 +1,8 @@
-import { readAmount } from "./ingredient-amount";
-import { type Items, readItems } from "./ingredient-items";
-import { type Essentials, essentials } from "./ingredient-text";
-import { isNoteWord } from "./ingredient-preparation";
-import { pantry, sizes, type Unit, unitFor } from "./ingredient-words";
+import { readAmount } from "./ingredient-amount.ts";
+import { type Items, readItems } from "./ingredient-items.ts";
+import { type Essentials, essentials } from "./ingredient-text.ts";
+import { isNoteWord } from "./ingredient-preparation.ts";
+import { pantry, sizes, type Unit, unitFor } from "./ingredient-words.ts";
 
 interface Quantity {
   readonly amount: number;

@@ -1,4 +1,4 @@
-import { type Food, foodFor, isCoconutSauce, type PlateForm, type PlateIngredient, type PlatePalette } from "./plate-foods";
+import { type Food, foodFor, isCoconutSauce, type PlateForm, type PlateIngredient, type PlatePalette } from "./plate-foods.ts";
 
 export type { PlateForm, PlateIngredient, PlatePalette };
 

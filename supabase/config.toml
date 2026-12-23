@@ -30,7 +30,12 @@ enabled = false
 enabled = false
 
 [edge_runtime]
-enabled = false
+enabled = true
+
+# Being listed here is what publishes a function when main is updated, see docs/SETUP.md.
+[functions.importera-recept]
+# The function asks the database who the caller is. This check only knows the older kind of key.
+verify_jwt = false
 
 [local_smtp]
 enabled = false

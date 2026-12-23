@@ -1,4 +1,4 @@
-import { words } from "./ingredient-words";
+import { words } from "./ingredient-words.ts";
 
 /** "hackad", "hackat" and "hackade", also as "finhackad". */
 const forms = (stems: string) => new RegExp(`^(?:fin|grov|ny|tunn|upp|ur|för)?(?:${stems})(?:ad|at|ade)$`, "u");

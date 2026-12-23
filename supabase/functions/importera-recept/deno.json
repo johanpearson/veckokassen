@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@veckokassen/domain": "../../../packages/domain/src/index.ts",
+    "@veckokassen/recipe-sources": "../../../packages/recipe-sources/src/index.ts"
+  }
+}

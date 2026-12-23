@@ -1,5 +1,5 @@
-import { inShape, isNoteWord } from "./ingredient-preparation";
-import { words } from "./ingredient-words";
+import { inShape, isNoteWord } from "./ingredient-preparation.ts";
+import { words } from "./ingredient-words.ts";
 
 const size = /^(?:ca |à |a |totalt )*\d+(?:[.,]\d+)?(?:-\d+)? ?(?:ml|cl|dl|l|g|hg|kg|cm)(?: ?(?:\/|per )?(?:st|styck))?(?: |$)/u;
 const share = /^\d+(?:,\d+)? %$/u;

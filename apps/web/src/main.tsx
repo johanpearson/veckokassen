@@ -6,7 +6,7 @@ import { PlatesScreen } from "./plates/PlatesScreen";
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root");
-// shortcut: one test page needs no router, add one with the second real screen.
+// The test page works without an account, the other addresses are in SignedIn.
 const isPlates = location.pathname === `${import.meta.env.BASE_URL}tallrikar`;
 createRoot(root).render(
   <StrictMode>

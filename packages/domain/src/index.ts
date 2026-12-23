@@ -1,5 +1,5 @@
-export { parseIngredient } from "./ingredient";
-export type { ParsedIngredient } from "./ingredient";
-export type { Unit } from "./ingredient-words";
-export { plateFor } from "./plate";
-export type { Plate, PlateForm, PlateIngredient, PlatePalette, PlatePlace } from "./plate";
+export { parseIngredient } from "./ingredient.ts";
+export type { ParsedIngredient } from "./ingredient.ts";
+export type { Unit } from "./ingredient-words.ts";
+export { plateFor } from "./plate.ts";
+export type { Plate, PlateForm, PlateIngredient, PlatePalette, PlatePlace } from "./plate.ts";
