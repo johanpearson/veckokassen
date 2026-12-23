@@ -22,7 +22,9 @@ export function SavedRecipes() {
     <ul className="rows">
       {recipes.map((recipe) => (
         <li key={recipe.id}>
-          <h2>{recipe.title}</h2>
+          <h2>
+            <a href={`${import.meta.env.BASE_URL}vara-recept/${recipe.id}`}>{recipe.title}</a>
+          </h2>
           <RecipeFacts recipe={recipe} />
         </li>
       ))}

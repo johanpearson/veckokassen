@@ -1,24 +1,8 @@
-import type { Unit } from "@veckokassen/domain";
 import { type IngredientDraft, numberIn } from "./ingredient-draft";
+import { quantityText } from "./quantity.texts";
 import type { Left } from "./recipe-draft";
 
-const plurals: Partial<Record<Unit, string>> = {
-  burk: "burkar",
-  förpackning: "förpackningar",
-  klyfta: "klyftor",
-  kruka: "krukor",
-  knippe: "knippen",
-  näve: "nävar",
-  skiva: "skivor",
-  kvist: "kvistar",
-  stjälk: "stjälkar",
-  bit: "bitar",
-  nypa: "nypor",
-};
-
-const unitText = ({ amount, unit }: IngredientDraft) => (unit && Number(numberIn(amount)) > 1 && plurals[unit]) || unit;
-
-const understood = (row: IngredientDraft) => [row.amount, unitText(row), row.item].filter(Boolean).join(" ");
+const understood = ({ amount, unit, item }: IngredientDraft) => `${quantityText({ amount: numberIn(amount), unit: unit || null })} ${item}`.trim();
 
 const rowsLeft = ({ rows }: Left) => (rows === 1 ? "1 rad" : `${rows} rader`);
 

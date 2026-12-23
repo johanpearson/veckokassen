@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { HomeScreen } from "../home/HomeScreen";
 import { type Household, loadHousehold } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
+import { RecipeScreen } from "../recipes/RecipeScreen";
 import { RecipesScreen } from "../recipes/RecipesScreen";
 
-// shortcut: two addresses need no router, add one when a screen has something of its own in the address.
-const isRecipes = location.pathname === `${import.meta.env.BASE_URL}vara-recept`;
+// shortcut: three addresses and links that load the page need no router, add one when a screen must keep its state between them.
+const [, isRecipes, recipeId] = /^(vara-recept)(?:\/([\da-f-]{36}))?$/.exec(location.pathname.slice(import.meta.env.BASE_URL.length)) ?? [];
 
 export function SignedIn() {
   const [household, setHousehold] = useState<Household>({ kind: "loading" });
   useEffect(() => void loadHousehold().then(setHousehold), []);
   if (household.kind === "none") return <NoHouseholdScreen accountId={household.accountId} />;
+  if (recipeId) return <RecipeScreen id={recipeId} />;
   return isRecipes ? <RecipesScreen /> : <HomeScreen household={household} />;
 }

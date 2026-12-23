@@ -4,5 +4,7 @@ export { nameWithoutAmount } from "./name-without-amount.ts";
 export type { ParsedIngredient } from "./ingredient.ts";
 export { unitNames } from "./ingredient-words.ts";
 export type { Unit } from "./ingredient-words.ts";
+export { plateIngredient } from "./plate-ingredient.ts";
+export type { PlateRow } from "./plate-ingredient.ts";
 export { plateFor } from "./plate.ts";
 export type { Plate, PlateForm, PlateIngredient, PlatePalette, PlatePlace } from "./plate.ts";
