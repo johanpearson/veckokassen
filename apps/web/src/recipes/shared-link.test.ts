@@ -20,8 +20,8 @@ test.each(["https://sv.wikipedia.org/wiki/Gryta_(mat)", "https://exempel.se/räk
   expect(sharedLink(query({ text: `Se ${address}.` }))).toBe(address);
 });
 
-test.each(["<%>", "[%]", "%…", "*%*", "”%”"])("BR-11-B tecknen runt länken följer inte med: %s", (around) => {
-  expect(sharedLink(query({ text: around.replace("%", link) }))).toBe(link);
+test.each([["<", ">"], ["[", "]"], ["", "…"], ["*", "*"], ["”", "”"]])("BR-11-B tecknen runt länken följer inte med: %s %s", (before, after) => {
+  expect(sharedLink(query({ text: `${before}${link}${after}` }))).toBe(link);
 });
 
 test.each([["bara text", { title: "Gryta", text: "Mormors bästa" }], ["ingenting", {}]])("BR-11-B ingen länk: %s", (_, shared: Record<string, string>) => {
