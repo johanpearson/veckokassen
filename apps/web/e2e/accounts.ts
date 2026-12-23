@@ -23,11 +23,20 @@ export async function createAccount() {
   return { email, token, refreshToken, id: user.id };
 }
 
+const runSql = (sql: string) => execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+
 /** Runs the same script as docs/SETUP.md tells the owner to run. */
 export function createHousehold(account: { id: string }) {
   const script = readFileSync(new URL("../../../supabase/scripts/create-household.sql", import.meta.url), "utf8");
-  const sql = script.replace(/^--.*\n/gm, "").replace("DITT-KONTO-ID", account.id);
-  execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+  runSql(script.replace(/^--.*\n/gm, "").replace("DITT-KONTO-ID", account.id));
+}
+
+/** shortcut: invitations are not built yet, use one here when they are. */
+export async function createAccountInHouseholdOf(member: { id: string }) {
+  const account = await createAccount();
+  runSql(`insert into public.members (household_id, user_id, age_group, portion_factor)
+    select household_id, '${account.id}', 'adult', 1 from public.members where user_id = '${member.id}'`);
+  return account;
 }
 
 export async function createAccountWithHousehold() {

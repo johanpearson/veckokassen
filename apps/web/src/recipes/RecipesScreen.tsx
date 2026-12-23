@@ -2,21 +2,29 @@ import { type FormEvent, useState } from "react";
 import { ImportedScreen } from "./ImportedScreen";
 import { type ImportedRecipe, type ImportError, importRecipe } from "./import-recipe";
 import { recipesTexts } from "./recipes.texts";
+import { SavedRecipes } from "./SavedRecipes";
+
+const statusTexts = { ...recipesTexts.errors, fetching: recipesTexts.fetching, saved: recipesTexts.saved };
 
 export function RecipesScreen() {
-  const [result, setResult] = useState<ImportedRecipe | ImportError>();
-  const [busy, setBusy] = useState(false);
+  const [imported, setImported] = useState<ImportedRecipe>();
+  const [status, setStatus] = useState<ImportError | "fetching" | "saved">();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const link = String(new FormData(event.currentTarget).get("link")).trim();
-    setBusy(true);
-    setResult(undefined);
-    setResult(await importRecipe(link));
-    setBusy(false);
+    setStatus("fetching");
+    const result = await importRecipe(link);
+    if (typeof result === "string") return setStatus(result);
+    setStatus(undefined);
+    setImported(result);
+  };
+  const leave = (next?: "saved") => {
+    setImported(undefined);
+    setStatus(next);
   };
 
-  if (typeof result === "object") return <ImportedScreen recipe={result} onBack={() => setResult(undefined)} />;
+  if (imported) return <ImportedScreen recipe={imported} onSaved={() => leave("saved")} onBack={() => leave()} />;
   return (
     <div className="page">
       <header className="top-field top-field-blue">
@@ -28,15 +36,15 @@ export function RecipesScreen() {
           <label htmlFor="link">{recipesTexts.linkLabel}</label>
           <div>
             <input id="link" name="link" type="url" placeholder="https://" autoComplete="off" aria-describedby="link-status" />
-            <button type="submit" disabled={busy}>
+            <button type="submit" disabled={status === "fetching"}>
               {recipesTexts.fetch}
             </button>
           </div>
-          <output id="link-status">{busy ? recipesTexts.fetching : result && recipesTexts.errors[result]}</output>
+          <output id="link-status">{status && statusTexts[status]}</output>
         </form>
       </header>
       <main className="content">
-        <p>{recipesTexts.notBuiltYet}</p>
+        <SavedRecipes />
       </main>
     </div>
   );

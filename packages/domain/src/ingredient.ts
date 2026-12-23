@@ -25,7 +25,9 @@ export type ParsedIngredient =
 export function parseIngredient(original: string): ParsedIngredient {
   const essential = essentials(original);
   const understood = essential && understand(essential);
-  return understood ? { confident: true, original, ...understood } : { confident: false, original };
+  // "smör, 100 g" has an amount, just not where we look for it.
+  const hasLostAmount = !understood?.quantity && /\d/.test(original);
+  return understood && !hasLostAmount ? { confident: true, original, ...understood } : { confident: false, original };
 }
 
 function understand({ row, toTaste, notes }: Essentials): Understood | undefined {

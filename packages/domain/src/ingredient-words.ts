@@ -30,7 +30,7 @@ const unitWords = {
 export type Unit = keyof typeof unitWords;
 
 const isUnit = (key: string): key is Unit => key in unitWords;
-const unitNames = Object.keys(unitWords).filter(isUnit);
+export const unitNames = Object.keys(unitWords).filter(isUnit);
 const units = new Map(unitNames.flatMap((unit) => unitWords[unit].split(" ").map((word) => [word, unit])));
 export const unitFor = (word: string | undefined): Unit | undefined => units.get(word ?? "");
 

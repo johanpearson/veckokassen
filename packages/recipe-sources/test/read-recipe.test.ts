@@ -97,3 +97,8 @@ test.each<[string, string]>([
   readRecipe(html);
   expect(performance.now() - start).toBeLessThan(2000);
 });
+
+test("BR-11-B tar bort tecken som databasen inte kan spara", () => {
+  const recipe = readRecipe(page({ ...written, name: "Gry\u0000ta &#0;&#xD800;", recipeIngredient: ["2 dl ris\uD800", "1 \u{1F9C5}"] }));
+  expect(recipe).toMatchObject({ title: "Gry ta", ingredients: ["2 dl ris", "1 \u{1F9C5}"] });
+});

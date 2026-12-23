@@ -40,13 +40,11 @@ button {
 
 h1,
 h2,
-h3,
 p {
   margin: 0;
 }
 
-h2,
-h3 {
+h2 {
   font: var(--font-section);
   overflow-wrap: anywhere;
 }
@@ -157,7 +155,8 @@ h1 {
   font: var(--font-label);
 }
 
-.form input {
+.form :is(input, select) {
+  width: 100%;
   height: 52px;
   margin-bottom: 12px;
   padding: 0 14px;
@@ -201,7 +200,7 @@ h1 {
   align-items: center;
 }
 
-.facts a {
+.source {
   overflow-wrap: anywhere;
   display: flex;
   align-items: center;
@@ -220,6 +219,53 @@ h1 {
   padding: 10px 0;
   border-bottom: 1px solid var(--color-line);
   overflow-wrap: anywhere;
+}
+
+.rows .closed-row {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.closed-row > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.closed-row .text-button {
+  flex: none;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-pair > div,
+.ingredient-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ingredient-fields legend {
+  padding: 0;
+  font: var(--font-label);
+}
+
+.left {
+  margin-top: auto;
+  font: var(--font-label);
+}
+
+.left:not(:empty) + .main-button {
+  margin-top: 0;
 }
 
 .unsure {

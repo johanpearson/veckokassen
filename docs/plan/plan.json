@@ -2008,7 +2008,7 @@
   {
    "id": "Recipe",
    "name": "Recipe",
-   "description": "Från startpaketet (tomt household_id), från en länk eller eget. Steg sparas för startpaketet och egna recept, annars länkas källan.",
+   "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps och tags läggs till när egna recept och förslag byggs. Samma länk i ett hushåll ger ett recept.",
    "satisfies": [
     "BR-12"
    ],
@@ -2029,24 +2029,24 @@
      "required": true
     },
     {
-     "name": "origin",
-     "type": "enum",
-     "required": true
-    },
-    {
      "name": "source_url",
      "type": "text?",
      "required": false
     },
     {
-     "name": "tags",
-     "type": "text[]",
-     "required": true
-    },
-    {
      "name": "minutes",
      "type": "int",
      "required": true
+    },
+    {
+     "name": "servings",
+     "type": "int",
+     "required": true
+    },
+    {
+     "name": "tags",
+     "type": "text[]",
+     "required": false
     },
     {
      "name": "own_steps",
@@ -2064,7 +2064,7 @@
   {
    "id": "RecipeIngredient",
    "name": "RecipeIngredient",
-   "description": "Mängd per portion",
+   "description": "Mängd för hela receptet, tom för \"salt efter smak\". original är raden som den stod. status är clear, skipped eller unsure. Ett recept med en unsure-rad föreslås aldrig. item är varans namn tills Item finns i etapp 2.",
    "satisfies": [
     "BR-12-B"
    ],
@@ -2075,28 +2075,39 @@
      "required": true
     },
     {
-     "name": "item_id",
-     "type": "uuid",
+     "name": "position",
+     "type": "int",
      "required": true
+    },
+    {
+     "name": "original",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "status",
+     "type": "enum",
+     "required": true
+    },
+    {
+     "name": "item",
+     "type": "text?",
+     "required": false
     },
     {
      "name": "amount",
-     "type": "numeric",
-     "required": true
+     "type": "numeric?",
+     "required": false
     },
     {
      "name": "unit",
-     "type": "enum",
-     "required": true
+     "type": "enum?",
+     "required": false
     }
    ],
    "relations": [
     {
      "to": "Recipe",
-     "cardinality": "n..1"
-    },
-    {
-     "to": "Item",
      "cardinality": "n..1"
     }
    ]

@@ -4,7 +4,12 @@ export const recipesTexts = {
   linkLabel: "Hittat något gott på nätet? Klistra in länken.",
   fetch: "Hämta",
   fetching: "Hämtar receptet.",
-  notBuiltYet: "Här samlas snart familjens recept. Nu kan du prova att hämta ett från nätet. Det sparas inte än.",
+  saved: "Receptet är sparat. Hela hushållet ser det.",
+  loading: "Hämtar recepten.",
+  unreachable: "Vi når inte recepten. Kontrollera nätet och försök igen.",
+  empty: "Här är det tomt än. Hämta ett recept från nätet, så kan hela hushållet se det här.",
+  minutes: (minutes: number) => `${minutes} min`,
+  servings: (servings: number) => `${servings} ${servings === 1 ? "portion" : "portioner"}`,
   errors: {
     signedOut: "Vi känner inte igen din inloggning. Gå till Veckan, logga ut och logga in igen.",
     noHousehold: "Kontot hör inte till något hushåll. Be den som startade hushållet att lägga till dig.",

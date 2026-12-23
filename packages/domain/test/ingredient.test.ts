@@ -164,3 +164,7 @@ test.each([
 test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () => {
   expect(show("1 burk hackade tomater")).toBe("1 burk hackade tomater");
 });
+
+test("BR-11-D en mängd efter varan tappas inte bort", () => {
+  expect(parseIngredient("smör, 100 g")).toEqual({ confident: false, original: "smör, 100 g" });
+});

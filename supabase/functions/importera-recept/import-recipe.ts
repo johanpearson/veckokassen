@@ -1,4 +1,4 @@
-import { type ParsedIngredient, parseIngredient } from "@veckokassen/domain";
+import { nameOf, type ParsedIngredient, parseIngredient } from "@veckokassen/domain";
 import { readRecipe } from "@veckokassen/recipe-sources";
 import type { Access } from "./access.ts";
 import type { FetchedPage } from "./page.ts";
@@ -29,6 +29,5 @@ async function linkIn(request: Request): Promise<string | undefined> {
 function toAnswer(ingredient: ParsedIngredient) {
   const { original, confident } = ingredient;
   if (!confident) return { original, confident, item: null, amount: null, unit: null, notes: [] };
-  const item = ingredient.items.join(ingredient.pick === "one" ? " eller " : " och ");
-  return { original, confident, item, amount: ingredient.quantity?.amount ?? null, unit: ingredient.quantity?.unit ?? null, notes: ingredient.notes };
+  return { original, confident, item: nameOf(ingredient), amount: ingredient.quantity?.amount ?? null, unit: ingredient.quantity?.unit ?? null, notes: ingredient.notes };
 }

@@ -15,5 +15,6 @@ export const plainText = (value: unknown): string =>
       if (name) return entities.get(name) ?? written;
       return String.fromCodePoint(hex ? parseInt(hex, 16) : Number(decimal));
     })
-    .replace(/\s+/g, " ")
+    // The database cannot store NUL or half of a character pair.
+    .replace(/[\0\s\p{Cs}]+/gu, " ")
     .trim();
