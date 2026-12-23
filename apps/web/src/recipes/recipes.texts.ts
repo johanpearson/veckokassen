@@ -1,3 +1,7 @@
+import { isOwn } from "./is-own";
+import type { SavedRecipe } from "./saved-recipes";
+import { siteOf } from "./site-of";
+
 export const recipesTexts = {
   title: "Våra recept",
   week: "Veckan",
@@ -7,14 +11,26 @@ export const recipesTexts = {
   saved: "Receptet är sparat. Hela hushållet ser det.",
   loading: "Hämtar recepten.",
   unreachable: "Vi når inte recepten. Kontrollera nätet och försök igen.",
-  empty: "Här är det tomt än. Hämta ett recept från nätet, så kan hela hushållet se det här.",
+  empty: {
+    all: "Här är det tomt än. Klistra in en länk högst upp eller skriv ett eget recept, så kan hela hushållet se det här.",
+    web: "Inga recept från nätet än. Klistra in en länk högst upp.",
+    own: "Inga egna recept än. Tryck på Skriv ett eget recept längst ner.",
+  },
+  tabs: { all: "Alla", web: "Från nätet", own: "Egna" },
+  search: "Sök rätt eller ingrediens",
+  noMatch: "Inget recept här matchar sökningen.",
+  from: (recipe: SavedRecipe) => {
+    if (recipe.url) return siteOf(recipe.url);
+    return isOwn(recipe) ? "Eget recept" : "Veckokassen";
+  },
+  writeOwn: "Skriv ett eget recept",
   minutes: (minutes: number) => `${minutes} min`,
   servings: (servings: number) => `${servings} ${servings === 1 ? "portion" : "portioner"}`,
   errors: {
     signedOut: "Vi känner inte igen din inloggning. Gå till Veckan, logga ut och logga in igen.",
     noHousehold: "Kontot hör inte till något hushåll. Be den som startade hushållet att lägga till dig.",
     invalidLink: "Länken går inte att använda. Kopiera hela adressen från sidan. Den ska börja med https://.",
-    noRecipe: "Vi hittade inget recept på sidan. Du kan prova en annan länk. Snart går det också att skriva in receptet själv här.",
+    noRecipe: "Vi hittade inget recept på sidan. Prova en annan länk, eller tryck på Skriv ett eget recept längst ner.",
     pageUnreachable: "Sidan svarar inte. Kontrollera länken eller försök igen om en stund.",
     serverUnreachable: "Vi når inte servern. Kontrollera nätet och försök igen.",
   },

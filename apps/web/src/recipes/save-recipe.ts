@@ -3,8 +3,16 @@ import { savedRow } from "./ingredient-draft";
 import type { RecipeDraft } from "./recipe-draft";
 import { succeeds } from "./succeeds";
 
+const saved = ({ title, minutes, servings, ingredients }: RecipeDraft) => ({
+  title: title.trim(),
+  minutes: Number(minutes),
+  servings: Number(servings),
+  ingredients: ingredients.map(savedRow),
+});
+
 /** Saves for the whole household. The same link again replaces the recipe. false when it was not saved. */
-export async function saveRecipe({ title, minutes, servings, ingredients }: RecipeDraft, url: string): Promise<boolean> {
-  const recipe = { title: title.trim(), source_url: url, minutes: Number(minutes), servings: Number(servings), ingredients: ingredients.map(savedRow) };
-  return succeeds(supabase.rpc("save_recipe", recipe));
-}
+export const saveRecipe = (draft: RecipeDraft, url: string): Promise<boolean> => succeeds(supabase.rpc("save_recipe", { ...saved(draft), source_url: url }));
+
+/** The same id again replaces the recipe. false when it was not saved. */
+export const saveOwnRecipe = (draft: RecipeDraft, id: string): Promise<boolean> =>
+  succeeds(supabase.rpc("save_own_recipe", { ...saved(draft), id, own_steps: draft.steps.trim() || null }));

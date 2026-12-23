@@ -43,9 +43,14 @@ export function RecipesScreen() {
           <output id="link-status">{status && statusTexts[status]}</output>
         </form>
       </header>
-      <main className="content">
+      <main className="saved-recipes">
         <SavedRecipes />
       </main>
+      <footer className="bottom-bar">
+        <a className="main-button" href={`${import.meta.env.BASE_URL}vara-recept/nytt`}>
+          {recipesTexts.writeOwn}
+        </a>
+      </footer>
     </div>
   );
 }

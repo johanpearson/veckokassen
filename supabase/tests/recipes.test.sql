@@ -89,7 +89,6 @@ select is_empty($$delete from public.recipe_ingredients where recipe_id = 'ccccc
   'BR-8-C ett gemensamt recepts ingredienser går inte att ta bort');
 select throws_ok($$insert into public.saved_recipes (household_id, recipe_id) values ('bbbbbbbb-0000-0000-0000-000000000000', 'cccccccc-0000-0000-0000-000000000001')$$,
   '42501', null, 'BR-8-C det går inte att spara åt det andra hushållet');
-select throws_ok('delete from public.recipes', '42501', null, 'BR-8-C recept går inte att ta bort än');
 -- Without "where" and "returning" only the rule for the command itself applies. The last tests show that household b was left alone.
 select lives_ok($$update public.recipes set title = 'Ändrad'$$, 'BR-8-C ändra utan villkor är tillåtet för recept');
 select lives_ok('delete from public.recipe_ingredients', 'BR-8-C ta bort utan villkor är tillåtet för ingredienser');

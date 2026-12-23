@@ -92,7 +92,7 @@ test("BR-11-D en osäker rad rättas, receptet sparas och syns med källa för h
   await expect(page.getByLabel("Titel")).toHaveValue("Halloumi med kikärter");
   await expect(page.getByLabel("Tid i minuter")).toHaveValue("25");
   await expect(page.getByLabel("Portioner")).toHaveValue("4");
-  await expect(page.getByText("På sidan: ½ dl olivolja, gärna kallpressad")).toBeVisible();
+  await expect(page.getByText("I receptet: ½ dl olivolja, gärna kallpressad")).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: 1 rad.");
   await save(page);
   await expect(parsley(page).getByLabel("Vara")).toBeFocused();
@@ -102,8 +102,7 @@ test("BR-11-D en osäker rad rättas, receptet sparas och syns med källa för h
   await expect(page.getByRole("status")).toBeEmpty();
   await save(page);
   await expect(page.getByRole("status")).toHaveText("Receptet är sparat. Hela hushållet ser det.");
-  await expect(savedRecipes(page)).toHaveText(["Halloumi med kikärter25 min4 portionerexempel.se"]);
-  await expect(savedRecipes(page).getByRole("link", { name: "exempel.se" })).toHaveAttribute("href", recipe.url);
+  await expect(savedRecipes(page)).toHaveText(["Halloumi med kikärterexempel.se"]);
 
   const family = await browser.newPage();
   await openRecipes(family, await createAccountInHouseholdOf(account));
@@ -128,9 +127,11 @@ test("BR-11-B samma länk två gånger ger ett recept, med säkra rader, tid och
   await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Mängd").fill("2,5");
   await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Enhet").selectOption("hg");
   await saveWithoutParsley(page);
-  await expect(savedRecipes(page)).toHaveText(["Halloumigryta40 min6 portionerexempel.se"]);
+  await expect(savedRecipes(page)).toHaveText(["Halloumigrytaexempel.se"]);
+  await savedRecipes(page).getByRole("link").click();
+  await expect(page.getByText("40 min, 6 portioner, från exempel.se")).toBeVisible();
 
-  const rows = await callSupabase("/rest/v1/recipe_ingredients?select=original,status,item,amount,unit&order=position", {}, account.token);
+  const rows = await callSupabase(`/rest/v1/recipe_ingredients?recipe_id=eq.${page.url().split("/").at(-1)}&select=original,status,item,amount,unit&order=position`, {}, account.token);
   expect(await rows.json()).toEqual([
     { original: "400 g halloumi", status: "clear", item: "halloumi", amount: 2.5, unit: "hg" },
     { original: "½ dl olivolja, gärna kallpressad", status: "clear", item: "olivolja", amount: 0.5, unit: "dl" },
@@ -155,7 +156,7 @@ test("BR-11-D tid, portioner och titel som saknas måste fyllas i, och en överh
 test("BR-11-D när bara mängden saknas säger appen det och fyller i varan", async ({ page }) => {
   await openRecipes(page);
   await review(page, { ...recipe, ingredients: [{ original: "naanbröd", confident: false, item: null, amount: null, unit: null, notes: [] }] });
-  await expect(page.getByText("Mängd saknas.")).toBeVisible();
+  await expect(page.getByText("Ange mängd, till exempel 25 g.")).toBeVisible();
   await expect(page.getByLabel("Vara")).toHaveValue("naanbröd");
 });
 
@@ -169,7 +170,7 @@ test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", asy
   await expect(page.getByRole("status")).toHaveText("Receptet sparades inte. Kontrollera nätet och försök igen.");
   await context.setOffline(false);
   await save(page);
-  await expect(savedRecipes(page)).toHaveText(["Rättad titel25 min4 portionerexempel.se"]);
+  await expect(savedRecipes(page)).toHaveText(["Rättad titelexempel.se"]);
 });
 
 test("BR-11-B medan receptet sparas går det inte att ändra eller lämna det", async ({ page }) => {

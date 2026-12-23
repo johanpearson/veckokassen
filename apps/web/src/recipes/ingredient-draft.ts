@@ -8,6 +8,8 @@ export interface IngredientDraft {
   readonly isSkipped: boolean;
   /** The recipe itself says that the amount is up to the cook. */
   readonly mayLackAmount: boolean;
+  /** The household writes the recipe itself, so the amount can be asked for. */
+  readonly mustHaveAmount?: boolean;
   readonly item: string;
   readonly amount: string;
   readonly unit: Unit | "";
@@ -35,7 +37,8 @@ export function savedRow({ original, isSkipped, item, amount, unit }: Ingredient
 }
 
 /** Salt and oil never need an amount. */
-function canLackAmount({ original, mayLackAmount, item }: IngredientDraft): boolean {
+function canLackAmount({ original, mayLackAmount, mustHaveAmount, item }: IngredientDraft): boolean {
+  if (mustHaveAmount) return false;
   const parsed = parseIngredient(item);
   const mayHaveHadOne = /\p{N}/u.test(original);
   return mayLackAmount || (!mayHaveHadOne && parsed.confident && !parsed.quantity);

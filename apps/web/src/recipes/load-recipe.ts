@@ -1,12 +1,9 @@
 import { orAfter, supabase } from "../account/supabase";
-import type { SavedRow } from "./ingredient-draft";
-import type { SavedRecipe } from "./saved-recipes";
-
-/** Only a shared recipe can have an unsure row. */
-export type RecipeRow = SavedRow | { status: "unsure"; original: string };
+import { recipeColumns, type SavedRecipe } from "./saved-recipes";
 
 export interface Recipe extends SavedRecipe {
-  ingredients: RecipeRow[];
+  /** Only the household's own words, or the starter pack's. */
+  steps: string | null;
   isSaved: boolean;
   notes: string;
 }
@@ -16,7 +13,7 @@ interface Answer extends Omit<Recipe, "isSaved" | "notes"> {
   recipe_notes: { text: string }[];
 }
 
-const columns = "id, title, minutes, servings, url:source_url, ingredients:recipe_ingredients(original, status, item, amount, unit), saved_recipes(recipe_id), recipe_notes(text)";
+const columns = `${recipeColumns}, steps:own_steps, saved_recipes(recipe_id), recipe_notes(text)` as const;
 
 /** The database only returns recipes, hearts and notes that the household may see. */
 export async function loadRecipe(id: string): Promise<Recipe | "missing" | "unreachable"> {

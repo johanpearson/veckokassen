@@ -8,6 +8,8 @@ export const draftOf = ({ title, minutes, servings, ingredients }: ImportedRecip
   minutes: String(minutes ?? ""),
   servings: String(servings ?? ""),
   ingredients: ingredients.map(draftFor),
+  steps: "",
+  newRow: "",
 });
 
 export function draftFor(ingredient: ImportedIngredient): IngredientDraft {

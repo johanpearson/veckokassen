@@ -268,11 +268,116 @@ h1 {
   margin-top: 0;
 }
 
-.rows h2 a {
+.saved-recipes {
   display: flex;
-  align-items: center;
-  min-height: 44px;
+  flex: 1;
+  flex-direction: column;
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+  padding: 8px 20px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.tabs button {
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-muted);
+  font: var(--font-label);
+}
+
+.tabs [aria-pressed="true"] {
+  border-color: var(--color-beet);
+  color: var(--color-ink);
+}
+
+.recipe-list {
+  gap: 20px;
+  padding-top: 16px;
+}
+
+.recipe-list input {
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-field);
   color: inherit;
+  font: inherit;
+}
+
+.recipe-list input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.recipe-list ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-list a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.recipe-list h2 {
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.add-row button {
+  flex: none;
+  height: 52px;
+}
+
+.steps {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+dialog {
+  width: min(350px, calc(100% - 40px));
+  padding: 24px 20px 12px;
+  border: 0;
+  border-radius: 10px;
+  color: inherit;
+}
+
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+dialog .text-button {
+  order: 1;
 }
 
 .recipe-field {
@@ -394,7 +499,11 @@ h1 {
   font: var(--font-section);
 }
 
-.notes textarea {
+.form textarea {
+  margin-bottom: 12px;
+}
+
+:is(.notes, .form) textarea {
   min-height: 100px;
   padding: 12px 14px;
   border: 1px solid var(--color-control);

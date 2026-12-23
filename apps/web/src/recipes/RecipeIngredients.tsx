@@ -1,4 +1,4 @@
-import type { RecipeRow } from "./load-recipe";
+import type { RecipeRow } from "./saved-recipes";
 import { quantityText } from "./quantity.texts";
 import { recipeTexts } from "./recipe.texts";
 

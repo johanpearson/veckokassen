@@ -16,20 +16,21 @@ export const importedTexts = {
   understood,
   note: (row: IngredientDraft) => {
     if (row.isSkipped) return "Hoppas över";
-    return understood(row).toLowerCase() === row.original.toLowerCase() ? undefined : `På sidan: ${row.original}`;
+    return understood(row).toLowerCase() === row.original.toLowerCase() ? undefined : `I receptet: ${row.original}`;
   },
   item: "Vara",
   amount: "Mängd",
   unit: "Enhet",
   chooseUnit: "Välj",
   missing: {
-    item: "Osäker rad. Skriv vara och mängd, eller hoppa över raden.",
-    amount: "Mängd saknas. Skriv till exempel 4 och välj dl, eller hoppa över raden.",
+    item: "Osäker rad. Skriv vara och mängd.",
+    amount: "Ange mängd, till exempel 25 g.",
     badAmount: "Skriv mängden som ett tal, till exempel 2,5.",
     unit: "Välj enhet.",
   },
   change: "Ändra",
   skip: "Hoppa över",
+  remove: "Ta bort",
   include: "Ta med",
   left: (left: Left) => {
     const parts = [left.title && "titel", left.minutes && "tid", left.servings && "portioner", left.rows > 0 && rowsLeft(left), left.everyRowSkipped && "minst en ingrediens"];

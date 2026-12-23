@@ -124,3 +124,11 @@ test.each(["Gul lök", "Vispgrädde", "Vetemjöl", "Passerade tomater", "Vatten"
 test("BR-13-A en tom lista ger en tom tallrik", () => {
   expect(plateFor([])).toEqual({ palette: "neutral", parts: [] });
 });
+
+test("BR-13-A en kycklinggryta med yoghurt får ingen okänd klump", () => {
+  expect(forms(["Kycklinglårfilé", 600], ["Matyoghurt", 100], ["Passerade tomater", 400], ["Vispgrädde", 200])).toEqual(["chicken"]);
+});
+
+test.each(["Turkisk yoghurt", "Matlagningsyoghurt", "Ströbröd", "Japansk soja", "Sojasås", "Flytande honung", "Ghee"])("BR-13-A %s är inkokt och syns inte", (name) => {
+  expect(plateFor([{ name, grams: 100 }]).parts).toEqual([]);
+});
