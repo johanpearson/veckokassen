@@ -52,7 +52,7 @@ export const notInName = new Set([
   ...words(
     "en ett två tre fyra fem sex sju åtta nio tio elva tolv halv halvt kvarts tredjedels fjärdedels och eller el alt alternativt resp respektive samt plus att à ca cirka ungefär drygt knappt av från till för per som ev eventuellt gärna " +
       "valfri valfritt valfria annan annat andra liknande motsvarande några par lite mer mycket rejäl rejält rejäla " +
-      "portion portioner port person personer pers grader min minuter klick skvätt stänk droppe droppar tärning tärningar kula kulor rulle rullar platta plattor ark " +
+      "portion portioner port person personer pers grader min minuter timme timmar dag dagar vuxna barn omgång omgångar kastrull ugnsform pajform pajformar klick skvätt stänk droppe droppar tärning tärningar kula kulor rulle rullar platta plattor ark " +
       "kopp koppar glas mugg dussin nät säck strut topp toppar gren grenar blad",
   ),
 ]);

@@ -3,7 +3,7 @@ import { inShape } from "./ingredient-preparation";
 import { pantry } from "./ingredient-words";
 
 const fractions: Readonly<Record<string, string>> = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8" };
-const numberWords: Readonly<Record<string, string>> = { en: "1", ett: "1", två: "2", tre: "3", fyra: "4", fem: "5", sex: "6", sju: "7", åtta: "8", nio: "9", tio: "10", elva: "11", tolv: "12" };
+const numberWords: Readonly<Record<string, string>> = { en: "1", ett: "1", två: "2", tre: "3", fyra: "4", fem: "5", sex: "6", sju: "7", åtta: "8", nio: "9", tio: "10", elva: "11", tolv: "12", femton: "15", tjugo: "20" };
 
 /** One way to write everything, with numbers as digits: "½", "en halv" and "två". */
 const clean = (original: string) =>
@@ -44,6 +44,6 @@ export function essentials(original: string): Essentials | undefined {
   const [row = "", ...afterComma] = withoutPurpose.split(/, |,(?!\d)/u);
 
   const notes = [...inParentheses, ...afterComma].filter((note) => noteKind(note) !== "detail");
-  if (afterComma.some((note) => noteKind(note) === "unclear") || /\d/u.test(notes.join())) return undefined;
+  if (afterComma.some((note) => noteKind(note) === "unclear") || /[\d/]/u.test(notes.join())) return undefined;
   return { row: row.replace(/^lite /u, "").replace(inShape, ""), toTaste: withoutPurpose !== outside || row.startsWith("lite "), notes };
 }

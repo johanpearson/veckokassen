@@ -55,9 +55,9 @@ function measured(rest: string): { readonly unit: Unit; readonly name: string } 
   const unit = unitFor(words[0]?.replace(/\.$/u, ""));
   const named = unit ? words.slice(1) : words;
   if (unit && unit !== "st") return { unit, name: named.join(" ") };
-  const pieces = withoutSize(named).join(" ");
-  const isCloves = /^vitlöksklyft(?:a|or)$/u.test(named.filter((word) => !isNoteWord(word)).join(" "));
-  return isCloves ? { unit: "klyfta", name: "vitlök" } : { unit: "st", name: pieces };
+  const pieces = withoutSize(named);
+  const isCloves = /^vitlöksklyft(?:a|or)$/u.test(pieces.filter((word) => !isNoteWord(word)).join(" "));
+  return isCloves ? { unit: "klyfta", name: "vitlök" } : { unit: "st", name: pieces.join(" ") };
 }
 
 const withoutSize = (words: readonly string[]) => words.slice(words.findIndex((word) => !sizes.has(word)));
