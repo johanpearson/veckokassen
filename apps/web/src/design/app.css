@@ -10,6 +10,13 @@
   box-sizing: border-box;
 }
 
+/* Percent, not viewport units: in the installed app, Chrome on Android counts the system bars in those and the page scrolls. */
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -45,7 +52,7 @@ h1 {
   display: flex;
   flex-direction: column;
   max-width: 480px;
-  min-height: 100dvh;
+  min-height: 100%;
   margin: 0 auto;
 }
 
