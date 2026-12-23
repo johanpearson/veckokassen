@@ -10,5 +10,5 @@ export function resultOf(recipes: readonly CheckedRecipe[]) {
   const wrong = sum(checks.map((check) => check.wrong.length));
   // Rounded down, so that it never says 95 percent when it is less.
   const percent = total > 0 ? Math.floor((100 * (total - unsure - wrong)) / total) : undefined;
-  return { recipes: recipes.length, done: checks.length, percent, unsure, wrong, isEnough: percent !== undefined && percent >= enough };
+  return { recipes: recipes.length, done: checks.length, percent, unsure, wrong, isEnough: checks.length === recipes.length && (percent ?? 0) >= enough };
 }

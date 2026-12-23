@@ -25,6 +25,12 @@ async function openCheck(page: Page) {
 }
 const expectTitle = (page: Page, title: string | RegExp) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 const group = (page: Page, name: string) => page.getByRole("region", { name });
+async function markHalloumiAndSave(page: Page) {
+  await page.getByRole("button", { name: "Fel: 400 g halloumi" }).click();
+  await page.getByRole("button", { name: "Spara, resten är rätt" }).click();
+  // On to the next one that is left, which is from the starter pack.
+  await expect(page.getByRole("button", { name: "Allt är rätt" })).toBeVisible();
+}
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test("BR-11-D ett importerat recept granskas rad för rad, och resultatet syns för hela hushållet men inte för andra", async ({ page, browser }) => {
@@ -39,14 +45,10 @@ test("BR-11-D ett importerat recept granskas rad för rad, och resultatet syns f
     "½ dl olivolja, gärna kallpressad0,5 dl olivoljaKommentar: gärna kallpressadFel",
     "en rejäl näve bladpersiljaOsäker",
   ]);
-  await page.getByRole("button", { name: "Fel: 400 g halloumi" }).click();
-  await page.getByRole("button", { name: "Spara, resten är rätt" }).click();
-
-  // On to the next one that is left, which is from the starter pack.
-  await expect(page.getByRole("button", { name: "Allt är rätt" })).toBeVisible();
+  await markHalloumiAndSave(page);
   await page.evaluate(() => history.back());
   await expectTitle(page, "Stickprov");
-  await expect(group(page, "Från nätet")).toContainText("1 av 1 granskade33 % rätt, 1 fel utan märkning, 1 osäker rad");
+  await expect(group(page, "Från nätet")).toContainText("1 av 1 granskade33 % rätt, 1 fel utan märkning, 1 osäker radAllt är granskat, men färre än 95 procent är rätt.1 recept från 1 sajt. Det behövs minst 10 recept från olika sajter.");
   await expect(group(page, "Från nätet")).toContainText("400 g halloumi");
 
   const family = await browser.newPage();
@@ -81,6 +83,22 @@ test("BR-11-D granskningen går att ändra, frågar innan markeringar försvinne
   await expect(wrong).toHaveCount(0);
   await page.goto("stickprov");
   await expect(group(page, "Från nätet")).toContainText("66 % rätt, 0 fel utan märkning, 1 osäker rad");
+});
+
+test("BR-11-D den som inte har sett en annans granskning skriver inte över den", async ({ page, browser }) => {
+  const account = await openCheck(page);
+  const family = await browser.newPage();
+  await signIn(family, await createAccountInHouseholdOf(account));
+  await family.goto("stickprov");
+  await expectTitle(family, "Stickprov");
+  await page.getByRole("link", { name: imported.title }).click();
+  await markHalloumiAndSave(page);
+
+  await family.getByRole("link", { name: imported.title }).click();
+  await family.getByRole("button", { name: "Allt är rätt" }).click();
+  await expect(family.getByRole("status")).toHaveText("Receptet är redan granskat. Ladda om sidan så ser du resultatet.");
+  await family.reload();
+  await expect(family.getByRole("button", { name: "Fel: 400 g halloumi" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("BR-8-C utan inloggning eller hushåll finns inget stickprov", async ({ page }) => {

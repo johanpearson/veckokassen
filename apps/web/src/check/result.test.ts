@@ -25,3 +25,7 @@ test.each([
 test("BR-11-D utan granskade recept finns ingen andel", () => {
   expect(resultOf([checked(undefined)])).toMatchObject({ percent: undefined, isEnough: false });
 });
+
+test("BR-11-D nivån är inte nådd förrän alla recept är granskade", () => {
+  expect(resultOf([checked({ total: 10, unsure: 0, wrong: [] }), checked(undefined)])).toMatchObject({ percent: 100, isEnough: false });
+});

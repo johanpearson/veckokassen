@@ -18,15 +18,16 @@ interface CheckRecipeScreenProps {
 export function CheckRecipeScreen({ recipe, onSaved }: CheckRecipeScreenProps) {
   const [first] = useState(() => rowsToCheck(recipe));
   const [rows, setRows] = useState<readonly CheckedRow[]>(first);
-  const [status, setStatus] = useState<"saving" | "failed">();
+  const [status, setStatus] = useState<"saving" | "conflict" | "failed">();
   const isSaving = status === "saving";
   const check = checkOf(rows);
 
   const toggle = (toggled: CheckedRow) => setRows(rows.map((row) => (row === toggled ? { ...row, isWrong: !row.isWrong } : row)));
   const save = async () => {
     setStatus("saving");
-    if (await saveCheck(recipe.id, check)) onSaved(check);
-    else setStatus("failed");
+    const result = await saveCheck(recipe, check);
+    if (result === "saved") onSaved(check);
+    else setStatus(result);
   };
 
   return (

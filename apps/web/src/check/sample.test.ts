@@ -28,3 +28,11 @@ test("BR-11-D urvalet är blandat ur hela startpaketet", () => {
 test("BR-11-D egna recept är inte med", () => {
   expect(sampleOf([recipe("eget", { householdId: "a" })])).toEqual({ imported: [], starter: [] });
 });
+
+test("BR-11-D ett granskat recept ur startpaketet är kvar även när fler importeras", () => {
+  const last = sampleOf(pack).starter.at(-1)?.id;
+  const checked = pack.map((one) => (one.id === last ? { ...one, check: { total: 5, unsure: 0, wrong: ["1 dl ris"] } } : one));
+  const { starter } = sampleOf([...checked, ...imports(12)]);
+  expect(starter).toHaveLength(39);
+  expect(starter.at(-1)?.id).toBe(last);
+});

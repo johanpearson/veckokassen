@@ -1,5 +1,6 @@
 export const homeTexts = {
   ourRecipes: "Våra recept",
+  check: "Stickprov",
   title: "Veckans val",
   notBuiltYet: "Här väljer du snart veckans middagar. Hitta recept går inte att använda än. I Våra recept kan du redan spara recept från nätet.",
   loading: "Hämtar hushållet.",

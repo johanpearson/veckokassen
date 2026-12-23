@@ -30,7 +30,7 @@ select is_empty('select from public.recipe_checks', 'BR-8-C en medlem ser inte d
 select lives_ok($$insert into public.recipe_checks (recipe_id, total, unsure, wrong) values ('cccccccc-0000-0000-0000-000000000001', 5, 1, '{"2 dl ris"}')$$, 'BR-11-D två hushåll granskar samma recept');
 select lives_ok($$update public.recipe_checks set wrong = '{}' where recipe_id = 'cccccccc-0000-0000-0000-000000000001'$$, 'BR-11-D en granskning går att ändra');
 select throws_ok($$insert into public.recipe_checks (recipe_id, total, unsure, wrong) values ('bbbbbbbb-0000-0000-0000-000000000001', 5, 0, '{}')$$, '42501', null, 'BR-8-C det andra hushållets recept går inte att granska');
-select throws_ok($$update public.recipe_checks set recipe_id = 'bbbbbbbb-0000-0000-0000-000000000001'$$, '42501', null, 'BR-8-C granskningen går inte att flytta till det andra hushållets recept');
+select throws_ok($$update public.recipe_checks set recipe_id = 'bbbbbbbb-0000-0000-0000-000000000001'$$, '42501', null, 'BR-8-C granskningen går inte att flytta till ett annat recept');
 select throws_ok($$insert into public.recipe_checks (household_id, recipe_id, total, unsure, wrong) values ('bbbbbbbb-0000-0000-0000-000000000000', 'cccccccc-0000-0000-0000-000000000001', 5, 0, '{}')$$, '42501', null, 'BR-8-C ingen granskar åt det andra hushållet');
 select throws_ok($$update public.recipe_checks set household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$, '42501', null, 'BR-8-C granskningen går inte att ge till det andra hushållet');
 select throws_ok('delete from public.recipe_checks', '42501', null, 'BR-8-C ingen tar bort granskningar');

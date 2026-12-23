@@ -10,9 +10,11 @@ export interface CheckedRow {
 
 /** A row that has become unsure since the last check is no longer wrong. */
 export function rowsToCheck({ ingredients, check }: CheckedRecipe): CheckedRow[] {
-  const wrong = new Set(check?.wrong);
+  const left = [...(check?.wrong ?? [])];
   return ingredients.map(({ original }) => {
     const interpretation = interpretationOf(original);
-    return { original, interpretation, isWrong: interpretation ? wrong.has(original) : false };
+    const place = interpretation ? left.indexOf(original) : -1;
+    if (place >= 0) left.splice(place, 1);
+    return { original, interpretation, isWrong: place >= 0 };
   });
 }

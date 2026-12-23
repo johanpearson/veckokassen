@@ -21,3 +21,7 @@ test("BR-11-D en rad som var fel men har blivit osäker räknas bara som osäker
   const rows = rowsToCheck(recipe(["en rejäl näve bladpersilja", "1 dl ris"], ["en rejäl näve bladpersilja"]));
   expect(checkOf(rows)).toEqual({ total: 2, unsure: 1, wrong: [] });
 });
+
+test("BR-11-D bara så många lika rader som var fel är markerade när man kommer tillbaka", () => {
+  expect(rowsToCheck(recipe(["1 dl ris", "1 dl ris"], ["1 dl ris"])).map(({ isWrong }) => isWrong)).toEqual([true, false]);
+});
