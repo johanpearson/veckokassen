@@ -1,11 +1,10 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
-import { goTo } from "../navigation/navigation";
-import { type ImportError, importRecipe } from "./import-recipe";
+import { type FormEvent, useEffect, useState } from "react";
 import { recipesTexts } from "./recipes.texts";
 import { SavedRecipes } from "./SavedRecipes";
 import { recipesUrl } from "./recipes-url";
+import { useImport } from "./use-import";
 
-const statusTexts = { ...recipesTexts.errors, fetching: recipesTexts.fetching, saved: recipesTexts.saved };
+const statusTexts = { ...recipesTexts.errors, noLink: recipesTexts.noLink, fetching: recipesTexts.fetching };
 
 interface RecipesScreenProps {
   /** A recipe from a link was saved just now. */
@@ -14,22 +13,13 @@ interface RecipesScreenProps {
 }
 
 export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
-  const [status, setStatus] = useState<ImportError | "fetching" | "saved" | undefined>(isJustSaved ? "saved" : undefined);
+  const { shared, status, fetchLink } = useImport();
+  const [justSaved] = useState(isJustSaved && recipesTexts.saved);
   useEffect(onShown, [onShown]);
-  const isLeft = useRef(false);
-  useEffect(() => {
-    isLeft.current = false;
-    return () => void (isLeft.current = true);
-  }, []);
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const link = String(new FormData(event.currentTarget).get("link")).trim();
-    setStatus("fetching");
-    const result = await importRecipe(link);
-    if (typeof result === "string") return setStatus(result);
-    // The person can have opened something else while the page was fetched.
-    if (!isLeft.current) goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
+    fetchLink(String(new FormData(event.currentTarget).get("link")).trim());
   };
 
   return (
@@ -42,12 +32,12 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
         <form className="link-form" noValidate onSubmit={submit}>
           <label htmlFor="link">{recipesTexts.linkLabel}</label>
           <div>
-            <input id="link" name="link" type="url" placeholder="https://" autoComplete="off" aria-describedby="link-status" />
+            <input id="link" name="link" type="url" placeholder="https://" defaultValue={shared} autoComplete="off" aria-describedby="link-status" />
             <button type="submit" disabled={status === "fetching"}>
               {recipesTexts.fetch}
             </button>
           </div>
-          <output id="link-status">{status && statusTexts[status]}</output>
+          <output id="link-status">{status ? statusTexts[status] : justSaved}</output>
         </form>
       </header>
       <main className="saved-recipes">

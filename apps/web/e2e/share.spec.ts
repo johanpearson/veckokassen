@@ -1,0 +1,95 @@
+import { expect, type Page, test } from "@playwright/test";
+import { createAccountWithHousehold, password, signIn } from "./accounts";
+
+const link = "https://www.exempel.se/recept/linsgryta?portioner=4&sort=ny";
+const recipe = { title: "Linsgryta", minutes: 20, servings: 4, url: link, ingredients: [{ original: "2 dl linser", confident: true, item: "linser", amount: 2, unit: "dl", notes: [] }] };
+
+/** Opens the address that Android opens, built from the app's own manifest. */
+async function share(page: Page, shared: { title?: string; text?: string; url?: string }) {
+  const { url = "", data = "" } = await (await page.context().newCDPSession(page)).send("Page.getAppManifest");
+  const { action, method, params } = JSON.parse(data).share_target;
+  expect(method).toBe("GET");
+  const address = new URL(action, url);
+  for (const [name, value] of Object.entries(shared)) address.searchParams.set(params[name], value);
+  await page.goto(address.href);
+}
+/** The tests never read real pages, so the browser gets the function's answer from here. */
+async function answerImports(page: Page) {
+  const asked: string[] = [];
+  await page.route("**/functions/v1/importera-recept", (route) => {
+    if (route.request().method() === "POST") asked.push(route.request().postDataJSON().url);
+    return route.fulfill({ json: recipe, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
+  });
+  return asked;
+}
+const expectTitle = (page: Page, title: string) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+const fillAndSignIn = async (page: Page, { email }: { email: string }) => {
+  await page.getByLabel("E-postadress").fill(email);
+  await page.getByLabel("Lösenord").fill(password);
+  await page.getByRole("button", { name: "Logga in" }).click();
+};
+
+for (const { where, shared } of [
+  { where: "i länkfältet", shared: { title: "Linsgryta", url: link } },
+  { where: "i textfältet", shared: { title: "Linsgryta", text: `Titta på den här: ${link}` } },
+]) {
+  test(`BR-11-B en delad länk ${where} leder till granskningen, och bakåt hämtar den inte igen`, async ({ page }) => {
+    await signIn(page, await createAccountWithHousehold());
+    await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+    const asked = await answerImports(page);
+    await share(page, shared);
+    await expectTitle(page, "Stämmer det här?");
+    expect(await page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    await page.goBack();
+    await expectTitle(page, "Våra recept");
+    await expect(page).toHaveURL(/\/veckokassen\/vara-recept$/);
+    await page.reload();
+    await expect(page.getByLabel("Klistra in länken")).toHaveValue("");
+    expect(asked).toEqual([link]);
+  });
+}
+
+test("BR-11-B den utloggade loggar in och hamnar på granskningen, även efter en omladdning", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const asked = await answerImports(page);
+  await page.goto("");
+  await share(page, { url: link });
+  await expectTitle(page, "Logga in");
+  await page.reload();
+  await fillAndSignIn(page, account);
+  await expectTitle(page, "Stämmer det här?");
+  expect(asked).toEqual([link]);
+});
+
+test("BR-11-B länken är kvar när inloggningen har gått ut", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await signIn(page, account);
+  await page.evaluate(() => {
+    const key = "veckokassen-auth";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), expires_at: 1, refresh_token: "gone" }));
+  });
+  await share(page, { url: link });
+  await expectTitle(page, "Logga in");
+  await answerImports(page);
+  await fillAndSignIn(page, account);
+  await expectTitle(page, "Stämmer det här?");
+});
+
+test("BR-11-B utan länk förklarar appen vad som saknas", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  const asked = await answerImports(page);
+  await share(page, { title: "Linsgryta", text: "Mormors bästa" });
+  await expectTitle(page, "Våra recept");
+  await expect(page.locator("#link-status")).toHaveText("Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.");
+  expect(asked).toEqual([]);
+});
+
+test("BR-11-B utan nät står den delade länken kvar i fältet", async ({ page, context }) => {
+  await signIn(page, await createAccountWithHousehold());
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+  await page.reload();
+  await context.setOffline(true);
+  await page.goto(`dela?url=${encodeURIComponent(link)}`);
+  await expect(page.locator("#link-status")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
+  await expect(page.getByLabel("Klistra in länken")).toHaveValue(link);
+});

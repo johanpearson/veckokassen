@@ -7,6 +7,7 @@ export const recipesTexts = {
   week: "Veckan",
   linkLabel: "Hittat något gott på nätet? Klistra in länken.",
   fetch: "Hämta",
+  noLink: "Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.",
   fetching: "Hämtar receptet.",
   saved: "Receptet är sparat. Hela hushållet ser det.",
   loading: "Hämtar recepten.",
