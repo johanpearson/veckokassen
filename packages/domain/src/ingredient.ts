@@ -1,8 +1,9 @@
 import { readAmount } from "./ingredient-amount.ts";
 import { type Items, readItems } from "./ingredient-items.ts";
 import { type Essentials, essentials } from "./ingredient-text.ts";
+import { isFineWithoutAmount } from "./ingredient-without-amount.ts";
 import { isNoteWord } from "./ingredient-preparation.ts";
-import { pantry, sizes, type Unit, unitFor } from "./ingredient-words.ts";
+import { sizes, type Unit, unitFor } from "./ingredient-words.ts";
 
 interface Quantity {
   readonly amount: number;
@@ -30,17 +31,17 @@ export function parseIngredient(original: string): ParsedIngredient {
   return understood && !hasLostAmount ? { confident: true, original, ...understood } : { confident: false, original };
 }
 
-function understand({ row, toTaste, notes }: Essentials): Understood | undefined {
-  const amount = readAmount(row);
+function understand({ notes, ...essential }: Essentials): Understood | undefined {
+  const amount = readAmount(essential.row);
   if (amount.kind === "unclear") return undefined;
-  const read = amount.kind === "found" ? withAmount(amount) : withoutAmount({ row, toTaste });
+  const read = amount.kind === "found" ? withAmount(amount) : withoutAmount(essential);
   return read && { ...read, notes };
 }
 
-function withoutAmount({ row, toTaste }: Omit<Essentials, "notes">): Omit<Understood, "notes"> | undefined {
+function withoutAmount({ row, toTaste, startsAsHeading }: Omit<Essentials, "notes">): Omit<Understood, "notes"> | undefined {
   const found = readItems(row, null);
-  const amountIsOptional = toTaste || found?.items.every((item) => pantry.has(item));
-  return found && amountIsOptional ? { ...found, quantity: null } : undefined;
+  if (!found) return undefined;
+  return toTaste || isFineWithoutAmount({ items: found.items, startsAsHeading }) ? { ...found, quantity: null } : undefined;
 }
 
 function withAmount({ value, rest }: { readonly value: number; readonly rest: string }): Omit<Understood, "notes"> | undefined {

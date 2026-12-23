@@ -1,5 +1,5 @@
 import { isNoteWord, isPreparation, manners } from "./ingredient-preparation.ts";
-import { clearlySeparate, isName, isPiece } from "./ingredient-name.ts";
+import { clearlySeparate, isFood, isName, isPiece } from "./ingredient-name.ts";
 import { describing, type Unit } from "./ingredient-words.ts";
 
 export interface Items {
@@ -12,9 +12,13 @@ const describingWord = `(${[...describing].join("|")})`;
 /** "gul eller röd lök" is "gul lök eller röd lök". */
 const sharedWord = new RegExp(`^${describingWord} eller ${describingWord} ((?:(?! eller ).)+)$`, "u");
 
+/** "ris- eller äggnudlar" is "risnudlar eller äggnudlar". "smör- eller rapsolja" is not two oils. */
+const sharedEnding = /(\p{L}+)- eller (\p{L}+)(nudlar|nötter|färs|filé|filéer|buljong|fond|mjölk|grädde|vinäger|olja)(?= |$)/gu;
+const withWholeWords = (row: string) => row.replace(sharedEnding, (written, first, second, ending) => (isFood(first) ? written : `${first}${ending} eller ${second}${ending}`));
+
 /** The names in what is left of a row, or undefined when one of them is not a clear name. */
 export function readItems(text: string, unit: Unit | null): Items | undefined {
-  const row = text.replaceAll("/", " eller ").replaceAll("&", " och ").replace(/ +/gu, " ").replace(sharedWord, "$1 $3 eller $2 $3");
+  const row = withWholeWords(text.replaceAll("/", " eller ")).replaceAll("&", " och ").replace(/ +/gu, " ").replace(sharedWord, "$1 $3 eller $2 $3");
   const pick = row.includes(" eller ") ? "one" : "all";
   const words = row.split(pick === "one" ? " eller " : " och ").map((name) => name.split(" "));
   // "1 burk hackade tomater" is a product of its own.

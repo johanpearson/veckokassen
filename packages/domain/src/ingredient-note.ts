@@ -4,7 +4,9 @@ import { words } from "./ingredient-words.ts";
 const size = /^(?:ca |à |a |totalt )*\d+(?:[.,]\d+)?(?:-\d+)? ?(?:ml|cl|dl|l|g|hg|kg|cm)(?: ?(?:\/|per )?(?:st|styck))?(?: |$)/u;
 const share = /^\d+(?:,\d+)? %$/u;
 
-const commentStarts = words("gärna helst t t.ex. tex exempelvis till på i med utan från enligt tillagad tillagat tillagade den det de");
+const juiceOf = /^(?:juicen|saften|skalet|zesten) av$/u;
+
+const commentStarts = words("se gärna helst t t.ex. tex exempelvis till på i med utan från enligt tillagad tillagat tillagade den det de");
 
 /**
  * detail: says nothing about what to buy, as in "finhackad", "i bitar" or "ca 400 g".
@@ -12,7 +14,7 @@ const commentStarts = words("gärna helst t t.ex. tex exempelvis till på i med 
  * unclear: may be one more ingredient, as in "dill".
  */
 export function noteKind(note: string): "detail" | "comment" | "unclear" {
-  if (share.test(note)) return "detail";
+  if (share.test(note) || juiceOf.test(note)) return "detail";
   const rest = note.replace(size, "").replace(inShape, "").split(" ").filter(Boolean);
   if (rest.every(isNoteWord)) return "detail";
   // "delad på mitten" is a comment, but "hackade mandlar" may be one more ingredient.

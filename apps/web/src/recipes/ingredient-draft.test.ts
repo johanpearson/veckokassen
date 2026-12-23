@@ -3,7 +3,7 @@ import { draftFor } from "./draft-of";
 import { type IngredientDraft, savedRow, whatIsMissing } from "./ingredient-draft";
 
 const draft = (changes: Partial<IngredientDraft>): IngredientDraft => ({
-  original: "naanbröd", isOpen: true, isSkipped: false, mayLackAmount: false, item: "naanbröd", amount: "", unit: "", ...changes,
+  original: "kycklingfilé", isOpen: true, isSkipped: false, mayLackAmount: false, item: "kycklingfilé", amount: "", unit: "", ...changes,
 });
 
 test("BR-11-D en säker rad är klar att spara som den tolkades", () => {
@@ -20,7 +20,7 @@ test("BR-11-D en säker rad utan mängd får sakna den", () => {
 });
 
 test("BR-11-D en osäker rad börjar öppen, med varan ifylld bara när den är klar", () => {
-  expect(draftFor({ confident: false, original: "naanbröd" })).toEqual(draft({}));
+  expect(draftFor({ confident: false, original: "kycklingfilé" })).toEqual(draft({}));
   expect(draftFor({ confident: false, original: "en rejäl näve bladpersilja" })).toEqual(draft({ original: "en rejäl näve bladpersilja", item: "" }));
 });
 
@@ -43,11 +43,11 @@ test.each<[string, Partial<IngredientDraft>, ReturnType<typeof whatIsMissing>]>(
 });
 
 test("SYN-3-A en överhoppad rad sparas som den stod på sidan", () => {
-  expect(savedRow(draft({ isSkipped: true, amount: "2", unit: "st" }))).toEqual({ original: "naanbröd", status: "skipped" });
+  expect(savedRow(draft({ isSkipped: true, amount: "2", unit: "st" }))).toEqual({ original: "kycklingfilé", status: "skipped" });
 });
 
 test("BR-11-D en enhet utan mängd sparas inte", () => {
-  expect(savedRow(draft({ item: " salt ", unit: "tsk" }))).toEqual({ original: "naanbröd", status: "clear", item: "salt", amount: null, unit: null });
+  expect(savedRow(draft({ item: " salt ", unit: "tsk" }))).toEqual({ original: "kycklingfilé", status: "clear", item: "salt", amount: null, unit: null });
 });
 
 test("BR-11-D en säker rad med en mängd som inte går att spara börjar öppen", () => {
