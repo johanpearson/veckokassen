@@ -1,0 +1,11 @@
+{
+  "extends": ["../../.oxlintrc.json"],
+  "env": { "builtin": true },
+  "rules": {
+    "no-undef": "error",
+    "no-restricted-globals": ["error", "Date", "Temporal", "globalThis"],
+    "no-restricted-imports": ["error", { "patterns": [{ "group": ["*", "!./*", "!../*", "**/apps/**"], "message": "packages/domain is pure: import only its own files." }] }],
+    "no-restricted-properties": ["error", { "object": "Math", "property": "random", "message": "Pass randomness in." }]
+  },
+  "overrides": [{ "files": ["*.test.ts"], "rules": { "no-undef": "off", "no-restricted-imports": "off" } }]
+}

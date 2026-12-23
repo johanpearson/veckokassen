@@ -1,0 +1,27 @@
+{
+  "name": "veckokassen",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w apps/web --",
+    "lint": "oxlint --deny-warnings",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "vitest run",
+    "build": "npm run build -w apps/web",
+    "test:e2e": "npm run test:e2e -w apps/web --"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "code-ratchet": "0.6.0",
+    "oxlint": "1.99.0",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "playwright-core": "1.63.0"
+  }
+}

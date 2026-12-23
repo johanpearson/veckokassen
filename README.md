@@ -6,3 +6,11 @@ Matplanerare för familjen: gör veckans val, välj recept och få en delad ink�
 - Konton och nycklar: [docs/SETUP.md](docs/SETUP.md)
 - Plan att klicka i: ladda ner och öppna `docs/plan/plan.html`
 - Utseende: [docs/design/DESIGN.md](docs/design/DESIGN.md)
+
+## Köra lokalt
+
+```
+npm ci
+npm run dev                # lägg till -- --host för att öppna från mobilen på samma wifi
+npm run lint && npm run typecheck && npm test && npm run test:e2e
+```
