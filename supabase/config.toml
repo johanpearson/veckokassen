@@ -1,0 +1,12 @@
+# Only for the local database that the tests use. Settings for the real project: docs/SETUP.md.
+project_id = "veckokassen"
+
+[db]
+major_version = 17
+
+# Not used yet, and off makes the tests start faster. Turn realtime on with the live list.
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
