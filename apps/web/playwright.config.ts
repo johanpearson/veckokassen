@@ -10,6 +10,8 @@ export default defineConfig({
     hasTouch: true,
     isMobile: true,
     locale: "sv-SE",
+    // Without this, text edges in screenshots depend on the browser version and the machine.
+    launchOptions: { args: ["--font-render-hinting=none", "--disable-lcd-text"] },
   },
   webServer: { command: "npm run build && node e2e/pages-server.ts", port: 4173 },
 });
