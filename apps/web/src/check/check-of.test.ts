@@ -25,3 +25,9 @@ test("BR-11-D en rad som var fel men har blivit osäker räknas bara som osäker
 test("BR-11-D bara så många lika rader som var fel är markerade när man kommer tillbaka", () => {
   expect(rowsToCheck(recipe(["1 dl ris", "1 dl ris"], ["1 dl ris"])).map(({ isWrong }) => isWrong)).toEqual([true, false]);
 });
+
+test("BR-11-D en underrubrik räknas som rätt, men går att markera som fel", () => {
+  const rows = rowsToCheck(recipe(["salt", "Tomatsalsa", "4 tomater"]));
+  expect(rows[1]?.interpretation?.item).toBe("Underrubrik");
+  expect(checkOf(rows)).toEqual({ total: 3, unsure: 0, wrong: [] });
+});

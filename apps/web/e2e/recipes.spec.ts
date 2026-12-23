@@ -160,6 +160,24 @@ test("BR-11-D när bara mängden saknas säger appen det och fyller i varan", as
   await expect(page.getByLabel("Vara")).toHaveValue("kycklingfilé");
 });
 
+test("BR-11-D en underrubrik är inget att rätta, visas som rubrik på receptet och går att ta med som vara", async ({ page }) => {
+  await openRecipes(page);
+  const row = (original: string, item: string | null) => ({ original, confident: item !== null, item, amount: null, unit: null, notes: [] });
+  await review(page, { ...recipe, ingredients: [row("salt", "salt"), row("Tomatsalsa", null), row("gräddfil", "gräddfil")] });
+  await expect(page.getByRole("listitem").filter({ hasText: "Tomatsalsa" })).toHaveText("TomatsalsaUnderrubrikTa med");
+  await expect(page.getByRole("status")).toBeEmpty();
+  await page.getByRole("button", { name: "Ta med: Tomatsalsa" }).click();
+  await expect(page.getByLabel("Vara")).toHaveValue("tomatsalsa");
+  await page.getByRole("button", { name: "Hoppa över: Tomatsalsa" }).click();
+  await save(page);
+  await savedRecipes(page).getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 3 })).toHaveText(["Tomatsalsa"]);
+  await expect(page.getByText("Hoppades över")).toHaveCount(0);
+  await expectNoAxeErrors(page);
+  await page.setViewportSize({ width: 360, height: 780 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+});
+
 test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", async ({ page, context }) => {
   await openRecipes(page);
   await review(page);

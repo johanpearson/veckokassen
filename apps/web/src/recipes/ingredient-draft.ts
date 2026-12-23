@@ -6,6 +6,8 @@ export interface IngredientDraft {
   /** Shows the fields. */
   readonly isOpen: boolean;
   readonly isSkipped: boolean;
+  /** Looks like a heading above other rows. */
+  readonly isHeading?: boolean;
   /** The recipe itself says that the amount is up to the cook. */
   readonly mayLackAmount: boolean;
   /** The household writes the recipe itself, so it can be asked for amounts. */

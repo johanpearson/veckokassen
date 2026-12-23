@@ -528,6 +528,12 @@ dialog .text-button {
   overflow-wrap: anywhere;
 }
 
+.ingredients-heading h3 {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  font: var(--font-label);
+}
+
 /* The database has the names in lower case. */
 .ingredients div::first-letter {
   text-transform: uppercase;

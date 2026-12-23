@@ -24,6 +24,7 @@ export const checkTexts = {
   explanation: "Överst står raden som i receptet, under den appens tolkning. Markera de rader som är fel.",
   wrong: "Fel",
   unsure: "Osäker",
+  heading: "Underrubrik",
   note: (notes: readonly string[]) => `Kommentar: ${notes.join(", ")}`,
   allRight: "Allt är rätt",
   restIsRight: "Spara, resten är rätt",
