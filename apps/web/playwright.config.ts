@@ -1,4 +1,11 @@
+import { execSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
+
+if (!process.env.VITE_SUPABASE_KEY) {
+  const local = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  process.env.VITE_SUPABASE_URL = local.API_URL;
+  process.env.VITE_SUPABASE_KEY = local.PUBLISHABLE_KEY;
+}
 
 export default defineConfig({
   testDir: "e2e",

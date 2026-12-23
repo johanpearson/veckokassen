@@ -1,0 +1,45 @@
+// Accounts and households in the local Supabase, see playwright.config.ts.
+import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { expect, type Page } from "@playwright/test";
+
+export const newEmail = () => `${randomUUID()}@example.test`;
+export const password = "tio tecken eller mer";
+
+const { VITE_SUPABASE_URL: supabaseUrl = "", VITE_SUPABASE_KEY: publicKey = "" } = process.env;
+
+/** Calls Supabase the way anyone on the internet can. */
+export const callSupabase = (path: string, init: RequestInit = {}, token?: string) =>
+  fetch(`${supabaseUrl}${path}`, {
+    ...init,
+    headers: { apikey: publicKey, "content-type": "application/json", ...(token && { authorization: `Bearer ${token}` }) },
+  });
+
+export async function createAccount() {
+  const email = newEmail();
+  const response = await callSupabase("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password }) });
+  const { access_token: token, refresh_token: refreshToken, user }: { access_token: string; refresh_token: string; user: { id: string } } = await response.json();
+  return { email, token, refreshToken, id: user.id };
+}
+
+/** Runs the same script as docs/SETUP.md tells the owner to run. */
+export function createHousehold(account: { id: string }) {
+  const script = readFileSync(new URL("../../../supabase/scripts/create-household.sql", import.meta.url), "utf8");
+  const sql = script.replace(/^--.*\n/gm, "").replace("DITT-KONTO-ID", account.id);
+  execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+}
+
+export async function createAccountWithHousehold() {
+  const account = await createAccount();
+  createHousehold(account);
+  return account;
+}
+
+export async function signIn(page: Page, account: { email: string }) {
+  await page.goto("");
+  await page.getByLabel("E-postadress").fill(account.email);
+  await page.getByLabel("Lösenord").fill(password);
+  await page.getByRole("button", { name: "Logga in" }).click();
+  await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
+}

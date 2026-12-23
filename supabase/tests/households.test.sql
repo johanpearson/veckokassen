@@ -60,6 +60,7 @@ select throws_ok($$insert into public.members (household_id, user_id, age_group,
 select throws_ok($$update public.members set user_id = '00000000-0000-0000-0000-00000000000c'$$,
   '42501', null, 'BR-8-C en medlem kan inte koppla ett konto till hushållet');
 
+select throws_ok('update public.members set is_owner = true', '42501', null, 'BR-8-C ingen kan göra sig själv till ägare');
 select is_empty($$delete from public.members where user_id is not null returning id$$,
   'BR-8-C en medlem med konto går inte att ta bort');
 select isnt_empty($$delete from public.members where id = 'aaaaaaaa-0000-0000-0000-000000000002' returning id$$,
@@ -112,6 +113,12 @@ select throws_ok($$insert into public.members (household_id, user_id, age_group,
 select throws_ok($$insert into public.members (household_id, user_id, age_group, portion_factor)
   values ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000c', 'child_4_9', 1)$$,
   '23514', null, 'BR-8-C barn är medlemmar utan konto');
+select throws_ok($$update public.members set is_owner = true where id = 'bbbbbbbb-0000-0000-0000-000000000002'$$,
+  '23514', null, 'BR-8-C en ägare har ett konto');
+update public.members set is_owner = true where id = 'bbbbbbbb-0000-0000-0000-000000000001';
+select throws_ok($$insert into public.members (household_id, user_id, age_group, portion_factor, is_owner)
+  values ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000c', 'adult', 1, true)$$,
+  '23505', null, 'BR-8-C ett hushåll har högst en ägare');
 
 select * from finish();
 rollback;

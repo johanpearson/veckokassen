@@ -1,0 +1,8 @@
+-- Gör ett konto till ägare av ett nytt hushåll. Kör i Supabase under SQL Editor.
+-- Byt DITT-KONTO-ID mot id:t som appen visar när du är inloggad utan hushåll.
+-- Använd inte e-postadressen för att hitta kontot. Den är inte kontrollerad, så någon annan kan ha registrerat den.
+with household as (
+  insert into public.households default values returning id
+)
+insert into public.members (household_id, user_id, age_group, portion_factor, is_owner)
+select id, 'DITT-KONTO-ID', 'adult', 1, true from household;

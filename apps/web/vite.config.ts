@@ -24,9 +24,19 @@ const fillServiceWorker: Plugin = {
   },
 };
 
+/** The key ends up in a public file, so a build with the wrong kind of key must fail. */
+const checkPublicKey: Plugin = {
+  name: "check-public-key",
+  configResolved({ command, env }) {
+    if (command !== "build") return;
+    if (!String(env.VITE_SUPABASE_KEY).startsWith("sb_publishable_")) throw new Error("VITE_SUPABASE_KEY must be the publishable key, see docs/SETUP.md");
+    if (!URL.canParse(env.VITE_SUPABASE_URL)) throw new Error("VITE_SUPABASE_URL must be the address of the project, see docs/SETUP.md");
+  },
+};
+
 export default defineConfig({
   base: "/veckokassen/",
-  plugins: [react(), fillServiceWorker],
+  plugins: [react(), checkPublicKey, fillServiceWorker],
   build: {
     rolldownOptions: {
       input: { index: "index.html", sw: "src/offline/service-worker.ts" },
