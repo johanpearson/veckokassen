@@ -1,6 +1,6 @@
 export const leaveTexts = {
   question: "Lämna utan att spara?",
-  explanation: "Det du har skrivit försvinner.",
+  explanation: "Det du har ändrat försvinner.",
   confirm: "Lämna",
   cancel: "Stanna kvar",
 };

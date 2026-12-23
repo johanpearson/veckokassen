@@ -247,6 +247,38 @@ a.text-button {
   flex: none;
 }
 
+.check-group {
+  margin-top: 24px;
+}
+
+.check-group h3 {
+  margin: 12px 0 0;
+  font: var(--font-label);
+}
+
+.checked {
+  flex: none;
+  align-self: center;
+}
+
+.mark {
+  flex: none;
+  align-self: center;
+  min-width: 64px;
+  height: 44px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: inherit;
+  font: var(--font-label);
+}
+
+.mark[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
 .field-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
