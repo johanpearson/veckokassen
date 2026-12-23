@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccount, createAccountWithHousehold, signIn } from "./accounts";
+import { callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 
 const recipe = {
   title: "Halloumi med kikärter",
@@ -21,8 +21,8 @@ const askFunction = (body: object, token?: string) => callSupabase("/functions/v
 const answerWith = (page: Page, answer: { status?: number; json?: object }) =>
   page.route("**/functions/v1/importera-recept", (route) => route.fulfill({ ...answer, headers: { "access-control-allow-origin": "*" } }));
 
-const openRecipes = async (page: Page) => {
-  await signIn(page, await createAccountWithHousehold());
+const openRecipes = async (page: Page, account?: { email: string }) => {
+  await signIn(page, account ?? (await createAccountWithHousehold()));
   await page.getByRole("link", { name: "Våra recept" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Våra recept");
 };
@@ -70,60 +70,148 @@ test("BR-11-B utan nät säger appen vad som är fel", async ({ page, context })
   await expect(page.getByRole("status")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
 });
 
-test("BR-11-B visar det tolkade receptet, BR-11-C med källa och länk och BR-11-D med osäkra rader märkta", async ({ page }) => {
-  await openRecipes(page);
-  await answerWith(page, { json: recipe });
+const review = async (page: Page, answer: object = recipe) => {
+  await answerWith(page, { json: answer });
   await fetchLink(page, "https://exempel.se/r/1");
-  await expect(page.getByRole("main")).toMatchAriaSnapshot(`
-    - heading "Halloumi med kikärter" [level=2]
-    - paragraph:
-      - text: 25 min 4 portioner
-      - link "exempel.se":
-        - /url: https://www.exempel.se/recept/halloumi
-    - heading "Ingredienser" [level=3]
-    - paragraph: 1 rad är osäker. Den är märkt i listan.
-    - list:
-      - listitem: 400 g halloumi
-      - listitem: "0,5 dl olivolja På sidan: ½ dl olivolja, gärna kallpressad"
-      - listitem: salt och peppar
-      - listitem:
-        - text: en rejäl näve bladpersilja
-        - strong: Osäker
-  `);
-  await page.getByRole("button", { name: "Hämta ett annat recept" }).click();
-  await expect(page.getByLabel("Klistra in länken")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stämmer det här?");
+};
+const save = (page: Page) => page.getByRole("button", { name: "Spara i Våra recept" }).click();
+const skipParsley = (page: Page) => page.getByRole("button", { name: "Hoppa över: en rejäl näve bladpersilja" }).click();
+const saveWithoutParsley = async (page: Page) => {
+  await skipParsley(page);
+  await save(page);
+};
+const parsley = (page: Page) => page.getByRole("group", { name: "en rejäl näve bladpersilja" });
+const savedRecipes = (page: Page) => page.getByRole("main").getByRole("listitem");
+
+test("BR-11-D en osäker rad rättas, receptet sparas och syns med källa för hela hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
+  const account = await createAccountWithHousehold();
+  await openRecipes(page, account);
+  await expect(page.getByText("Här är det tomt än.")).toBeVisible();
+  await review(page);
+  await expect(page.getByLabel("Titel")).toHaveValue("Halloumi med kikärter");
+  await expect(page.getByLabel("Tid i minuter")).toHaveValue("25");
+  await expect(page.getByLabel("Portioner")).toHaveValue("4");
+  await expect(page.getByText("På sidan: ½ dl olivolja, gärna kallpressad")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: 1 rad.");
+  await save(page);
+  await expect(parsley(page).getByLabel("Vara")).toBeFocused();
+  await parsley(page).getByLabel("Vara").fill("bladpersilja");
+  await parsley(page).getByLabel("Mängd").fill("1");
+  await parsley(page).getByLabel("Enhet").selectOption("kruka");
+  await expect(page.getByRole("status")).toBeEmpty();
+  await save(page);
+  await expect(page.getByRole("status")).toHaveText("Receptet är sparat. Hela hushållet ser det.");
+  await expect(savedRecipes(page)).toHaveText(["Halloumi med kikärter25 min4 portionerexempel.se"]);
+  await expect(savedRecipes(page).getByRole("link", { name: "exempel.se" })).toHaveAttribute("href", recipe.url);
+
+  const family = await browser.newPage();
+  await openRecipes(family, await createAccountInHouseholdOf(account));
+  await expect(savedRecipes(family)).toHaveCount(1);
+  const stranger = await browser.newPage();
+  await openRecipes(stranger, await createAccountWithHousehold());
+  await expect(stranger.getByText("Här är det tomt än.")).toBeVisible();
 });
 
-test("BR-11-B det som saknas på sidan syns som tomt", async ({ page }) => {
-  await openRecipes(page);
-  await answerWith(page, { json: { ...recipe, title: null, minutes: null, servings: null } });
-  await fetchLink(page, recipe.url);
-  for (const text of ["Titel saknas", "Tid saknas", "Portioner saknas"]) await expect(page.getByText(text)).toBeVisible();
+test("BR-11-B samma länk två gånger ger ett recept, med säkra rader, tid och portioner rättade", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await openRecipes(page, account);
+  await review(page);
+  await saveWithoutParsley(page);
+  await expect(savedRecipes(page)).toHaveCount(1);
+  await review(page);
+  await page.getByLabel("Titel").fill("Halloumigryta");
+  await page.getByLabel("Tid i minuter").fill("40");
+  await page.getByLabel("Portioner").fill("6");
+  await page.getByRole("button", { name: "Ändra: 400 g halloumi" }).click();
+  await expect(page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Vara")).toBeFocused();
+  await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Mängd").fill("2,5");
+  await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Enhet").selectOption("hg");
+  await saveWithoutParsley(page);
+  await expect(savedRecipes(page)).toHaveText(["Halloumigryta40 min6 portionerexempel.se"]);
+
+  const rows = await callSupabase("/rest/v1/recipe_ingredients?select=original,status,item,amount,unit&order=position", {}, account.token);
+  expect(await rows.json()).toEqual([
+    { original: "400 g halloumi", status: "clear", item: "halloumi", amount: 2.5, unit: "hg" },
+    { original: "½ dl olivolja, gärna kallpressad", status: "clear", item: "olivolja", amount: 0.5, unit: "dl" },
+    { original: "Salt och peppar", status: "clear", item: "salt och peppar", amount: null, unit: null },
+    { original: "en rejäl näve bladpersilja", status: "skipped", item: null, amount: null, unit: null },
+  ]);
 });
 
-test("BR-13-A Våra recept och det hämtade receptet ser ut som senast godkända skärmbild, utan axe-fel", async ({ page }) => {
+test("BR-11-D tid, portioner och titel som saknas måste fyllas i, och en överhoppad rad går att ta med igen", async ({ page }) => {
   await openRecipes(page);
-  await expect(page).toHaveScreenshot("recipes.png");
-  await expectNoAxeErrors(page);
+  await review(page, { ...recipe, title: null, minutes: null, servings: null });
+  await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: titel, tid, portioner, 1 rad.");
+  await save(page);
+  await expect(page.getByLabel("Titel")).toBeFocused();
+  await skipParsley(page);
+  await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: titel, tid, portioner.");
+  await expect(page.getByRole("button", { name: "Ta med: en rejäl näve bladpersilja" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(parsley(page).getByLabel("Vara")).toBeFocused();
+});
+
+test("BR-11-D när bara mängden saknas säger appen det och fyller i varan", async ({ page }) => {
+  await openRecipes(page);
+  await review(page, { ...recipe, ingredients: [{ original: "naanbröd", confident: false, item: null, amount: null, unit: null, notes: [] }] });
+  await expect(page.getByText("Mängd saknas.")).toBeVisible();
+  await expect(page.getByLabel("Vara")).toHaveValue("naanbröd");
+});
+
+test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", async ({ page, context }) => {
+  await openRecipes(page);
+  await review(page);
+  await page.getByLabel("Titel").fill("Rättad titel");
+  await skipParsley(page);
+  await context.setOffline(true);
+  await save(page);
+  await expect(page.getByRole("status")).toHaveText("Receptet sparades inte. Kontrollera nätet och försök igen.");
+  await context.setOffline(false);
+  await save(page);
+  await expect(savedRecipes(page)).toHaveText(["Rättad titel25 min4 portionerexempel.se"]);
+});
+
+test("BR-11-B när recepten inte går att nå säger appen det", async ({ page }) => {
+  await page.route("**/rest/v1/recipes*", (route) => route.abort());
+  await openRecipes(page);
+  // Supabase tries a few times first.
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte recepten. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+  await expect(page.getByRole("button", { name: "Försök igen" })).toBeVisible();
+});
+
+test("BR-13-A Våra recept och granskningen ser ut som senast godkända skärmbild, utan axe-fel", async ({ page }) => {
+  await openRecipes(page);
   await answerWith(page, { status: 422 });
   await fetchLink(page, recipe.url);
   await expect(page.getByRole("status")).toContainText("Vi hittade inget recept");
+  await expect(page.getByText("Här är det tomt än.")).toBeVisible();
   await expect(page).toHaveScreenshot("recipes-error.png");
   await expectNoAxeErrors(page);
   await page.unroute("**/functions/v1/importera-recept");
-  await answerWith(page, { json: recipe });
-  await fetchLink(page, recipe.url);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Stämmer det här?");
+  await review(page);
+  await page.getByRole("button", { name: "Ändra: 400 g halloumi" }).click();
+  await page.getByRole("button", { name: "Hoppa över: 400 g halloumi" }).click();
   await expect(page).toHaveScreenshot("imported.png", { fullPage: true });
+  await expectNoAxeErrors(page);
+  await saveWithoutParsley(page);
+  await expect(savedRecipes(page)).toHaveCount(1);
+  await expect(page).toHaveScreenshot("recipes.png");
   await expectNoAxeErrors(page);
 });
 
-test("BR-13-A Våra recept och det hämtade receptet håller i 360 px", async ({ page }) => {
+test("BR-13-A Våra recept och granskningen håller i 360 px och har tryckytor på minst 44 px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
+  const long = "Superlångtreceptnamnutanmellanslagsominteryms";
   await openRecipes(page);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await answerWith(page, { json: { ...recipe, title: "Superlångtreceptnamnutanmellanslagsominteryms" } });
-  await fetchLink(page, recipe.url);
-  await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await review(page, { ...recipe, title: long, ingredients: [...recipe.ingredients, { ...recipe.ingredients[3], original: long }] });
+  const expectToFit = async () => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    for (const target of await page.locator("button, input, select, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  };
+  await expectToFit();
+  for (const row of ["en rejäl näve bladpersilja", long]) await page.getByRole("button", { name: `Hoppa över: ${row}` }).click();
+  await save(page);
+  await expect(savedRecipes(page)).toHaveCount(1);
+  await expectToFit();
 });

@@ -1,22 +1,37 @@
-import type { ImportedIngredient } from "./import-recipe";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
+import { ClosedRow } from "./ClosedRow";
 import { importedTexts } from "./imported.texts";
+import { type IngredientDraft, whatIsMissing } from "./ingredient-draft";
+import { IngredientFields } from "./IngredientFields";
 
-export function IngredientRow({ ingredient }: { ingredient: ImportedIngredient }) {
-  const { original } = ingredient;
-  if (!ingredient.confident) {
+interface IngredientRowProps {
+  row: IngredientDraft;
+  onChange: (next: IngredientDraft) => void;
+}
+
+export function IngredientRow({ row, onChange }: IngredientRowProps) {
+  const element = useRef<HTMLLIElement>(null);
+  /** The pressed button disappears, so the focus moves to what replaced it. */
+  const replace = (changes: Partial<IngredientDraft>) => {
+    flushSync(() => onChange({ ...row, ...changes }));
+    element.current?.querySelector<HTMLElement>("input, button")?.focus();
+  };
+  const isSolved = !row.isOpen && !whatIsMissing(row);
+
+  if (row.isSkipped || isSolved) {
     return (
-      <li>
-        <span>{original}</span>
-        <strong className="unsure">{importedTexts.unsure}</strong>
+      <li ref={element} className="closed-row">
+        <ClosedRow row={row} onOpen={() => replace({ isSkipped: false, isOpen: true })} />
       </li>
     );
   }
-  const understood = [ingredient.amount?.toLocaleString("sv-SE", { maximumFractionDigits: 2 }), ingredient.unit, ingredient.item].filter(Boolean).join(" ");
-  const isSame = understood.toLowerCase() === original.toLowerCase();
   return (
-    <li>
-      <span>{understood}</span>
-      {!isSame && <span className="support">{importedTexts.written(ingredient)}</span>}
+    <li ref={element}>
+      <IngredientFields row={row} onChange={onChange} />
+      <button type="button" className="text-button" aria-label={`${importedTexts.skip}: ${row.original}`} onClick={() => replace({ isSkipped: true })}>
+        {importedTexts.skip}
+      </button>
     </li>
   );
 }

@@ -1,3 +1,4 @@
+import type { Unit } from "@veckokassen/domain";
 import { orAfter, supabase } from "../account/supabase";
 
 /** The answer from the function importera-recept. null when the page does not say. */
@@ -12,7 +13,7 @@ export interface ImportedRecipe {
 
 /** original is the row as it is written on the page. A row that is not confident may contain anything. */
 export type ImportedIngredient =
-  | { confident: true; original: string; item: string; amount: number | null; unit: string | null }
+  | { confident: true; original: string; item: string; amount: number | null; unit: Unit | null }
   | { confident: false; original: string };
 
 export type ImportError = "signedOut" | "noHousehold" | "invalidLink" | "noRecipe" | "pageUnreachable" | "serverUnreachable";
