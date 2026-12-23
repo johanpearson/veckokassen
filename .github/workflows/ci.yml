@@ -33,3 +33,10 @@ jobs:
       # Builds the app first, see apps/web/playwright.config.ts.
       - run: npm run test:e2e
         if: ${{ !cancelled() }}
+      # Expected, actual and diff images when a screenshot test fails.
+      - uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: test-results
+          path: apps/web/test-results
+          if-no-files-found: ignore

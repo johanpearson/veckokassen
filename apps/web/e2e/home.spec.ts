@@ -9,7 +9,7 @@ for (const path of ["", "recept/42"]) {
     await page.goto(path);
     await page.reload();
     await expect(page).toHaveTitle("Veckokassen");
-    await expect(page.getByRole("heading", { name: "Veckokassen" })).toBeVisible();
+    await expect(page.getByRole("banner").getByText("Veckokassen")).toBeVisible();
     await expect(page.getByText(`Version ${commit}`)).toBeVisible();
   });
 }
@@ -18,4 +18,46 @@ test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
   await page.goto("");
   await expect(page.getByRole("heading")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("BR-13-A startsidan ser ut som den godkända bilden", async ({ page }) => {
+  await page.goto("");
+  await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
+});
+
+test("BR-13-A Familjen Grotesk laddas från appen själv", async ({ page }) => {
+  const requested: string[] = [];
+  page.on("request", (request) => requested.push(request.url()));
+  await page.goto("");
+  const loaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll('"', ""));
+  });
+  expect(new Set(loaded)).toEqual(new Set(["Familjen Grotesk"]));
+  expect(requested.filter((url) => !url.startsWith("http://localhost:4173/"))).toEqual([]);
+});
+
+test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad", async ({ page }) => {
+  await page.goto("");
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  expect(await page.getByRole("banner").boundingBox()).toMatchObject({ x: 400, width: 480 });
+  expect(await page.getByRole("button", { name: "Hitta recept" }).boundingBox()).toMatchObject({ x: 420, width: 440 });
+});
+
+test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
+  await page.goto("");
+  const controls = [
+    { control: page.getByRole("link", { name: "Våra recept" }), outline: "3px solid rgb(255, 255, 255)" },
+    { control: page.getByRole("button", { name: "Hitta recept" }), outline: "3px solid rgb(26, 23, 25)" },
+  ];
+  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
+  for (const { control, outline } of controls) {
+    const box = await control.boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press("Tab");
+    await expect(control).toBeFocused();
+    await expect(control).toHaveCSS("outline", outline);
+  }
 });

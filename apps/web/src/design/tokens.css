@@ -1,0 +1,22 @@
+/* Values from docs/design/DESIGN.md. Colors are written here and nowhere else. */
+:root {
+  --color-bg: #FFFFFF;
+  --color-ink: #1A1719;
+  --color-muted: #665D62;
+  --color-line: #E8E3E5;
+  --color-field: #F3EFF1;
+  --color-control: #8B8186;
+  --color-beet: #8A1446;
+  --color-deal: #FFD91A;
+  --color-plateBlue: #24406B;
+  --color-salmon: #F47F5E;
+
+  --font-family: "Familjen Grotesk", system-ui, sans-serif;
+  --font-total: 700 76px/1 var(--font-family);
+  --font-title: 600 40px/1 var(--font-family);
+  --font-section: 600 21px/1.2 var(--font-family);
+  --font-body: 400 17px/1.4 var(--font-family);
+  --font-support: 400 15px/1.4 var(--font-family);
+  --tracking-total: -0.04em;
+  --tracking-title: -0.025em;
+}
