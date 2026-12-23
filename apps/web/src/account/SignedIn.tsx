@@ -1,21 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState, useSyncExternalStore } from "react";
 import { HomeScreen } from "../home/HomeScreen";
+import "../navigation/links";
+import { restoreScroll } from "../navigation/memory";
+import { listen, shownPath } from "../navigation/navigation";
 import { type Household, loadHousehold } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
-import { OwnRecipeScreen } from "../recipes/OwnRecipeScreen";
 import { RecipeScreen } from "../recipes/RecipeScreen";
-import { recipesUrl } from "../recipes/recipes-url";
-import { RecipesScreen } from "../recipes/RecipesScreen";
+import { forgetSavedRecipes } from "../recipes/saved-recipes";
+import { RecipesRoute } from "../recipes/RecipesRoute";
 
-// shortcut: four addresses and links that load the page need no router, add one when a screen must keep its state between them.
-const [, isRecipes, recipeId] = /^(vara-recept)(?:\/(nytt|[\da-f-]{36}))?$/.exec(location.pathname.slice(import.meta.env.BASE_URL.length)) ?? [];
+// shortcut: the few screens fit in one expression, add a router when there are more.
+const screenAt = (path: string) => /^(?<list>vara-recept)(?:\/(?:(?<step>nytt|granska)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
 
 export function SignedIn() {
   const [household, setHousehold] = useState<Household>({ kind: "loading" });
   useEffect(() => void loadHousehold().then(setHousehold), []);
+  useEffect(() => forgetSavedRecipes, []);
+  const path = useSyncExternalStore(listen, shownPath);
+  useLayoutEffect(() => {
+    restoreScroll();
+    // The pressed link is gone, so a screen reader starts from the top of the new screen.
+    document.getElementById("root")?.focus({ preventScroll: true });
+  }, [path]);
+
   if (household.kind === "none") return <NoHouseholdScreen accountId={household.accountId} />;
-  // The form does not stay in the history, so back from the recipe leads to the list.
-  if (recipeId === "nytt") return <OwnRecipeScreen onSaved={(id) => location.replace(`${recipesUrl}/${id}`)} onBack={() => location.replace(recipesUrl)} />;
-  if (recipeId) return <RecipeScreen id={recipeId} />;
-  return isRecipes ? <RecipesScreen /> : <HomeScreen household={household} />;
+  const { list, step, id, form } = screenAt(path);
+  if (id) return <RecipeScreen key={id} id={id} isEditing={form !== undefined} />;
+  return list ? <RecipesRoute step={step} /> : <HomeScreen household={household} />;
 }

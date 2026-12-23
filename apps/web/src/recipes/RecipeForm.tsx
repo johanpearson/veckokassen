@@ -1,6 +1,7 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { Page } from "../design/Page";
+import { LeaveGuard } from "../navigation/LeaveGuard";
 import { importedTexts } from "./imported.texts";
 import { withNewRow } from "./own-row";
 import { type Left, type RecipeDraft, whatIsLeft } from "./recipe-draft";
@@ -20,18 +21,20 @@ interface RecipeFormProps {
   /** false when the recipe was not saved. */
   save: (draft: RecipeDraft) => Promise<boolean>;
   onSaved: () => void;
-  onBack: () => void;
+  /** The screen above. */
+  backTo: string;
   children: (part: FormPart) => ReactNode;
 }
 
-export function RecipeForm({ title, back, start, save, onSaved, onBack, children }: RecipeFormProps) {
-  const [draft, setDraft] = useState(start);
+export function RecipeForm({ title, back, start, save, onSaved, backTo, children }: RecipeFormProps) {
+  const [first] = useState(start);
+  const [draft, setDraft] = useState(first);
   const [status, setStatus] = useState<"saving" | "notSaved">();
-  // The new screen opens where the old one was scrolled to.
-  useEffect(() => void window.scrollTo(0, 0), []);
   // Nobody should have to press "Lägg till" for the last ingredient.
   const complete = withNewRow(draft);
   const left = whatIsLeft(complete);
+
+  const isSaving = status === "saving";
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -45,17 +48,18 @@ export function RecipeForm({ title, back, start, save, onSaved, onBack, children
 
   return (
     <Page title={title}>
-      <form className="form" noValidate inert={status === "saving"} onSubmit={submit}>
+      <form className="form" noValidate inert={isSaving} onSubmit={submit}>
         <RecipeFields draft={draft} left={left} onChange={setDraft} />
         {children({ draft, left, onChange: setDraft })}
         <output className="left">{left ? importedTexts.left(left) : status && importedTexts[status]}</output>
         <button type="submit" className="main-button">
           {importedTexts.save}
         </button>
-        <button type="button" className="text-button" onClick={onBack}>
+        <a className="text-button" href={backTo}>
           {back}
-        </button>
+        </a>
       </form>
+      {(isSaving || draft !== first) && <LeaveGuard isBusy={isSaving} />}
     </Page>
   );
 }

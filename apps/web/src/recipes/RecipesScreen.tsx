@@ -1,15 +1,26 @@
-import { type FormEvent, useState } from "react";
-import { ImportedScreen } from "./ImportedScreen";
-import { type ImportedRecipe, type ImportError, importRecipe } from "./import-recipe";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { goTo } from "../navigation/navigation";
+import { type ImportError, importRecipe } from "./import-recipe";
 import { recipesTexts } from "./recipes.texts";
 import { SavedRecipes } from "./SavedRecipes";
 import { recipesUrl } from "./recipes-url";
 
 const statusTexts = { ...recipesTexts.errors, fetching: recipesTexts.fetching, saved: recipesTexts.saved };
 
-export function RecipesScreen() {
-  const [imported, setImported] = useState<ImportedRecipe>();
-  const [status, setStatus] = useState<ImportError | "fetching" | "saved">();
+interface RecipesScreenProps {
+  /** A recipe from a link was saved just now. */
+  isJustSaved: boolean;
+  onShown: () => void;
+}
+
+export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
+  const [status, setStatus] = useState<ImportError | "fetching" | "saved" | undefined>(isJustSaved ? "saved" : undefined);
+  useEffect(onShown, [onShown]);
+  const isLeft = useRef(false);
+  useEffect(() => {
+    isLeft.current = false;
+    return () => void (isLeft.current = true);
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -17,15 +28,10 @@ export function RecipesScreen() {
     setStatus("fetching");
     const result = await importRecipe(link);
     if (typeof result === "string") return setStatus(result);
-    setStatus(undefined);
-    setImported(result);
-  };
-  const leave = (next?: "saved") => {
-    setImported(undefined);
-    setStatus(next);
+    // The person can have opened something else while the page was fetched.
+    if (!isLeft.current) goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
   };
 
-  if (imported) return <ImportedScreen recipe={imported} onSaved={() => leave("saved")} onBack={() => leave()} />;
   return (
     <div className="page">
       <header className="top-field top-field-blue">

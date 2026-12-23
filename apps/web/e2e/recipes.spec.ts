@@ -185,6 +185,9 @@ test("BR-11-B medan receptet sparas går det inte att ändra eller lämna det", 
   });
   await save(page);
   await expect(page.locator("form")).toHaveAttribute("inert");
+  await page.evaluate(() => history.back());
+  await expect(page).toHaveURL(/granska$/);
+  await expect(page.locator("form")).toHaveAttribute("inert");
   answer();
   await expect(savedRecipes(page)).toHaveCount(1);
 });

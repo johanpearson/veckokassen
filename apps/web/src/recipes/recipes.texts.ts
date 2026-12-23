@@ -10,6 +10,7 @@ export const recipesTexts = {
   fetching: "Hämtar receptet.",
   saved: "Receptet är sparat. Hela hushållet ser det.",
   loading: "Hämtar recepten.",
+  mayBeOld: "Vi når inte servern. Listan kan vara gammal.",
   unreachable: "Vi når inte recepten. Kontrollera nätet och försök igen.",
   empty: {
     all: "Här är det tomt än. Klistra in en länk högst upp eller skriv ett eget recept, så kan hela hushållet se det här.",

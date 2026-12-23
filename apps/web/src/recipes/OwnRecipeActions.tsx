@@ -1,46 +1,38 @@
-import { type SyntheticEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { ConfirmDialog } from "../design/ConfirmDialog";
+import { LeaveGuard } from "../navigation/LeaveGuard";
+import { goTo } from "../navigation/navigation";
 import { recipeTexts } from "./recipe.texts";
-import { removeRecipe } from "./remove-recipe";
 import { recipesUrl } from "./recipes-url";
+import { removeRecipe } from "./remove-recipe";
 
 const texts = recipeTexts.removal;
 
-export function OwnRecipeActions({ id, onChange }: { id: string; onChange: () => void }) {
+export function OwnRecipeActions({ id }: { id: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"removing" | "failed">();
+  const isRemoving = status === "removing";
 
   const remove = async () => {
-    if (status === "removing") return;
+    if (isRemoving) return;
     setStatus("removing");
-    if (await removeRecipe(id)) location.replace(recipesUrl);
+    if (await removeRecipe(id)) goTo({ path: recipesUrl });
     else setStatus("failed");
   };
 
-  /** What is being removed cannot be kept. */
-  const keep = (event: SyntheticEvent) => {
-    if (status === "removing") event.preventDefault();
-    else dialog.current?.close();
-  };
+  /** Chrome closes the dialog after a few presses on Escape, also while the recipe is being removed. */
+  const close = () => setStatus((current) => (current === "removing" ? current : undefined));
 
   return (
     <>
-      <button type="button" className="main-button" onClick={onChange}>
+      <a className="main-button" href={`${recipesUrl}/${id}/andra`}>
         {recipeTexts.change}
-      </button>
+      </a>
       <button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>
         {recipeTexts.remove}
       </button>
-      <dialog ref={dialog} aria-labelledby="removal-question" aria-describedby="removal-explanation" onCancel={keep} onClose={() => setStatus(undefined)}>
-        <h2 id="removal-question">{texts.question}</h2>
-        <p id="removal-explanation">{texts.explanation}</p>
-        <output>{status && texts[status]}</output>
-        <button type="button" className="text-button" onClick={keep}>
-          {texts.cancel}
-        </button>
-        <button type="button" className="main-button" onClick={remove}>
-          {texts.confirm}
-        </button>
-      </dialog>
+      <ConfirmDialog ref={dialog} texts={texts} status={status && texts[status]} isBusy={isRemoving} onConfirm={remove} onClose={close} />
+      {isRemoving && <LeaveGuard isBusy />}
     </>
   );
 }

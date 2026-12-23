@@ -180,6 +180,16 @@ h1 {
   user-select: all;
 }
 
+#root:focus {
+  outline: none;
+}
+
+a.text-button {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 .text-button {
   min-height: 44px;
   border: 0;
@@ -294,6 +304,11 @@ h1 {
 .tabs [aria-pressed="true"] {
   border-color: var(--color-beet);
   color: var(--color-ink);
+}
+
+.unreachable {
+  flex: none;
+  padding-bottom: 0;
 }
 
 .recipe-list {
