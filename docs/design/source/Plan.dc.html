@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Veckans val</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#8A1446}a:hover{color:#5E0B2E}button,input{font-family:inherit}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #FFFFFF; color: #1A1719; font-family: 'Familjen Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #8A1446; color: #FFFFFF; padding: 26px 20px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; height: 44px; margin-top: -10px"><span style="font-size: 17px; font-weight: 600">Veckokassen</span><a href="Saved.dc.html" style="height: 44px; display: flex; align-items: center; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">Våra recept</a></div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.025em">Vecka 2,<br>sju middagar</h1>
+<span style="font-size: 16px; line-height: 1.4">Förra veckans val är ifyllda.</span>
+</div>
+<div style="flex: 1; min-height: 0; padding: 6px 20px 0">
+<sc-for list="{{counts}}" as="c" hint-placeholder-count="4">
+<div style="height: 52px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #E8E3E5"><span style="font-size: 18px; font-weight: 500">{{c.name}}</span>
+<div style="display: flex; align-items: center"><button type="button" onClick="{{c.less}}" aria-label="Färre: {{c.name}}" style="width: 44px; height: 44px; border: 0; background: none; color: #8A1446; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10H16"></path></svg></button><span style="width: 30px; text-align: center; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums">{{c.v}}</span><button type="button" onClick="{{c.more}}" aria-label="Fler: {{c.name}}" style="width: 44px; height: 44px; border: 0; background: none; color: #8A1446; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 10H16M10 4V16"></path></svg></button></div></div>
+</sc-for>
+<h2 style="margin: 18px 0 2px; font-size: 21px; font-weight: 600">Hur ofta?</h2>
+<sc-for list="{{foods}}" as="f" hint-placeholder-count="5">
+<div style="height: 50px; display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center"><span style="font-size: 17px; font-weight: 500">{{f.name}}</span>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #F3EFF1; border-radius: 10px">
+<sc-for list="{{f.opts}}" as="o" hint-placeholder-count="5"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" aria-label="{{f.name}} {{o.label}}" style="height: 44px; border: 0; border-radius: 10px; background: {{o.bg}}; color: {{o.fg}}; font-size: 16px; font-weight: 600; padding: 0; cursor: pointer">{{o.label}}</button></sc-for>
+</div></div>
+</sc-for>
+<h2 style="margin: 18px 0 8px; font-size: 21px; font-weight: 600">Gärna</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{styles}}" as="s" hint-placeholder-count="4"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.on}}" style="height: 44px; padding: 0 12px; border-radius: 22px; border: 2px solid {{s.line}}; background: {{s.bg}}; color: {{s.fg}}; font-size: 15px; font-weight: 600; cursor: pointer">{{s.name}}</button></sc-for>
+</div>
+<div style="margin-top: 18px; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #E8E3E5; padding-top: 14px"><label for="budget" style="font-size: 18px; font-weight: 500">Budget, kr per vecka</label><input id="budget" type="text" inputmode="numeric" value="900" style="width: 96px; height: 48px; box-sizing: border-box; border: 2px solid #8B8186; border-radius: 10px; padding: 0 12px; text-align: right; font-size: 20px; font-weight: 600; color: #1A1719"></div>
+<p style="margin: 10px 0 0; font-size: 15px; line-height: 1.4; color: #665D62">Vi jämför Lidl, City Gross och ICA och väljer den billigaste.</p>
+</div>
+<div style="padding: 14px 20px 24px"><a href="Main.dc.html" style="height: 56px; border-radius: 28px; background: #8A1446; color: #FFFFFF; display: grid; place-items: center; font-size: 18px; font-weight: 600; text-decoration: none">Hitta recept</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { c: { Vuxna: 2, Barn: 1, Middagar: 7, Matlådor: 4 }, f: { Fisk: '2', Vego: '2', Kyckling: 'Fritt', Nöt: '1', Fläsk: 'Fritt' }, s: ['Snabbt', 'Bra matlåda'] }; }
+renderVals() {
+const { c, f, s } = this.state;
+const set = (n, v) => this.setState({ c: { ...c, [n]: Math.max(0, Math.min(n === 'Middagar' ? 7 : 12, v)) } });
+return {
+counts: Object.keys(c).map(name => ({ name, v: c[name], less: () => set(name, c[name] - 1), more: () => set(name, c[name] + 1) })),
+foods: Object.keys(f).map(name => ({ name, opts: ['0', '1', '2', '3', 'Fritt'].map(label => { const on = f[name] === label; return { label, on, bg: on ? '#1A1719' : 'transparent', fg: on ? '#FFFFFF' : '#4B4347', pick: () => this.setState({ f: { ...f, [name]: label } }) }; }) })),
+styles: ['Snabbt', 'Enkelt', 'Långkok', 'Bra matlåda'].map(name => { const on = s.includes(name); return { name, on, line: on ? '#1A1719' : '#B9B1B5', bg: on ? '#1A1719' : '#FFFFFF', fg: on ? '#FFFFFF' : '#1A1719', pick: () => this.setState({ s: on ? s.filter(x => x !== name) : [...s, name] }) }; }) };
+}
+}
+</script>
+</body>
+</html>

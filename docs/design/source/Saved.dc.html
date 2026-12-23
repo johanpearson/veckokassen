@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Våra recept</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#8A1446}a:hover{color:#5E0B2E}button,input{font-family:inherit}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #FFFFFF; color: #1A1719; font-family: 'Familjen Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #24406B; color: #FFFFFF; padding: 26px 20px 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 40px; line-height: 1; font-weight: 600; letter-spacing: -0.025em">Våra recept</h1><a href="Plan.dc.html" style="height: 44px; display: flex; align-items: center; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">Veckan</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="link" style="font-size: 16px; font-weight: 500">Hittat något gott på nätet? Klistra in länken.</label>
+<div style="display: flex; gap: 8px"><input id="link" type="url" placeholder="https://" style="flex: 1; min-width: 0; height: 50px; box-sizing: border-box; border: 0; border-radius: 10px; padding: 0 14px; font-size: 17px; background: #FFFFFF; color: #1A1719"><button type="button" style="height: 50px; padding: 0 18px; border: 0; border-radius: 10px; background: #FFD91A; color: #1A1719; font-size: 17px; font-weight: 600">Hämta</button></div>
+</div>
+</div>
+<div style="display: flex; gap: 20px; padding: 8px 20px 0; border-bottom: 1px solid #E8E3E5">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="height: 48px; padding: 0; border: 0; border-bottom: 3px solid {{t.line}}; background: none; color: {{t.fg}}; font-size: 17px; font-weight: 600; cursor: pointer">{{t.name}}</button></sc-for>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; align-content: start">
+<sc-for list="{{recipes}}" as="r" hint-placeholder-count="6">
+<a href="Recipe.dc.html" style="color: #1A1719; text-decoration: none; display: flex; flex-direction: column; gap: 8px">
+<dc-import name="Plate" kind="{{r.kind}}" hint-size="167px,167px"></dc-import>
+<span style="font-size: 18px; line-height: 1.15; font-weight: 600">{{r.name}}</span>
+<span style="font-size: 14px; color: #665D62">{{r.from}}</span>
+</a>
+</sc-for>
+</div>
+<div style="padding: 14px 20px 24px; border-top: 1px solid #E8E3E5"><button type="button" style="width: 100%; height: 54px; border: 0; border-radius: 27px; background: #8A1446; color: #FFFFFF; font-size: 17px; font-weight: 600">Skriv ett eget recept</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { tab: 'Alla' }; }
+renderVals() {
+const tab = this.state.tab;
+const all = [['kottbullar', 'Mormors köttbullar', 'Eget recept'], ['lax', 'Ugnslax med dill och potatis', 'exempel.se'], ['chili', 'Högrevschili', 'exempel.se'], ['halloumi', 'Halloumi med kikärter', 'Eget recept'], ['fajitas', 'Kycklingfajitas i ugn', 'exempel.se'], ['pasta', 'Pasta med ärtor och citron', 'exempel.se']];
+return { tabs: ['Alla', 'Från nätet', 'Egna'].map(name => ({ name, on: tab === name, line: tab === name ? '#8A1446' : 'transparent', fg: tab === name ? '#1A1719' : '#665D62', pick: () => this.setState({ tab: name }) })), recipes: all.filter(r => tab === 'Alla' || (tab === 'Egna') === (r[2] === 'Eget recept')).map(([kind, name, from]) => ({ kind, name, from })) };
+}
+}
+</script>
+</body>
+</html>

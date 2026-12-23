@@ -1,0 +1,65 @@
+# Veckokassen
+
+Matplanerare för en familj: gör veckans val, välj bland 10-15 recept från nätet eller egna, få en delad inköpslista med uppskattat pris i den billigaste butiken. Webbapp (PWA) för mobil. Allt ska vara gratis i drift. Repot är publikt.
+
+## Läs innan du bygger
+
+- `docs/plan/requirements.json`: kraven (BR-*) med acceptanskriterier. Sanningen om vad som ska byggas.
+- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din etapp gäller. Tre extra krav (SYN-*) ligger också här.
+- `docs/design/DESIGN.md` och `docs/design/screens/`: utseendet. Vid konflikt vinner designen över planens prototyp om utseende, och planen om funktion.
+- `docs/PROMPTS.md`: en prompt per etapp.
+
+`docs/plan/plan.html` är samma plan för människor. Läs inte den, den är stor.
+
+## Stack
+
+TypeScript (strict), React, Vite, PWA, npm workspaces. Vitest, Playwright, axe. Supabase (Postgres, Auth, Realtime, Edge Functions). GitHub Actions och GitHub Pages.
+
+```
+apps/web                  skärmar, offline-kö, Supabase-klient
+packages/domain           planerare, näring, pris, inköpslista, ingredienstolk
+packages/recipe-sources   läser schema.org/Recipe, en liten fil per sajt
+packages/price-sources    en mapp per butik, gemensamt kontrakt
+supabase/                 migrationer, RLS, databastester, edge functions
+.github/workflows/        ci, deploy, indexera-recept, hamta-priser
+```
+
+## Regler
+
+1. **TDD.** Skriv ett fallerande test, få det grönt, städa. Testnamn anger kravet, till exempel `BR-2-D förklarar vad som begränsar`.
+2. **`packages/domain` är ren.** Inga importer av React, Supabase, nätverk eller klocka. Tid och slump skickas in. CI ska stoppa brott mot detta.
+3. **En trasig källa stoppar aldrig resten.** Varje recept- och butiksadapter körs för sig och kan stängas av för sig.
+4. **Inga nätanrop i tester.** Använd små sparade exempel. Lägg inte hela sidor, foton eller brödtext från receptsajter i det publika repot. Gör påhittade exempel med samma struktur.
+5. **Gissa aldrig en ingrediens.** Osäker tolkning märks och receptet föreslås inte förrän raden är löst. För allergier räknas osäkert som att ingrediensen finns.
+6. **Inga nya betaltjänster eller AI-anrop i drift.**
+7. **Små PR:er**, en sak i taget. CI ska vara grön före merge.
+8. Kod och identifierare på engelska. Texter i appen på svenska, samlade i en fil per skärm.
+
+## Säkerhet, extra viktigt eftersom repot är publikt
+
+- Hemligheter ligger bara i GitHub Secrets och Supabase. Aldrig i kod, loggar, tester eller commits. Be aldrig Johan klistra in en hemlighet i chatten.
+- Webbappen får bara den publika nyckeln. Nyckeln med full åtkomst används bara i schemalagda jobb och aldrig i workflows som körs på PR från forkar.
+- RLS på varje tabell i samma migration som skapar den, plus ett test med två hushåll där det ena får noll rader från det andra. Sätt även uttryckliga rättigheter (GRANT) per tabell och kontrollera Supabase aktuella krav för nya projekt.
+- `NutritionGoal` läses bara av ägaren, inte av hushållet.
+- Vem som helst kan skapa ett konto, så ett konto utan hushåll får inte läsa eller skriva något. Första hushållet skapas av Johan enligt `docs/SETUP.md`, resten kommer in via inbjudan.
+- Hämtade priser och recept läses bara av medlemmar i ett hushåll. Skriv dem aldrig till repot eller till publika byggartefakter.
+- `importera-recept` tar bara https, kräver medlemskap i ett hushåll, blockerar privata och interna adresser även efter omdirigering, och har gräns för storlek och tid.
+
+## Hämtning från andra sajter
+
+- Slå inte på ett jobb mot en ny sajt innan Johan har godkänt din genomgång av sajtens villkor och robots.txt. Skriv genomgången i `docs/sources/<sajt>.md` med länk och datum.
+- Läs sitemap, aldrig söksidor. Högst en förfrågan åt gången med paus, bara nya eller ändrade sidor, tydlig User-Agent. Får vi nej eller blockering: stäng av källan, gå inte runt den.
+- Spara titel, ingredienser, tid, portioner och länk. Inte foton. Steg sparas bara för egna recept.
+- npm-paketet `recipe-scrapers` (MIT) stöder koket.se, arla.se och ica.se. Utvärdera det innan du skriver egen parser.
+
+## Kända fallgropar
+
+- Supabase gratisprojekt pausas vid för lite aktivitet under en vecka. Jobben ger viss aktivitet men ingen garanti. Listan ska gå att läsa offline.
+- Appen skickar inga mejl. Inloggning är e-postadress och lösenord, med bekräftelsemejl avstängt i Supabase. Adressen är därmed overifierad: ge aldrig åtkomst utifrån e-postadress.
+- En inbjudningslänk kan öppnas i webbläsaren i stället för i den installerade appen. Visa därför även en kod som går att skriva in.
+- GitHub kan stänga av schemalagda workflows i publika repon som är inaktiva länge. Visa i appen när recept och priser senast hämtades.
+- GitHub Pages ligger under `/<repo>/`. Sätt Vites `base` och testa omladdning på undersidor.
+
+## Klart betyder
+
+Acceptanskriterierna i etappen har test, CI är grön, skärmarna är jämförda mot `docs/design/screens` i 390 px bredd, inga axe-fel, och Johan har fått en länk att prova på mobilen.

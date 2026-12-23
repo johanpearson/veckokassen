@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Välj recept</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#8A1446}a:hover{color:#5E0B2E}button{font-family:inherit}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #FFFFFF; color: #1A1719; font-family: 'Familjen Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 28px 20px 18px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em">Vad blir det<br>vecka 2?</h1>
+<a href="Plan.dc.html" style="height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600; text-decoration: none">Ändra val</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 14px; font-weight: 500">
+<div style="width: 44px; height: 44px">
+<sc-if value="{{d.kind}}" hint-placeholder-val="{{ true }}"><dc-import name="Plate" kind="{{d.kind}}" hint-size="44px,44px"></dc-import></sc-if>
+<sc-if value="{{d.empty}}" hint-placeholder-val="{{ false }}"><div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 50%; border: 2px dashed #B9B1B5"></div></sc-if>
+</div>
+<span>{{d.name}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; border-top: 1px solid #E8E3E5; padding: 0 20px">
+<sc-for list="{{recipes}}" as="r" hint-placeholder-count="8">
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1fr) 44px; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #E8E3E5">
+<dc-import name="Plate" kind="{{r.kind}}" hint-size="84px,84px"></dc-import>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<a href="Recipe.dc.html" style="color: #1A1719; text-decoration: none; font-size: 18px; line-height: 1.15; font-weight: 600">{{r.name}}</a>
+<span style="font-size: 14px; color: #665D62">{{r.min}} min, {{r.price}} kr</span>
+<sc-if value="{{r.deal}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; background: #FFD91A; font-size: 13px; font-weight: 600; line-height: 1; padding: 5px 7px; border-radius: 3px">{{r.deal}}</span></sc-if>
+</div>
+<button type="button" onClick="{{r.toggle}}" aria-label="{{r.aria}}" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #8A1446; background: {{r.bg}}; color: {{r.fg}}; padding: 0; display: grid; place-items: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icon}}"></path></svg>
+</button>
+</div>
+</sc-for>
+<button type="button" style="width: 100%; height: 52px; border: 0; background: none; color: #8A1446; font-size: 16px; font-weight: 600">Visa 4 förslag till</button>
+</div>
+<div style="background: #1A1719; color: #FFFFFF; padding: 14px 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 22px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums">{{sum}} kr</span><span style="font-size: 14px; color: #D3CACE">{{count}} av 7 valda</span></div>
+<a href="List.dc.html" style="height: 50px; padding: 0 22px; border-radius: 25px; background: #FFFFFF; color: #1A1719; display: flex; align-items: center; font-size: 17px; font-weight: 600; text-decoration: none">Till inköpslistan</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { on: ['lax','kyckling','linser','torsk','chili'] }; }
+renderVals() {
+const on = this.state.on;
+const all = [['lax','Ugnslax med dill och potatis',35,118,'Lax 89 kr, spara 30'],['kyckling','Kycklinggryta med kokos',30,92],['linser','Linsbolognese',30,48],['torsk','Torsk med äggsås',35,109],['chili','Högrevschili',180,139],['flask','Fläskfilé med rotfrukter',40,96,'Fläskfilé 65 kr, spara 24'],['pasta','Pasta med ärtor och citron',20,41],['fajitas','Kycklingfajitas i ugn',30,89]];
+const recipes = all.map(([kind,name,min,price,deal]) => { const s = on.includes(kind); return { kind, name, min, price, deal, bg: s ? '#8A1446' : '#FFFFFF', fg: s ? '#FFFFFF' : '#8A1446', icon: s ? 'M4 10.5L8.5 15L16 6' : 'M10 3.5V16.5M3.5 10H16.5', aria: (s ? 'Ta bort ' : 'Välj ') + name, toggle: () => this.setState({ on: s ? on.filter(k => k !== kind) : on.length < 7 ? [...on, kind] : on }) }; });
+return { recipes, count: on.length, sum: all.filter(r => on.includes(r[0])).reduce((a, r) => a + r[3], 0), days: ['Mån','Tis','Ons','Tor','Fre','Lör','Sön'].map((name, i) => ({ name, kind: on[i], empty: !on[i] })) };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Ugnslax med dill och potatis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#8A1446}a:hover{color:#5E0B2E}button{font-family:inherit}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #FFFFFF; color: #1A1719; font-family: 'Familjen Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="position: relative; height: 330px; flex: none; background: #F47F5E; overflow: hidden">
+<div style="position: absolute; left: 78px; top: 28px; width: 370px; height: 370px"><dc-import name="Plate" kind="lax" hint-size="370px,370px"></dc-import></div>
+<a href="Main.dc.html" aria-label="Tillbaka" style="position: absolute; left: 16px; top: 20px; width: 48px; height: 48px; border-radius: 50%; background: #FFFFFF; color: #1A1719; display: grid; place-items: center"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 4.5L7 11L13.5 17.5"></path></svg></a>
+<button type="button" onClick="{{save}}" aria-label="{{saveAria}}" style="position: absolute; left: 16px; bottom: 20px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #FFFFFF; color: #8A1446; padding: 0; display: grid; place-items: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="{{heart}}" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20S4 15 4 9.2A4.2 4.2 0 0 1 12 7.4A4.2 4.2 0 0 1 20 9.2C20 15 12 20 12 20z"></path></svg></button>
+</div>
+<div style="flex: 1; min-height: 0; padding: 22px 20px 0; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -0.02em">Ugnslax med dill och potatis</h1>
+<span style="font-size: 16px; color: #665D62">35 min, 118 kr, från exempel.se</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 2px solid #1A1719">
+<div style="padding: 10px 0; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Vuxen 1</span><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">0,9</span><span style="font-size: 14px; color: #665D62">558 kcal</span></div>
+<div style="padding: 10px 0 10px 14px; border-left: 1px solid #E8E3E5; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Vuxen 2</span><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">1,0</span><span style="font-size: 14px; color: #665D62">620 kcal</span></div>
+<div style="padding: 10px 0 10px 14px; border-left: 1px solid #E8E3E5; display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">Barn 1-3 år</span><span style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em">0,4</span><span style="font-size: 14px; color: #665D62">248 kcal</span></div>
+</div>
+<div style="display: flex; flex-direction: column">
+<h2 style="margin: 0 0 6px; font-size: 21px; font-weight: 600">Det här behövs</h2>
+<sc-for list="{{items}}" as="i" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-bottom: 1px solid #E8E3E5; font-size: 16px; align-items: center"><span style="font-weight: 600">{{i.q}}</span><span>{{i.n}}</span><sc-if value="{{i.deal}}" hint-placeholder-val="{{ false }}"><span style="background: #FFD91A; font-size: 13px; font-weight: 600; line-height: 1; padding: 5px 7px; border-radius: 3px">Extrapris</span></sc-if></div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: #4B4347">Ta undan barnets del innan du saltar.</p>
+</div>
+<div style="padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 10px">
+<a href="Main.dc.html" style="height: 54px; border-radius: 27px; background: #8A1446; color: #FFFFFF; display: grid; place-items: center; font-size: 17px; font-weight: 600; text-decoration: none">Lägg i veckan</a>
+<button type="button" style="height: 48px; border: 0; background: none; color: #8A1446; font-size: 16px; font-weight: 600">Läs stegen på exempel.se</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { saved: true }; }
+renderVals() {
+const s = this.state.saved;
+return { heart: s ? 'currentColor' : 'none', saveAria: s ? 'Ta bort från våra recept' : 'Spara i våra recept', save: () => this.setState({ saved: !s }),
+items: [{ q: '600 g', n: 'Laxfilé', deal: true }, { q: '800 g', n: 'Potatis' }, { q: '2 dl', n: 'Crème fraiche' }, { q: '1 knippe', n: 'Dill' }, { q: '1 st', n: 'Citron' }, { q: '1 st', n: 'Gul lök' }] };
+}
+}
+</script>
+</body>
+</html>

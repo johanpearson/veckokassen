@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Tallrik</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><style>body{margin:0}</style></helmet>
+<div style="width: 100%; aspect-ratio: 1 / 1; line-height: 0">
+<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true" style="display: block">
+<circle cx="50" cy="50" r="49" fill="{{rim}}"></circle>
+<circle cx="50" cy="50" r="38.5" fill="{{well}}"></circle>
+<sc-for list="{{shapes}}" as="p" hint-placeholder-count="6"><path d="{{p.d}}" fill="{{p.f}}" stroke="{{p.s}}" stroke-width="{{p.w}}" stroke-linecap="round" stroke-linejoin="round" transform="{{p.t}}"></path></sc-for>
+</svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["lax","kyckling","linser","torsk","chili","flask","pasta","fajitas","halloumi","kottbullar"],"default":"lax"},"$preview":{"width":240,"height":240}}'>
+class Component extends DCLogic {
+renderVals() {
+const el=(x,y,a,b,r,f,s,w)=>({d:`M${-a} 0a${a} ${b} 0 1 0 ${2*a} 0a${a} ${b} 0 1 0 ${-2*a} 0z`,f,s:s||'none',w:w||0,t:`translate(${x} ${y}) rotate(${r||0})`});
+const c=(x,y,r,f,s,w)=>el(x,y,r,r,0,f,s,w);
+const box=(x,y,w,h,q,r,f,s,k)=>({d:`M${-w/2+q} ${-h/2}h${w-2*q}q${q} 0 ${q} ${q}v${h-2*q}q0 ${q} ${-q} ${q}h${-(w-2*q)}q${-q} 0 ${-q} ${-q}v${-(h-2*q)}q0 ${-q} ${q} ${-q}z`,f,s:s||'none',w:k||0,t:`translate(${x} ${y}) rotate(${r||0})`});
+const ln=(d,s,w,t)=>({d,f:'none',s,w,t:t||''});
+const leaf=(x,y,r,f,k=1)=>({d:'M0 -6Q5 -1 0 6Q-5 -1 0 -6z',f:f||'#3F8F3A',s:'none',w:0,t:`translate(${x} ${y}) rotate(${r}) scale(${k})`});
+const dill=(x,y,r)=>ln('M0 9V-9M0 5L-5 1M0 5L5 1M0 0L-5 -4M0 0L5 -4M0 -5L-3 -8M0 -5L3 -8','#5DB34B',1.5,`translate(${x} ${y}) rotate(${r})`);
+const lemon=(x,y,r)=>[c(x,y,r,'#FFD21F'),c(x,y,r*.8,'#FFF0A0'),ln(`M${-r*.7} 0H${r*.7}M${-r*.35} ${-r*.6}L${r*.35} ${r*.6}M${r*.35} ${-r*.6}L${-r*.35} ${r*.6}`,'#FFD21F',1.2,`translate(${x} ${y})`)];
+const noodles=(col)=>[[24,17],[19,13],[13,9],[7,5]].map(([a,b],i)=>el(50,50,a+6,b+9,i*38,'none',col,3.2));
+const K={
+lax:['#24406B','#31558C',[el(33,38,8,6.5,-20,'#F5DC8E'),el(30,54,8.5,6.5,30,'#EBCB72'),el(43,30,8,6,10,'#EBCB72'),el(40,67,8,6.5,-10,'#F5DC8E'),box(60,54,21,42,7,24,'#F47F5E'),ln('M-8 -13Q0 -8 8 -13M-8 -5Q0 0 8 -5M-8 3Q0 8 8 3M-8 11Q0 16 8 11','#FFC0A6',1.8,'translate(60 54) rotate(24)'),dill(58,47,50),dill(66,62,10),...lemon(63,27,7)]],
+kyckling:['#EFE6D6','#EFA51F',[el(37,44,16,20,20,'#FFFDF6'),...[[32,36],[38,42],[31,48],[41,52],[36,56],[42,34]].map(([x,y],i)=>el(x,y,2.4,1,i*40,'#E6DFCF')),box(62,36,14,11,4,20,'#FCE3AE'),box(68,52,14,12,4,-25,'#F7D48E'),box(56,63,15,11,4,12,'#FCE3AE'),box(55,48,11,10,4,50,'#F7D48E'),ln('M0 0Q5 -3 9 2','#D9301F',2.6,'translate(62 45)'),ln('M0 0Q4 4 9 1','#D9301F',2.6,'translate(63 66)'),leaf(50,38,30),leaf(66,43,100),leaf(48,68,70)]],
+linser:['#A9C7E0','#C9DEEE',[...noodles('#F0C75E'),el(50,48,17,14,-15,'#B5371E'),...[[42,44],[48,41],[55,44],[60,50],[53,53],[45,52],[50,48]].map(([x,y])=>el(x,y,2.6,2,20,'#E2683B')),leaf(47,46,-40,'#2F7D32',1.3),leaf(55,45,40,'#4C9F3F',1.3)]],
+torsk:['#8A1446','#A82A5E',[el(35,64,8,6.5,20,'#F5DC8E'),el(48,71,8,6,-10,'#EBCB72'),box(55,45,38,20,8,-18,'#FFF8EA'),ln('M-11 -8Q-7 0 -11 8M-3 -9Q1 0 -3 9M5 -9Q9 0 5 9','#E9DCC4',1.6,'translate(55 45) rotate(-18)'),el(33,41,8.5,7,20,'#FFFFFF'),c(33,41,4,'#FFC21A'),el(66,64,8.5,7,-30,'#FFFFFF'),c(66,64,4,'#FFC21A'),...[[45,45],[52,40],[60,46],[56,52],[66,37]].map(([x,y],i)=>leaf(x,y,i*50,'#4C9F3F',.5))]],
+chili:['#F2C230','#86200F',[...[[34,36,20],[46,30,70],[62,34,10],[70,48,80],[64,63,30],[48,70,0],[33,60,60],[28,48,100],[56,58,50],[42,56,10]].map(([x,y,r])=>el(x,y,5,3.3,r,'#4B120B')),...[[40,45],[56,42],[52,64],[63,54],[37,69],[53,33]].map(([x,y],i)=>box(x,y,7,6,2,i*25,'#C6401F')),{d:'M39 47Q40 38 50 40Q61 39 61 49Q60 58 50 57Q40 58 39 47z',f:'#FFFDF6',s:'none',w:0,t:''},...[[46,46],[54,49],[49,52]].map(([x,y])=>c(x,y,2.2,'none','#4C9F3F',1.5))]],
+flask:['#2F6F62','#3F8A7A',[...[[30,40,15],[34,48,-20],[30,56,30]].map(([x,y,r])=>box(x,y,22,5,2.5,r,'#F28A22')),...[[40,66,-15],[52,70,10]].map(([x,y,r])=>box(x,y,22,5,2.5,r,'#F6E7BE')),...[[52,34],[60,45],[65,58]].map(([x,y])=>c(x,y,11,'#F3B3A2','#8D4A2B',2.6)),leaf(48,52,40,'#BFE08A'),leaf(43,36,-20,'#BFE08A')]],
+pasta:['#F47F5E','#FBE9DF',[...noodles('#F3CF6B'),...[[36,42],[46,34],[58,38],[66,50],[59,62],[45,65],[35,56],[50,49],[54,55],[43,50]].map(([x,y])=>c(x,y,3.3,'#58A83F')),...lemon(64,34,7),leaf(44,58,30,'#2F7D32')]],
+fajitas:['#3B2A63','#51408A',[...[[34,38,40,'#E03A25'],[44,32,60,'#FFC21A'],[58,34,100,'#E03A25'],[67,46,70,'#58A83F'],[36,58,120,'#FFC21A'],[63,62,30,'#E03A25'],[48,69,90,'#58A83F']].map(([x,y,r,f])=>box(x,y,6,21,3,r,f)),...[[46,46,20],[55,50,-30],[45,57,60]].map(([x,y,r])=>box(x,y,20,8,4,r,'#F1C98A','#B9762E',1.4)),leaf(56,41,20,'#BFE08A')]],
+halloumi:['#D8D2C6','#F4F0E7',[...[[34,40],[42,33],[52,32],[33,52],[38,62],[48,68],[60,66],[44,46],[50,56]].map(([x,y])=>c(x,y,4.6,'#D9A95B')),box(58,42,26,12,3,20,'#FFF1C9','#C58A35',1.6),box(60,56,26,12,3,8,'#FFF1C9','#C58A35',1.6),c(36,45,5,'#DB3527'),c(47,62,5,'#DB3527'),leaf(44,38,60),leaf(35,57,10),leaf(66,68,80)]],
+kottbullar:['#1F3C5C','#DCE6EE',[{d:'M28 42Q36 26 52 29Q58 38 46 50Q34 58 28 42z',f:'#F7E3A1',s:'none',w:0,t:''},...[[60,40],[68,51],[56,53],[63,64],[49,65]].map(([x,y])=>c(x,y,7,'#8A4B2A')),...[[58,38],[66,49],[54,51],[61,62],[47,63]].map(([x,y])=>c(x,y,2,'#B06A41')),...[[33,60],[38,64],[33,67],[39,57]].map(([x,y])=>c(x,y,3.4,'#C21F2E')),leaf(43,37,30)]]};
+const k=K[this.props.kind]||K.lax;
+return {rim:k[0],well:k[1],shapes:k[2]};
+}
+}
+</script>
+</body>
+</html>

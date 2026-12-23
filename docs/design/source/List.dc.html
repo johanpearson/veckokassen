@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Inköpslista</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&amp;display=swap">
+<style>body{margin:0}a{color:#8A1446}a:hover{color:#5E0B2E}button{font-family:inherit}</style>
+</helmet>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; background: #FFFFFF; color: #1A1719; font-family: 'Familjen Grotesk', sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #FFD91A; padding: 24px 20px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h1 style="margin: 0; font-size: 20px; font-weight: 600">Handla på Lidl</h1><a href="Main.dc.html" style="color: #1A1719; font-size: 16px; font-weight: 600; height: 44px; display: flex; align-items: center">Recepten</a></div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px">
+<span style="font-size: 76px; line-height: 0.85; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums">792 kr</span>
+<span style="font-size: 15px; line-height: 1.25; font-weight: 500; text-align: right">108 kr under<br>budget</span>
+</div>
+<div style="display: flex; gap: 18px; font-size: 15px; font-weight: 500; border-top: 1px solid #1A1719; padding-top: 12px"><span>City Gross 846 kr</span><span>ICA 871 kr</span></div>
+</div>
+<div style="padding: 14px 20px; display: flex; justify-content: space-between; font-size: 15px; font-weight: 500; border-bottom: 1px solid #E8E3E5"><span>{{done}} av 23 i korgen</span><span style="color: #665D62">Delas med familjen</span></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 0 20px 20px">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<div>
+<h2 style="margin: 20px 0 4px; font-size: 19px; font-weight: 600">{{g.name}}</h2>
+<sc-for list="{{g.items}}" as="i" hint-placeholder-count="5">
+<button type="button" onClick="{{i.toggle}}" aria-pressed="{{i.on}}" style="width: 100%; min-height: 48px; border: 0; border-bottom: 1px solid #E8E3E5; background: none; padding: 0; display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; text-align: left; color: {{i.color}}; font-size: 17px; cursor: pointer">
+<span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 7px; border: 2px solid {{i.line}}; background: {{i.bg}}; color: #FFFFFF; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L8.5 15L16 6"></path></svg></span>
+<span style="text-decoration: {{i.deco}}">{{i.n}}</span>
+<span><sc-if value="{{i.deal}}" hint-placeholder-val="{{ false }}"><span style="background: #FFD91A; color: #1A1719; font-size: 13px; font-weight: 600; line-height: 1; padding: 5px 7px; border-radius: 3px">Extrapris</span></sc-if></span>
+<span style="font-weight: 600; font-variant-numeric: tabular-nums">{{i.price}}</span>
+</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+<div style="padding: 14px 20px 24px; border-top: 1px solid #E8E3E5; font-size: 14px; line-height: 1.4; color: #665D62"><span style="font-weight: 600; color: #1A1719">ca</span> är vårt uppskattade pris. Ris och spiskummin har ni hemma.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { on: ['Potatis 2 kg', 'Gul lök 1 kg', 'Morötter 1 kg'] }; }
+renderVals() {
+const on = this.state.on;
+const G = [['Frukt och grönt', [['Potatis 2 kg', 28], ['Gul lök 1 kg', 15], ['Morötter 1 kg', 14], ['Palsternacka 500 g', 18], ['Dill och persilja', 36], ['Citron 2 st', 12], ['Vitlök', 10], ['Paprika 2 st', 20]]], ['Kött och fisk', [['Laxfilé 600 g', 89, 1], ['Fläskfilé 600 g', 65, 1], ['Torskfilé 600 g', 84], ['Kycklingfilé 700 g', 75], ['Högrev 800 g', 119]]], ['Mejeri och ägg', [['Crème fraiche 2 dl', 16], ['Mjölk 1 l', 14], ['Ägg 12 st', 36], ['Riven ost 150 g', 25]]], ['Skafferi och frys', [['Röda linser 500 g', 18], ['Krossade tomater 3 st', 30], ['Kokosmjölk', 14], ['Kidneybönor 2 st', 16], ['Pasta 1 kg', 20], ['Ärtor, frysta', 18]]]];
+return { done: on.length, groups: G.map(([name, xs]) => ({ name, items: xs.map(([n, p, deal]) => { const s = on.includes(n); return { n, deal: !!deal, on: s, price: (deal ? '' : 'ca ') + p + ' kr', color: s ? '#756C71' : '#1A1719', deco: s ? 'line-through' : 'none', bg: s ? '#8A1446' : '#FFFFFF', line: s ? '#8A1446' : '#8B8186', toggle: () => this.setState({ on: s ? on.filter(k => k !== n) : [...on, n] }) }; }) })) };
+}
+}
+</script>
+</body>
+</html>

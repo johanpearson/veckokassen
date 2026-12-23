@@ -1,0 +1,307 @@
+{
+ "source": "brief",
+ "confirmed": true,
+ "note": "Från chatten 23 december 2026, rättat efter första granskningen.",
+ "brief": "Matplanerare/veckokasse. Jag vill välja antal vuxna och barn, måltider, matlådor, antal dagar, typ av mat och hur ofta (t.ex. fisk 2 ggr i veckan), och om maten ska vara enkel, snabb, långkok eller bra för matlådor. Valfri viktnedgång med startvikt och takt som ger kalorier och makron. Budget, även så billigt som möjligt. Butiker för att hitta kampanjer. För 7 dagar får jag 10-15 recept att välja på, sedan en inköpslista med estimerat pris.\n\nInitialt bara för mig och familjen, kanske kompisar senare, inget monetärt. Måste vara gratis att hosta. Uppskattade priser är okej. Lidl, City Gross och ICA finns nära. Recept och inköpslista ska kunna delas inom familjen. Byggs med Claude Code i GitHub, gärna med Supabase.\n\nEfter granskning 1: hitta recept online är halva poängen, men man ska också kunna spara recept man gillar och lägga till egna. Publikt repo. Middag och matlådor räcker först. En butik per vecka, den billigaste. Inloggning ska fungera med vilken e-postadress som helst, utan krav på Gmail. Appen heter Veckokassen och ska kännas super modern och proffsig, utan AI-slop.",
+ "requirements": [
+  {
+   "id": "BR-1",
+   "title": "Veckans val",
+   "statement": "Användaren ska kunna ange antal vuxna och barn, antal dagar, måltider, mattyper med frekvens och matlagningsstil.",
+   "normative_strength": "must",
+   "verification_note": "E2E: ändra varje val, ladda om och se att valen finns kvar.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-1-A",
+     "given": "att hushållet är nytt",
+     "when": "användaren anger vuxna, barn, dagar och måltider",
+     "then": "sparas valen och används som förval nästa vecka"
+    },
+    {
+     "id": "BR-1-B",
+     "given": "att veckan ska planeras",
+     "when": "användaren sätter fisk till 2 gånger",
+     "then": "innehåller den föreslagna veckan exakt 2 fiskrätter"
+    },
+    {
+     "id": "BR-1-C",
+     "given": "att veckan ska planeras",
+     "when": "användaren väljer stil som snabbt, enkelt eller långkok",
+     "then": "prioriteras recept med den stilen"
+    }
+   ]
+  },
+  {
+   "id": "BR-2",
+   "title": "Receptförslag",
+   "statement": "Appen ska föreslå 10-15 recept för en hel vecka som användaren kan välja bland.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest på planeraren med fast receptbank, plus E2E där förslag väljs och byts.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-2-A",
+     "given": "7 dagar med middag",
+     "when": "förslagen skapas",
+     "then": "visas 10-15 recept som följer valen"
+    },
+    {
+     "id": "BR-2-B",
+     "given": "att förslagen visas",
+     "when": "användaren markerar recept",
+     "then": "syns hur många som är valda och hur många som behövs"
+    },
+    {
+     "id": "BR-2-C",
+     "given": "att ett förslag inte passar",
+     "when": "användaren trycker på byt",
+     "then": "ersätts det av ett annat som följer valen"
+    },
+    {
+     "id": "BR-2-D",
+     "given": "att för få recept passar",
+     "when": "förslagen skapas",
+     "then": "förklarar appen vilket val som begränsar och vad som kan lättas"
+    }
+   ]
+  },
+  {
+   "id": "BR-3",
+   "title": "Matlådor",
+   "statement": "Användaren ska kunna välja antal matlådor, och recepten skalas upp för dem.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest: portioner = ätande vid middag + matlådor från rätten.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-3-A",
+     "given": "att matlådor är valda",
+     "when": "ett recept väljs som matlådekälla",
+     "then": "räknas extra portioner in i ingredienserna"
+    }
+   ]
+  },
+  {
+   "id": "BR-4",
+   "title": "Viktmål per person",
+   "statement": "En vuxen ska kunna ange startvikt och takt och få kalorier och makron uträknade.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest mot handräknade exempel, inklusive gränsfall för takt och lägsta intag.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-4-A",
+     "given": "att en vuxen fyllt i vikt, längd, ålder och takt",
+     "when": "målet sparas",
+     "then": "visas dagligt mål för kalorier, protein, fett och kolhydrater"
+    },
+    {
+     "id": "BR-4-B",
+     "given": "att takten är för snabb eller intaget för lågt",
+     "when": "användaren försöker spara",
+     "then": "stoppas målet med en förklaring och ett rimligare förslag"
+    },
+    {
+     "id": "BR-4-C",
+     "given": "att en i hushållet har viktmål",
+     "when": "ett recept visas",
+     "then": "anpassas bara den personens portion"
+    }
+   ]
+  },
+  {
+   "id": "BR-5",
+   "title": "Budget",
+   "statement": "Användaren ska kunna sätta en veckobudget eller välja så billigt som möjligt.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest på sorteringen, E2E att varningen syns.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-5-A",
+     "given": "en budget",
+     "when": "de valda recepten går över den",
+     "then": "visas hur mycket och vilka byten som sänker mest"
+    },
+    {
+     "id": "BR-5-B",
+     "given": "valet så billigt som möjligt",
+     "when": "förslagen skapas",
+     "then": "sorteras de efter lägst pris per portion"
+    }
+   ]
+  },
+  {
+   "id": "BR-6",
+   "title": "Butiker och priser",
+   "statement": "Användaren ska kunna välja butiker, och appen använder kampanjpriser när de finns och annars uppskattade priser.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest på prisvalet, kontraktstest per butiksadapter mot sparade svar.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-6-A",
+     "given": "att ICA, City Gross och Lidl är valda",
+     "when": "inköpslistan prissätts",
+     "then": "föreslås den enda butik där hela listan blir billigast, med de andra butikernas summa som jämförelse"
+    },
+    {
+     "id": "BR-6-B",
+     "given": "en giltig kampanj för en vara",
+     "when": "priset räknas ut",
+     "then": "används kampanjpriset och märks som hämtat"
+    },
+    {
+     "id": "BR-6-C",
+     "given": "att pris saknas eller hämtningen misslyckas",
+     "when": "priset räknas ut",
+     "then": "används schablonpriset och märks som uppskattat"
+    }
+   ]
+  },
+  {
+   "id": "BR-7",
+   "title": "Inköpslista",
+   "statement": "Valda recept ska ge en sammanslagen inköpslista med estimerat pris.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest på sammanslagning och förpackningar, E2E på avbockning.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-7-A",
+     "given": "valda recept med samma ingrediens",
+     "when": "listan skapas",
+     "then": "slås mängderna ihop till hela förpackningar"
+    },
+    {
+     "id": "BR-7-B",
+     "given": "en skapad lista",
+     "when": "den visas",
+     "then": "är den grupperad och visar pris per vara och totalt"
+    }
+   ]
+  },
+  {
+   "id": "BR-8",
+   "title": "Dela i familjen",
+   "statement": "Familjemedlemmar ska kunna dela recept, vecka och inköpslista.",
+   "normative_strength": "must",
+   "verification_note": "E2E med två webbläsare: bocka av i den ena, se det i den andra.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-8-A",
+     "given": "ett hushåll",
+     "when": "en medlem bjuder in någon med länk",
+     "then": "ser båda samma recept, vecka och lista"
+    },
+    {
+     "id": "BR-8-B",
+     "given": "att två har listan öppen",
+     "when": "den ena bockar av en vara",
+     "then": "syns det hos den andra inom 2 sekunder med nät"
+    },
+    {
+     "id": "BR-8-C",
+     "given": "två olika hushåll",
+     "when": "någon läser data",
+     "then": "syns aldrig det andra hushållets data"
+    }
+   ]
+  },
+  {
+   "id": "BR-9",
+   "title": "Gratis drift",
+   "statement": "Drift och verktyg ska vara gratis.",
+   "normative_strength": "must",
+   "verification_note": "Manuell kontroll: inga betalplaner eller kort kopplade.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-9-A",
+     "text": "Allt körs på gratisnivåer i GitHub och Supabase, utan betald tjänst."
+    }
+   ]
+  },
+  {
+   "id": "BR-10",
+   "title": "Modulärt och testat",
+   "statement": "Koden ska vara modulär, testdriven och lätt för Claude Code att arbeta i.",
+   "normative_strength": "must",
+   "verification_note": "CI stoppar merge när test eller beroenderegler fallerar.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-10-A",
+     "text": "Domänlogiken är ren TypeScript utan beroende till UI eller Supabase."
+    },
+    {
+     "id": "BR-10-B",
+     "text": "En trasig butiksadapter påverkar varken andra butiker eller appen."
+    }
+   ]
+  },
+  {
+   "id": "BR-11",
+   "title": "Recept från nätet",
+   "statement": "Appen ska hitta recept online och föreslå dem utifrån veckans val.",
+   "normative_strength": "must",
+   "verification_note": "Kontraktstest mot sparade receptsidor, plus stickprov på 50 riktiga recept där ingredienserna jämförs för hand.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-11-A",
+     "given": "receptkällor som är godkända i planen",
+     "when": "indexjobbet körs",
+     "then": "finns minst 300 middagar med ingredienser, tid, portioner och länk till källan"
+    },
+    {
+     "id": "BR-11-B",
+     "given": "en länk till ett recept på nätet",
+     "when": "användaren klistrar in eller delar den till appen",
+     "then": "läses receptet in och kan rättas innan det sparas"
+    },
+    {
+     "id": "BR-11-C",
+     "given": "ett recept från nätet",
+     "when": "det visas",
+     "then": "syns källan och en länk till originalet"
+    },
+    {
+     "id": "BR-11-D",
+     "given": "en ingrediensrad som inte kan tolkas säkert",
+     "when": "receptet läses in",
+     "then": "märks raden för granskning och receptet föreslås inte förrän den är löst"
+    }
+   ]
+  },
+  {
+   "id": "BR-12",
+   "title": "Våra recept",
+   "statement": "Användaren ska kunna spara recept hen gillar och lägga till egna.",
+   "normative_strength": "must",
+   "verification_note": "E2E: spara ett recept från nätet, skriv ett eget och se båda på familjens andra mobil.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-12-A",
+     "given": "ett recept från nätet",
+     "when": "användaren trycker på hjärtat",
+     "then": "sparas det i Våra recept och får förtur i kommande förslag"
+    },
+    {
+     "id": "BR-12-B",
+     "given": "ett eget recept där varje ingrediens har mängd",
+     "when": "det sparas",
+     "then": "kan det föreslås, prissättas och delas som andra recept"
+    }
+   ]
+  },
+  {
+   "id": "BR-13",
+   "title": "Proffsigt utseende",
+   "statement": "Appen ska kännas modern och proffsig, utan generiskt AI-utseende.",
+   "normative_strength": "must",
+   "verification_note": "Skärmbilder i CI jämförs med den godkända designen, och du granskar varje etapp på din mobil.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-13-A",
+     "text": "Appen följer den godkända designen: typsnitt, färger, tallrikar och layout."
+    },
+    {
+     "id": "BR-13-B",
+     "text": "All text klarar kontrast 4,5:1 och alla knappar är minst 44 px."
+    }
+   ]
+  }
+ ]
+}
