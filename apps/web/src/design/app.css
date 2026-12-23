@@ -70,6 +70,7 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 44px;
   margin-bottom: 12px;
   font: var(--font-label);
 }
@@ -89,6 +90,49 @@ h1 {
   flex-direction: column;
   gap: 8px;
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form label {
+  font: var(--font-label);
+}
+
+.form input {
+  height: 52px;
+  margin-bottom: 12px;
+  padding: 0 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+}
+
+.error {
+  font: var(--font-label);
+}
+
+.account-id {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-field);
+  font: var(--font-support);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.text-button {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-beet);
+  font: var(--font-link);
 }
 
 .support {

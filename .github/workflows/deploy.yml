@@ -32,7 +32,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Fails if a value is missing or is not the public key, see apps/web/vite.config.ts.
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: apps/web/dist

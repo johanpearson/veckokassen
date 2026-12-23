@@ -12,8 +12,9 @@
     "typecheck": "npm run typecheck --workspaces",
     "test": "vitest run",
     "build": "npm run build -w apps/web",
-    "test:db": "supabase db start && supabase migration up && supabase test db",
-    "test:e2e": "npm run test:e2e -w apps/web --"
+    "db:start": "supabase start && supabase migration up",
+    "test:db": "npm run db:start && supabase test db",
+    "test:e2e": "npm run db:start && npm run test:e2e -w apps/web --"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

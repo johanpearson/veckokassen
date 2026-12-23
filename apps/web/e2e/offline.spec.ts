@@ -10,6 +10,8 @@ const savedFiles = (page: Page) =>
     return requests.flat().map((request) => new URL(request.url).pathname);
   });
 
+const scriptOf = (page: Page) => page.locator("script").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
+
 /** Resolves when the app's files are saved. */
 const savedForOffline = (page: Page) => page.evaluate(async () => void (await navigator.serviceWorker.ready));
 
@@ -43,7 +45,7 @@ test("BR-9-A appen startar i flygplansläge efter ett första besök", async ({ 
   for (const path of ["", "recept/42"]) {
     const offline = await context.newPage();
     await offline.goto(path);
-    await expect(offline.getByRole("heading")).toHaveText("Veckans val");
+    await expect(offline.getByRole("heading")).toHaveText("Logga in");
     await expect(offline.getByRole("heading")).toHaveCSS("font-family", /Familjen Grotesk/);
     expect(await offline.evaluate(async () => (await document.fonts.load("600 40px 'Familjen Grotesk'")).length)).toBe(1);
   }
@@ -73,13 +75,11 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
     await page.goto(url);
     await savedForOffline(page);
     await page.reload();
-    const oldScript = await page.locator("script").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
+    const oldScript = await scriptOf(page);
     expect(await savedFiles(page)).toContain(oldScript);
     // Other projects on johanpearson.github.io share the same storage.
     await page.evaluate(() => caches.open("another-app"));
-    // The app has no text fields yet.
-    await page.evaluate(() => document.body.append(document.createElement("textarea")));
-    await page.getByRole("textbox").fill("Halvskriven rad");
+    await page.getByLabel("E-postadress").fill("halvskriven@");
 
     deploy("version-2");
     // GitHub's network can answer with the old page for ten minutes, whatever query the address has.
@@ -87,15 +87,16 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
     await context.newPage().then((other) => other.goto(url));
     await expect.poll(() => savedFiles(page)).not.toContain(oldScript);
 
-    await expect(page.getByRole("textbox")).toHaveValue("Halvskriven rad");
-    await expect(page.getByText("Version version-1")).toBeVisible();
+    await expect(page.getByLabel("E-postadress")).toHaveValue("halvskriven@");
+    expect(await scriptOf(page)).toBe(oldScript);
     expect(await page.evaluate(() => caches.has("another-app"))).toBe(true);
 
     await page.close();
     await new Promise((resolve) => server.close(resolve).closeAllConnections());
     const reopened = await context.newPage();
     await reopened.goto(url);
-    await expect(reopened.getByText("Version version-2")).toBeVisible();
+    await expect(reopened.getByLabel("E-postadress")).toBeVisible();
+    expect(await scriptOf(reopened)).not.toBe(oldScript);
   } finally {
     server.close();
   }

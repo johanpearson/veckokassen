@@ -1,8 +1,18 @@
 import { execSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { createAccountWithHousehold, signIn } from "./accounts";
 
 const commit = execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim();
+
+let account: { email: string };
+test.beforeAll(async () => {
+  account = await createAccountWithHousehold();
+});
+test.beforeEach(async ({ page }) => {
+  await signIn(page, account);
+  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
+});
 
 for (const path of ["", "recept/42"]) {
   test(`BR-9-A startsidan visar namn och version på /veckokassen/${path}, även efter omladdning`, async ({ page }) => {
@@ -22,6 +32,7 @@ test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
 
 test("BR-13-A startsidan ser likadan ut som senast godkända skärmbild", async ({ page }) => {
   await page.goto("");
+  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
   await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
 });
 
@@ -34,7 +45,7 @@ test("BR-13-A Familjen Grotesk laddas från appen själv", async ({ page }) => {
     return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll('"', ""));
   });
   expect(new Set(loaded)).toEqual(new Set(["Familjen Grotesk"]));
-  expect(requested.filter((url) => !url.startsWith("http://localhost:4173/"))).toEqual([]);
+  expect(requested.filter((url) => !url.startsWith("http://localhost:4173/") && !url.startsWith(`${process.env.VITE_SUPABASE_URL}/`))).toEqual([]);
 });
 
 test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad", async ({ page }) => {
@@ -50,6 +61,7 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("");
   const controls = [
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
+    { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
   ];
   await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);

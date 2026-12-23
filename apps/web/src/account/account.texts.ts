@@ -1,0 +1,26 @@
+export const accountTexts = {
+  signIn: "Logga in",
+  signUp: "Skapa konto",
+  signOut: "Logga ut",
+  signingOut: "Loggar ut",
+  retry: "Försök igen",
+  email: "E-postadress",
+  password: "Lösenord",
+  passwordHint: "Minst 10 tecken. Vi skickar inga mejl.",
+  errors: {
+    email: "Skriv en e-postadress, till exempel namn@exempel.se.",
+    shortPassword: "Lösenordet behöver minst 10 tecken.",
+    longPassword: "Lösenordet är för långt. Välj ett kortare.",
+    unreachable: "Vi når inte servern. Kontrollera nätet och försök igen.",
+    tooManyTries: "Det blev för många försök. Vänta några minuter och försök igen.",
+    wrongCredentials: "Fel e-postadress eller lösenord.",
+    signInFailed: "Det gick inte att logga in. Försök igen om en stund.",
+    signUpFailed: "Kontot gick inte att skapa. Kontrollera adressen. Har du redan ett konto kan du logga in.",
+  },
+  noHousehold: {
+    title: "Inget hushåll än",
+    explanation: "Ditt konto hör inte till något hushåll än. Därför finns det inget att visa här.",
+    join: "Ska du vara med i ett hushåll som finns? Be den som startade det att lägga till dig.",
+    start: "Ska du starta hushållet? Följ guiden i docs/SETUP.md och använd ditt konto-id:",
+  },
+};
