@@ -40,6 +40,3 @@ jobs:
           name: test-results
           path: apps/web/test-results
           if-no-files-found: ignore
-      - name: Temporary, print the screenshot
-        if: ${{ failure() }}
-        run: find apps/web/test-results -name '*-actual.png' -exec base64 -w 0 {} \; -quit | fold -w 4000 | sed 's/^/PNG:/'; lscpu | grep 'Model name'
