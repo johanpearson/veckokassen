@@ -20,7 +20,7 @@ export const recipeTexts = {
   missing: "Receptet finns inte. Det kan ha tagits bort.",
   facts: (recipe: Recipe) => {
     const { minutes, servings, url } = recipe;
-    return [recipesTexts.minutes(minutes), recipesTexts.servings(servings), url ? `från ${siteOf(url)}` : isOwn(recipe) && "eget recept"].filter(Boolean).join(", ");
+    return [recipesTexts.minutes(minutes), recipesTexts.servings(servings), url ? `från ${siteOf(url)}` : isOwn(recipe) ? "eget recept" : "från Veckokassen"].join(", ");
   },
   heart: { save: "Spara i Våra recept", remove: "Ta bort från Våra recept", saving: "", saved: "Sparat i Våra recept.", removed: "Borttaget från Våra recept.", failed: "Våra recept ändrades inte. Kontrollera nätet och försök igen." },
   ingredients: "Det här behövs",
