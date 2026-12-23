@@ -13,7 +13,7 @@ Matplanerare för en familj: gör veckans val, välj bland 10-15 recept från n�
 
 ## Stack
 
-TypeScript (strict), React, Vite, PWA, npm workspaces. Vitest, Playwright, axe. Supabase (Postgres, Auth, Realtime, Edge Functions). GitHub Actions och GitHub Pages.
+TypeScript (strict), React, Vite, PWA, npm workspaces. Vitest, Playwright, axe, code-ratchet. Supabase (Postgres, Auth, Realtime, Edge Functions). GitHub Actions och GitHub Pages.
 
 ```
 apps/web                  skärmar, offline-kö, Supabase-klient
@@ -33,7 +33,8 @@ supabase/                 migrationer, RLS, databastester, edge functions
 5. **Gissa aldrig en ingrediens.** Osäker tolkning märks och receptet föreslås inte förrän raden är löst. För allergier räknas osäkert som att ingrediensen finns.
 6. **Inga nya betaltjänster eller AI-anrop i drift.**
 7. **Små PR:er**, en sak i taget. CI ska vara grön före merge.
-8. Kod och identifierare på engelska. Texter i appen på svenska, samlade i en fil per skärm.
+8. **Kodkvalitet mäts med `code-ratchet`.** Kör `npx code-ratchet` före varje PR. Ingen fil får sänka sin poäng jämfört med `main`, och nya filer ska få 10. Åtgärda fyndet i koden. Stäng inte av regler, sänk inte `threshold` och lägg inte till `exclude` eller `code-ratchet-ignore` utan Johans ja.
+9. Kod och identifierare på engelska. Texter i appen på svenska, samlade i en fil per skärm.
 
 ## Säkerhet, extra viktigt eftersom repot är publikt
 
@@ -62,4 +63,4 @@ supabase/                 migrationer, RLS, databastester, edge functions
 
 ## Klart betyder
 
-Acceptanskriterierna i etappen har test, CI är grön, skärmarna är jämförda mot `docs/design/screens` i 390 px bredd, inga axe-fel, och Johan har fått en länk att prova på mobilen.
+Acceptanskriterierna i etappen har test, CI är grön inklusive code-ratchet, skärmarna är jämförda mot `docs/design/screens` i 390 px bredd, inga axe-fel, och Johan har fått en länk att prova på mobilen.

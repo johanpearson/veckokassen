@@ -8,7 +8,7 @@ En etapp i taget, helst i en ny session. Gå vidare när du har provat resultate
 Läs CLAUDE.md, docs/design/DESIGN.md, docs/SETUP.md och etapp M0 i docs/plan/plan.json. Bygg etapp 0.
 
 Leverera i små PR:er:
-1. Workspaces, strict TypeScript, lint, Vitest, Playwright, axe och beroenderegler. CI som kör allt.
+1. Workspaces, strict TypeScript, lint, Vitest, Playwright, axe och beroenderegler. CI som kör allt. Installera code-ratchet med exakt version (`npm install --save-dev --save-exact code-ratchet`) och kör `npx code-ratchet --format github` som stoppande steg på PR:er. Det kräver `fetch-depth: 0` i checkout. Visa att steget blir rött på en fil med sämre poäng innan du går vidare.
 2. Designens färger och typsnitt som tokens. Plate-komponenten, deterministisk från en lista råvaror, med tester och skärmbild.
 3. Supabase lokalt: migrationer för hushåll och medlemmar, RLS, rättigheter och test med två hushåll.
 4. Inloggning med e-postadress och lösenord, utan mejl. Test som visar att ett konto utan hushåll inte ser någon data. Ett litet skript eller SQL-exempel som skapar första hushållet.
