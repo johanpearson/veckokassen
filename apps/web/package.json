@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "typecheck": "tsc",
+    "typecheck": "tsc && tsc -p src/offline",
     "build": "vite build && node -e \"fs.copyFileSync('dist/index.html', 'dist/404.html')\"",
     "test:e2e": "playwright test"
   },
