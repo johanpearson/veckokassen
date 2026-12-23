@@ -99,3 +99,34 @@ h1 {
   color: var(--color-bg);
   font: var(--font-button);
 }
+
+.plate {
+  display: block;
+  width: 100%;
+}
+
+/* 10 px at the sides leaves room for a 370 px plate on a 390 px screen. */
+.plates-page {
+  max-width: 390px;
+  margin: 0 auto;
+  padding: calc(24px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));
+}
+
+.plates-page ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plates-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 14px;
+  align-items: center;
+  margin: 32px 0 12px;
+}
+
+.plates-row h2 {
+  margin: 0;
+  font: var(--font-section);
+}
