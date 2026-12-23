@@ -11,5 +11,5 @@ export default defineConfig({
     isMobile: true,
     locale: "sv-SE",
   },
-  webServer: { command: "npm run build && node e2e/pages-server.mjs", port: 4173 },
+  webServer: { command: "npm run build && node e2e/pages-server.ts", port: 4173 },
 });

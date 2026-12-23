@@ -1,11 +1,14 @@
 {
   "extends": ["../../.oxlintrc.json"],
+  "plugins": ["typescript", "react", "jsx-a11y", "unicorn", "oxc", "import"],
   "env": { "builtin": true },
   "rules": {
     "no-undef": "error",
     "no-restricted-globals": ["error", "Date", "Temporal", "globalThis"],
     "no-restricted-imports": ["error", { "patterns": [{ "group": ["*", "!./*", "!../*", "**/apps/**"], "message": "packages/domain is pure: import only its own files." }] }],
-    "no-restricted-properties": ["error", { "object": "Math", "property": "random", "message": "Pass randomness in." }]
+    "no-restricted-properties": ["error", { "object": "Math", "property": "random", "message": "Pass randomness in." }, { "object": "Intl", "property": "DateTimeFormat", "message": "It can read the clock. Format dates in the app." }],
+    "import/no-dynamic-require": ["error", { "esmodule": true }],
+    "typescript/consistent-type-imports": "error"
   },
   "overrides": [{ "files": ["*.test.ts"], "rules": { "no-undef": "off", "no-restricted-imports": "off" } }]
 }

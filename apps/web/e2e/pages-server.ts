@@ -1,17 +1,16 @@
-// Serves dist the way GitHub Pages does: under /veckokassen/, with 404.html for unknown paths.
-// `vite preview` falls back to index.html, which would hide a missing 404.html.
+// Acts like GitHub Pages, because `vite preview` falls back to index.html and would hide a missing 404.html.
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname } from "node:path";
 
 const base = "/veckokassen/";
 const dist = new URL("../dist/", import.meta.url);
-const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
+const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 
-const read = (file) => readFile(new URL(file, dist)).catch(() => undefined);
+const read = (file: string) => readFile(new URL(file, dist)).catch(() => undefined);
 
 createServer(async (request, response) => {
-  const { pathname } = new URL(request.url, "http://localhost");
+  const { pathname } = new URL(request.url ?? "/", "http://localhost");
   const file = pathname === base ? "index.html" : pathname.slice(base.length);
   const found = pathname.startsWith(base) ? await read(file) : undefined;
   response.writeHead(found ? 200 : 404, { "content-type": types[extname(found ? file : ".html")] ?? "text/html" });

@@ -22,6 +22,8 @@ test.each([
   ["en typ från React", `import type { FC } from "react"; export type X = FC;`],
   ["React via export", `export { useState } from "react";`],
   ["React via import()", `export const x = () => import("react");`],
+  ["import() med variabelt namn", `export const x = (name: string) => import(name);`],
+  ["React via import() som typ", `export type X = import("react").FC;`],
   ["Supabase", `import { createClient } from "@supabase/supabase-js"; export const x = createClient;`],
   ["nätverk via import", `import { get } from "node:https"; export const x = get;`],
   ["nätverk via fetch", `export const x = () => fetch("https://exempel.se");`],
@@ -30,6 +32,7 @@ test.each([
   ["klockan via new Date", `export const x = () => new Date();`],
   ["klockan via setTimeout", `export const x = (f: () => void) => setTimeout(f, 1);`],
   ["klockan via Temporal", `export const x = () => Temporal.Now.instant();`],
+  ["klockan via Intl", `export const x = () => new Intl.DateTimeFormat("sv").format();`],
   ["slump", `export const x = () => Math.random();`],
   ["appen", `import { x } from "../../../apps/web/src/main"; export const y = x;`],
 ])("BR-10-A stoppar %s i packages/domain", (_name, code) => {
