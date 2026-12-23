@@ -2143,6 +2143,41 @@
    ]
   },
   {
+   "id": "RecipeNote",
+   "name": "RecipeNote",
+   "description": "Hushållets egna anteckningar till ett recept. De finns kvar när receptet tas bort ur Våra recept.",
+   "satisfies": [
+    "BR-12-A"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "recipe_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "text",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    },
+    {
+     "to": "Recipe",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
    "id": "Item",
    "name": "Item",
    "description": "Basvara med schablonpris och näring från Livsmedelsverket",

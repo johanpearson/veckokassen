@@ -23,7 +23,7 @@ export async function createAccount() {
   return { email, token, refreshToken, id: user.id };
 }
 
-const runSql = (sql: string) => execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+export const runSql = (sql: string) => execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
 
 /** Runs the same script as docs/SETUP.md tells the owner to run. */
 export function createHousehold(account: { id: string }) {

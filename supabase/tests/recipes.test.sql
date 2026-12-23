@@ -114,7 +114,7 @@ select throws_ok($$select public.save_recipe('x', null, 1, 1, '[]')$$, '42501', 
 reset role;
 select results_eq(
   $$select title, (select count(*) from public.recipe_ingredients where recipe_id = id) from public.recipes
-    where household_id is distinct from 'aaaaaaaa-0000-0000-0000-000000000000' order by title$$,
+    where household_id is null or household_id = 'bbbbbbbb-0000-0000-0000-000000000000' order by title$$,
   $$values ('Bos gryta', 3::bigint), ('Gemensam gryta', 1), ('Gemensam soppa', 1)$$,
   'BR-8-C det andra hushållets och de gemensamma recepten är orörda');
 select results_eq(
