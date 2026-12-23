@@ -2,9 +2,9 @@
 
 Granskad 23 december 2026. Vi har läst startsidan, robots.txt, sitemap, villkoren för arla.com och några informationssidor, men inga receptsidor.
 
-**Rekommendation: oklart.** robots.txt tillåter receptsidorna och vi hittade inget förbehåll mot datautvinning. Men arla.se saknar egna villkor, och Arlas villkor för arla.com förbjuder kopiering utan skriftligt tillstånd. Fråga Arla först. Oklart räknas som nej tills Johan har bestämt.
+**Rekommendation: oklart.** robots.txt tillåter receptsidorna och vi hittade inget förbehåll mot datautvinning. Men arla.se saknar egna villkor, och Arlas villkor för arla.com förbjuder kopiering utan skriftligt tillstånd. Vi rekommenderade att fråga Arla först.
 
-**Johans svar:** väntar
+**Johans svar:** nej, 23 december 2026. Johan frågar inte Arla om lov.
 
 ## Vad sajten säger
 

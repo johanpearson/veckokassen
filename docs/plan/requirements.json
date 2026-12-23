@@ -241,9 +241,9 @@
    "acceptance_criteria": [
     {
      "id": "BR-11-A",
-     "given": "receptkällor som är godkända i planen",
-     "when": "indexjobbet körs",
-     "then": "finns minst 300 middagar med ingredienser, tid, portioner och länk till källan"
+     "given": "startpaketet, importerade länkar och egna recept",
+     "when": "familjen ska planera en vecka",
+     "then": "finns minst 60 middagar som går att föreslå, med ingredienser, tid och portioner. Godkänns en receptkälla senare är målet 300"
     },
     {
      "id": "BR-11-B",

@@ -4,7 +4,7 @@ Granskad 23 december 2026. Vi har läst startsidan, robots.txt, sitemap, villkor
 
 **Rekommendation: nej.** ICA nekade vår hämtning av receptens sitemap.
 
-**Johans svar:** väntar
+**Johans svar:** nej, 23 december 2026.
 
 ## Vad sajten säger
 

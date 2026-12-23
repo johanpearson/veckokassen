@@ -4,7 +4,7 @@ Granskad 23 december 2026. Vi har läst startsidan, villkoren, robots.txt och si
 
 **Rekommendation: nej.** Vi läser en mening i villkoren som ett förbehåll mot datautvinning.
 
-**Johans svar:** väntar
+**Johans svar:** nej, 23 december 2026.
 
 ## Vad sajten säger
 

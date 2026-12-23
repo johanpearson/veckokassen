@@ -1579,7 +1579,7 @@
    "id": "job-recept",
    "kind": "job",
    "name": "indexera-recept",
-   "summary": "Hittar recept på nätet och sparar ingredienser, tid, portioner och länk",
+   "summary": "Pausat, eftersom ingen källa är godkänd. Hittar recept på nätet och sparar ingredienser, tid, portioner och länk",
    "schedule": "En gång i veckan, plus en större första körning",
    "trigger": "GitHub Actions",
    "steps": [
@@ -1993,7 +1993,7 @@
   {
    "id": "Recipe",
    "name": "Recipe",
-   "description": "Från nätet (tomt household_id) eller eget. Steg sparas bara för egna recept, annars länkas källan.",
+   "description": "Från startpaketet (tomt household_id), från en länk eller eget. Steg sparas för startpaketet och egna recept, annars länkas källan.",
    "satisfies": [
     "BR-12"
    ],
@@ -2472,10 +2472,21 @@
   },
   {
    "id": "D-recept",
-   "title": "Recept hämtas från nätet till ett eget index",
+   "title": "Recept från ett startpaket och egna länkar",
    "status": "accepted",
    "context": "Du vill hitta recept online. Att söka live på sajterna vid varje planering är långsamt och skört, och vissa sajter ber robotar att undvika söksidorna.",
    "options": [
+    {
+     "name": "Eget startpaket plus egen länk",
+     "pros": [
+      "Inga villkor att följa",
+      "Snabba förslag som kan prissättas i förväg"
+     ],
+     "cons": [
+      "Mindre variation än ett index",
+      "Recepten är inte provlagade"
+     ]
+    },
     {
      "name": "Veckovist index plus egen länk",
      "pros": [
@@ -2499,36 +2510,39 @@
      ]
     }
    ],
-   "chosen": "Veckovist index plus egen länk",
-   "rationale": "Vi sparar fakta (ingredienser, tid, portioner) och länkar till källan för stegen. Foton sparas inte, eftersom de är skyddade.",
+   "chosen": "Eget startpaket plus egen länk",
+   "rationale": "Ändrat 23 december 2026, eftersom ingen receptsajt är godkänd för automatisk hämtning. Från länkar sparar vi fakta (ingredienser, tid, portioner) och länkar till källan för stegen. Foton sparas inte, eftersom de är skyddade.",
    "satisfies": [
     "BR-11"
    ]
   },
   {
    "id": "D-kallor",
-   "title": "Startkällor: Köket, Arla och ICA",
+   "title": "Receptsajter: ingen är godkänd",
    "status": "accepted",
-   "context": "Kontrollerat 23 december 2026: ingen av de tre blockerar receptsidor för vanliga robotar i robots.txt. Användarvillkoren är inte granskade än.",
+   "context": "Granskat 23 december 2026, se docs/sources. Kökets villkor läses som ett förbehåll mot datautvinning, Arlas villkor är oklara och ICA nekade hämtningen.",
    "options": [
     {
-     "name": "Alla tre",
+     "name": "Ingen automatisk hämtning",
      "pros": [
-      "Stort svenskt utbud"
+      "Ingen risk att bryta mot villkor"
+     ],
+     "cons": [
+      "Färre recept"
      ]
     },
     {
-     "name": "En källa först",
+     "name": "Fråga sajterna om lov",
      "pros": [
-      "Snabbare att få stabilt"
+      "Stort svenskt utbud"
      ],
      "cons": [
-      "Mindre variation"
+      "Kräver svar från andra"
      ]
     }
    ],
-   "chosen": "Alla tre",
-   "rationale": "Villkoren läses i etapp 1 innan något jobb körs. En källa som säger nej tas bort, länkimporten finns kvar.",
+   "chosen": "Ingen automatisk hämtning",
+   "rationale": "Johan sa nej till alla tre och frågar dem inte. Länkimporten finns kvar. Veckojobbet kan byggas senare om en källa godkänns.",
    "satisfies": [
     "BR-11-A"
    ]
@@ -2678,7 +2692,7 @@
    "related": [
     "BR-11"
    ],
-   "answer": "Köket, Arla och ICA räcker."
+   "answer": "Ingen hämtas automatiskt. Först Köket, Arla och ICA, men ingen av dem är godkänd efter granskningen. Startpaket och egna länkar i stället."
   }
  ],
  "risks": [
@@ -2777,9 +2791,8 @@
   {
    "id": "M1",
    "title": "1. Recept från nätet",
-   "description": "Villkor granskade, tolk och index för tre källor, länkimport, spara och egna recept.",
+   "description": "Villkor granskade, tolk, startpaket med minst 60 middagar, länkimport, spara och egna recept.",
    "includes": [
-    "job-recept",
     "importera-lank",
     "receptkallor",
     "receptbank",
