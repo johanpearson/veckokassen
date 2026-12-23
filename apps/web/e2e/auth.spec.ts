@@ -14,7 +14,10 @@ const expireToken = (page: Page) =>
     localStorage.setItem("veckokassen-auth", JSON.stringify({ ...session, expires_at: 1 }));
   });
 const signOutForGood = async (page: Page) => {
+  // The app reloads the page itself, after "Logga in" is already shown. Two reloads at once stop each other.
+  const reloadedByApp = page.waitForEvent("load");
   await page.getByRole("button", { name: "Logga ut" }).click();
+  await reloadedByApp;
   await expect(page.getByRole("heading")).toHaveText("Logga in");
   await page.reload();
   await expect(page.getByRole("heading")).toHaveText("Logga in");
