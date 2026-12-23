@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { recall } from "../navigation/memory";
 import { goTo } from "../navigation/navigation";
 import type { ImportedRecipe } from "./import-recipe";
@@ -11,9 +11,14 @@ import { RecipesScreen } from "./RecipesScreen";
 export function RecipesRoute({ step }: { step: string | undefined }) {
   const [isJustSaved, setIsJustSaved] = useState(false);
   const forgetSaved = useCallback(() => setIsJustSaved(false), []);
-  if (step === "nytt") return <OwnRecipeScreen onSaved={(id) => goTo({ path: `${recipesUrl}/${id}`, isReplacing: true })} />;
   const { imported } = recall<{ imported: ImportedRecipe }>();
   // Without a fetched recipe there is nothing to review, only an old address.
+  const isOldAddress = step === "granska" && !imported;
+  useEffect(() => {
+    if (isOldAddress) goTo({ path: recipesUrl });
+  }, [isOldAddress]);
+
+  if (step === "nytt") return <OwnRecipeScreen onSaved={(id) => goTo({ path: `${recipesUrl}/${id}`, isReplacing: true })} />;
   if (step === "granska" && imported) return <ImportedScreen recipe={imported} onSaved={showInList} />;
   return <RecipesScreen isJustSaved={isJustSaved} onShown={forgetSaved} />;
 

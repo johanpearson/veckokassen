@@ -20,6 +20,9 @@ export function OwnRecipeActions({ id }: { id: string }) {
     else setStatus("failed");
   };
 
+  /** Chrome closes the dialog after a few presses on Escape, also while the recipe is being removed. */
+  const close = () => setStatus((current) => (current === "removing" ? current : undefined));
+
   return (
     <>
       <a className="main-button" href={`${recipesUrl}/${id}/andra`}>
@@ -28,7 +31,7 @@ export function OwnRecipeActions({ id }: { id: string }) {
       <button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>
         {recipeTexts.remove}
       </button>
-      <ConfirmDialog ref={dialog} texts={texts} status={status && texts[status]} isBusy={isRemoving} onConfirm={remove} onClose={() => setStatus(undefined)} />
+      <ConfirmDialog ref={dialog} texts={texts} status={status && texts[status]} isBusy={isRemoving} onConfirm={remove} onClose={close} />
       {isRemoving && <LeaveGuard isBusy />}
     </>
   );

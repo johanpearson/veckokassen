@@ -6,14 +6,16 @@ import { listen, shownPath } from "../navigation/navigation";
 import { type Household, loadHousehold } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
 import { RecipeScreen } from "../recipes/RecipeScreen";
+import { forgetSavedRecipes } from "../recipes/saved-recipes";
 import { RecipesRoute } from "../recipes/RecipesRoute";
 
-// shortcut: four screens fit in one expression, add a router when there are more.
+// shortcut: the few screens fit in one expression, add a router when there are more.
 const screenAt = (path: string) => /^(?<list>vara-recept)(?:\/(?:(?<step>nytt|granska)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
 
 export function SignedIn() {
   const [household, setHousehold] = useState<Household>({ kind: "loading" });
   useEffect(() => void loadHousehold().then(setHousehold), []);
+  useEffect(() => forgetSavedRecipes, []);
   const path = useSyncExternalStore(listen, shownPath);
   useLayoutEffect(() => {
     restoreScroll();

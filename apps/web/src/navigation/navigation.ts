@@ -9,11 +9,29 @@ type Guard = (goOn: () => void) => void;
 const stepsAbove = (): number => history.state?.above ?? 0;
 const depthOf = (path: string) => path.split("/").filter(Boolean).length;
 
+// The browser does it too early, before the list is shown. See restoreScroll.
+history.scrollRestoration = "manual";
+
+// The same screen has one address, or it would count as being above itself.
+if (location.pathname !== import.meta.env.BASE_URL && location.pathname.endsWith("/")) {
+  history.replaceState(history.state, "", location.pathname.replace(/\/+$/, ""));
+}
+
 /** Not read from the address, which changes before we know if the person wants to leave. */
 let shown = { path: location.pathname, above: stepsAbove() };
 let onShow = () => {};
 let guards: Guard[] = [];
 let isReturning = false;
+/** The browser answers a little later. Until then a second press must not go further. */
+let isMoving = false;
+
+function move(steps: number) {
+  // history.go(0) would load the app again.
+  if (isMoving || steps === 0) return;
+  isMoving = true;
+  history.go(steps);
+}
+addEventListener("pageshow", () => (isMoving = false));
 
 const show = () => {
   shown = { path: location.pathname, above: stepsAbove() };
@@ -39,14 +57,14 @@ interface Target {
 /** Leaves without asking. */
 export function goTo(target: Target) {
   guards = [];
-  if (target.path === shown.path) return;
+  if (isMoving || target.path === shown.path) return;
   if (shown.path.startsWith(target.path)) goUp(target.path);
   else goDown(target);
 }
 
 function goUp(path: string) {
   const steps = depthOf(shown.path) - depthOf(path);
-  if (shown.above >= steps) return history.go(-steps);
+  if (shown.above >= steps) return move(-steps);
   // The app was opened further down, so there is no step above to return to.
   history.replaceState({ above: 0 }, "", path);
   show();
@@ -81,6 +99,7 @@ export function guardAgainstLeaving(guard: Guard) {
 }
 
 addEventListener("popstate", () => {
+  isMoving = false;
   if (isReturning) {
     isReturning = false;
     return;
@@ -89,9 +108,9 @@ addEventListener("popstate", () => {
   // It has already happened, so undo it while the person thinks.
   const steps = shown.above - stepsAbove();
   isReturning = true;
-  history.go(steps);
+  move(steps);
   askFirst(() => {
     guards = [];
-    history.go(-steps);
+    move(-steps);
   });
 });

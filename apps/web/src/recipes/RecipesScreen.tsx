@@ -1,5 +1,5 @@
-import { type FormEvent, useEffect, useState } from "react";
-import { goTo, shownPath } from "../navigation/navigation";
+import { type FormEvent, useEffect, useRef, useState } from "react";
+import { goTo } from "../navigation/navigation";
 import { type ImportError, importRecipe } from "./import-recipe";
 import { recipesTexts } from "./recipes.texts";
 import { SavedRecipes } from "./SavedRecipes";
@@ -16,6 +16,11 @@ interface RecipesScreenProps {
 export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
   const [status, setStatus] = useState<ImportError | "fetching" | "saved" | undefined>(isJustSaved ? "saved" : undefined);
   useEffect(onShown, [onShown]);
+  const isLeft = useRef(false);
+  useEffect(() => {
+    isLeft.current = false;
+    return () => void (isLeft.current = true);
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,7 +29,7 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
     const result = await importRecipe(link);
     if (typeof result === "string") return setStatus(result);
     // The person can have opened something else while the page was fetched.
-    if (shownPath() === recipesUrl) goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
+    if (!isLeft.current) goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
   };
 
   return (
