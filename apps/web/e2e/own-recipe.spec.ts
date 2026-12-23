@@ -71,6 +71,12 @@ test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C m
 test("BR-12-B ett eget recept ändras", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await openPage(page, account, `vara-recept/${await saveRecipe(account, meatballs)}`);
+  await page.getByLabel("Egna anteckningar").fill("dubbel sats");
+  await press(page, "Spara anteckningar");
+  await expect(page.getByText("Anteckningarna är sparade.")).toBeVisible();
+  await press(page, "Ändra receptet");
+  await press(page, "Avbryt");
+  await expect(page.getByLabel("Egna anteckningar")).toHaveValue("dubbel sats");
   await press(page, "Ändra receptet");
   await expect(page.getByLabel("Gör så här")).toHaveValue(meatballs.own_steps);
   await page.getByLabel("Titel").fill("Farmors köttbullar");
@@ -98,7 +104,17 @@ test("BR-12-B ett eget recept tas bort först när man har bekräftat, och inte 
   await press(page, "Ta bort");
   await expect(page.getByText("Receptet togs inte bort.")).toBeVisible();
   await context.setOffline(false);
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/recipes*", async (route) => {
+    await answered;
+    await route.continue();
+  });
   await press(page, "Ta bort");
+  await press(page, "Behåll receptet");
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("Tar bort receptet.")).toBeVisible();
+  answer();
   await expect(page.getByText("Här är det tomt än.")).toBeVisible();
 });
 

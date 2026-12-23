@@ -12,5 +12,5 @@ const inTab: Readonly<Record<RecipeFilter["tab"], (recipe: SavedRecipe) => boole
 export function matching(recipes: readonly SavedRecipe[], { tab, query }: RecipeFilter): SavedRecipe[] {
   const wanted = query.trim().toLowerCase();
   const isWanted = (text: string) => text.toLowerCase().includes(wanted);
-  return recipes.filter(inTab[tab]).filter(({ title, ingredients }) => isWanted(title) || ingredients.some(({ original }) => isWanted(original)));
+  return recipes.filter(inTab[tab]).filter(({ title, ingredients }) => isWanted(title) || ingredients.some((row) => isWanted(row.original) || (row.status === "clear" && isWanted(row.item))));
 }

@@ -376,6 +376,7 @@ dialog[open] {
   gap: 12px;
 }
 
+/* Last to look at but first in the code, so that it gets the focus instead of the button that removes. */
 dialog .text-button {
   order: 1;
 }

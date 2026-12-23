@@ -18,6 +18,11 @@ test("BR-12-B flikarna visar rätt recept", () => {
   expect(titles("own")).toEqual(["Mormors köttbullar"]);
 });
 
+test("BR-12-B sök hittar varan när den är rättad", () => {
+  const corrected = { ...recipe("Biffar", {}), ingredients: [{ status: "clear", original: "smröj 25 g", item: "smör", amount: 25, unit: "g" } as const] };
+  expect(matching([corrected], { tab: "all", query: "smör" })).toHaveLength(1);
+});
+
 test("BR-12-B sök hittar rätt och ingrediens, inom fliken", () => {
   expect(titles("all", " KÖTT ")).toEqual(["Mormors köttbullar"]);
   expect(titles("all", "dill")).toEqual(["Ugnslax"]);

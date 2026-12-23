@@ -3,7 +3,7 @@ import type { Recipe } from "./load-recipe";
 import { recipeTexts } from "./recipe.texts";
 import { saveNotes } from "./save-notes";
 
-export function RecipeNotes({ recipe }: { recipe: Recipe }) {
+export function RecipeNotes({ recipe, onSaved }: { recipe: Recipe; onSaved: (notes: string) => void }) {
   const [status, setStatus] = useState<"saving" | "saved" | "conflict" | "failed">();
   const [before, setBefore] = useState(recipe.notes);
 
@@ -13,7 +13,10 @@ export function RecipeNotes({ recipe }: { recipe: Recipe }) {
     const after = String(new FormData(event.currentTarget).get("notes")).trim();
     setStatus("saving");
     const result = await saveNotes({ recipeId: recipe.id, before, after });
-    if (result === "saved") setBefore(after);
+    if (result === "saved") {
+      setBefore(after);
+      onSaved(after);
+    }
     setStatus(result);
   };
 

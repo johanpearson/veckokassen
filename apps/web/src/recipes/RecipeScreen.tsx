@@ -8,6 +8,7 @@ import { RecipeField } from "./RecipeField";
 import { RecipeIngredients } from "./RecipeIngredients";
 import { RecipeNotes } from "./RecipeNotes";
 import { recipeTexts } from "./recipe.texts";
+import { recipesUrl } from "./recipes-url";
 
 export function RecipeScreen({ id }: { id: string }) {
   const [recipe, setRecipe] = useState<Recipe | "loading" | "missing" | "unreachable">("loading");
@@ -24,7 +25,7 @@ export function RecipeScreen({ id }: { id: string }) {
       <main className="page content">
         <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
         {recipe === "unreachable" && <RetryButton className="text-button" />}
-        <a className="source" href={`${import.meta.env.BASE_URL}vara-recept`}>
+        <a className="source" href={recipesUrl}>
           {recipeTexts.back}
         </a>
       </main>
@@ -47,7 +48,7 @@ export function RecipeScreen({ id }: { id: string }) {
             <p className="steps">{recipe.steps}</p>
           </section>
         )}
-        <RecipeNotes recipe={recipe} />
+        <RecipeNotes recipe={recipe} onSaved={(notes) => setRecipe({ ...recipe, notes })} />
         {recipe.url && (
           <a className="main-button" href={recipe.url} target="_blank" rel="noreferrer">
             {recipeTexts.stepsAt(recipe.url)}

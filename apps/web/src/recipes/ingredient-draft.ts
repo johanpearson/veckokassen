@@ -1,4 +1,4 @@
-import { parseIngredient, type Unit } from "@veckokassen/domain";
+import { amountIsUpToTheCook, parseIngredient, type Unit } from "@veckokassen/domain";
 
 /** One row while it is being corrected. The texts are what the fields show. */
 export interface IngredientDraft {
@@ -8,8 +8,8 @@ export interface IngredientDraft {
   readonly isSkipped: boolean;
   /** The recipe itself says that the amount is up to the cook. */
   readonly mayLackAmount: boolean;
-  /** The household writes the recipe itself, so the amount can be asked for. */
-  readonly mustHaveAmount?: boolean;
+  /** The household writes the recipe itself, so it can be asked for amounts. */
+  readonly isOwn?: boolean;
   readonly item: string;
   readonly amount: string;
   readonly unit: Unit | "";
@@ -36,9 +36,9 @@ export function savedRow({ original, isSkipped, item, amount, unit }: Ingredient
   return { original, status: "clear", item: item.trim(), amount: value, unit: (value && unit) || null };
 }
 
-/** Salt and oil never need an amount. */
-function canLackAmount({ original, mayLackAmount, mustHaveAmount, item }: IngredientDraft): boolean {
-  if (mustHaveAmount) return false;
+/** On a site, salt and oil never need an amount. */
+function canLackAmount({ original, mayLackAmount, isOwn, item }: IngredientDraft): boolean {
+  if (isOwn) return amountIsUpToTheCook({ original, item });
   const parsed = parseIngredient(item);
   const mayHaveHadOne = /\p{N}/u.test(original);
   return mayLackAmount || (!mayHaveHadOne && parsed.confident && !parsed.quantity);

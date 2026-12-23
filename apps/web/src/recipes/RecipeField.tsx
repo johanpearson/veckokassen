@@ -5,6 +5,7 @@ import { isOwn } from "./is-own";
 import type { Recipe } from "./load-recipe";
 import { plateOf } from "./plate-of";
 import { recipeTexts } from "./recipe.texts";
+import { recipesUrl } from "./recipes-url";
 
 /** The colored field with the plate, the way back and the heart. */
 export function RecipeField({ recipe }: { recipe: Recipe }) {
@@ -14,7 +15,7 @@ export function RecipeField({ recipe }: { recipe: Recipe }) {
   return (
     <header className={color}>
       <Plate ingredients={ingredients} />
-      <a className="round-button" href={`${import.meta.env.BASE_URL}vara-recept`} aria-label={recipeTexts.back}>
+      <a className="round-button" href={recipesUrl} aria-label={recipeTexts.back}>
         <svg viewBox="0 0 22 22" width="22" aria-hidden="true">
           <path d="M13.5 4.5L7 11L13.5 17.5" />
         </svg>

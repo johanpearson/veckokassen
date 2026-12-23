@@ -1,4 +1,5 @@
 export { parseIngredient } from "./ingredient.ts";
+export { amountIsUpToTheCook } from "./amount-is-up-to-the-cook.ts";
 export { nameOf } from "./name-of.ts";
 export { nameWithoutAmount } from "./name-without-amount.ts";
 export type { ParsedIngredient } from "./ingredient.ts";

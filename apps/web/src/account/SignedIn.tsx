@@ -4,11 +4,11 @@ import { type Household, loadHousehold } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
 import { OwnRecipeScreen } from "../recipes/OwnRecipeScreen";
 import { RecipeScreen } from "../recipes/RecipeScreen";
+import { recipesUrl } from "../recipes/recipes-url";
 import { RecipesScreen } from "../recipes/RecipesScreen";
 
 // shortcut: four addresses and links that load the page need no router, add one when a screen must keep its state between them.
 const [, isRecipes, recipeId] = /^(vara-recept)(?:\/(nytt|[\da-f-]{36}))?$/.exec(location.pathname.slice(import.meta.env.BASE_URL.length)) ?? [];
-const recipesUrl = `${import.meta.env.BASE_URL}vara-recept`;
 
 export function SignedIn() {
   const [household, setHousehold] = useState<Household>({ kind: "loading" });

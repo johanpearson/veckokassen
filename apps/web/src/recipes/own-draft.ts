@@ -9,7 +9,7 @@ export const ownDraft = ({ title, minutes, servings, ingredients, steps }: Recip
   title,
   minutes: String(minutes),
   servings: String(servings),
-  ingredients: ingredients.map((row) => draftFor(row.status === "clear" ? { ...row, confident: true } : { ...row, confident: false })),
+  ingredients: ingredients.map((row) => ({ ...draftFor(row.status === "clear" ? { ...row, confident: true } : { ...row, confident: false }), isOwn: true })),
   steps: steps ?? "",
   newRow: "",
 });
