@@ -7,7 +7,7 @@ const recipe: ImportedRecipe = {
   title: "Gryta", minutes: 25, servings: 4, url: "https://exempel.se/",
   ingredients: [
     { confident: true, original: "2 dl ris", item: "ris", amount: 2, unit: "dl" },
-    { confident: false, original: "naanbröd" },
+    { confident: false, original: "kycklingfilé" },
     { confident: false, original: "lite av varje" },
   ],
 };

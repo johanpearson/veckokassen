@@ -5,8 +5,9 @@ type Words = readonly string[];
 /** Foods that are also the end of longer words, as in "havregrädde". */
 const foods =
   "mjölk|grädde|smör|margarin|ost|olja|vin|öl|vatten|buljong|fond|lök|kål|nötter|filé|filéer|färs|kött|bröst|korv|skinka|mjöl|socker|salt|peppar|" +
-  "senap|sås|yoghurt|pasta|nudlar|bönor|linser|ärtor|bröd|juice|saft|vinäger|dryck|gryn|kli|rygg|bitar|potatis|potatisar|svamp|tomater";
-const isFood = new RegExp(`^(?:${foods})$`, "u");
+  "senap|sås|yoghurt|pasta|nudlar|bönor|linser|ärtor|bröd|juice|saft|vinäger|dryck|gryn|kli|rygg|bitar|potatis|potatisar|svamp|tomater|panko|honung|buljongtärning";
+const wholeFood = new RegExp(`^(?:${foods})$`, "u");
+const isFood = (word: string) => wholeFood.test(word);
 const endsAsFood = new RegExp(`(?:${foods})$`, "u");
 
 /** Without a vowel it is an abbreviation, maybe of a unit: "brk". */
@@ -23,7 +24,7 @@ const joins = /^(?:med|utan|i|på)$/u;
 /** "grädde mjölk" has lost the word between, and "potatis med" the word after. */
 function isUnfinished([first = "", second = "", ...others]: Words): boolean {
   const last = others.at(-1) ?? second;
-  return joins.test(last) || describing.has(last || first) || (isFood.test(first) && endsAsFood.test(second));
+  return joins.test(last) || describing.has(last || first) || (isFood(first) && endsAsFood.test(second));
 }
 
 /** Something to count. In "2 pack bacon" the first word is a unit that the app does not know. */
@@ -44,6 +45,6 @@ export function clearlySeparate([first = [], ...others]: readonly Words[]): bool
 }
 
 function mayBeShortenedBefore(compound: string, word = ""): boolean {
-  const longer = compound.length - word.length >= 5 || (endsAsFood.test(compound) && !isFood.test(compound));
+  const longer = compound.length - word.length >= 5 || (endsAsFood.test(compound) && !isFood(compound));
   return longer && !endsAsFood.test(word);
 }

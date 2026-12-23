@@ -99,7 +99,9 @@ test.each([
   ["noll", "0 dl mjölk"],
   ["delat med noll", "1/0 dl mjölk"],
   ["mängd för två varor", "2 dl persilja och dill"],
-  ["avhugget ord", "400 g nöt- eller blandfärs"],
+  ["avhugget ord", "2 msk smör- eller rapsolja"],
+  ["avhugget ord", "1 msk Arla Köket® Smör- & rapsolja"],
+  ["avhugget ord", "2 dl hassel- eller jordnötssmör"],
   ["avhugget ord", "2 dl kycklingbuljong eller -fond"],
   ["okänt ord före eller", "400 g gravad eller rökt lax"],
   ["egenskaper, inte varor", "grillad och strimlad kyckling till servering"],
@@ -108,6 +110,26 @@ test.each([
   ["rubrik", "Dressing"],
   ["rubrik", "Till servering"],
   ["vara utan mängd", "Kycklingfilé"],
+  ["vara utan mängd", "kycklingfilé"],
+  ["kanske en rubrik", "Pesto"],
+  ["kanske en rubrik", "\u200BPesto"],
+  ["kanske en rubrik", "Ev. tillbehör"],
+  ["kanske en rubrik", "Fyllning (till servering)"],
+  ["kanske två varor", "marmelad bröd"],
+  ["kanske två varor", "sallad tzatziki"],
+  ["kanske två varor", "choklad majonnäs"],
+  ["mängden står i ord", "basilika (två krukor)"],
+  ["mängden står i ord", "pesto (en burk)"],
+  ["avhugget ord", "2 msk vit- eller rödvinsvinäger"],
+  ["avhugget ord", "1 dl mandel- eller hasselnötter"],
+  ["avhugget ord", "2 msk majonnäs- eller rapsolja"],
+  ["kanske en rubrik", "Sallad"],
+  ["kanske en rubrik", "Tzatziki"],
+  ["kanske en rubrik", "Aioli"],
+  ["kanske en rubrik", "Hamburgerbröd"],
+  ["kanske kvar sedan mängden försvann", "ris"],
+  ["mängden gäller något annat", "2 lökar (3 lökar motsvarar 300 g)"],
+  ["mängden gäller något annat", "2 lökar (2 lökar motsvarar 1 purjolök)"],
   ["kanske en vara till", "2 dl persilja, dill"],
   ["kanske två varor till", "2 dl persilja, dill och basilika"],
   ["mängd i en kommentar", "2 dl müsli, med 3 msk mandel"],
@@ -159,6 +181,38 @@ test.each([
   ["500 g räkor skalade", "500 g räkor"],
   ["4 tomater skurna i klyftor", "4 st tomater"],
   ["2 dl saft", "2 dl saft"],
+  ["kokt jasminris", "- kokt jasminris"],
+  ["kokt pasta eller ris", "- kokt pasta | ris"],
+  ["bulgur, att servera till", "- bulgur"],
+  ["Färsk basilika", "- färsk basilika"],
+  ["hackad persilja", "- persilja"],
+  ["väl hackad dill", "- dill"],
+  ["eventuellt dragon", "- dragon"],
+  ["1 apelsin, zesten av", "1 st apelsin"],
+  ["osaltat smör", "- osaltat smör"],
+  ["riven parmesan", "- parmesan"],
+  ["rostade sesamfrön", "- rostade sesamfrön"],
+  ["Gräddfil", "- gräddfil"],
+  ["Naanbröd", "- naanbröd"],
+  ["vitlöksbröd (se tips nedan)", "- vitlöksbröd"],
+  ["pesto", "- pesto"],
+  ["grönsallad", "- grönsallad"],
+  ["tzatziki", "- tzatziki"],
+  ["chilimajonnäs", "- chilimajonnäs"],
+  ["mild olja (till stekning)", "- mild olja"],
+  ["ev färsk mynta (att strö över)", "- färsk mynta"],
+  ["1 citron, saften av", "1 st citron"],
+  ["2 apelsiner, juicen av", "2 st apelsiner"],
+  ["4 stora lökar (4 stora lökar motsvarar ca 500 g)", "4 st lökar"],
+  ["3 dl torkad pasta (3 dl motsvarar ca 120 g)", "3 dl torkad pasta"],
+  ["250 g ris- eller äggnudlar", "250 g risnudlar | äggnudlar"],
+  ["400 g nöt- eller blandfärs", "400 g nötfärs | blandfärs"],
+  ["2 dl panko eller ströbröd", "2 dl panko | ströbröd"],
+  ["1 msk honung (eller strösocker)", "1 msk honung | strösocker"],
+  ["1 grönsaksbuljongtärning eller motsvarande mängd grönsaksfond", "1 st grönsaksbuljongtärning | grönsaksfond"],
+  ["2 tärningar hönsbuljong", "2 st hönsbuljong"],
+  ["5 dl Arla Ko® Mellanmjölk", "5 dl mellanmjölk"],
+  ["2 dl Påhittad®havredryck", "2 dl påhittad havredryck"],
 ])("BR-11-D läser %s", (row, answer) => expect(show(row)).toBe(answer));
 
 test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () => {
@@ -167,4 +221,10 @@ test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () =>
 
 test("BR-11-D en mängd efter varan tappas inte bort", () => {
   expect(parseIngredient("smör, 100 g")).toEqual({ confident: false, original: "smör, 100 g" });
+});
+
+test("BR-11-D en mycket lång rad tar inte lång tid", () => {
+  const start = performance.now();
+  parseIngredient(`2 dl ${"a".repeat(200_000)}`);
+  expect(performance.now() - start).toBeLessThan(1000);
 });

@@ -12,9 +12,14 @@ const describingWord = `(${[...describing].join("|")})`;
 /** "gul eller röd lök" is "gul lök eller röd lök". */
 const sharedWord = new RegExp(`^${describingWord} eller ${describingWord} ((?:(?! eller ).)+)$`, "u");
 
+const firstParts = "ris|glas|ägg|nöt|bland|fläsk|lamm|kalv|kyckling|höns|ox|grönsaks|svamp|fisk|torsk|lax|sej|havre|soja|kokos|ko|get|jord|hassel|val|cashew|raps|oliv|solros|vitvins|rödvins|äppelcider";
+// shortcut: only the first parts we know, since "vit- eller rödvinsvinäger" would become a "vitvinäger". Add more when they turn up.
+/** "ris- eller äggnudlar" is "risnudlar eller äggnudlar". */
+const sharedEnding = new RegExp(`(?<!\\p{L})(${firstParts})- eller (\\p{L}+)(nudlar|nötter|färs|filé|filéer|buljong|fond|mjölk|grädde|vinäger|olja)(?= |$)`, "gu");
+
 /** The names in what is left of a row, or undefined when one of them is not a clear name. */
 export function readItems(text: string, unit: Unit | null): Items | undefined {
-  const row = text.replaceAll("/", " eller ").replaceAll("&", " och ").replace(/ +/gu, " ").replace(sharedWord, "$1 $3 eller $2 $3");
+  const row = text.replaceAll("/", " eller ").replace(sharedEnding, "$1$3 eller $2$3").replaceAll("&", " och ").replace(/ +/gu, " ").replace(sharedWord, "$1 $3 eller $2 $3");
   const pick = row.includes(" eller ") ? "one" : "all";
   const words = row.split(pick === "one" ? " eller " : " och ").map((name) => name.split(" "));
   // "1 burk hackade tomater" is a product of its own.

@@ -155,9 +155,9 @@ test("BR-11-D tid, portioner och titel som saknas måste fyllas i, och en överh
 
 test("BR-11-D när bara mängden saknas säger appen det och fyller i varan", async ({ page }) => {
   await openRecipes(page);
-  await review(page, { ...recipe, ingredients: [{ original: "naanbröd", confident: false, item: null, amount: null, unit: null, notes: [] }] });
+  await review(page, { ...recipe, ingredients: [{ original: "kycklingfilé", confident: false, item: null, amount: null, unit: null, notes: [] }] });
   await expect(page.getByText("Ange mängd, till exempel 25 g.")).toBeVisible();
-  await expect(page.getByLabel("Vara")).toHaveValue("naanbröd");
+  await expect(page.getByLabel("Vara")).toHaveValue("kycklingfilé");
 });
 
 test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", async ({ page, context }) => {
