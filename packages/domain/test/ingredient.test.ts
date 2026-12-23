@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { parseIngredient } from "../src/index";
+import { parseIngredient } from "../src/index.ts";
 
 /** The same notation as the files with rows: "1 dl grädde | mjölk" is one of them, "- salt + peppar" is both without an amount. */
 function show(row: string): string {

@@ -1603,8 +1603,8 @@
    "path": "/functions/v1/importera-recept",
    "group": "Supabase",
    "summary": "Läser ett recept från en länk",
-   "auth": "Inloggad användare",
-   "description": "Behövs eftersom webbläsaren inte får läsa andra sajter direkt. Tar bara emot https, blockerar interna adresser och följer inte omdirigeringar dit.",
+   "auth": "Inloggad medlem i ett hushåll",
+   "description": "Behövs eftersom webbläsaren inte får läsa andra sajter direkt. Tar bara emot https, blockerar interna adresser och följer inte omdirigeringar dit. Fält som saknas på sidan är null. En osäker rad har bara original. En allergikontroll måste söka i original, item och notes.",
    "request": {
     "url": "https://exempel.se/recept/halloumi"
    },
@@ -1617,16 +1617,31 @@
       "minutes": 25,
       "ingredients": [
        {
+        "original": "400 g halloumi",
         "item": "halloumi",
         "amount": 400,
         "unit": "g",
-        "confident": true
+        "confident": true,
+        "notes": []
        }
-      ]
+      ],
+      "url": "https://exempel.se/recept/halloumi"
      }
+    },
+    "400": {
+     "description": "Länken går inte att använda. Bara https och ett vanligt namn är tillåtet."
+    },
+    "401": {
+     "description": "Inte inloggad."
+    },
+    "403": {
+     "description": "Kontot hör inte till något hushåll."
     },
     "422": {
      "description": "Ingen receptdata hittades. Användaren kan skriva in det själv."
+    },
+    "502": {
+     "description": "Sidan svarar inte, eller pekar på en intern adress."
     }
    },
    "satisfies": [

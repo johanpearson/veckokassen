@@ -1,6 +1,6 @@
-import { isNoteWord, isPreparation, manners } from "./ingredient-preparation";
-import { clearlySeparate, isName, isPiece } from "./ingredient-name";
-import { describing, type Unit } from "./ingredient-words";
+import { isNoteWord, isPreparation, manners } from "./ingredient-preparation.ts";
+import { clearlySeparate, isName, isPiece } from "./ingredient-name.ts";
+import { describing, type Unit } from "./ingredient-words.ts";
 
 export interface Items {
   readonly items: readonly string[];

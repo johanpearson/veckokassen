@@ -1,4 +1,4 @@
-import { describing, mayDescribe, notInName } from "./ingredient-words";
+import { describing, mayDescribe, notInName } from "./ingredient-words.ts";
 
 type Words = readonly string[];
 

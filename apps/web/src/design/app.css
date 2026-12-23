@@ -39,8 +39,16 @@ button {
 }
 
 h1,
+h2,
+h3,
 p {
   margin: 0;
+}
+
+h2,
+h3 {
+  font: var(--font-section);
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -82,6 +90,52 @@ h1 {
   color: inherit;
   font: var(--font-link);
   text-decoration: none;
+}
+
+.top-field-blue {
+  background: var(--color-plateBlue);
+}
+
+.link-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.link-form label,
+.link-form output {
+  font: var(--font-link);
+}
+
+.link-form div {
+  display: flex;
+  gap: 8px;
+}
+
+.link-form label {
+  font-weight: 500;
+}
+
+.link-form input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.link-form button {
+  height: 50px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-deal);
+  color: var(--color-ink);
+  font: var(--font-label);
 }
 
 .content {
@@ -138,6 +192,44 @@ h1 {
 .support {
   color: var(--color-muted);
   font: var(--font-support);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  align-items: center;
+}
+
+.facts a {
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.rows {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+  overflow-wrap: anywhere;
+}
+
+.unsure {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--color-field);
+  font: var(--font-support);
+  font-weight: 600;
 }
 
 .main-button {

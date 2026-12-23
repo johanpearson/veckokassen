@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "npm run dev -w apps/web --",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "npm run typecheck --workspaces",
+    "typecheck": "npm run typecheck --workspaces && tsc -p supabase/functions",
     "test": "vitest run",
     "build": "npm run build -w apps/web",
     "db:start": "supabase start && supabase migration up",

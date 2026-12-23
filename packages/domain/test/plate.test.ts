@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { plateFor } from "../src/index";
+import { plateFor } from "../src/index.ts";
 
 const salmon = [
   { name: "Laxfilé", grams: 600 },
