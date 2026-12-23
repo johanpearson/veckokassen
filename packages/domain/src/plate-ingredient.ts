@@ -17,6 +17,11 @@ const gramsPerUnit: Readonly<Record<Unit, number>> = {
 /** Rough guesses, only good for choosing what to draw on the plate. Never use them for shopping, prices or nutrition. */
 export function plateIngredient({ item, amount, unit }: PlateRow): PlateIngredient {
   const [name = item] = item.split(" eller ");
-  const perUnit = unit === "st" && name.endsWith("ägg") ? 60 : gramsPerUnit[unit ?? "g"];
+  const perUnit = unit === "st" ? gramsPerPiece(name) : gramsPerUnit[unit ?? "g"];
   return { name, grams: (amount ?? 0) * perUnit };
+}
+
+function gramsPerPiece(name: string): number {
+  if (/(?:lagerblad|nejlik(?:a|or)|korn|kärnor|kapslar|anis|kanelst(?:ång|änger))$/iu.test(name)) return 1;
+  return /ägg$/iu.test(name) ? 60 : gramsPerUnit.st;
 }

@@ -11,7 +11,7 @@ export function HeartButton({ recipe }: { recipe: Recipe }) {
     // Not disabled, because the button would lose its focus.
     if (status === "saving") return;
     setStatus("saving");
-    if (!(await setSaved(recipe.id, !isSaved))) return setStatus("failed");
+    if (!(await setSaved({ recipeId: recipe.id, isSaved: !isSaved }))) return setStatus("failed");
     setIsSaved(!isSaved);
     setStatus(isSaved ? "removed" : "saved");
   };

@@ -1,17 +1,11 @@
-import type { Unit } from "@veckokassen/domain";
 import { orAfter, supabase } from "../account/supabase";
+import type { SavedRow } from "./ingredient-draft";
+import type { SavedRecipe } from "./saved-recipes";
 
-export type RecipeRow =
-  | { status: "clear"; original: string; item: string; amount: number | null; unit: Unit | null }
-  | { status: "skipped" | "unsure"; original: string };
+/** Only a shared recipe can have an unsure row. */
+export type RecipeRow = SavedRow | { status: "unsure"; original: string };
 
-export interface Recipe {
-  id: string;
-  title: string;
-  minutes: number;
-  servings: number;
-  /** null when the recipe is not from the web. */
-  url: string | null;
+export interface Recipe extends SavedRecipe {
   ingredients: RecipeRow[];
   isSaved: boolean;
   notes: string;

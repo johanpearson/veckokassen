@@ -294,10 +294,13 @@ h1 {
   width: 370px;
 }
 
-.round-button {
+.recipe-field > .round-button {
   position: absolute;
   top: calc(20px + env(safe-area-inset-top));
   left: 16px;
+}
+
+.round-button {
   display: grid;
   place-items: center;
   width: 48px;
@@ -328,7 +331,6 @@ h1 {
 }
 
 .heart .round-button {
-  position: static;
   flex: none;
   color: var(--color-beet);
 }
@@ -371,6 +373,11 @@ h1 {
   padding: 9px 0;
   border-bottom: 1px solid var(--color-line);
   overflow-wrap: anywhere;
+}
+
+/* The database has the names in lower case. */
+.ingredients div::first-letter {
+  text-transform: uppercase;
 }
 
 .ingredients strong {

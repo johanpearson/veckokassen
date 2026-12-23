@@ -16,6 +16,8 @@ test.each<[PlateRow, number, number]>([
   [row("ris", 0.5, "kg"), 500, 500],
   [row("vitlök", 2, "klyfta"), 1, 20],
   [row("persilja", 1, "kruka"), 5, 50],
+  [row("lagerblad", 2, "st"), 0, 10],
+  [row("kryddnejlikor", 5, "st"), 0, 10],
 ])("BR-13-A räknar ungefär om %o till gram", (ingredient, least, most) => {
   const { grams } = plateIngredient(ingredient);
   expect(grams).toBeGreaterThanOrEqual(least);

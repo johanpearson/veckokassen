@@ -58,11 +58,18 @@ select throws_ok($$update public.recipe_notes set text = repeat('x', 10001)$$, '
 
 -- Ali lives with Anna.
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
+select ok(not public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', '', 'Alis text'), 'BR-12-A en anteckning som skrevs under tiden skrivs inte över');
+select ok(not public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', 'gammal text', 'Alis text'), 'BR-12-A en anteckning som ändrades under tiden skrivs inte över');
+select ok(not public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', 'gammal text', ''), 'BR-12-A en anteckning som ändrades under tiden tas inte bort');
+select ok(public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', '', 'Annas anteckning'), 'BR-12-A samma text en gång till är sparad');
 select results_eq('select text from public.recipe_notes order by text', $$values ('Annas anteckning'), ('marinera kvällen innan')$$,
   'BR-12-A den andra i hushållet ser anteckningarna');
-select isnt_empty($$update public.recipe_notes set text = 'Alis ändring' where text = 'Annas anteckning' returning text$$, 'BR-12-A den andra i hushållet ändrar en anteckning');
+select ok(public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', 'Annas anteckning', 'Alis ändring'), 'BR-12-A den andra i hushållet ändrar en anteckning');
 select isnt_empty($$delete from public.saved_recipes where recipe_id = 'cccccccc-0000-0000-0000-000000000001' returning recipe_id$$, 'BR-12-A ett recept går att ta bort ur Våra recept');
 select isnt_empty($$select from public.recipe_notes where text = 'Alis ändring'$$, 'BR-12-A anteckningen finns kvar när receptet tas bort ur Våra recept');
+select ok(public.save_recipe_notes(recipe_id, text, ''), 'BR-12-A en tömd anteckning tas bort') from public.recipe_notes where text = 'marinera kvällen innan';
+select ok(public.save_recipe_notes(id, '', 'ny text'), 'BR-12-A en ny anteckning efter den borttagna') from public.recipes where source_url = 'https://exempel.se/gryta';
+select results_eq('select text from public.recipe_notes order by text', $$values ('Alis ändring'), ('ny text')$$, 'BR-12-A bara de senaste texterna finns kvar');
 -- Without "where" only the rule for the command itself applies. The last tests show that household b was left alone.
 select lives_ok($$update public.recipe_notes set text = 'x'$$, 'BR-8-C ändra utan villkor är tillåtet för anteckningar');
 select lives_ok('delete from public.recipe_notes', 'BR-8-C ta bort utan villkor är tillåtet för anteckningar');
@@ -79,6 +86,7 @@ select throws_ok($$insert into public.saved_recipes (recipe_id) values ('ccccccc
 -- A signed-out visitor.
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok('select * from public.recipe_notes', '42501', null, 'BR-8-C en utloggad ser inga anteckningar');
+select throws_ok($$select public.save_recipe_notes('cccccccc-0000-0000-0000-000000000001', '', 'x')$$, '42501', null, 'BR-8-C en utloggad skriver inga anteckningar');
 select throws_ok('delete from public.saved_recipes', '42501', null, 'BR-8-C en utloggad tar inte bort något');
 
 -- Seen without row rules.

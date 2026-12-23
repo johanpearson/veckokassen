@@ -40,10 +40,11 @@ async function openRecipe(page: Page, { account, id }: { account: { email: strin
 }
 const heart = (page: Page) => page.getByRole("banner").getByRole("button");
 const notes = (page: Page) => page.getByLabel("Egna anteckningar");
-const saveNotes = async (page: Page, text: string) => {
+const saveNotes = async (page: Page, text: string, answer = "Anteckningarna är sparade.") => {
   await notes(page).fill(text);
   await page.getByRole("button", { name: "Spara anteckningar" }).click();
-  await expect(page.locator("form").getByRole("status")).toHaveText("Anteckningarna är sparade.");
+  await expect(page.locator("form").getByRole("status")).toContainText(answer);
+  await expect(notes(page)).toHaveValue(text);
 };
 
 test("BR-11-C receptet öppnas från Våra recept och visar källa, ingredienser och påminnelsen om allergi", async ({ page }) => {
@@ -104,16 +105,26 @@ for (const kind of ["från nätet", "gemensamt"]) {
   });
 }
 
+test("BR-12-A en anteckning som den andra i hushållet hann skriva först skrivs inte över", async ({ page, browser }) => {
+  const recipe = await createRecipe();
+  await openRecipe(page, recipe);
+  const family = await browser.newPage();
+  await openRecipe(family, { account: await createAccountInHouseholdOf(recipe.account), id: recipe.id });
+  await saveNotes(family, "marinera kvällen innan");
+  await saveNotes(page, "200 grader", "Någon annan har ändrat anteckningarna.");
+  await family.reload();
+  await expect(notes(family)).toHaveValue("marinera kvällen innan");
+  await saveNotes(family, "ändrad");
+  await saveNotes(family, "ändrad igen");
+});
+
 test("BR-12-A utan nät säger hjärtat och anteckningarna att det inte gick, och texten finns kvar", async ({ page, context }) => {
   await openRecipe(page, await createRecipe());
   await context.setOffline(true);
   await heart(page).click();
-  await expect(page.getByText("Det gick inte att ändra.")).toBeVisible();
+  await expect(page.getByText("Våra recept ändrades inte.")).toBeVisible();
   await expect(heart(page)).toHaveAccessibleName("Ta bort från Våra recept");
-  await notes(page).fill("en tanke");
-  await page.getByRole("button", { name: "Spara anteckningar" }).click();
-  await expect(page.getByText("Anteckningarna sparades inte.")).toBeVisible();
-  await expect(notes(page)).toHaveValue("en tanke");
+  await saveNotes(page, "en tanke", "Anteckningarna sparades inte.");
 });
 
 test("BR-13-A receptsidan ser ut som senast godkända skärmbild, utan axe-fel", async ({ page }) => {

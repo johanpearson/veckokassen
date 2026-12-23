@@ -1,13 +1,16 @@
-import { supabase } from "../account/supabase";
-import { succeeds } from "./succeeds";
+import { orAfter, supabase } from "../account/supabase";
 
-interface Notes {
+interface NotesChange {
   readonly recipeId: string;
-  readonly text: string;
+  /** The text the person started from. */
+  readonly before: string;
+  /** An empty text removes the notes. */
+  readonly after: string;
 }
 
-/** The household's notes on a recipe. An empty text removes them. false when nothing changed. */
-export function saveNotes({ recipeId, text }: Notes): Promise<boolean> {
-  const notes = supabase.from("recipe_notes");
-  return succeeds(text ? notes.upsert({ recipe_id: recipeId, text }) : notes.delete().eq("recipe_id", recipeId));
+/** "conflict" when someone else in the household has changed the notes, and then nothing is saved. */
+export async function saveNotes({ recipeId, before, after }: NotesChange): Promise<"saved" | "conflict" | "failed"> {
+  const result = await orAfter(15, undefined, supabase.rpc("save_recipe_notes", { recipe_id: recipeId, before, after }));
+  if (result?.error !== null) return "failed";
+  return result.data === true ? "saved" : "conflict";
 }
