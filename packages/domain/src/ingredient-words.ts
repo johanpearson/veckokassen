@@ -37,7 +37,7 @@ export const unitFor = (word: string | undefined): Unit | undefined => units.get
 /** Says how big one is, which the app has no use for. */
 export const sizes = words("stor stort stora liten litet små medelstor medelstort medelstora normalstor normalstora");
 
-/** Fine without an amount. Another row without one may be a heading or have lost its amount. */
+/** Always at home, so fine without an amount. */
 export const pantry = words("salt havssalt flingsalt peppar svartpeppar vitpeppar olja olivolja rapsolja smör socker vatten");
 
 /** Words that describe the next word, so they are not an ingredient by themselves. */

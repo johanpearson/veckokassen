@@ -7,7 +7,7 @@ const foods =
   "mjölk|grädde|smör|margarin|ost|olja|vin|öl|vatten|buljong|fond|lök|kål|nötter|filé|filéer|färs|kött|bröst|korv|skinka|mjöl|socker|salt|peppar|" +
   "senap|sås|yoghurt|pasta|nudlar|bönor|linser|ärtor|bröd|juice|saft|vinäger|dryck|gryn|kli|rygg|bitar|potatis|potatisar|svamp|tomater|panko|honung|buljongtärning";
 const wholeFood = new RegExp(`^(?:${foods})$`, "u");
-export const isFood = (word: string) => wholeFood.test(word);
+const isFood = (word: string) => wholeFood.test(word);
 const endsAsFood = new RegExp(`(?:${foods})$`, "u");
 
 /** Without a vowel it is an abbreviation, maybe of a unit: "brk". */

@@ -9,7 +9,7 @@ const irregularNotes = words("skuren skuret skurna finskuren finskurna uppskuren
 
 /** Work with a knife or a bowl. The same thing is bought either way. */
 export const isPreparation = (word: string) => cut.test(word) || irregular.has(word);
-export const manners = words("fint grovt tunt lätt");
+export const manners = words("fint grovt tunt lätt väl");
 
 const shapes = "bit|bitar|strimlor|skivor|klyftor|tärningar|kuber|slantar|stavar|halvor|halvmånar|ringar|buketter|fyrkanter|trianglar|munsbitar|småbitar|centimeterbitar|rumstemperatur";
 const sizeInWords = "små|mindre|större|lagom stora|stora|breda|tunna|tjocka|grova|jämna|centimeterstora";

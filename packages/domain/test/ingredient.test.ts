@@ -112,6 +112,17 @@ test.each([
   ["vara utan mängd", "Kycklingfilé"],
   ["vara utan mängd", "kycklingfilé"],
   ["kanske en rubrik", "Pesto"],
+  ["kanske en rubrik", "\u200BPesto"],
+  ["kanske en rubrik", "Ev. tillbehör"],
+  ["kanske en rubrik", "Fyllning (till servering)"],
+  ["kanske två varor", "marmelad bröd"],
+  ["kanske två varor", "sallad tzatziki"],
+  ["kanske två varor", "choklad majonnäs"],
+  ["mängden står i ord", "basilika (två krukor)"],
+  ["mängden står i ord", "pesto (en burk)"],
+  ["avhugget ord", "2 msk vit- eller rödvinsvinäger"],
+  ["avhugget ord", "1 dl mandel- eller hasselnötter"],
+  ["avhugget ord", "2 msk majonnäs- eller rapsolja"],
   ["kanske en rubrik", "Sallad"],
   ["kanske en rubrik", "Tzatziki"],
   ["kanske en rubrik", "Aioli"],
@@ -175,6 +186,10 @@ test.each([
   ["bulgur, att servera till", "- bulgur"],
   ["Färsk basilika", "- färsk basilika"],
   ["hackad persilja", "- persilja"],
+  ["väl hackad dill", "- dill"],
+  ["eventuellt dragon", "- dragon"],
+  ["1 apelsin, zesten av", "1 st apelsin"],
+  ["osaltat smör", "- osaltat smör"],
   ["riven parmesan", "- parmesan"],
   ["rostade sesamfrön", "- rostade sesamfrön"],
   ["Gräddfil", "- gräddfil"],
@@ -197,7 +212,7 @@ test.each([
   ["1 grönsaksbuljongtärning eller motsvarande mängd grönsaksfond", "1 st grönsaksbuljongtärning | grönsaksfond"],
   ["2 tärningar hönsbuljong", "2 st hönsbuljong"],
   ["5 dl Arla Ko® Mellanmjölk", "5 dl mellanmjölk"],
-  ["2 dl Påhittad® havredryck", "2 dl påhittad havredryck"],
+  ["2 dl Påhittad®havredryck", "2 dl påhittad havredryck"],
 ])("BR-11-D läser %s", (row, answer) => expect(show(row)).toBe(answer));
 
 test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () => {
@@ -206,4 +221,10 @@ test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () =>
 
 test("BR-11-D en mängd efter varan tappas inte bort", () => {
   expect(parseIngredient("smör, 100 g")).toEqual({ confident: false, original: "smör, 100 g" });
+});
+
+test("BR-11-D en mycket lång rad tar inte lång tid", () => {
+  const start = performance.now();
+  parseIngredient(`2 dl ${"a".repeat(200_000)}`);
+  expect(performance.now() - start).toBeLessThan(1000);
 });

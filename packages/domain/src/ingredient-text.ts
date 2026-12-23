@@ -11,9 +11,9 @@ const clean = (original: string) =>
     .normalize("NFC")
     // Soft hyphens and zero-width characters, which web pages use to break long words.
     .replace(/[\u00AD\u200B-\u200D\uFEFF]/gu, "")
-    // Arla writes its own names in the rows. Other brands stay, since they may say what it is.
+    // Arla puts its own brand before the name. Other brands stay, since they may say what it is.
     .replace(/Arla(?: Ko| Köket)?® ?/gu, "")
-    .replace(/[®™]/gu, "")
+    .replace(/[®™]/gu, " ")
     .toLowerCase()
     .replace(/[–—−]/gu, "-")
     .replaceAll("c:a", "ca")
@@ -50,12 +50,11 @@ export function essentials(original: string): Essentials | undefined {
   const withoutPurpose = outside.replace(purpose, "");
   const [row = "", ...afterComma] = withoutPurpose.split(/, |,(?!\d)/u);
 
-  const purposes = inParentheses.filter((note) => note.replace(purpose, "") === "");
-  const notes = [...inParentheses.filter((note) => !purposes.includes(note)), ...afterComma].filter((note) => noteKind(note) !== "detail");
+  const notes = [...inParentheses.filter((note) => note.replace(purpose, "") !== ""), ...afterComma].filter((note) => noteKind(note) !== "detail");
   if (afterComma.some((note) => noteKind(note) === "unclear") || /[\d/]/u.test(notes.join())) return undefined;
   const named = row.replace(/^(?:lite|ev\.?|eventuellt) /u, "");
-  const toTaste = withoutPurpose !== outside || named !== row || purposes.length > 0;
-  return { row: named.replace(inShape, ""), toTaste, startsAsHeading: /^\s*\p{Lu}/u.test(original), notes };
+  const toTaste = withoutPurpose !== outside || row.startsWith("lite ");
+  return { row: named.replace(inShape, ""), toTaste, startsAsHeading: /^\P{L}*\p{Lu}/u.test(original), notes };
 }
 
 /** "4 lökar (4 lökar motsvarar ca 500 g)" says the amount again, in another unit. */
