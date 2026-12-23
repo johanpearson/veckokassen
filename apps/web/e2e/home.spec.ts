@@ -49,15 +49,17 @@ test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("");
   const controls = [
-    { control: page.getByRole("link", { name: "Våra recept" }), outline: "3px solid rgb(255, 255, 255)" },
-    { control: page.getByRole("button", { name: "Hitta recept" }), outline: "3px solid rgb(26, 23, 25)" },
+    { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
+    { control: page.getByRole("button", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
   ];
   await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
-  for (const { control, outline } of controls) {
+  for (const { control, outlineColor } of controls) {
     const box = await control.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Tab");
     await expect(control).toBeFocused();
-    await expect(control).toHaveCSS("outline", outline);
+    await expect(control).toHaveCSS("outline-style", "solid");
+    await expect(control).toHaveCSS("outline-width", "3px");
+    await expect(control).toHaveCSS("outline-color", outlineColor);
   }
 });
