@@ -20,3 +20,8 @@ test("BR-13-A färger skrivs bara i tokens.css", () => {
   );
   expect(strays).toEqual([]);
 });
+
+test("BR-13-A höjder anges inte i vh, som räknar in Androids systemfält i den installerade appen", () => {
+  const strays = globSync("**/*.{css,ts,tsx}", { cwd: src }).filter((file) => /\d[sld]?vh\b/.test(readFileSync(join(src, file), "utf8")));
+  expect(strays).toEqual([]);
+});
