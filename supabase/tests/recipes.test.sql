@@ -1,6 +1,8 @@
 -- BR-8-C: a household's recipes stay in the household. BR-11-D: unsure rows can be told apart. Everything here is rolled back.
 begin;
 select no_plan();
+-- The starter pack has a test of its own.
+delete from public.recipes;
 
 create function pg_temp.sign_in(id text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true),

@@ -1,6 +1,8 @@
 -- BR-12-B: a household's own recipes, with steps. BR-8-C: they stay in the household. Everything here is rolled back.
 begin;
 select no_plan();
+-- The starter pack has a test of its own.
+delete from public.recipes;
 
 create function pg_temp.sign_in(id text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true),

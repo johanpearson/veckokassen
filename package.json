@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "npm run dev -w apps/web --",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "npm run typecheck --workspaces && tsc -p supabase/functions",
+    "typecheck": "npm run typecheck --workspaces && tsc -p supabase/functions && tsc -p supabase/starter-recipes",
     "test": "vitest run",
     "build": "npm run build -w apps/web",
+    "starter-recipes": "node supabase/starter-recipes/write-migration.ts",
     "db:start": "supabase start && supabase migration up",
     "test:db": "npm run db:start && supabase test db",
     "test:e2e": "npm run db:start && npm run test:e2e -w apps/web --"
