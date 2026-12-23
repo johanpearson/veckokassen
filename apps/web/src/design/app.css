@@ -64,7 +64,7 @@ h1 {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12px;
-  font-weight: 600;
+  font: var(--font-label);
 }
 
 .top-bar a {
@@ -72,7 +72,7 @@ h1 {
   align-items: center;
   height: 44px;
   color: inherit;
-  font-size: 16px;
+  font: var(--font-link);
   text-decoration: none;
 }
 
@@ -97,6 +97,5 @@ h1 {
   border-radius: 28px;
   background: var(--color-beet);
   color: var(--color-bg);
-  font-size: 18px;
-  font-weight: 600;
+  font: var(--font-button);
 }

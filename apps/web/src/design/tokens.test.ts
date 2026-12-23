@@ -1,7 +1,9 @@
 import { globSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
-const src = new URL("../", import.meta.url).pathname;
+const src = fileURLToPath(new URL("../", import.meta.url));
 const design = readFileSync(new URL("../../../../docs/design/DESIGN.md", import.meta.url), "utf8");
 const tokens = readFileSync(new URL("tokens.css", import.meta.url), "utf8");
 
@@ -13,8 +15,8 @@ test("BR-13-A tokens har samma färger som DESIGN.md", () => {
 });
 
 test("BR-13-A färger skrivs bara i tokens.css", () => {
-  const strays = globSync("**/*.{css,tsx}", { cwd: src }).filter(
-    (file) => file !== "design/tokens.css" && /#[\da-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i.test(readFileSync(src + file, "utf8")),
+  const strays = globSync("**/*.{css,ts,tsx}", { cwd: src }).filter(
+    (file) => file !== "design/tokens.css" && /#[\da-f]{3,8}\b|\b(rgb|hsl|oklch)a?\(/i.test(readFileSync(join(src, file), "utf8")),
   );
   expect(strays).toEqual([]);
 });

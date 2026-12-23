@@ -16,6 +16,9 @@
   --font-title: 600 40px/1 var(--font-family);
   --font-section: 600 21px/1.2 var(--font-family);
   --font-body: 400 17px/1.4 var(--font-family);
+  --font-label: 600 17px/1.4 var(--font-family);
+  --font-link: 600 16px/1.4 var(--font-family);
+  --font-button: 600 18px/1.4 var(--font-family);
   --font-support: 400 15px/1.4 var(--font-family);
   --tracking-total: -0.04em;
   --tracking-title: -0.025em;

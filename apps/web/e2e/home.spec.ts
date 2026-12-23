@@ -20,7 +20,7 @@ test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("BR-13-A startsidan ser ut som den godkända bilden", async ({ page }) => {
+test("BR-13-A startsidan ser likadan ut som senast godkända skärmbild", async ({ page }) => {
   await page.goto("");
   await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
 });
