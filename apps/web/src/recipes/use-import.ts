@@ -9,12 +9,15 @@ interface Shared {
   shared: string;
 }
 
-export type ImportStatus = ImportError | "fetching" | "noLink";
+type ImportStatus = ImportError | "fetching" | "noLink";
 
 function firstStatus(shared: string | undefined): ImportStatus | undefined {
   if (shared === undefined) return undefined;
   return shared ? "fetching" : "noLink";
 }
+
+/** The page was never asked, so keep the shared link until the person has signed in, joined a household or got a network. */
+const canWorkLater = new Set<ImportError>(["signedOut", "noHousehold", "serverUnreachable"]);
 
 /** Fetches recipes from links, first of all the one that another app shared, and opens the review of them. */
 export function useImport() {
@@ -22,26 +25,24 @@ export function useImport() {
   const [status, setStatus] = useState(() => firstStatus(shared));
   const isLeft = useRef(false);
 
-  const receive = (link: string, result: ImportedRecipe | ImportError) => {
-    // The sign-in had run out. Try again when the person has signed in.
-    if (result === "signedOut") remember({ shared: link });
-    if (typeof result === "string") return setStatus(result);
+  const receive = (result: ImportedRecipe | ImportError) => {
     // The person can have opened something else while the page was fetched.
-    if (!isLeft.current) goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
+    if (isLeft.current) return;
+    if (typeof result !== "string" || !canWorkLater.has(result)) remember({ shared: undefined });
+    if (typeof result === "string") setStatus(result);
+    else goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
   };
 
   useEffect(() => {
     isLeft.current = false;
-    // Not from the state above, so that coming back here does not fetch it again.
-    const link = recall<Shared>().shared;
-    remember({ shared: undefined });
-    if (link) void importRecipe(link).then((result) => receive(link, result));
+    if (shared) void importRecipe(shared).then(receive);
+    else remember({ shared: undefined });
     return () => void (isLeft.current = true);
-  }, []);
+  }, [shared]);
 
   const fetchLink = (link: string) => {
     setStatus("fetching");
-    void importRecipe(link).then((result) => receive(link, result));
+    void importRecipe(link).then(receive);
   };
   return { shared, status, fetchLink };
 }

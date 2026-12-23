@@ -14,7 +14,7 @@ interface RecipesScreenProps {
 
 export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
   const { shared, status, fetchLink } = useImport();
-  const [justSaved] = useState(isJustSaved && recipesTexts.saved);
+  const [savedText] = useState(isJustSaved && recipesTexts.saved);
   useEffect(onShown, [onShown]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -37,7 +37,7 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
               {recipesTexts.fetch}
             </button>
           </div>
-          <output id="link-status">{status ? statusTexts[status] : justSaved}</output>
+          <output id="link-status">{status ? statusTexts[status] : savedText}</output>
         </form>
       </header>
       <main className="saved-recipes">

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createAccountWithHousehold, password, signIn } from "./accounts";
+import { createAccount, createAccountWithHousehold, createHousehold, fillAndSignIn, signIn } from "./accounts";
 
 const link = "https://www.exempel.se/recept/linsgryta?portioner=4&sort=ny";
 const recipe = { title: "Linsgryta", minutes: 20, servings: 4, url: link, ingredients: [{ original: "2 dl linser", confident: true, item: "linser", amount: 2, unit: "dl", notes: [] }] };
@@ -23,11 +23,6 @@ async function answerImports(page: Page) {
   return asked;
 }
 const expectTitle = (page: Page, title: string) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-const fillAndSignIn = async (page: Page, { email }: { email: string }) => {
-  await page.getByLabel("E-postadress").fill(email);
-  await page.getByLabel("Lösenord").fill(password);
-  await page.getByRole("button", { name: "Logga in" }).click();
-};
 
 for (const { where, shared } of [
   { where: "i länkfältet", shared: { title: "Linsgryta", url: link } },
@@ -61,17 +56,46 @@ test("BR-11-B den utloggade loggar in och hamnar på granskningen, även efter e
   expect(asked).toEqual([link]);
 });
 
-test("BR-11-B länken är kvar när inloggningen har gått ut", async ({ page }) => {
+test("BR-11-B länken är kvar när inloggningen har gått ut, även om svaret dröjer", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await signIn(page, account);
   await page.evaluate(() => {
     const key = "veckokassen-auth";
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), expires_at: 1, refresh_token: "gone" }));
   });
+  let answerFirst = () => {};
+  const isTimeToAnswer = new Promise<void>((resolve) => (answerFirst = resolve));
+  await page.route("**/functions/v1/importera-recept", async (route) => {
+    await isTimeToAnswer;
+    await route.fulfill({ status: 401, headers: { "access-control-allow-origin": "*" } });
+  });
   await share(page, { url: link });
   await expectTitle(page, "Logga in");
   await answerImports(page);
   await fillAndSignIn(page, account);
+  await expectTitle(page, "Stämmer det här?");
+  answerFirst();
+});
+
+test("BR-11-B länken är kvar efter en omladdning mitt i hämtningen", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  await page.route("**/functions/v1/importera-recept", () => {});
+  await share(page, { url: link });
+  await expect(page.locator("#link-status")).toHaveText("Hämtar receptet.");
+  await answerImports(page);
+  await page.reload();
+  await expectTitle(page, "Stämmer det här?");
+});
+
+test("BR-11-B länken är kvar när kontot har kommit med i ett hushåll", async ({ page }) => {
+  const account = await createAccount();
+  await page.goto("");
+  await share(page, { url: link });
+  await fillAndSignIn(page, account);
+  await expect(page.getByText(account.id)).toBeVisible();
+  createHousehold(account);
+  await answerImports(page);
+  await page.reload();
   await expectTitle(page, "Stämmer det här?");
 });
 
