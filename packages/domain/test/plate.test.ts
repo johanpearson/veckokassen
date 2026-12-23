@@ -53,6 +53,12 @@ test("BR-13-A en nypa krydda får ingen form", () => {
   expect(forms(["Kyckling", 600], ["Spiskummin", 5])).toEqual(["chicken"]);
 });
 
+test("BR-13-A lite ägg i smeten eller en skvätt kokosmjölk tar inte över tallriken", () => {
+  expect(forms(["Blandfärs", 500], ["Potatis", 800], ["Lingon", 100], ["Ägg", 60])).toEqual(["potato", "lingonberries", "meatballs"]);
+  expect(forms(["Potatis", 1000], ["Morötter", 300], ["Ägg", 60])).toEqual(["carrot", "potato"]);
+  expect(plateFor([{ name: "Lax", grams: 600 }, { name: "Kokosmjölk", grams: 20 }]).palette).toBe("salmon");
+});
+
 test("BR-13-A okänd råvara får en neutral form", () => {
   expect(plateFor([{ name: "Drakfrukt", grams: 300 }])).toEqual({
     palette: "neutral",
@@ -92,12 +98,26 @@ test.each([
   ["Sockerärtor", "unknown"],
   ["Tonfisk i vatten", "unknown"],
   ["NÖTFÄRS", "meatballs"],
+  ["Färska jordgubbar", "unknown"],
+  ["Fryst torskfilé", "cod"],
+  ["Finhackad persilja", "herb"],
+  ["Gula ärtor", "unknown"],
+  ["Gröna ärter", "peas"],
   ["A\u0308gg", "egg"],
 ])("BR-13-A %s ritas som %s", (name, form) => {
   expect(forms([name, 300])).toEqual([form]);
 });
 
-test.each(["Vatten", "Kycklingbuljong", "Olivolja", "Smör", "Vitlök"])("BR-13-A %s syns inte på tallriken", (name) => {
+test.each([
+  "Fläskgrytbitar", "Lammgrytbitar", "Harissapasta", "Röd curry pasta", "Tomatpasta", "Pastasås", "Flax", "Laxrom",
+  "Kycklingkorv", "Kycklingkrydda", "Fläskkorv", "Potatischips", "Sötpotatis", "Tomatketchup", "Ris vinäger",
+  "Rotpersilja", "Mald koriander", "Sweet chili sauce", "Saft av citron", "Paprikakrydda",
+  "Purjolök", "Smörbönor", "Smördeg", "Sockermajs", "Vetemjölstortilla", "Kycklingfilé i smör",
+])("BR-13-A %s ritas neutralt i stället för fel", (name) => {
+  expect(forms([name, 300])).toEqual(["unknown"]);
+});
+
+test.each(["Gul lök", "Vispgrädde", "Vetemjöl", "Passerade tomater", "Vatten", "Kycklingbuljong", "Olivolja", "Smör", "Vitlök"])("BR-13-A %s syns inte på tallriken", (name) => {
   expect(plateFor([{ name, grams: 500 }])).toEqual({ palette: "neutral", parts: [] });
 });
 

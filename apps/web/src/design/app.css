@@ -109,7 +109,7 @@ h1 {
 .plates-page {
   max-width: 390px;
   margin: 0 auto;
-  padding: 24px 10px;
+  padding: calc(24px + env(safe-area-inset-top)) 10px calc(24px + env(safe-area-inset-bottom));
 }
 
 .plates-page ul {

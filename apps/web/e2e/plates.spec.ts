@@ -16,12 +16,15 @@ test("BR-13-A varje tallrik visas i 44 och 370 px", async ({ page }) => {
   expect(widths.filter((width) => width === 370)).toHaveLength(11);
 });
 
-test("BR-13-B tallrikarna är dekor för skärmläsare", async ({ page }) => {
+test("BR-13-A tallrikarna är dekor för skärmläsare", async ({ page }) => {
   await expect(page.getByRole("listitem").first()).toMatchAriaSnapshot(`
     - listitem:
       - /children: equal
       - heading "Ugnslax med dill och potatis" [level=2]
   `);
+});
+
+test("BR-13-B testsidan har inga axe-fel", async ({ page }) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
