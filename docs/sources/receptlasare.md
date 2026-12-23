@@ -4,7 +4,7 @@ Granskad 23 december 2026. Gäller BR-11-A, BR-11-B och BR-9-A. Vi har bara anv�
 
 **Rekommendation: en egen, liten läsare.** De två läser nästan lika bra. Paketet har kända säkerhetshål utan rättning och är stort för det lilla vi behöver.
 
-**Johans svar:** väntar. Ett ja betyder att #17 bygger en egen läsare och att vi inte installerar paketet.
+**Johans svar:** ja till en egen läsare, 23 december 2026. Den byggs i #17, och vi installerar inte paketet.
 
 ## Så ligger recept på en sida
 
