@@ -36,6 +36,35 @@ supabase/                 migrationer, RLS, databastester, edge functions
 8. **Kodkvalitet mäts med `code-ratchet`.** Kör `npx code-ratchet` före varje PR. Ingen fil får sänka sin poäng jämfört med `main`, och nya filer ska få 10. Åtgärda fyndet i koden. Stäng inte av regler, sänk inte `threshold` och lägg inte till `exclude` eller `code-ratchet-ignore` utan Johans ja.
 9. Kod och identifierare på engelska. Texter i appen på svenska, samlade i en fil per skärm.
 
+## Skills
+
+De ligger i `.claude/skills`. Källor och ändringar: `.claude/skills/SOURCES.md`.
+
+**Alltid:** ponytail på nivå full gäller all kod.
+
+| När | Skill |
+|---|---|
+| Ett beteende ändras | `tdd` |
+| Du läser eller skriver TypeScript | `typescript-best-practices` |
+| Något är trasigt, flakigt eller långsamt | `diagnosing-bugs` |
+| Du bygger UI | `frontend-design` |
+| Ny modul, nytt gränssnitt mellan paket eller ny tabell, innan du kodar | `architect` |
+| Exporterad typ, migration, RLS eller fler än tre filer ändrade, före PR | `blast-radius` |
+| Före varje PR | `spec-review`, sedan `verification-before-completion`, sedan `pr` |
+| Text i docs, PR, issues eller appen | `unslop` |
+
+Johan startar själv `/grill-me`, `/to-spec`, `/to-tickets` och `/handoff`. Föreslå dem när de passar.
+
+**Vid krock, i den här ordningen:**
+
+1. Säkerhetsreglerna nedan och reglerna för hämtning från andra sajter.
+2. `docs/plan` för funktion och `docs/design` för utseende.
+3. code-ratchet. Det släpper aldrig igenom en sämre fil.
+4. `tdd` avgör testerna: varje ändrat beteende börjar med ett rött test, även när ponytail säger att ett litet test räcker.
+5. `ponytail` avgör hur mycket kod: den minsta ändring som gör testet grönt. Den får inte ta bort modulgränserna i Stack.
+
+En Stop-hook kör typecheck, test och code-ratchet och låter dig inte avsluta på rött. Kringgå den inte.
+
 ## Säkerhet, extra viktigt eftersom repot är publikt
 
 - Hemligheter ligger bara i GitHub Secrets och Supabase. Aldrig i kod, loggar, tester eller commits. Be aldrig Johan klistra in en hemlighet i chatten.
