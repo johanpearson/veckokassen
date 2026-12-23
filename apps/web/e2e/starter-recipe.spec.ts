@@ -16,6 +16,13 @@ async function openRecipe(page: Page) {
 // The second test changes the name for a moment, so they must not run at the same time.
 test.describe.configure({ mode: "serial" });
 
+function readPackAgain() {
+  const latest = readdirSync(migrations).filter((file) => file.endsWith("_starter_recipes.sql")).sort().at(-1);
+  execFileSync("npx", ["supabase", "db", "query", "--file", `${migrations}${latest}`], { stdio: "pipe" });
+}
+// Also when the second test stops halfway.
+test.afterAll(readPackAgain);
+
 test("BR-11-A receptet kommer från Veckokassen och visar stegen i stället för en länk", async ({ page }) => {
   await openRecipe(page);
   await expect(page.getByText("40 min, 4 portioner, från Veckokassen")).toBeVisible();
@@ -35,12 +42,11 @@ test("BR-11-A hjärtat och anteckningarna är kvar när startpaketet läses in i
   await expect(page.getByText("Anteckningarna är sparade.")).toBeVisible();
 
   runSql(`update public.recipes set title = 'Gammalt namn' where id = '${id}'`);
-  const latest = readdirSync(migrations).filter((file) => file.endsWith("_starter_recipes.sql")).sort().at(-1);
-  execFileSync("npx", ["supabase", "db", "query", "--file", `${migrations}${latest}`], { stdio: "pipe" });
+  readPackAgain();
 
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-  await expect(page.getByRole("listitem")).toHaveCount(7);
+  await expect(page.getByRole("listitem")).toHaveCount(8);
   await expect(page.getByLabel("Egna anteckningar")).toHaveValue("halv sats räcker");
   await expect(page.getByRole("button", { name: "Ta bort från Våra recept" })).toBeVisible();
 });

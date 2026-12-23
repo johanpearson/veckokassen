@@ -5,6 +5,7 @@
 
 - 1 kg potatis
 - 600 g laxfilé
+- 1 msk smör
 - 1 citron
 - 3 dl gräddfil
 - 1 dl majonnäs
@@ -42,9 +43,10 @@
 
 - 3 dl jasminris
 - 600 g laxfilé
-- 1 dl japansk soja
+- 5 msk japansk soja
 - 3 msk honung
 - 1 msk risvinäger
+- 3 msk vatten
 - 1 msk riven färsk ingefära
 - 1 klyfta vitlök
 - 1 msk rapsolja
@@ -53,7 +55,7 @@
 - 2 msk sesamfrön
 
 1. Koka riset enligt förpackningen.
-2. Rör ihop soja, honung, vinäger, ingefära och pressad vitlök till en sås.
+2. Rör ihop soja, honung, vinäger, vatten, ingefära och pressad vitlök till en sås.
 3. Skär laxen i fyra bitar. Stek dem i oljan på medelvärme, ungefär 3 minuter på varje sida.
 4. Häll såsen i pannan och låt den bubbla i ett par minuter tills den blir blank. Ös den över laxen.
 5. Skiva gurka och salladslök. Servera laxen med ris, grönsaker, sås och sesamfrön.
@@ -85,7 +87,7 @@
 - 1 kg potatis
 - 600 g torskfilé
 - 3 ägg
-- 3 msk smör
+- 4 msk smör
 - 3 msk vetemjöl
 - 5 dl mjölk
 - 200 g frysta gröna ärtor
@@ -94,7 +96,7 @@
 1. Sätt ugnen på 175 grader. Koka potatisen mjuk i saltat vatten, ungefär 20 minuter.
 2. Koka äggen i 9 minuter. Kyl, skala och hacka dem.
 3. Lägg torsken i en smord form och salta. Baka den i 15 till 20 minuter, tills den går att dela med en gaffel.
-4. Smält smöret i en kastrull och vispa ner mjölet. Häll i mjölken lite i taget under vispning och låt såsen koka i 4 minuter.
+4. Smält 3 msk smör i en kastrull och vispa ner mjölet. Häll i mjölken lite i taget under vispning och låt såsen koka i 4 minuter.
 5. Rör ner äggen i såsen och smaka av med salt och vitpeppar.
 6. Värm ärtorna i lite kokande vatten. Servera allt tillsammans.
 
@@ -179,8 +181,8 @@
 
 1. Sätt ugnen på 200 grader. Skala potatisen, skär den i bitar och koka den mjuk i saltat vatten.
 2. Lägg fisken i en smord ugnsform. Salta lätt och baka den i 10 minuter. Häll av vätskan i formen.
-3. Smält hälften av smöret, vispa ner mjölet och häll i hälften av mjölken, grädden och fonden. Låt såsen koka i 4 minuter. Rör ner dill och smaka av.
-4. Mosa potatisen med resten av mjölken och smöret. Rör ner äggulan och smaka av med salt och peppar.
+3. Smält hälften av smöret, vispa ner mjölet och häll i 2 dl av mjölken och all grädde och fond. Låt såsen koka i 4 minuter. Rör ner dill och smaka av.
+4. Mosa potatisen med resten av mjölken och resten av smöret. Rör ner äggulan och smaka av med salt och peppar.
 5. Fördela räkorna över fisken och häll på såsen. Lägg moset runt om.
 6. Gratinera i 15 till 20 minuter, tills moset har fått färg.
 
@@ -202,7 +204,7 @@
 2. Strimla paprikan och halvera sockerärtorna.
 3. Fräs currypastan i oljan i en halv minut. Häll i kokosmjölk och fisksås och låt koka i 5 minuter.
 4. Skär fisken i stora bitar. Lägg i paprika och fisk och låt sjuda i ungefär 5 minuter.
-5. Lägg i sockerärtorna den sista minuten. Smaka av med limesaft och toppa med koriander.
+5. Lägg i sockerärtorna den sista minuten. Smaka av med limesaft och toppa med koriander. Servera med riset.
 
 ## 11. Tonfiskpasta med tomat och kapris
 20 min, 4 portioner: fisk, enkel, matlåda

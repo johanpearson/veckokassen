@@ -65,7 +65,7 @@
 3. Strimla kycklingen. Skär grönsakerna i bitar och hacka vitlöken.
 4. Woka kycklingen i hälften av oljan på hög värme tills den är genomstekt, ungefär 5 minuter. Ta upp den.
 5. Woka broccoli, paprika och lök i resten av oljan i 4 minuter. Lägg i vitlök och ingefära den sista minuten.
-6. Lägg tillbaka kycklingen, häll i såsen och låt den tjockna. Strö över nötterna.
+6. Lägg tillbaka kycklingen, häll i såsen och låt den tjockna. Strö över nötterna och servera med riset.
 
 ## 33. Krämig kycklingpasta med soltorkade tomater
 25 min, 4 portioner: kyckling, enkel
@@ -134,7 +134,7 @@
 3. Hacka lök och vitlök. Fräs dem med ingefäran i hälften av smöret tills löken är mjuk. Rör ner tomatpurén.
 4. Häll i tomaterna och låt koka i 10 minuter. Mixa såsen slät.
 5. Bryn kycklingen i resten av smöret i en annan panna. Lägg den i såsen med grädden.
-6. Låt sjuda i 10 till 12 minuter, tills kycklingen är genomstekt. Smaka av och toppa med koriander.
+6. Låt sjuda i 10 till 12 minuter, tills kycklingen är genomstekt. Smaka av och toppa med koriander. Servera med riset.
 
 ## 36. Kycklingsoppa med nudlar och ingefära
 35 min, 4 portioner: kyckling, matlåda
@@ -178,7 +178,7 @@
 3. Skär potatisen i klyftor. Vänd dem i olja och salt på en plåt och ställ in dem när kycklingen har 45 minuter kvar.
 4. Låt kycklingen vila i 10 minuter. Höj värmen till 225 grader för potatisen så länge.
 5. Häll skyn från formen i en kastrull. Vispa ner grädde, fond och soja och låt koka i 5 minuter. Red av med majsstärkelsen utrörd i lite kallt vatten.
-6. Smaka av såsen med salt, peppar och lite citronsaft.
+6. Smaka av såsen med salt, peppar och lite citronsaft. Servera med kycklingen och potatisen.
 
 ## 38. Kycklinggratäng med broccoli och ris
 50 min, 4 portioner: kyckling, enkel, matlåda
@@ -186,7 +186,7 @@
 - 3 dl ris
 - 600 g kycklingfilé
 - 1 broccoli
-- 1 msk smör
+- 2 msk smör
 - 3 dl matlagningsgrädde
 - 1 dl mjölk
 - 2 msk kycklingfond
@@ -195,7 +195,7 @@
 - salt och svartpeppar
 
 1. Sätt ugnen på 200 grader. Koka riset enligt förpackningen.
-2. Skär kycklingen i bitar och bryn den i smöret. Salta och peppra.
+2. Skär kycklingen i bitar och bryn den i en msk smör. Salta och peppra.
 3. Dela broccolin i små buketter. Lägg ris, broccoli och kyckling i en smord form.
 4. Rör ihop grädde, mjölk, fond och senap med hälften av osten. Häll det i formen och strö över resten av osten.
 5. Gratinera i 20 till 25 minuter, tills kycklingen är genomstekt och ytan har fått färg.

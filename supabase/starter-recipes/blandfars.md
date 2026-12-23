@@ -44,7 +44,7 @@
 1. Hacka lök och vitlök och riv morötterna.
 2. Bryn färsen i oljan på hög värme tills den är genomstekt. Lägg i grönsakerna och fräs i 5 minuter. Rör ner tomatpurén.
 3. Häll i tomater, vatten, fond och oregano. Låt såsen sjuda i 20 minuter.
-4. Koka spaghettin enligt förpackningen.
+4. Koka spaghettin enligt förpackningen medan såsen sjuder.
 5. Smaka av såsen med salt och peppar. Servera med ost.
 
 ## 68. Lasagne
@@ -82,6 +82,7 @@
 - 1 ägg
 - 1 msk dijonsenap
 - 1 kg potatis
+- 1 msk smör
 - 3 dl matlagningsgrädde
 - 2 msk kalvfond
 - 1 msk japansk soja
@@ -92,7 +93,7 @@
 1. Sätt ugnen på 200 grader. Rör ihop ströbröd och mjölk och låt det svälla i 5 minuter. Riv löken.
 2. Blanda färsen med ströbrödet, lök, ägg, senap, 1,5 tsk salt och peppar. Forma en limpa i en smord form.
 3. Stek i ugnen i 45 till 50 minuter, tills limpan är genomstekt och har minst 70 grader i mitten.
-4. Koka potatisen mjuk i saltat vatten.
+4. Koka potatisen mjuk i saltat vatten när limpan har 30 minuter kvar.
 5. Häll skyn från formen i en kastrull med grädde, fond och soja. Låt koka i 5 minuter. Red av med majsstärkelsen utrörd i lite kallt vatten.
 6. Låt limpan vila i 5 minuter innan du skivar den. Servera med sås, potatis och lingon.
 
@@ -102,7 +103,7 @@
 - 1,5 dl ris
 - 1 kg vitkål
 - 1 gul lök
-- 3 msk smör
+- 4 msk smör
 - 2 msk sirap
 - 500 g blandfärs
 - 1 ägg
@@ -115,8 +116,8 @@
 - salt och svartpeppar
 
 1. Sätt ugnen på 200 grader. Koka riset enligt förpackningen.
-2. Strimla kålen och hacka löken. Stek dem i smöret i en vid panna i 15 minuter, tills kålen är mjuk och har fått färg. Rör ner sirapen och salta.
+2. Strimla kålen och hacka löken. Stek dem i 3 msk av smöret i en vid panna i 15 minuter, tills kålen är mjuk och har fått färg. Rör ner sirapen och salta.
 3. Blanda färsen med ris, ägg, mjölk, 1 tsk salt och lite peppar.
 4. Lägg hälften av kålen i en smord form. Bred ut färsen och täck med resten av kålen. Häll över vatten, fond och soja.
 5. Stek i ugnen i 40 till 45 minuter, tills färsen är genomstekt.
-6. Koka potatisen mjuk i saltat vatten. Servera med lingon.
+6. Koka potatisen mjuk i saltat vatten medan formen står i ugnen. Servera med lingon.

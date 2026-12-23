@@ -21,7 +21,7 @@
 2. Hacka lök och vitlök. Fräs dem med ingefäran i oljan tills löken är mjuk. Rör ner curryn.
 3. Skölj linserna. Lägg dem i grytan med kokosmjölk, vatten och fond.
 4. Låt sjuda i ungefär 15 minuter, tills linserna är mjuka. Rör ibland och späd om grytan blir tjock.
-5. Vänd ner spenaten. Smaka av med limesaft och salt.
+5. Vänd ner spenaten. Smaka av med limesaft och salt. Servera med riset.
 
 ## 14. Röd linssoppa med citron
 30 min, 4 portioner: vego, enkel, matlåda
@@ -85,7 +85,7 @@
 
 1. Hacka lök och vitlök och fräs dem mjuka i oljan.
 2. Häll i tomater och socker. Låt såsen koka utan lock i 15 minuter.
-3. Koka pastan enligt förpackningen.
+3. Koka pastan enligt förpackningen medan såsen kokar.
 4. Smaka av såsen med salt och peppar. Blanda den med pastan.
 5. Riv mozzarellan i bitar och lägg den på toppen med basilikan.
 
@@ -156,7 +156,7 @@
 2. Hacka lök och vitlök. Fräs dem med ingefäran i oljan tills löken är mjuk.
 3. Rör ner curry och spiskummin och låt det fräsa i en halv minut.
 4. Häll i tomater och kokosmjölk. Skölj kikärtorna och lägg i dem. Låt koka i 15 minuter.
-5. Smaka av med salt och toppa med koriander.
+5. Smaka av med salt och toppa med koriander. Servera med riset.
 
 ## 20. Spenat- och fetaostpaj
 60 min, 4 portioner: vego, matlåda
@@ -174,7 +174,7 @@
 
 1. Sätt ugnen på 200 grader. Nyp ihop mjöl, smör och en nypa salt. Arbeta in vattnet till en deg.
 2. Tryck ut degen i en pajform och nagga botten. Förgrädda i 12 minuter.
-3. Tina spenaten och krama ur vattnet. Hacka löken och fräs den mjuk i oljan. Blanda med spenaten.
+3. Tina spenaten i en kastrull på svag värme, låt den svalna lite och krama ur vattnet. Hacka löken och fräs den mjuk i oljan. Blanda med spenaten.
 4. Fördela spenaten i pajskalet och smula över fetaosten.
 5. Vispa ihop ägg och mjölk med lite salt och peppar. Häll det i pajen.
 6. Grädda i 30 till 35 minuter, tills äggstanningen har stannat.
@@ -190,10 +190,10 @@
 - 500 g keso
 - 300 g frysta blåbär
 
-1. Tina bären.
+1. Koka upp bären och låt dem koka i en minut. Låt dem svalna.
 2. Vispa ihop mjöl, salt och hälften av mjölken till en slät smet. Vispa ner resten av mjölken och äggen.
-3. Smält smöret i pannan och rör ner det mesta i smeten.
-4. Stek tunna pannkakor på medelhög värme, ungefär en minut på varje sida.
+3. Smält smöret i en stekpanna och rör ner det mesta i smeten.
+4. Stek tunna pannkakor i två pannor på medelhög värme, ungefär en minut på varje sida.
 5. Servera med keso och bär.
 
 ## 22. Potatis- och purjolökssoppa
@@ -284,11 +284,11 @@
 1. Hacka lök, morötter, selleri och vitlök fint. Fräs allt i oljan i 8 minuter. Rör ner tomatpurén.
 2. Skölj linserna. Lägg i dem med tomater, vatten, fond och oregano.
 3. Låt såsen sjuda i 20 minuter. Rör ibland och späd om den blir tjock.
-4. Koka spaghettin enligt förpackningen.
+4. Koka spaghettin enligt förpackningen medan såsen sjuder.
 5. Smaka av såsen med salt och peppar. Servera med ost.
 
 ## 26. Stekt ris med ägg och grönsaker
-20 min, 4 portioner: vego, enkel, matlåda
+35 min, 4 portioner: vego, enkel, matlåda
 
 - 3 dl jasminris
 - 4 ägg
@@ -301,10 +301,10 @@
 - 4 msk japansk soja
 - 1 msk sesamolja
 
-1. Koka riset enligt förpackningen och bred ut det på ett fat så att det svalnar. Kallt ris från dagen före blir ännu bättre.
+1. Koka riset enligt förpackningen och bred ut det på ett fat så att det svalnar. Ris från dagen före går också bra, om det har kylts snabbt och legat i kylen.
 2. Vispa äggen. Stek dem till en omelett i lite av oljan, ta upp den och skär den i strimlor.
 3. Skär morötterna i små tärningar. Stek dem i resten av oljan på hög värme i 3 minuter. Lägg i skivad salladslök, hackad vitlök, ärtor och majs.
-4. Lägg i riset och stek i ett par minuter under omrörning.
+4. Lägg i riset och stek under omrörning tills riset är rykande hett.
 5. Häll i soja och sesamolja och vänd ner ägget.
 
 ## 27. Tofuwok med jordnötssås och nudlar
@@ -347,7 +347,7 @@
 
 1. Skölj bönorna och låt dem rinna av. Mosa dem grovt med en gaffel. Rör ner majs, fint skuren paprika, spiskummin och lite salt.
 2. Fördela ost och bönröra på fyra bröd och lägg ett bröd på varje.
-3. Stek dem i lite olja på medelvärme, 2 till 3 minuter på varje sida, tills osten har smält.
+3. Stek dem i två pannor i lite olja på medelvärme, 2 till 3 minuter på varje sida, tills osten har smält.
 4. Mosa avokadon med limesaft och salt.
 5. Skär bröden i klyftor. Servera med avokado och gräddfil.
 
@@ -373,7 +373,7 @@
 5. Rör ner resten av smöret, osten och svampen. Smaka av med salt och peppar och strö över persilja.
 
 ## 71. Långkokt böngryta med rotfrukter
-150 min, 4 portioner: vego, enkel, matlåda, långkok
+180 min, 4 portioner: vego, enkel, matlåda, långkok
 
 - 400 g torkade vita bönor
 - 1 gul lök

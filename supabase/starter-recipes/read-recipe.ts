@@ -29,6 +29,8 @@ const layout = /^(?<number>\d+)\. (?<title>.+)\n(?<minutes>\d+) min, (?<servings
 export function readRecipe(text: string): StarterRecipe {
   const { number = "", title = "", minutes, servings, tags = "", rows = "", steps = "" } = layout.exec(`${text.trim()}\n`)?.groups ?? {};
   if (!title) throw new Error(`Not written like the others: ${text.split("\n")[0]}`);
+  const misnumbered = steps.trim().split("\n").find((step, index) => !step.startsWith(`${index + 1}. `));
+  if (misnumbered) throw new Error(`Wrong number: ${misnumbered}`);
   return {
     // The number is the recipe's identity: hearts and notes point to it, so never change or reuse one.
     id: `00000000-0000-4000-8000-${number.padStart(12, "0")}`,

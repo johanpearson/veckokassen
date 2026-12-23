@@ -27,7 +27,6 @@
 - 1,2 kg fläskkarré
 - 1 msk paprikapulver
 - 2 tsk spiskummin
-- 2 tsk salt
 - 2 gula lökar
 - 3 dl vatten
 - 2 dl barbecuesås
@@ -37,8 +36,9 @@
 - 1 dl majonnäs
 - 1 dl matyoghurt
 - 8 hamburgerbröd
+- salt
 
-1. Sätt ugnen på 150 grader. Gnid in köttet med paprikapulver, spiskummin och salt.
+1. Sätt ugnen på 150 grader. Gnid in köttet med paprikapulver, spiskummin och 2 tsk salt.
 2. Skiva löken och lägg den i en gryta som tål ugn. Lägg köttet ovanpå och häll i vattnet.
 3. Låt stå i ugnen under lock i ungefär 4 timmar, tills köttet går att dra isär med en gaffel.
 4. Strimla kålen tunt och riv morötterna. Blanda med majonnäs, yoghurt och hälften av vinägern. Salta.
@@ -46,7 +46,7 @@
 6. Värm bröden och fyll dem med kött och kålsallad.
 
 ## 56. Korv stroganoff med ris
-25 min, 4 portioner: fläsk, enkel, matlåda
+25 min, 4 portioner: nöt, fläsk, enkel, matlåda
 
 - 3 dl ris
 - 500 g falukorv
@@ -94,7 +94,7 @@
 - svartpeppar
 - salt
 
-1. Koka spaghettin enligt förpackningen. Spara 2 dl av kokvattnet.
+1. Koka spaghettin i saltat vatten enligt förpackningen. Spara 2 dl av kokvattnet.
 2. Skär baconet i strimlor och stek det knaprigt. Dra pannan av värmen.
 3. Vispa ihop ägg, äggulor, det mesta av osten och mycket svartpeppar.
 4. Lägg pastan i pannan med baconet. Häll i äggblandningen och lite varmt pastavatten och rör hela tiden, utan värme under pannan, tills såsen blir krämig.
@@ -139,7 +139,7 @@
 5. Koka bönorna i 4 minuter. Servera allt tillsammans.
 
 ## 61. Pytt i panna med stekt ägg
-30 min, 4 portioner: fläsk, enkel
+40 min, 4 portioner: fläsk, enkel
 
 - 1 kg potatis
 - 2 gula lökar
@@ -152,7 +152,7 @@
 - salt och svartpeppar
 
 1. Skala potatisen och skär den i små tärningar, ungefär en centimeter. Ju mindre bitar, desto snabbare blir de klara.
-2. Stek potatisen i oljan och en msk av smöret i en vid panna i 15 till 20 minuter. Vänd ibland.
+2. Stek potatisen i oljan och en msk av smöret i en vid panna i 20 till 25 minuter, under lock de första 10. Vänd ibland.
 3. Hacka löken och tärna skinkan. Stek dem i en msk smör i en annan panna tills löken är mjuk.
 4. Blanda allt. Smaka av med salt och peppar.
 5. Stek äggen i resten av smöret. Servera med rödbetor och persilja.
@@ -176,10 +176,10 @@
 2. Skär fläskfilén i centimetertjocka skivor. Bryn dem i hälften av smöret, i omgångar. Salta, peppra och ta upp dem.
 3. Skiva svampen och hacka löken. Stek dem i resten av smöret tills de har fått färg.
 4. Häll i grädde, vatten, fond och senap. Låt koka i 5 minuter.
-5. Lägg tillbaka köttet och låt sjuda i ungefär 5 minuter, tills det är genomstekt. Strö över persilja.
+5. Lägg tillbaka köttet och låt sjuda i ungefär 5 minuter, tills det är genomstekt. Strö över persilja och servera med riset.
 
 ## 63. Raggmunk med stekt fläsk
-40 min, 4 portioner: fläsk
+50 min, 4 portioner: fläsk
 
 - 800 g potatis
 - 2 dl vetemjöl
@@ -197,7 +197,7 @@
 5. Servera med fläsk och lingon.
 
 ## 64. Ugnskorv med potatismos
-40 min, 4 portioner: fläsk, enkel
+40 min, 4 portioner: nöt, fläsk, enkel
 
 - 1 kg mjölig potatis
 - 600 g falukorv
@@ -235,4 +235,4 @@
 3. Låt stå i ugnen under lock i 2 timmar.
 4. Skär äpplena i klyftor och lägg i dem. Låt stå i 30 minuter till, tills köttet är riktigt mört.
 5. Koka potatisen mjuk i saltat vatten mot slutet.
-6. Skiva köttet. Rör ner crème fraiche i skyn och smaka av.
+6. Skiva köttet. Rör ner crème fraiche i skyn och smaka av. Servera med potatisen.

@@ -34,6 +34,7 @@ select is_empty($$update pg_temp.pack set title = 'Kapat' returning id$$, 'BR-8-
 select is_empty($$delete from pg_temp.pack returning id$$, 'BR-8-C en medlem tar inte bort ur startpaketet');
 select is_empty($$delete from pg_temp.pack_rows returning recipe_id$$, 'BR-8-C en medlem tar inte bort ingredienser ur startpaketet');
 select throws_ok($$insert into public.recipe_ingredients values ('00000000-0000-4000-8000-000000000001', 99, 'x', 'skipped')$$, '42501', null, 'BR-8-C en medlem lägger inte till ingredienser i startpaketet');
+select throws_ok($$select public.save_own_recipe('00000000-0000-4000-8000-000000000001', 'Kapat', 1, 1, null, '[]')$$, '42501', null, 'BR-8-C appens sätt att spara skriver inte över startpaketet');
 select throws_ok($$insert into public.recipes (title, minutes, servings) values ('Gemensamt', 1, 1)$$, '42501', null, 'BR-8-C en medlem lägger inte till gemensamma recept');
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');

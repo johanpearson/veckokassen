@@ -35,6 +35,7 @@ test.each([
   ["okänd tagg", text.replace("enkel", "enkelt"), "enkelt"],
   ["ingen tid", text.replace("20 min, ", ""), "Ris med smör"],
   ["inga steg", text.replace(/1\. Koka[^]*/, ""), "Ris med smör"],
+  ["fel nummer på ett steg", text.replace("2. Smaka", "3. Smaka"), "3. Smaka"],
   ["inga ingredienser", text.replaceAll("- ", ""), "Ris med smör"],
 ])("BR-11-D stoppar vid %s och säger var", (_, wrong, where) => {
   expect(() => readRecipe(wrong)).toThrow(where);
@@ -52,9 +53,13 @@ describe("BR-11-A startpaketet", () => {
 
   test("räcker för veckans val", () => {
     const counts = ["fisk", "vego", "kyckling", "nöt", "fläsk", "enkel", "matlåda", "långkok"].map((tag) => [tag, withTag(tag).length]);
-    // Five with blandfärs are both nöt and fläsk.
-    expect(Object.fromEntries(counts)).toEqual({ fisk: 12, vego: 18, kyckling: 12, nöt: 17, fläsk: 17, enkel: 33, matlåda: 37, långkok: 9 });
-    expect(starterRecipes.filter(isQuick)).toHaveLength(22);
+    // Five with blandfärs and two with falukorv are both nöt and fläsk.
+    expect(Object.fromEntries(counts)).toEqual({ fisk: 12, vego: 18, kyckling: 12, nöt: 19, fläsk: 17, enkel: 33, matlåda: 37, långkok: 9 });
+    expect(starterRecipes.filter(isQuick)).toHaveLength(20);
+  });
+
+  test("har minst en sorts mat på varje recept", () => {
+    expect(starterRecipes.filter(({ tags }) => !/fisk|vego|kyckling|nöt|fläsk/u.test(tags.join())).map(({ title }) => title)).toEqual([]);
   });
 
   test("har inget kött och ingen fisk i vego", () => {

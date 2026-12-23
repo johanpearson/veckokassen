@@ -41,7 +41,7 @@
 2. Skär lök och morötter i bitar. Lägg i löken och strö över mjölet. Rör om.
 3. Häll i vatten och fond. Lägg i kryddpeppar och lagerblad.
 4. Låt sjuda under lock i ungefär 2 timmar, tills köttet faller isär. Lägg i morötterna när 30 minuter är kvar.
-5. Koka potatisen mjuk i saltat vatten.
+5. Koka potatisen mjuk i saltat vatten när grytan har 30 minuter kvar.
 6. Smaka av grytan med salt och peppar. Servera med potatis och rödbetor.
 
 ## 44. Pannbiff med lök och kokt potatis
@@ -89,8 +89,8 @@
 2. Bryn färsen i oljan på hög värme tills den är genomstekt. Lägg i lök, vitlök och paprika och låt fräsa i 5 minuter.
 3. Rör ner paprikapulver, spiskummin, chiliflakes och tomatpuré.
 4. Häll i tomaterna och låt sjuda i 20 minuter.
-5. Koka riset enligt förpackningen.
-6. Skölj bönorna och lägg i dem. Koka i 5 minuter till och smaka av med salt. Servera med gräddfil.
+5. Koka riset enligt förpackningen medan såsen sjuder.
+6. Skölj bönorna och lägg i dem. Koka i 5 minuter till och smaka av med salt. Servera med riset och gräddfil.
 
 ## 46. Biff stroganoff med ris
 35 min, 4 portioner: nöt, matlåda
@@ -112,7 +112,7 @@
 2. Strimla köttet. Bryn det snabbt i hälften av smöret på hög värme, i omgångar. Salta, peppra och ta upp det.
 3. Hacka löken och skiva svampen. Stek dem i resten av smöret tills de har fått färg.
 4. Rör ner tomatpuré och senap. Häll i grädde, vatten och fond och låt koka i 5 minuter.
-5. Lägg tillbaka köttet och låt det bli varmt. Smaka av och strö över persilja.
+5. Lägg tillbaka köttet och låt det bli varmt. Smaka av och strö över persilja. Servera med riset.
 
 ## 47. Nötgryta med rotfrukter
 180 min, 4 portioner: nöt, matlåda, långkok
@@ -211,7 +211,7 @@
 3. Strimla köttet. Skär broccoli, morötter och paprika i små bitar och hacka vitlöken.
 4. Woka köttet i två omgångar på hög värme, ungefär en minut var, med en msk av oljan varje gång. Ta upp det.
 5. Woka grönsakerna i resten av oljan i 4 minuter. Lägg i vitlök och ingefära den sista minuten.
-6. Lägg tillbaka köttet, häll i såsen och låt den tjockna. Strö över sesamfrön.
+6. Lägg tillbaka köttet, häll i såsen och låt den tjockna. Strö över sesamfrön och servera med riset.
 
 ## 51. Köttfärspaj med ost
 60 min, 4 portioner: nöt, matlåda
