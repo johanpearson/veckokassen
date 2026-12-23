@@ -13,5 +13,5 @@ export default defineConfig({
     // Without this, text edges in screenshots depend on the browser version and the machine.
     launchOptions: { args: ["--font-render-hinting=none", "--disable-lcd-text"] },
   },
-  webServer: { command: "npm run build && node e2e/pages-server.ts", port: 4173 },
+  webServer: { command: "npm run build && node -e \"import('./e2e/pages-server.ts').then((pages) => pages.servePages('dist', 4173))\"", port: 4173 },
 });

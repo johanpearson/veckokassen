@@ -13,3 +13,4 @@ createRoot(root).render(
     {isPlates ? <PlatesScreen /> : <HomeScreen />}
   </StrictMode>,
 );
+if (import.meta.env.PROD) void navigator.serviceWorker?.register(`${import.meta.env.BASE_URL}sw.js`);
