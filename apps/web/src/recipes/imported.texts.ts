@@ -15,7 +15,7 @@ export const importedTexts = {
   ingredients: "Ingredienser",
   understood,
   note: (row: IngredientDraft) => {
-    if (row.isSkipped) return "Hoppas över";
+    if (row.isSkipped) return row.isHeading ? "Underrubrik" : "Hoppas över";
     return understood(row).toLowerCase() === row.original.toLowerCase() ? undefined : `I receptet: ${row.original}`;
   },
   item: "Vara",
