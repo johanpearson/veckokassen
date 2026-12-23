@@ -18,6 +18,7 @@ export const checkTexts = {
   result: ({ percent, wrong, unsure }: Result) => `${percent} % rätt, ${wrong} fel utan märkning, ${unsure} ${unsure === 1 ? "osäker rad" : "osäkra rader"}`,
   verdict: ({ isEnough }: Result) => (isEnough ? "Allt är granskat, och minst 95 procent är rätt." : "Allt är granskat, men färre än 95 procent är rätt."),
   recipes: "Recept",
+  unsureRows: "Osäkra rader",
   wrongRows: "Fel utan märkning",
   isChecked: "Granskat",
   explanation: "Överst står raden som i receptet, under den appens tolkning. Markera de rader som är fel.",

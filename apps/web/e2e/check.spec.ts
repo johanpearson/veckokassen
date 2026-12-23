@@ -50,6 +50,7 @@ test("BR-11-D ett importerat recept granskas rad för rad, och resultatet syns f
   await expectTitle(page, "Stickprov");
   await expect(group(page, "Från nätet")).toContainText("1 av 1 granskade33 % rätt, 1 fel utan märkning, 1 osäker radAllt är granskat, men färre än 95 procent är rätt.1 recept från 1 sajt. Det behövs minst 10 recept från olika sajter.");
   await expect(group(page, "Från nätet")).toContainText("400 g halloumi");
+  await expect(group(page, "Från nätet")).toContainText("Osäkra raderen rejäl näve bladpersilja");
 
   const family = await browser.newPage();
   await signIn(family, await createAccountInHouseholdOf(account));
