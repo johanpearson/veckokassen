@@ -1,3 +1,5 @@
+import { plainText } from "./plain-text.ts";
+
 export type JsonNode = Readonly<Record<string, unknown>>;
 
 /** Every object in the page's JSON-LD that can be a recipe, in the order they are written. */
@@ -25,7 +27,8 @@ function* jsonLdBlocks(html: string): Generator<string> {
     end.lastIndex = open;
     const close = open === -1 ? null : end.exec(html);
     if (!close) return;
-    if (/application\/ld\+json/i.test(html.slice(start.lastIndex, open))) yield html.slice(open + 1, close.index);
+    // Some servers write the plus sign as an HTML entity.
+    if (/application\/ld\+json/i.test(plainText(html.slice(start.lastIndex, open)))) yield html.slice(open + 1, close.index);
     start.lastIndex = close.index;
   }
 }

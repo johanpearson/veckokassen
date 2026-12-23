@@ -26,6 +26,8 @@ test.each<[string, string]>([
   ["ett block i en HTML-kommentar", script(`<!-- ${JSON.stringify(written)}; -->`)],
   ["ett trasigt block före", script('{"@type":"Recipe",') + page(written)],
   ["radbrytning mitt i en text", script(JSON.stringify({ ...written, description: "En #rad" }).replace("#", "\n"))],
+  ["taggen med plustecknet som HTML-tecken, hexadecimalt", page(written).replace("ld+json", "ld&#x2B;json")],
+  ["taggen med plustecknet som HTML-tecken, decimalt", page(written).replace("ld+json", "ld&#43;json")],
   ["taggen med versaler och enkla citattecken", `İ<SCRIPT id=x TYPE='application/ld+json'>${JSON.stringify(written)}</SCRIPT>`],
 ])("BR-11-B läser receptet ur %s", (_, html) => expect(readRecipe(html)).toEqual(read));
 
