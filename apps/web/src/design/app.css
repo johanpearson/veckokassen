@@ -112,6 +112,10 @@ h1 {
   gap: 8px;
 }
 
+.link-form label {
+  font-weight: 500;
+}
+
 .link-form input {
   flex: 1;
   min-width: 0;
@@ -198,6 +202,7 @@ h1 {
 }
 
 .facts a {
+  overflow-wrap: anywhere;
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -218,8 +223,13 @@ h1 {
 }
 
 .unsure {
-  color: var(--color-beet);
-  font: var(--font-link);
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--color-field);
+  font: var(--font-support);
+  font-weight: 600;
 }
 
 .main-button {

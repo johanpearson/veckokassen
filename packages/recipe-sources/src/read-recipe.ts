@@ -1,5 +1,6 @@
 import { jsonLdNodes, type JsonNode } from "./json-ld.ts";
 import { plainText } from "./plain-text.ts";
+import { readServings } from "./servings.ts";
 
 /** What the page says. null when it does not say. */
 export interface PageRecipe {
@@ -19,17 +20,21 @@ export function readRecipe(html: string): PageRecipe | undefined {
 
 const asList = (value: unknown): readonly unknown[] => (Array.isArray(value) ? value : [value]);
 
-const isRecipe = (node: JsonNode) => asList(node["@type"]).some((type) => /^(?:https?:\/\/schema\.org\/)?recipe$/i.test(String(type)));
+const isRecipe = (node: JsonNode) => asList(node["@type"]).some((type) => /(?:^|[/:])recipe$/i.test(String(type)));
 
 const toRecipe = (node: JsonNode): PageRecipe => ({
   title: plainText(node.name) || null,
-  ingredients: asList(node.recipeIngredient)
-    .flatMap((rows) => (typeof rows === "string" ? rows.split("\n") : []))
-    .map(plainText)
-    .filter(Boolean),
-  minutes: minutes(node.totalTime) ?? sum(minutes(node.prepTime), minutes(node.cookTime)),
-  servings: asList(node.recipeYield).map(servings).find((found) => found !== null) ?? null,
+  ingredients: [node.recipeIngredient].flat(Infinity).flatMap(rowsIn).map(plainText).filter(Boolean),
+  minutes: minutes(node.totalTime) || sum(minutes(node.prepTime), minutes(node.cookTime)) || null,
+  servings: readServings(asList(node.recipeYield)),
 });
+
+/** A row in a form we do not know is kept as it is written. It becomes unsure, but nobody misses an allergen. */
+function rowsIn(value: unknown): readonly string[] {
+  if (!value) return [];
+  const text = typeof value === "object" && "name" in value ? value.name : value;
+  return typeof text === "string" ? text.split(/\n|<br ?\/?>/i) : [JSON.stringify(value)];
+}
 
 /** Only one of them would make the recipe look faster than it is. */
 const sum = (preparation: number | null, cooking: number | null) => (preparation !== null && cooking !== null ? preparation + cooking : null);
@@ -37,12 +42,8 @@ const sum = (preparation: number | null, cooking: number | null) => (preparation
 const duration = /^P(?:0Y)?(?:0M)?(?:(\d{1,3})D)?(?:T(?:(\d{1,4})H)?(?:(\d{1,5})M)?(?:[\d.]{1,9}S)?)?$/i;
 
 function minutes(written: unknown): number | null {
-  const [, days = 0, hours = 0, rest = 0] = duration.exec(plainText(written)) ?? [];
-  return Number(days) * 24 * 60 + Number(hours) * 60 + Number(rest) || null;
-}
-
-/** "12 bullar" says nothing about how many it feeds. A range gives its lowest number, so that there is enough food. */
-function servings(written: unknown): number | null {
-  const [, bare, counted] = /^(\d{1,3})(?: ?[-–] ?\d{1,3})?$|(?<!\d)(\d{1,3})(?: ?[-–] ?\d{1,3})? (?:port|pers|serv)/i.exec(plainText(written)) ?? [];
-  return Number(bare ?? counted) || null;
+  const found = duration.exec(plainText(asList(written)[0]));
+  if (!found) return null;
+  const [, days = 0, hours = 0, rest = 0] = found;
+  return Number(days) * 24 * 60 + Number(hours) * 60 + Number(rest);
 }

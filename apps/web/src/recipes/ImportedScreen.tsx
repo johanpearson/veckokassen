@@ -16,7 +16,7 @@ export function ImportedScreen({ recipe, onBack }: { recipe: ImportedRecipe; onB
         <span>{importedTexts.minutes(recipe)}</span>
         <span>{importedTexts.servings(recipe)}</span>
         <a href={url} target="_blank" rel="noreferrer">
-          {new URL(url).hostname.replace("www.", "")}
+          {new URL(url).hostname.replace(/^www\./, "")}
         </a>
       </p>
       <h3>{importedTexts.ingredients}</h3>

@@ -49,6 +49,8 @@ test("BR-11-B appen når funktionen och förklarar att länken inte går att anv
 });
 
 for (const { status, text } of [
+  { status: 401, text: "Vi känner inte igen din inloggning." },
+  { status: 403, text: "Kontot hör inte till något hushåll." },
   { status: 422, text: "Vi hittade inget recept på sidan." },
   { status: 502, text: "Sidan svarar inte." },
   { status: 500, text: "Vi når inte servern." },

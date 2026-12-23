@@ -18,7 +18,9 @@ export async function readResponse(received: AsyncIterable<Uint8Array>, maxBytes
   const [, status] = /^HTTP\/1\.[01] (\d{3})\b/.exec(statusLine) ?? [];
   if (!status) throw new Error("not HTTP");
   const headers = readHeaders(lines);
-  return { status: Number(status), headers, body: readBody({ headers, written: answer.slice(head.length + 4) }) };
+  // Nobody reads the text of a redirect or an error.
+  const body = status === "200" ? readBody({ headers, written: answer.slice(head.length + 4) }) : "";
+  return { status: Number(status), headers, body };
 }
 
 /** One character per byte, so that the lengths in HTTP can be used on it. */

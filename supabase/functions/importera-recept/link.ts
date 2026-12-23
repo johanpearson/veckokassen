@@ -5,7 +5,6 @@ export function readLink(link: string, base?: URL): URL | undefined {
   url.hash = "";
   // URL has already turned every way to write an IPv4 address into four numbers, and IPv6 has brackets.
   const isName = /^[^[]*\.[^.]*[a-z][^.]*$/.test(url.hostname);
-  // Anything more, like a port or a password, makes the origin and the address differ.
-  const isPlain = url.href === `https://${url.hostname}${url.pathname}${url.search}`;
+  const isPlain = [url.protocol, url.port, url.username, url.password].join("") === "https:";
   return isName && isPlain ? url : undefined;
 }

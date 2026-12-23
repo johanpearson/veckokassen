@@ -39,7 +39,10 @@ async function follow(url: URL, network: Network, redirectsLeft: number): Promis
 }
 
 const redirectFrom = (url: URL, { status, headers }: HttpResponse) =>
-  [301, 302, 303, 307, 308].includes(status) ? readLink(headers.get("location") ?? "", url) : undefined;
+  [301, 302, 303, 307, 308].includes(status) ? readLink(fromBytes(headers.get("location") ?? ""), url) : undefined;
+
+/** Some sites write å, ä and ö in the address as they are. */
+const fromBytes = (written: string) => new TextDecoder().decode(Uint8Array.from(written, (character) => character.charCodeAt(0)));
 
 /** Throws when there is no whole answer from a public address. */
 async function ask(url: URL, network: Network): Promise<HttpResponse> {

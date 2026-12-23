@@ -10,21 +10,14 @@ export interface ImportedRecipe {
   ingredients: ImportedIngredient[];
 }
 
-export interface ImportedIngredient {
-  /** The row as it is written on the page. */
-  original: string;
-  /** Without this, item, amount and unit are null, and the row may contain anything. */
-  confident: boolean;
-  item: string | null;
-  amount: number | null;
-  unit: string | null;
-  /** Comments on the row that were not understood. */
-  notes: string[];
-}
+/** original is the row as it is written on the page. A row that is not confident may contain anything. */
+export type ImportedIngredient =
+  | { confident: true; original: string; item: string; amount: number | null; unit: string | null }
+  | { confident: false; original: string };
 
-export type ImportError = "invalidLink" | "noRecipe" | "pageUnreachable" | "serverUnreachable";
+export type ImportError = "signedOut" | "noHousehold" | "invalidLink" | "noRecipe" | "pageUnreachable" | "serverUnreachable";
 
-const errors: Readonly<Record<number, ImportError>> = { 400: "invalidLink", 422: "noRecipe", 502: "pageUnreachable" };
+const errors: Readonly<Record<number, ImportError>> = { 400: "invalidLink", 401: "signedOut", 403: "noHousehold", 422: "noRecipe", 502: "pageUnreachable" };
 
 /** The function itself gives up after 10 seconds. */
 export async function importRecipe(url: string): Promise<ImportedRecipe | ImportError> {

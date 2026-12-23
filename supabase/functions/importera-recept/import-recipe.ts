@@ -1,9 +1,10 @@
 import { type ParsedIngredient, parseIngredient } from "@veckokassen/domain";
 import { readRecipe } from "@veckokassen/recipe-sources";
+import type { Access } from "./access.ts";
 import type { FetchedPage } from "./page.ts";
 
 export interface Surroundings {
-  readonly accessOf: (request: Request) => Promise<"member" | "no-household" | "signed-out">;
+  readonly accessOf: (request: Request) => Promise<Access>;
   readonly fetchPage: (link: string) => Promise<FetchedPage>;
 }
 

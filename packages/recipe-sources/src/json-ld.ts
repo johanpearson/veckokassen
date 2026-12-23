@@ -33,8 +33,10 @@ function* jsonLdBlocks(html: string): Generator<string> {
 /** A broken block must not stop the others. */
 function parse(json: string): unknown {
   try {
+    // Some pages put the block in an HTML comment.
+    const data = json.slice(json.search(/[[{]/), Math.max(json.lastIndexOf("}"), json.lastIndexOf("]")) + 1);
     // Line breaks inside a text are not allowed in JSON, but are common on real pages.
-    return JSON.parse(json.replace(/[\n\r\t]/g, " "));
+    return JSON.parse(data.replace(/[\n\r\t]/g, " "));
   } catch {
     return undefined;
   }

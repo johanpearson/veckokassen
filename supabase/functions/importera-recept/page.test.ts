@@ -49,6 +49,16 @@ test("BR-11-B säger vem som hämtar, utan personuppgifter", async () => {
   expect(connected[0]?.request).toContain("\r\nUser-Agent: Veckokassen/1.0 (one recipe, asked for by a person)\r\n");
 });
 
+test("BR-11-B godtar en länk som slutar med frågetecken", async () => {
+  expect(await fetchPage("https://recept.example/gryta?", internet({ answers: [ok()] }).network)).toMatchObject({ kind: "page" });
+});
+
+test("BR-11-B följer en omdirigering med å, ä och ö och bryr sig inte om resten av svaret", async () => {
+  const { network, connected } = internet({ answers: ["HTTP/1.1 301 Moved\r\nLocation: /köttbullar–sås\r\nContent-Length: 99\r\n\r\nhal", ok()] });
+  expect(await fetchPage(link, network)).toMatchObject({ kind: "page" });
+  expect(connected[1]?.request).toContain("GET /k%C3%B6ttbullar%E2%80%93s%C3%A5s HTTP/1.1");
+});
+
 test.each([
   "inte en länk",
   "",
@@ -131,6 +141,10 @@ test.each<[string, string | Uint8Array, string]>([
   ["i delar", ok("4\r\n<h1>\r\nA;x=y\r\nPåhittad \r\n9\r\nsida</h1>\r\n0\r\n\r\n", "Transfer-Encoding: chunked\r\n"), html],
   ["med angiven längd", ok(`${html}skräp`, `content-length: ${new TextEncoder().encode(html).length}\r\n`), html],
   ["med gammal teckenkodning", latin1(`HTTP/1.1 200 OK\r\nContent-Type: text/html; charset="ISO-8859-1"\r\n\r\n${html}`), html],
+  ["med nollor och mellanslag i en dels storlek", ok(`00000017  \r\n${html}\r\n0\r\n\r\n`, "Transfer-Encoding: chunked\r\n"), html],
+  ["med längden angiven två gånger", ok("hej", "Content-Length: 3\r\nContent-Length: 3\r\n"), "hej"],
+  ["som säger att det är okomprimerat", ok(html, "Content-Encoding: Identity\r\n"), html],
+  ["med teckenkodningen i sidan", latin1(`HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<meta charset="iso-8859-1">å`), '<meta charset="iso-8859-1">å'],
   ["med okänd teckenkodning", ok().replace("text/html", "text/html; charset=påhittad"), html],
 ])("BR-11-B läser ett svar %s", async (_, answer, expected) => {
   expect(await fetchPage(link, internet({ answers: [answer] }).network)).toMatchObject({ kind: "page", html: expected });

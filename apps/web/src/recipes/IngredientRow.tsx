@@ -2,8 +2,8 @@ import type { ImportedIngredient } from "./import-recipe";
 import { importedTexts } from "./imported.texts";
 
 export function IngredientRow({ ingredient }: { ingredient: ImportedIngredient }) {
-  const { original, confident } = ingredient;
-  if (!confident) {
+  const { original } = ingredient;
+  if (!ingredient.confident) {
     return (
       <li>
         <span>{original}</span>

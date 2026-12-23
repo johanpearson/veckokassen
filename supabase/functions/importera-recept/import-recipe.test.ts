@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import type { Access } from "./access.ts";
 import type { FetchedPage } from "./page.ts";
 import { importRecipe } from "./import-recipe.ts";
 
@@ -11,8 +12,6 @@ const recipe = {
 };
 const url = "https://exempel.se/recept/halloumi";
 const pageWith = (data: object): FetchedPage => ({ kind: "page", url, html: `<script type="application/ld+json">${JSON.stringify(data)}</script>` });
-
-type Access = "member" | "no-household" | "signed-out";
 
 const importWith = ({ access = "member", page = pageWith(recipe), body = JSON.stringify({ url }) }: { access?: Access; page?: FetchedPage; body?: string }) => {
   const fetched: string[] = [];
