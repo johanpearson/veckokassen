@@ -45,10 +45,14 @@ export async function createAccountWithHousehold() {
   return account;
 }
 
-export async function signIn(page: Page, account: { email: string }) {
-  await page.goto("");
+export async function fillAndSignIn(page: Page, account: { email: string }) {
   await page.getByLabel("E-postadress").fill(account.email);
   await page.getByLabel("Lösenord").fill(password);
   await page.getByRole("button", { name: "Logga in" }).click();
+}
+
+export async function signIn(page: Page, account: { email: string }) {
+  await page.goto("");
+  await fillAndSignIn(page, account);
   await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
 }
