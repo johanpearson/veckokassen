@@ -1,13 +1,13 @@
 import { execFileSync } from "node:child_process";
-import type { AddressInfo } from "node:net";
+import { copyFileSync, readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { servePages } from "./pages-server";
 
-const cachedUrls = (page: Page) =>
+const savedFiles = (page: Page) =>
   page.evaluate(async () => {
-    const caches = await Promise.all((await window.caches.keys()).map((name) => window.caches.open(name)));
-    const requests = await Promise.all(caches.map((cache) => cache.keys()));
-    return requests.flat().map((request) => request.url);
+    const opened = await Promise.all((await caches.keys()).map((name) => caches.open(name)));
+    const requests = await Promise.all(opened.map((cache) => cache.keys()));
+    return requests.flat().map((request) => new URL(request.url).pathname);
   });
 
 /** Resolves when the app's files are saved. */
@@ -18,10 +18,10 @@ test("BR-9-A appen går att installera med namn och egen ikon", async ({ page })
   const devtools = await page.context().newCDPSession(page);
   const { url, data, errors } = await devtools.send("Page.getAppManifest");
   expect(errors).toEqual([]);
-  const manifest = JSON.parse(data ?? "");
-  expect(manifest).toMatchObject({ name: "Veckokassen", display: "standalone", start_url: "." });
+  const manifest: { icons: { src: string; sizes: string; purpose?: string }[] } = JSON.parse(data ?? "");
+  expect(manifest).toMatchObject({ name: "Veckokassen", display: "standalone", start_url: ".", theme_color: "#8A1446" });
   // What Chrome on Android asks for. Headless Chrome's own installability check passes even without a manifest.
-  expect(manifest.icons.map(({ sizes, purpose = "any" }: Record<string, string>) => `${sizes} ${purpose}`)).toEqual(
+  expect(manifest.icons.map(({ sizes, purpose = "any" }) => `${sizes} ${purpose}`)).toEqual(
     expect.arrayContaining(["192x192 any", "512x512 any", "512x512 maskable"]),
   );
   for (const { src, sizes } of manifest.icons) {
@@ -54,10 +54,10 @@ test("BR-9-A bara appens egna filer sparas för offline", async ({ page, context
   await page.goto("");
   await savedForOffline(page);
   await page.reload();
-  await page.evaluate(() => Promise.all([fetch("https://data.example/list"), fetch("list.json")]));
-  const urls = await cachedUrls(page);
-  expect(urls.length).toBeGreaterThan(0);
-  expect(urls.filter((url) => !/^http:\/\/localhost:4173\/veckokassen\/(index\.html|assets\/[\w-]+\.(js|css|woff2))\?/.test(url))).toEqual([]);
+  await page.evaluate(() => Promise.all([fetch("https://data.example/list"), fetch("icon.svg")]));
+  // Browsers with service workers read woff2, so the woff copies are not needed.
+  const appFiles = readdirSync("dist/assets").filter((file) => !file.endsWith(".woff"));
+  expect((await savedFiles(page)).sort()).toEqual(appFiles.map((file) => `/veckokassen/assets/${file}`).sort());
 });
 
 test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte den som skriver", async ({ page, context }, testInfo) => {
@@ -65,13 +65,16 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
   const deploy = (version: string) =>
     execFileSync("npx", ["vite", "build", "--outDir", dist, "--emptyOutDir"], { env: { ...process.env, VITE_COMMIT: version } });
   deploy("version-1");
-  const server = servePages(dist, 0);
-  const url = `http://localhost:${(server.address() as AddressInfo).port}/veckokassen/`;
+  const oldPage = testInfo.outputPath("old.html");
+  copyFileSync(`${dist}/index.html`, oldPage);
+  const server = servePages(dist, 4174);
+  const url = "http://localhost:4174/veckokassen/";
   try {
     await page.goto(url);
     await savedForOffline(page);
     await page.reload();
-    const firstFiles = await cachedUrls(page);
+    const oldScript = await page.locator("script").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
+    expect(await savedFiles(page)).toContain(oldScript);
     // Other projects on johanpearson.github.io share the same storage.
     await page.evaluate(() => caches.open("another-app"));
     // The app has no text fields yet.
@@ -79,8 +82,10 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
     await page.getByRole("textbox").fill("Halvskriven rad");
 
     deploy("version-2");
+    // GitHub's network can answer with the old page for ten minutes, whatever query the address has.
+    copyFileSync(oldPage, `${dist}/index.html`);
     await context.newPage().then((other) => other.goto(url));
-    await expect.poll(async () => (await cachedUrls(page)).filter((file) => firstFiles.includes(file))).toEqual([]);
+    await expect.poll(() => savedFiles(page)).not.toContain(oldScript);
 
     await expect(page.getByRole("textbox")).toHaveValue("Halvskriven rad");
     await expect(page.getByText("Version version-1")).toBeVisible();
