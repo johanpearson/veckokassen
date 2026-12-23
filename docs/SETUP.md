@@ -17,8 +17,8 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 | `SUPABASE_DB_PASSWORD` | secret | för migrationer från CI |
 | `SUPABASE_PROJECT_REF` | variable | projektets id |
 
-6. **Första hushållet:** skapa ditt konto i appen och kör sedan skriptet från etapp 0 som gör dig till ägare. Resten av familjen bjuder du in med länk.
+6. **Första hushållet:** skapa ditt konto i appen och kör sedan skriptet från issue 6 som gör dig till ägare. Resten av familjen bjuder du in med länk.
 
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 
-Steg 1 räcker för att börja. Resten behövs när inloggningen byggs.
+Steg 1 räcker för att börja. Resten behövs till issue 6, inloggningen.

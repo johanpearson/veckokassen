@@ -5,9 +5,9 @@ Matplanerare för en familj: gör veckans val, välj bland 10-15 recept från n�
 ## Läs innan du bygger
 
 - `docs/plan/requirements.json`: kraven (BR-*) med acceptanskriterier. Sanningen om vad som ska byggas.
-- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din etapp gäller. Tre extra krav (SYN-*) ligger också här.
+- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din issue gäller. Tre extra krav (SYN-*) ligger också här.
 - `docs/design/DESIGN.md` och `docs/design/screens/`: utseendet. Vid konflikt vinner designen över planens prototyp om utseende, och planen om funktion.
-- `docs/PROMPTS.md`: en prompt per etapp.
+- GitHub Issues: det som ska byggas nu, en PR per issue. Se `docs/agents/issue-tracker.md`.
 
 `docs/plan/plan.html` är samma plan för människor. Läs inte den, den är stor.
 
@@ -92,4 +92,4 @@ En Stop-hook kör typecheck, test och code-ratchet och låter dig inte avsluta p
 
 ## Klart betyder
 
-Acceptanskriterierna i etappen har test, CI är grön inklusive code-ratchet, skärmarna är jämförda mot `docs/design/screens` i 390 px bredd, inga axe-fel, och Johan har fått en länk att prova på mobilen.
+Acceptanskriterierna i issuen har test, CI är grön inklusive code-ratchet, skärmarna är jämförda mot `docs/design/screens` i 390 px bredd, inga axe-fel, och Johan har fått en länk att prova på mobilen.
