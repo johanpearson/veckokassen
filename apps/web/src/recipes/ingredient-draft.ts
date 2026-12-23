@@ -35,9 +35,11 @@ export function savedRow({ original, isSkipped, item, amount, unit }: Ingredient
 }
 
 /** Salt and oil never need an amount. */
-function canLackAmount({ mayLackAmount, item }: IngredientDraft): boolean {
+function canLackAmount({ original, mayLackAmount, item }: IngredientDraft): boolean {
   const parsed = parseIngredient(item);
-  return mayLackAmount || (parsed.confident && !parsed.quantity);
+  const mayHaveHadOne = /\p{N}/u.test(original);
+  return mayLackAmount || (!mayHaveHadOne && parsed.confident && !parsed.quantity);
 }
 
-const numberIn = (written: string) => (/^\d{1,5}(?:[.,]\d{1,3})?$/.test(written.trim()) ? Number(written.replace(",", ".")) : 0) || null;
+/** null for "1.000", which could be a thousand. */
+export const numberIn = (written: string) => (/^\d{1,5}(?:,\d{1,3}|\.\d{1,2})?$/.test(written.trim()) ? Number(written.replace(",", ".")) : 0) || null;

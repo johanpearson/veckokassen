@@ -1,5 +1,5 @@
 import type { Unit } from "@veckokassen/domain";
-import type { IngredientDraft } from "./ingredient-draft";
+import { type IngredientDraft, numberIn } from "./ingredient-draft";
 import type { Left } from "./recipe-draft";
 
 const plurals: Partial<Record<Unit, string>> = {
@@ -16,7 +16,7 @@ const plurals: Partial<Record<Unit, string>> = {
   nypa: "nypor",
 };
 
-const unitText = ({ amount, unit }: IngredientDraft) => (unit && parseFloat(amount) > 1 && plurals[unit]) || unit;
+const unitText = ({ amount, unit }: IngredientDraft) => (unit && Number(numberIn(amount)) > 1 && plurals[unit]) || unit;
 
 const understood = (row: IngredientDraft) => [row.amount, unitText(row), row.item].filter(Boolean).join(" ");
 

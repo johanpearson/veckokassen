@@ -5,11 +5,11 @@ import { recipesTexts } from "./recipes.texts";
 import { loadSavedRecipes, type SavedRecipe } from "./saved-recipes";
 
 export function SavedRecipes() {
-  const [recipes, setRecipes] = useState<SavedRecipe[] | "loading" | undefined>("loading");
+  const [recipes, setRecipes] = useState<SavedRecipe[] | "loading" | "unreachable">("loading");
   useEffect(() => void loadSavedRecipes().then(setRecipes), []);
 
   if (recipes === "loading") return <p>{recipesTexts.loading}</p>;
-  if (!recipes) {
+  if (recipes === "unreachable") {
     return (
       <>
         <p role="alert">{recipesTexts.unreachable}</p>

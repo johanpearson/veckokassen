@@ -4,7 +4,7 @@ create type public.unit as enum (
   'skiva', 'kvist', 'stjälk', 'bit', 'cm', 'nypa'
 );
 
--- A recipe with an unsure row must never be suggested. A skipped row is not bought, but may contain something a person is allergic to.
+-- Only suggest a recipe with a clear row and no unsure row. A skipped row is not bought, but may contain something a person is allergic to.
 create type public.ingredient_status as enum ('clear', 'skipped', 'unsure');
 
 create table public.recipes (
@@ -13,7 +13,7 @@ create table public.recipes (
   household_id uuid references public.households on delete cascade,
   title text not null check (btrim(title) <> ''),
   -- null: not from the web. The app shows it as a link, so it must not be able to run code.
-  source_url text check (source_url ~ '^https://'),
+  source_url text check (source_url ~ '^https://' and length(source_url) <= 2000),
   minutes integer not null check (minutes between 1 and 99999),
   servings integer not null check (servings between 1 and 999),
   unique (household_id, source_url)

@@ -2,7 +2,7 @@
 export function SourceLink({ url }: { url: string }) {
   return (
     <a className="source" href={url} target="_blank" rel="noreferrer">
-      {new URL(url).hostname.replace(/^www\./, "")}
+      {URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, "") : url}
     </a>
   );
 }

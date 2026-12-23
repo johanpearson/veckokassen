@@ -49,6 +49,10 @@ test("BR-11-B säger vem som hämtar, utan personuppgifter", async () => {
   expect(connected[0]?.request).toContain("\r\nUser-Agent: Veckokassen/1.0 (one recipe, asked for by a person)\r\n");
 });
 
+test("BR-11-B nekar en orimligt lång länk", async () => {
+  expect(await fetchPage(`https://recept.example/${"a".repeat(2000)}`, internet({ answers: [ok()] }).network)).toEqual({ kind: "invalid-link" });
+});
+
 test("BR-11-B godtar en länk som slutar med frågetecken", async () => {
   expect(await fetchPage("https://recept.example/gryta?", internet({ answers: [ok()] }).network)).toMatchObject({ kind: "page" });
 });

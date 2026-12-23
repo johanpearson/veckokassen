@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { flushSync } from "react-dom";
 import { ClosedRow } from "./ClosedRow";
 import { importedTexts } from "./imported.texts";
-import { type IngredientDraft, whatIsMissing } from "./ingredient-draft";
+import type { IngredientDraft } from "./ingredient-draft";
 import { IngredientFields } from "./IngredientFields";
 
 interface IngredientRowProps {
@@ -17,9 +17,8 @@ export function IngredientRow({ row, onChange }: IngredientRowProps) {
     flushSync(() => onChange({ ...row, ...changes }));
     element.current?.querySelector<HTMLElement>("input, button")?.focus();
   };
-  const isSolved = !row.isOpen && !whatIsMissing(row);
 
-  if (row.isSkipped || isSolved) {
+  if (row.isSkipped || !row.isOpen) {
     return (
       <li ref={element} className="closed-row">
         <ClosedRow row={row} onOpen={() => replace({ isSkipped: false, isOpen: true })} />

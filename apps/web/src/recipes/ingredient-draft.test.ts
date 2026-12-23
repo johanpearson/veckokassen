@@ -34,6 +34,8 @@ test.each<[string, Partial<IngredientDraft>, ReturnType<typeof whatIsMissing>]>(
   ["med allt", { amount: "2,5", unit: "st" }, undefined],
   ["med punkt i mängden", { amount: " 2.5 ", unit: "st" }, undefined],
   ["med salt utan mängd", { item: "Salt" }, undefined],
+  ["med punkt som tusental", { amount: "1.000", unit: "g" }, "badAmount"],
+  ["där sidan har en mängd som inte gick att tolka", { original: "50+50 g smör", item: "smör" }, "amount"],
   ["med en hel rad som vara", { item: "2 dl mjölk" }, "amount"],
   ["som hoppas över", { item: "", isSkipped: true }, undefined],
 ])("BR-11-D en rad %s", (_, changes, missing) => {
@@ -46,4 +48,8 @@ test("SYN-3-A en överhoppad rad sparas som den stod på sidan", () => {
 
 test("BR-11-D en enhet utan mängd sparas inte", () => {
   expect(savedRow(draft({ item: " salt ", unit: "tsk" }))).toEqual({ original: "naanbröd", status: "clear", item: "salt", amount: null, unit: null });
+});
+
+test("BR-11-D en säker rad med en mängd som inte går att spara börjar öppen", () => {
+  expect(draftFor({ confident: true, original: "100000 g ris", item: "ris", amount: 100_000, unit: "g" })).toMatchObject({ isOpen: true });
 });

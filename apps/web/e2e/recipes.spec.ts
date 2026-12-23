@@ -172,6 +172,22 @@ test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", asy
   await expect(savedRecipes(page)).toHaveText(["Rättad titel25 min4 portionerexempel.se"]);
 });
 
+test("BR-11-B medan receptet sparas går det inte att ändra eller lämna det", async ({ page }) => {
+  await openRecipes(page);
+  await review(page);
+  await skipParsley(page);
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/rpc/save_recipe", async (route) => {
+    await answered;
+    await route.continue();
+  });
+  await save(page);
+  await expect(page.locator("form")).toHaveAttribute("inert");
+  answer();
+  await expect(savedRecipes(page)).toHaveCount(1);
+});
+
 test("BR-11-B när recepten inte går att nå säger appen det", async ({ page }) => {
   await page.route("**/rest/v1/recipes*", (route) => route.abort());
   await openRecipes(page);

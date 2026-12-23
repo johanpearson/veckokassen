@@ -73,6 +73,7 @@ select throws_ok($$select pg_temp.save('https://exempel.se/x', 'Utan enhet', '[{
 select throws_ok($$select pg_temp.save('https://exempel.se/x', 'NaN', '[{"original": "ris", "status": "clear", "item": "ris", "amount": "NaN", "unit": "dl"}]')$$,
   '23514', null, 'BR-11-D en mängd är ett tal');
 select throws_ok($$select pg_temp.save('javascript:alert(1)', 'Farlig länk')$$, '23514', null, 'BR-11-C en källa är en https-länk');
+select throws_ok($$select pg_temp.save('https://exempel.se/' || repeat('x', 2000), 'Lång länk')$$, '23514', null, 'BR-11-C en källa har en rimlig längd');
 select throws_ok($$select pg_temp.save('https://exempel.se/x', ' ')$$, '23514', null, 'BR-11-B ett recept har en titel');
 
 -- Around the function, straight at the tables.
@@ -118,7 +119,7 @@ select results_eq(
   'BR-8-C det andra hushållets och de gemensamma recepten är orörda');
 select results_eq(
   $$select title from public.recipes r where household_id is null
-    and not exists (select from public.recipe_ingredients where recipe_id = r.id and status = 'unsure')$$,
+    and (select bool_or(status = 'clear') and not bool_or(status = 'unsure') from public.recipe_ingredients where recipe_id = r.id)$$,
   $$values ('Gemensam gryta')$$, 'BR-11-D ett recept med en olöst rad går att skilja ut');
 
 select * from finish();

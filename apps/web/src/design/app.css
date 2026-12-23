@@ -40,13 +40,11 @@ button {
 
 h1,
 h2,
-h3,
 p {
   margin: 0;
 }
 
-h2,
-h3 {
+h2 {
   font: var(--font-section);
   overflow-wrap: anywhere;
 }

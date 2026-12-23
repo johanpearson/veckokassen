@@ -1,6 +1,6 @@
 import { nameWithoutAmount } from "@veckokassen/domain";
 import type { ImportedIngredient, ImportedRecipe } from "./import-recipe";
-import type { IngredientDraft } from "./ingredient-draft";
+import { type IngredientDraft, whatIsMissing } from "./ingredient-draft";
 import type { RecipeDraft } from "./recipe-draft";
 
 export const draftOf = ({ title, minutes, servings, ingredients }: ImportedRecipe): RecipeDraft => ({
@@ -17,5 +17,6 @@ export function draftFor(ingredient: ImportedIngredient): IngredientDraft {
   }
   const { item, amount, unit } = ingredient;
   const written = amount?.toLocaleString("sv-SE", { useGrouping: false }) ?? "";
-  return { original, isOpen: false, isSkipped: false, mayLackAmount: amount === null, item, amount: written, unit: unit ?? "" };
+  const draft: IngredientDraft = { original, isOpen: false, isSkipped: false, mayLackAmount: amount === null, item, amount: written, unit: unit ?? "" };
+  return { ...draft, isOpen: whatIsMissing(draft) !== undefined };
 }

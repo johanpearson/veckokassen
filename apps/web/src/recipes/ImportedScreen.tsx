@@ -35,7 +35,7 @@ export function ImportedScreen({ recipe, onSaved, onBack }: ImportedScreenProps)
 
   return (
     <Page title={importedTexts.title}>
-      <form className="form" noValidate onSubmit={submit}>
+      <form className="form" noValidate inert={status === "saving"} onSubmit={submit}>
         <RecipeFields draft={draft} left={left} onChange={setDraft} />
         <p className="facts">
           {importedTexts.source} <SourceLink url={recipe.url} />
@@ -48,7 +48,7 @@ export function ImportedScreen({ recipe, onSaved, onBack }: ImportedScreenProps)
           ))}
         </ul>
         <output className="left">{left ? importedTexts.left(left) : status && importedTexts[status]}</output>
-        <button type="submit" className="main-button" disabled={status === "saving"}>
+        <button type="submit" className="main-button">
           {importedTexts.save}
         </button>
         <button type="button" className="text-button" onClick={onBack}>
