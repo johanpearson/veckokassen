@@ -21,6 +21,12 @@ test.each([
   ["är en råvara, som någon kan vara allergisk mot", ["salt", "Räkor", "2 lökar"]],
   ["står på en sajt som skriver alla varor med stor bokstav", ["Salt", "Tomatsalsa", "2 lökar", "dill"]],
   ["står i ett recept där inget visar hur sajten skriver varor", ["2 lökar", "Tomatsalsa", "4 tomater"]],
+  ["kan vara en vara att köpa", ["salt", "Worcestershiresås", "2 lökar"]],
+  ["kan vara en vara att köpa", ["salt", "Tahini", "2 lökar"]],
+  ["kan vara en vara att köpa", ["salt", "Dijonsenap", "2 lökar"]],
+  ["kan vara en vara att köpa", ["salt", "Räkor med skal", "2 lökar"]],
+  ["kan vara en vara att köpa", ["salt", "Pesto", "2 lökar"]],
+  ["har en vara efter rubriken", ["salt", "Till servering citron", "2 lökar"]],
   ["har liten bokstav", ["salt", "tomatsalsa", "4 tomater"]],
   ["har en mängd", ["salt", "Tomatsalsa 2 dl", "4 tomater"]],
   ["räknar upp varor", ["salt", "Tomatsalsa, nachos", "4 tomater"]],
@@ -28,4 +34,12 @@ test.each([
   ["är lång", ["salt", "Det du råkar ha hemma just nu", "4 tomater"]],
 ])("BR-11-D en rad är ingen underrubrik om den %s", (_, rows) => {
   expect(headings(...rows)).toEqual([]);
+});
+
+test("BR-11-D en enstaka vara med stor bokstav gömmer inte underrubrikerna", () => {
+  expect(headings("salt", "dill", "Smält smör", "Tomatsalsa", "4 tomater")).toEqual(["Tomatsalsa"]);
+});
+
+test("BR-11-D ord som bara kan vara rubriker känns igen på alla sajter", () => {
+  expect(headings("Salt", "Till såsen", "3 dl grädde", "Garnering", "1 kruka dill")).toEqual(["Till såsen", "Garnering"]);
 });

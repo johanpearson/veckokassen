@@ -1,20 +1,25 @@
 import { parseIngredient } from "./ingredient.ts";
 
-/** Somebody can be allergic to these, so they are never hidden as a heading. */
-const food = /(?:filé|filéer|färs|kött|bröst|korv|skinka|bacon|fisk|lax|torsk|räkor|musslor|ost|halloumi|mjölk|grädde|yoghurt|smör|ägg|nötter|mandel|mandlar|frön|mjöl|tofu|bönor|linser|kikärter|jordnötssmör|sojasås)$/iu;
-/** A few words that start with a capital letter, without an amount or a list of things. */
-const looksLikeHeading = /^\p{Lu}[\p{L}'’-]*(?: [\p{L}'’-]+){0,3}$/u;
-const writtenAsHeading = /^[^\d,()]+:$/u;
+/** Never something to buy, on any page. */
+const alwaysHeading = /^(?:till (?:\p{L}+(?:en|et|orna|arna)|servering|garnering)|servering|serveringsförslag|garnering|tillbehör|topping|fyllning)$/iu;
+// shortcut: only dishes we know are made from the rows below, add more when they turn up. Any other name could be something to buy
+// that somebody is allergic to, such as "Tahini" or "Worcestershiresås", so it stays unsure.
+const madeFromTheRowsBelow = /^(?:guacamole|pico de gallo|(?:tomat|mango|majs|ananas)?salsa|sås|dressing|marinad|deg|smet|glasyr|sallad|råkostsallad|picklad (?:röd)?lök)$/iu;
+const endsWithColon = /^[^\d,()]+:$/u;
+
+const isCapitalized = (row: string) => /^\p{Lu}/u.test(row);
+
+/** Whether the page starts its ingredients with a lower case letter, so that a capital letter means something. */
+function writesInLowerCase(rows: readonly string[]): boolean {
+  const items = rows.filter((row) => /^\p{L}/u.test(row) && parseIngredient(row).confident);
+  return items.filter(isCapitalized).length * 2 < items.length;
+}
 
 /** For each row, whether it is a heading such as "Guacamole" above what goes into it. Such a row is nothing to buy. */
 export function headingsIn(originals: readonly string[]): readonly boolean[] {
   const rows = originals.map((original) => original.trim());
-  const withoutAmount = rows.filter((row) => /^\p{L}[^\d]*$/u.test(row));
-  const items = withoutAmount.filter((row) => parseIngredient(row).confident);
-  // Only when the page itself shows that it writes ingredients in lower case. On other pages "Tahini" can be either.
-  const itemsAreLowerCase = items.length > 0 && items.every((row) => /^\p{Ll}/u.test(row));
-  return rows.map((row, index) => {
-    const isCandidate = index < rows.length - 1 && !food.test(row.replace(/:$/u, "")) && !parseIngredient(row).confident;
-    return isCandidate && (writtenAsHeading.test(row) || (itemsAreLowerCase && looksLikeHeading.test(row)));
-  });
+  const isLowerCase = writesInLowerCase(rows);
+  const isHeading = (row: string) =>
+    endsWithColon.test(row) || (isCapitalized(row) && (alwaysHeading.test(row) || (isLowerCase && madeFromTheRowsBelow.test(row))));
+  return rows.map((row, index) => index < rows.length - 1 && isHeading(row));
 }

@@ -30,4 +30,6 @@ test("BR-11-D en underrubrik räknas som rätt, men går att markera som fel", (
   const rows = rowsToCheck(recipe(["salt", "Tomatsalsa", "4 tomater"]));
   expect(rows[1]?.interpretation?.item).toBe("Underrubrik");
   expect(checkOf(rows)).toEqual({ total: 3, unsure: 0, wrong: [] });
+  const marked = { total: 3, unsure: 0, wrong: ["Tomatsalsa"] };
+  expect(checkOf(rowsToCheck({ ...recipe(["salt", "Tomatsalsa", "4 tomater"]), check: marked }))).toEqual(marked);
 });
