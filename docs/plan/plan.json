@@ -2008,7 +2008,7 @@
   {
    "id": "Recipe",
    "name": "Recipe",
-   "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps och tags läggs till när egna recept och förslag byggs. Samma länk i ett hushåll ger ett recept.",
+   "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps finns bara utan source_url, eftersom sajternas steg aldrig sparas. tags läggs till när förslag byggs. Samma länk i ett hushåll ger ett recept.",
    "satisfies": [
     "BR-12"
    ],

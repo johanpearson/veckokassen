@@ -6,6 +6,10 @@ export interface RecipeDraft {
   readonly minutes: string;
   readonly servings: string;
   readonly ingredients: readonly IngredientDraft[];
+  /** Only for the household's own recipes, like newRow. */
+  readonly steps: string;
+  /** An ingredient that is being written. */
+  readonly newRow: string;
 }
 
 export interface Left {

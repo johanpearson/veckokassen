@@ -3,6 +3,7 @@ import { ImportedScreen } from "./ImportedScreen";
 import { type ImportedRecipe, type ImportError, importRecipe } from "./import-recipe";
 import { recipesTexts } from "./recipes.texts";
 import { SavedRecipes } from "./SavedRecipes";
+import { recipesUrl } from "./recipes-url";
 
 const statusTexts = { ...recipesTexts.errors, fetching: recipesTexts.fetching, saved: recipesTexts.saved };
 
@@ -43,9 +44,14 @@ export function RecipesScreen() {
           <output id="link-status">{status && statusTexts[status]}</output>
         </form>
       </header>
-      <main className="content">
+      <main className="saved-recipes">
         <SavedRecipes />
       </main>
+      <footer className="bottom-bar">
+        <a className="main-button" href={`${recipesUrl}/nytt`}>
+          {recipesTexts.writeOwn}
+        </a>
+      </footer>
     </div>
   );
 }

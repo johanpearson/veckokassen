@@ -44,6 +44,8 @@ const notVisible = wholeName(
     "((gul|röd|vit)a? )?(röd|scharlotten)?lök(ar)?",
     "vitlök(sklyft(a|or))?",
     "(krossade|passerade) (körsbärs)?tomater|tomater, krossade|tomatpuré",
+    "((naturell|turkisk|grekisk) )?(mat|matlagnings)?yoghurt",
+    "ströbröd|((japansk|kinesisk) )?soja(sås)?|(flytande )?honung|ghee",
   ].join("|"),
 );
 
