@@ -3,7 +3,7 @@ import { inShape } from "./ingredient-preparation";
 import { pantry } from "./ingredient-words";
 
 const fractions: Readonly<Record<string, string>> = { "½": "1/2", "¼": "1/4", "¾": "3/4", "⅓": "1/3", "⅔": "2/3", "⅛": "1/8" };
-const numberWords: Readonly<Record<string, string>> = { en: "1", ett: "1", två: "2", tre: "3", fyra: "4", fem: "5", sex: "6" };
+const numberWords: Readonly<Record<string, string>> = { en: "1", ett: "1", två: "2", tre: "3", fyra: "4", fem: "5", sex: "6", sju: "7", åtta: "8", nio: "9", tio: "10", elva: "11", tolv: "12" };
 
 /** One way to write everything, with numbers as digits: "½", "en halv" and "två". */
 const clean = (original: string) =>
@@ -20,10 +20,10 @@ const clean = (original: string) =>
     .trim()
     .replace(/^(?:finrivet |rivet )?(?:saft|saften|skal|skalet|zest) (?:av|från) (?=\d|en |ett )/u, "")
     .replace(/^(?:en |ett )?halvt? /u, "1/2 ")
-    .replace(/^\p{L}+(?= )/u, (word) => numberWords[word] ?? word);
+    .replace(/^\p{L}+(?=[ -])|(?<=^\p{L}+-)\p{L}+(?= )/gu, (word) => numberWords[word] ?? word);
 
 const purpose =
-  /(?:^|,? )(?:\+ ?(?:lite |extra )+)?(?:(?:eller )?efter (?:smak|behov|tycke)|vid behov|som (?:tillbehör|garnering)|till (?:servering|garnering|dekoration|topping|toppning|stekning|stekpannan|fritering|panering|pensling|kokning|formen|plåten)|att (?:steka|fräsa|servera|garnera|toppa|pensla)(?: i| med)?)$/u;
+  /(?:^|,? )(?:\+ ?(?:lite |extra )+)?(?:(?:eller )?efter (?:smak|behov|tycke)|vid behov|som (?:tillbehör|garnering)|till (?:servering|garnering|dekoration|topping|toppning|stekning|stekpannan|fritering|panering|pensling|kokning|formen|plåten)|att (?:steka|fräsa|fritera|servera|garnera|toppa|pensla)(?: i| med)?)$/u;
 
 /** "salt, peppar" */
 const lastInList = new RegExp(`, ?(${[...pantry].join("|")})$`, "u");

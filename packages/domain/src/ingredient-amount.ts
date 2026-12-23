@@ -17,13 +17,14 @@ export function readAmount(row: string): FoundAmount | { readonly kind: "none" |
   return isAmount(values) ? { kind: "found", value: Math.max(...values), rest: row.slice(found.length).trim() } : { kind: "unclear" };
 }
 
-function isAmount([low = 0, high = Infinity]: readonly number[]): boolean {
-  const positive = low > 0 && Number.isFinite(low);
-  return positive && low < high;
+function isAmount([low = 0, high]: readonly number[]): boolean {
+  return low > 0 && (high === undefined ? Number.isFinite(low) : low < high);
 }
 
-const toNumber = (digits: string) =>
-  digits.split(" ").reduce((sum, part) => {
-    const [top = "", bottom = "1"] = part.replace(",", ".").split("/");
-    return sum + Number(top) / Number(bottom);
-  }, 0);
+const toNumber = (digits: string) => digits.split(" ").reduce((sum, part) => sum + (part.includes("/") ? toFraction(part) : Number(part.replace(",", "."))), 0);
+
+/** NaN for "11/2", which is "1 1/2" without its space. */
+function toFraction(part: string): number {
+  const [top = NaN, bottom = NaN] = part.split("/").map(Number);
+  return top < bottom ? top / bottom : NaN;
+}

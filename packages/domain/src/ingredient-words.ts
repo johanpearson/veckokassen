@@ -30,9 +30,8 @@ const unitWords = {
 export type Unit = keyof typeof unitWords;
 
 const isUnit = (key: string): key is Unit => key in unitWords;
-const units = new Map(
-  Object.entries(unitWords).flatMap(([unit, spellings]) => spellings.split(" ").map((word) => [word, isUnit(unit) ? unit : "st"] as const)),
-);
+const unitNames = Object.keys(unitWords).filter(isUnit);
+const units = new Map(unitNames.flatMap((unit) => unitWords[unit].split(" ").map((word) => [word, unit])));
 export const unitFor = (word: string | undefined): Unit | undefined => units.get(word ?? "");
 
 /** Says how big one is, which the app has no use for. */
@@ -42,17 +41,18 @@ export const sizes = words("stor stort stora liten litet små medelstor medelsto
 export const pantry = words("salt havssalt flingsalt peppar svartpeppar vitpeppar olja olivolja rapsolja smör socker vatten");
 
 /** Words that describe the next word, so they are not an ingredient by themselves. */
-export const describing = words("gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta");
-/** A guess on the ending. It only decides when to be unsure. */
+export const describing = words("gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta hel hela");
+// shortcut: guesses on the ending, replace with the list of ingredients when stage 2 has one.
 export const mayDescribe = (word: string) => describing.has(word) || /(ad|ade|ig|iga|igt|isk|iska|iskt|kt|kta|fri|fria|fritt)$/u.test(word);
 
 /** Left in a name, one of these means that part of the row was not understood. */
 export const notInName = new Set([
   ...units.keys(),
+  ...sizes,
   ...words(
-    "en ett två tre fyra fem sex halv halvt och eller samt plus x à ca cirka ungefär drygt knappt av från till för per som ev eventuellt gärna " +
-      "valfri valfritt valfria annan annat andra liknande motsvarande några par lite mer mycket rejäl rejält rejäla stor stort stora liten litet " +
-      "mm dm portion portioner port person personer klick skvätt stänk droppe droppar tärning tärningar kula kulor rulle rullar platta plattor ark " +
-      "kopp koppar glas mugg dussin nät säck strut huvud topp toppar gren grenar blad",
+    "en ett två tre fyra fem sex sju åtta nio tio elva tolv halv halvt kvarts tredjedels fjärdedels och eller el alt alternativt resp respektive samt plus att à ca cirka ungefär drygt knappt av från till för per som ev eventuellt gärna " +
+      "valfri valfritt valfria annan annat andra liknande motsvarande några par lite mer mycket rejäl rejält rejäla " +
+      "portion portioner port person personer pers grader min minuter klick skvätt stänk droppe droppar tärning tärningar kula kulor rulle rullar platta plattor ark " +
+      "kopp koppar glas mugg dussin nät säck strut topp toppar gren grenar blad",
   ),
 ]);

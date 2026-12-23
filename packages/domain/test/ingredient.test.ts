@@ -51,6 +51,32 @@ test.each([
   ["okänd förkortning", "1 brk tomater"],
   ["mängd per person", "1 dl grädde/person"],
   ["kanske en vara till", "1 dl nötter, hackade mandlar"],
+  ["avhugget ord", "2 dl jord/hasselnötter"],
+  ["avhugget ord", "2 dl jord eller hasselnötter"],
+  ["avhugget ord", "4 lax/torskfiléer"],
+  ["avhugget ord", "500 g nöt/fläskfärs"],
+  ["avhugget ord", "2 dl soja/havregrädde"],
+  ["tappat mellanslag i bråk", "11/2 dl mjölk"],
+  ["oändlig mängd", "1-1/0 dl mjölk"],
+  ["tal i ord", "en kvarts gurka"],
+  ["okänt mått", "1 lit mjölk"],
+  ["okänt mått", "2 deci mjölk"],
+  ["okänt mått", "2 pack bacon"],
+  ["okänt mått", "1 bägare gräddfil"],
+  ["okänt mått", "1 knivsudd saffran"],
+  ["okänt mått", "1 låda med ägg"],
+  ["inte en vara", "4 pers"],
+  ["inte en vara", "200 grader varm ugn"],
+  ["inte en vara", "30 min i ugn"],
+  ["okänt ord för eller", "1 msk smör el olja"],
+  ["okänt ord för eller", "1 msk smör alternativt olja"],
+  ["okänt ord för eller", "2 dl grädde mjölk"],
+  ["okänt ord för eller", "2 dl mjölk/pers"],
+  ["oklart vad som hör ihop", "1 dl hela eller hackade mandlar"],
+  ["oklart vad som hör ihop", "500 g benfri rökt eller gravad lax"],
+  ["oklart vad som hör ihop", "1 tsk torkad röd eller grön chili"],
+  ["oklart vad som hör ihop", "1 röd eller gul paprika eller tomat"],
+  ["oklart vad som hör ihop", "1 msk färsk timjan (eller torkad)"],
   ["mängden sist", "potatis 800 g"],
   ["baklänges intervall", "4-3 potatisar"],
   ["noll", "0 dl mjölk"],
@@ -104,9 +130,17 @@ test("BR-11-D osynliga tecken från webbsidor stör inte", () => {
   expect(show("2 dl cre\u0300me fraiche")).toBe("2 dl crème fraiche");
 });
 
-test("BR-11-D krossade klyftor är vitlök", () => {
-  expect(show("2 krossade vitlöksklyftor")).toBe("2 klyfta vitlök");
-});
+test.each([
+  ["2 krossade vitlöksklyftor", "2 klyfta vitlök"],
+  ["2 vitlöksklyftor finhackade", "2 klyfta vitlök"],
+  ["3 st vitlöksklyftor", "3 klyfta vitlök"],
+  ["tio tomater till garnering", "10 st tomater"],
+  ["fem-sex tomater", "6 st tomater"],
+  ["4 fläskkotletter med ben", "4 st fläskkotletter med ben"],
+  ["500 g räkor skalade", "500 g räkor"],
+  ["4 tomater skurna i klyftor", "4 st tomater"],
+  ["2 dl saft", "2 dl saft"],
+])("BR-11-D läser %s", (row, answer) => expect(show(row)).toBe(answer));
 
 test("BR-11-D konserverad vara behåller ordet som säger vilken den är", () => {
   expect(show("1 burk hackade tomater")).toBe("1 burk hackade tomater");
