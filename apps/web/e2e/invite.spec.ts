@@ -208,6 +208,8 @@ test("BR-8-A utan nät säger appen att inbjudan inte skapades eller återkallad
 
   const phone = await newPhone(browser);
   await signIn(phone, await createAccount());
+  // Without this the net can be gone before the app knows that the account has no household.
+  await expect(phone.getByLabel("Kod")).toBeVisible();
   await phone.context().setOffline(true);
   await join(phone, "00000-00000");
   await expect(phone.getByRole("alert")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
