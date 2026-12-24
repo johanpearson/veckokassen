@@ -243,7 +243,7 @@
      "id": "BR-11-A",
      "given": "startpaketet, importerade länkar och egna recept",
      "when": "familjen ska planera en vecka",
-     "then": "finns minst 60 middagar som går att föreslå, med ingredienser, tid och portioner. Godkänns en receptkälla senare är målet 300"
+     "then": "finns minst 60 middagar som går att föreslå, med ingredienser, tid och portioner. Recept från ReceptAPI kommer utöver dem"
     },
     {
      "id": "BR-11-B",

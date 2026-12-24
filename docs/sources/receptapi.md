@@ -1,0 +1,40 @@
+# ReceptAPI (receptapi.se)
+
+Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor), som gäller från 11 december 2026, och [priserna](https://receptapi.se/priser) i sin webbläsare och skickade texten till Claude. Claude fick själv svar 429 från sajtens robotspärr på fyra sidor, även `robots.txt`, och slutade där. Dokumentationen är inte läst och inga recept är hämtade.
+
+**Rekommendation: ja, på gratisnivån och med kraven nedan.** Det är ett API som är gjort för appar, och villkoren tillåter det vi behöver.
+
+**Johans svar:** ja, 24 december 2026.
+
+## Svar på våra frågor
+
+| Fråga | Svar |
+|---|---|
+| Får appen hämta recept automatiskt? | Ja, via API:t och inom nivåns gräns (punkt 3). |
+| Får vi spara recept? | Ja, dem som någon har valt, "till exempel i en veckoplan, bland favoriter, i en inköpslista". Det gäller så länge vi har en aktiv nyckel, och gratisnyckeln räknas (punkt 5). |
+| Får vi spara recept som ingen har valt? | Bara som cache i högst 30 dagar. Att hämta och lagra dem i förväg är förbjudet (punkt 5). |
+| Vad kostar det? | 0 kr för 100 anrop per dag. Nästa nivå kostar 490 kr per månad plus moms och är inte aktuell. |
+| Varifrån kommer recepten? | Från "publika receptkällor". Källan anges per recept (punkt 6). Villkoren säger inte att källorna har gett tillstånd. |
+
+## Krav på appen
+
+1. Texten "Data från ReceptAPI – receptapi.se" syns där recepten används, med länk. Receptets egen källa syns också (punkt 3 och 4).
+2. Förslag hämtas när någon planerar. Vi bygger aldrig upp en egen bank (punkt 3 och 5).
+3. Ett recept som ingen har valt raderas senast efter 30 dagar.
+4. Minst en gång i veckan hämtas listan över borttagna recept. Sparat innehåll för dem raderas inom 30 dagar från borttagningen. Namnet får vara kvar (punkt 5).
+5. Upphör nyckeln raderas allt från ReceptAPI inom 30 dagar (punkt 5).
+6. Nyckeln ligger bara i Supabase och får inte delas (punkt 2). Anropen går via en edge function.
+7. Svaren kan ha en osynlig märkning i typografin och i taggarnas ordning, som vi inte får ta bort (punkt 3). Spara därför texten precis som den kom, och spara tolkningen bredvid.
+8. Inga recept därifrån i repot, inte heller i tester. Exemplen är påhittade.
+9. Inga personuppgifter i anropen (punkt 12).
+
+## Allergier
+
+Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (punkt 7). De får därför aldrig visa att ett recept är säkert. Vår egen kontroll av ingredienserna gäller, och deras uppgift får bara utesluta fler recept. Visar vi deras allergener krävs en reservation.
+
+## Risker
+
+- **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och recept kan komma från sajter som Johan har sagt nej till att hämta från.
+- **Beroendet.** En person driver tjänsten, utan garanti på gratisnivån. Villkor och gränser kan ändras med 30 dagars varsel. Startpaketet, länkar och egna recept ska därför alltid räcka för en vecka.
+- **Robotspärren.** Vi vet inte om den även stoppar anrop från Supabase. Det prövas först, med ett fåtal anrop. Stoppas de frågar vi ReceptAPI och går inte runt spärren.
+- **Gränsen.** 100 anrop per dag delas av alla hushåll. Det är inte känt hur många anrop en planering kräver.
