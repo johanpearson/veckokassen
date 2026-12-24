@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { whenShown } from "../navigation/when-shown";
 import { type LoadedPlan, loadPlan, savePlan, type WeekPlan } from "../week/week-plan";
 import type { homeTexts } from "./home.texts";
 
@@ -38,14 +39,8 @@ export function usePlan(week: string): PlanChoices {
   const update = (next: (state: PlanState) => PlanState) => setWeeks((all) => ({ ...all, [week]: next(all[week] ?? nothingYet) }));
 
   useEffect(() => {
-    const load = () => {
-      if (document.hidden) return;
-      void loadPlan(week).then((loaded) => setWeeks((all) => ({ ...all, [week]: afterLoading(all[week] ?? nothingYet, loaded) })));
-    };
-    load();
-    // Someone else can have changed the choices while the app was in the background.
-    document.addEventListener("visibilitychange", load);
-    return () => document.removeEventListener("visibilitychange", load);
+    const load = () => void loadPlan(week).then((loaded) => setWeeks((all) => ({ ...all, [week]: afterLoading(all[week] ?? nothingYet, loaded) })));
+    return whenShown(load);
   }, [week]);
 
   const change = (part: Change) => {

@@ -506,6 +506,42 @@ dialog .text-button {
   color: var(--color-bg);
 }
 
+.join {
+  flex: none;
+  margin-bottom: 24px;
+}
+
+.family-list {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.family-list li {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.family-list strong {
+  font: var(--font-label);
+}
+
+.family-list div {
+  display: flex;
+  gap: 24px;
+}
+
+.family-list .text-button {
+  padding: 0;
+}
+
+.family-list .invite-code {
+  font: var(--font-title);
+  font-variant-numeric: tabular-nums;
+}
+
 .choice-row {
   display: flex;
   align-items: center;

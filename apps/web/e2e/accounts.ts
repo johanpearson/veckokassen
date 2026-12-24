@@ -31,11 +31,12 @@ export function createHousehold(account: { id: string }) {
   runSql(script.replace(/^--.*\n/gm, "").replace("DITT-KONTO-ID", account.id));
 }
 
-/** shortcut: invitations are not built yet, use one here when they are. */
-export async function createAccountInHouseholdOf(member: { id: string }) {
+const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
+
+export async function createAccountInHouseholdOf(member: { token: string }) {
   const account = await createAccount();
-  runSql(`insert into public.members (household_id, user_id, age_group, portion_factor)
-    select household_id, '${account.id}', 'adult', 1 from public.members where user_id = '${member.id}'`);
+  const { code } = await callFunction("create_invite", member);
+  expect(await callFunction("accept_invite", account, { code })).toBe("joined");
   return account;
 }
 

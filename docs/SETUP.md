@@ -25,7 +25,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    3. Byt `DITT-KONTO-ID` mot ditt id och kör.
    4. Välj Försök igen i appen. Den visar "Ditt hushåll: 1 person".
 
-   Resten av familjen bjuder du in med länk, i etapp 2.
+   Resten av familjen bjuder du in i appen: tryck på **Vårt hushåll** på startsidan och sedan på **Bjud in**.
 
 8. **ReceptAPI, bara om källan ska användas:**
    1. Skaffa en gratisnyckel på receptapi.se.

@@ -69,6 +69,7 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
       control: page.getByRole("button", { name }),
       outlineColor: "rgb(26, 23, 25)",
     })),
+    { control: page.getByRole("link", { name: "Vårt hushåll" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Stickprov" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },

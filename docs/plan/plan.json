@@ -1729,8 +1729,8 @@
    "id": "inbjudan",
    "kind": "rpc",
    "group": "Supabase",
-   "summary": "accept_invite(token)",
-   "description": "Databasfunktion som lägger till användaren i hushållet. Token är slumpad, tidsbegränsad och kan återkallas.",
+   "summary": "create_invite(), accept_invite(code)",
+   "description": "create_invite ger en slumpad kod på 10 tecken. Länken är appens adress med koden efter #, så den skickas aldrig till GitHub. accept_invite lägger till kontot i hushållet eller svarar varför det inte gick. Efter 10 försök på en timme stoppas kontot. En inbjudan gäller i 7 dagar, för en person, och kan återkallas.",
    "satisfies": [
     "BR-8-A"
    ]
@@ -2276,6 +2276,57 @@
    "relations": [
     {
      "to": "Item",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "Invite",
+   "name": "Invite",
+   "description": "En inbjudan till hushållet. Bara kodens kontrollvärde sparas. Använda och återkallade ligger kvar, så att appen kan säga varför en kod inte fungerar.",
+   "satisfies": [
+    "BR-8-A"
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "code_hash",
+     "type": "bytea",
+     "required": true
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "required": true
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "required": true
+    },
+    {
+     "name": "used_at",
+     "type": "timestamptz?",
+     "required": false
+    },
+    {
+     "name": "revoked_at",
+     "type": "timestamptz?",
+     "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
      "cardinality": "n..1"
     }
    ]
