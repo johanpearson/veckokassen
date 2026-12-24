@@ -1,16 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { goTo } from "../navigation/navigation";
 import type { Week } from "../week/use-week";
 import { WeekButton } from "../week/WeekButton";
 import { isOwn } from "./is-own";
-import { loadRecipe, type Recipe } from "./load-recipe";
 import { OwnRecipeActions } from "./OwnRecipeActions";
 import { OwnRecipeScreen } from "./OwnRecipeScreen";
 import { RecipeField } from "./RecipeField";
 import { RecipeIngredients } from "./RecipeIngredients";
 import { RecipeNotes } from "./RecipeNotes";
 import { recipeTexts } from "./recipe.texts";
+import { useRecipe } from "./use-recipe";
 
 interface RecipeScreenProps {
   id: string;
@@ -21,9 +20,7 @@ interface RecipeScreenProps {
 }
 
 export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps) {
-  const [recipe, setRecipe] = useState<Recipe | "loading" | "missing" | "unreachable">("loading");
-  const load = useCallback(() => void loadRecipe(id).then(setRecipe), [id]);
-  useEffect(load, [load]);
+  const { recipe, setRecipe, load } = useRecipe(id, week);
   const showSaved = () => {
     setRecipe("loading");
     load();
@@ -50,7 +47,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
           <h1 className="recipe-title">{recipe.title}</h1>
           <p className="support">{recipeTexts.facts(recipe)}</p>
         </div>
-        <RecipeIngredients rows={recipe.ingredients} />
+        <RecipeIngredients recipe={recipe} plan={week.plan} />
         <p className="support">{recipeTexts.allergy(recipe)}</p>
         {recipe.steps && (
           <section>

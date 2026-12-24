@@ -15,8 +15,8 @@ async function start(page: Page, { recipes }: { recipes: number }) {
   await signIn(page, account);
   return ids;
 }
-const expectTitle = (page: Page, title: string) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
-const follow = async (page: Page, link: string, title = link) => {
+const expectTitle = (page: Page, title: string | RegExp) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+const follow = async (page: Page, link: string, title: string | RegExp = link) => {
   await page.getByRole("link", { name: link }).click();
   await expectTitle(page, title);
 };
@@ -34,12 +34,12 @@ test("BR-13-A bakåt leder till Våra recept och sedan Veckan, hur många recept
   await follow(page, "Gryta 02");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
-  await follow(page, "Veckan", "Veckans val");
+  await follow(page, "Veckan", /^Vecka \d+/);
   await follow(page, "Våra recept");
   await follow(page, "Gryta 01");
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
   await phoneBack(page);
-  await expectTitle(page, "Veckans val");
+  await expectTitle(page, /^Vecka \d+/);
   expect(await page.evaluate(() => "isSameLoad" in window)).toBe(true);
   // Nothing of the app is left below Veckan.
   await phoneBack(page);
@@ -85,7 +85,7 @@ test("BR-13-A bakåt från ett osparat recept frågar först, och bara om något
   await press(page, "Lämna");
   await expectTitle(page, "Våra recept");
   await phoneBack(page);
-  await expectTitle(page, "Veckans val");
+  await expectTitle(page, /^Vecka \d+/);
 });
 
 test("BR-13-A ett sparat formulär ligger inte kvar bakom receptet", async ({ page }) => {
@@ -132,7 +132,7 @@ test("BR-13-A en länk rakt in till ett recept leder vidare till Våra recept oc
   await page.reload();
   await expectTitle(page, "Gryta 01");
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
-  await follow(page, "Veckan", "Veckans val");
+  await follow(page, "Veckan", /^Vecka \d+/);
   await page.goto(`vara-recept/${id}/andra`);
   await expectTitle(page, "Ändra receptet");
   await follow(page, "Avbryt", "Gryta 01");

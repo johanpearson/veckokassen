@@ -1,0 +1,25 @@
+import type { ChildAge } from "@veckokassen/domain";
+import { Stepper } from "../design/Stepper";
+import type { WeekPlan } from "../week/week-plan";
+import { ChildAges } from "./ChildAges";
+import { homeTexts } from "./home.texts";
+
+interface WeekChoicesProps {
+  plan: WeekPlan;
+  onChange: (change: Partial<WeekPlan>) => void;
+}
+
+/** The last child goes first. */
+const withCount = (children: readonly ChildAge[], count: number): readonly ChildAge[] => (count > children.length ? [...children, "child_1_3"] : children.slice(0, count));
+
+// The database has the same limits, see supabase/migrations/20261224140000_week_plans.sql.
+export function WeekChoices({ plan: { adults, children, dinners }, onChange }: WeekChoicesProps) {
+  return (
+    <div>
+      <Stepper label={homeTexts.adults} value={adults} min={1} max={12} onChange={(count) => onChange({ adults: count })} />
+      <Stepper label={homeTexts.children} value={children.length} min={0} max={12} onChange={(count) => onChange({ children: withCount(children, count) })} />
+      <ChildAges ages={children} onChange={(ages) => onChange({ children: ages })} />
+      <Stepper label={homeTexts.dinners} value={dinners} min={1} max={7} onChange={(count) => onChange({ dinners: count })} />
+    </div>
+  );
+}

@@ -15,7 +15,7 @@ test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butik
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "600 g potatis", "salt och svartpeppar", "5 dl vatten", "1 st drakfrukt", "50 g smör"]);
   await chooseRecipe(account, "Aaa två", ["2 st gula lökar", "1 kg potatis", "1 tsk salt", "2 msk smör"]);
-  await chooseRecipe(account, "Aaa nästa vecka", ["1 kg morötter"], "2021-W01");
+  await chooseRecipe(account, "Aaa nästa vecka", ["1 kg morötter"], { week: "2021-W01" });
   await openList(page, account);
   await expect(items(page)).toHaveText(["Gul lök 3 st", "Potatis 1,6 kg", "Smör 50 g + 2 msk", "Salt 1 tsk och lite till", "Svartpeppar", "Drakfrukt 1 st"], { ignoreCase: true });
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Frukt och grönt", "Mejeri och ägg", "Skafferi och frys", "Övrigt"]);

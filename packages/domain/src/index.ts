@@ -15,3 +15,6 @@ export { shopGroups } from "./products.ts";
 export type { ShopGroup } from "./products.ts";
 export { shoppingList } from "./shopping-list.ts";
 export type { ShoppingItem, ShoppingRow } from "./shopping-list.ts";
+export { forPortions } from "./for-portions.ts";
+export { portionsFor } from "./portions.ts";
+export type { ChildAge, Eaters } from "./portions.ts";

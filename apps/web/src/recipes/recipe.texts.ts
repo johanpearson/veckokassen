@@ -1,3 +1,4 @@
+import { type Eaters, portionsFor } from "@veckokassen/domain";
 import { quantityText } from "./quantity.texts";
 import type { Recipe } from "./load-recipe";
 import { isOwn } from "./is-own";
@@ -25,6 +26,12 @@ export const recipeTexts = {
   },
   heart: { save: "Spara i Våra recept", remove: "Ta bort från Våra recept", saving: "", saved: "Sparat i Våra recept.", removed: "Borttaget från Våra recept.", failed: "Våra recept ändrades inte. Kontrollera nätet och försök igen." },
   ingredients: "Det här behövs",
+  portionsFor: (eaters: Eaters) => {
+    const { adults, children } = eaters;
+    const who = [`${adults} ${adults === 1 ? "vuxen" : "vuxna"}`, ...(children.length > 0 ? [`${children.length} barn`] : [])];
+    return `För ${who.join(" och ")}: ${recipesTexts.servings(portionsFor(eaters))}.`;
+  },
+  ownPortions: ({ servings }: Pick<Recipe, "servings">) => `För receptets ${recipesTexts.servings(servings)}.`,
   note: (row: RecipeRow) => (row.status === "clear" ? originalNote(row) : { skipped: "Hoppades över när receptet sparades.", unsure: "Osäker rad." }[row.status]),
   allergy: ({ url }: Recipe) =>
     url

@@ -14,9 +14,9 @@ async function call(account: Account, path: string, body: object) {
   const response = await callSupabase(`/rest/v1/${path}`, { method: "POST", body: JSON.stringify(body) }, account.token);
   expect(response.ok).toBe(true);
 }
-/** Saves the recipe and puts it in the week. */
-export async function chooseRecipe(account: Account, title: string, rows: string[], week = thisWeek) {
+/** Saves the recipe and puts it in the week. A new household is two adults, so with two servings the amounts are the written ones. */
+export async function chooseRecipe(account: Account, title: string, rows: string[], { week = thisWeek, servings = 2 } = {}) {
   const id = randomUUID();
-  await call(account, "rpc/save_own_recipe", { id, title, minutes: 20, servings: 4, own_steps: null, ingredients: rows.map(ingredient) });
+  await call(account, "rpc/save_own_recipe", { id, title, minutes: 20, servings, own_steps: null, ingredients: rows.map(ingredient) });
   await call(account, "week_recipes", { week, recipe_id: id });
 }

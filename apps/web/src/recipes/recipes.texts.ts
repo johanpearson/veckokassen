@@ -27,7 +27,7 @@ export const recipesTexts = {
   },
   writeOwn: "Skriv ett eget recept",
   minutes: (minutes: number) => `${minutes} min`,
-  servings: (servings: number) => `${servings} ${servings === 1 ? "portion" : "portioner"}`,
+  servings: (servings: number) => `${servings.toLocaleString("sv-SE")} ${servings === 1 ? "portion" : "portioner"}`,
   errors: {
     signedOut: "Vi känner inte igen din inloggning. Gå till Veckan, logga ut och logga in igen.",
     noHousehold: "Kontot hör inte till något hushåll. Be den som startade hushållet att lägga till dig.",

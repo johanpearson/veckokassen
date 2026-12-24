@@ -1,0 +1,67 @@
+-- BR-1-A: the choices for the week. BR-8-C: they stay in the household. Everything here is rolled back.
+begin;
+select no_plan();
+
+create function pg_temp.sign_in(id text) returns void language sql as $$
+  select set_config('request.jwt.claims', json_build_object('sub', id, 'role', 'authenticated')::text, true),
+         set_config('role', 'authenticated', true);
+$$;
+
+-- Anna and Ali live in household a, Bo in household b, and Cleo has an account but no household.
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-00000000000a', 'anna@example.test'),
+  ('00000000-0000-0000-0000-0000000000a2', 'ali@example.test'),
+  ('00000000-0000-0000-0000-00000000000b', 'bo@example.test'),
+  ('00000000-0000-0000-0000-00000000000c', 'cleo@example.test');
+insert into public.households (id) values
+  ('aaaaaaaa-0000-0000-0000-000000000000'),
+  ('bbbbbbbb-0000-0000-0000-000000000000');
+insert into public.members (household_id, user_id, age_group, portion_factor) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'adult', 1),
+  ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a2', 'adult', 1),
+  ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'adult', 1);
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is(public.change_week_plan('2026-W52', '{"adults": 5}'), '{"adults": 5}', 'BR-1-A det första valet sparas');
+
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is_empty('select * from public.week_plans', 'BR-8-C en medlem ser inte det andra hushållets val');
+select is(public.change_week_plan('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'), '{"adults": 2, "children": ["child_1_3"]}', 'BR-8-C det andra hushållets val är inte förval');
+select is(public.change_week_plan('2027-W01', '{"dinners": 5}'), '{"adults": 2, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A en ny vecka börjar med valen från den senaste veckan före');
+select is(public.change_week_plan('2026-W53', '{"adults": 3}'), '{"adults": 3, "children": ["child_1_3"]}', 'BR-1-A en vecka tar inte över val från en senare vecka');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W01', change), '23514', null, 'BR-1-A går inte att spara: ' || change)
+  from unnest(array['{"adults": 0}', '{"adults": 13}', '{"adults": 1.5}', '{"adults": "2"}', '{"adults": null}', '{"dinners": 0}', '{"dinners": 8}',
+    '{"children": 1}', '{"children": ["adult"]}', '{"children": [["child_1_3"]]}', '{"children": null}', '{"weight": 80}', '[]',
+    '{"children": ["child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3"]}']) as change;
+select throws_ok($$select public.change_week_plan('2026-W54', '{"adults": 2}')$$, '23514', null, 'BR-1-A veckan 2026-W54 finns inte');
+select throws_ok($$insert into public.week_plans (household_id, week, preferences) values ('bbbbbbbb-0000-0000-0000-000000000000', '2026-W53', '{}')$$,
+  '42501', null, 'BR-8-C det går inte att välja åt det andra hushållet');
+select throws_ok($$update public.week_plans set household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
+  '42501', null, 'BR-8-C valen går inte att ge till det andra hushållet');
+
+-- Ali lives with Anna.
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
+select is(public.change_week_plan('2027-W01', '{"adults": 4}'), '{"adults": 4, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A den andra i hushållet ändrar ett val utan att skriva över de andra');
+select results_eq('select week, preferences from public.week_plans order by week',
+  $$values ('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'::jsonb), ('2026-W53', '{"adults": 3, "children": ["child_1_3"]}'), ('2027-W01', '{"adults": 4, "children": ["child_1_3"], "dinners": 5}')$$,
+  'BR-1-A en ändring gäller bara sin vecka');
+-- Without "where" only the rule itself applies. The last test shows that household b was left alone.
+select lives_ok($$update public.week_plans set preferences = '{"adults": 1}'$$, 'BR-8-C ändra utan villkor är tillåtet');
+
+-- An account without a household.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select is_empty('select * from public.week_plans', 'BR-8-C ett konto utan hushåll ser inga val');
+select throws_ok($$select public.change_week_plan('2026-W53', '{"adults": 2}')$$, '42501', null, 'BR-8-C ett konto utan hushåll kan inte välja');
+
+-- Signed out.
+select set_config('role', 'anon', true);
+select throws_ok('select * from public.week_plans', '42501', null, 'BR-8-C en utloggad kan inte läsa valen');
+select throws_ok($$select public.change_week_plan('2026-W53', '{"adults": 2}')$$, '42501', null, 'BR-8-C en utloggad kan inte välja');
+
+-- Seen without row rules.
+reset role;
+select results_eq($$select preferences from public.week_plans where household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
+  $$values ('{"adults": 5}'::jsonb)$$, 'BR-8-C det andra hushållets val är orörda');
+
+select * from finish();
+rollback;
