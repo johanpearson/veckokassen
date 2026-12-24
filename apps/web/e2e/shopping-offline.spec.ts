@@ -3,6 +3,7 @@ import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn } from "./accounts";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
+import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const basket = (page: Page) => page.getByRole("status");
@@ -177,7 +178,9 @@ test("BR-7 en vara som ändras medan den skickas får den senaste ändringen", a
 });
 
 test("BR-7 på ett nät som hänger sig väntar inte varje avbockning på sitt eget försök", async ({ page }) => {
+  const isListening = listening(page);
   await openListWithRecipe(page);
+  await isListening;
   let tries = 0;
   let answer = () => {};
   const isTimeToAnswer = new Promise<void>((resolve) => (answer = resolve));

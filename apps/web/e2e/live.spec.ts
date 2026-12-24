@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { box, pressAndSave } from "./check-item";
 import { call, chooseRecipe, thisWeek } from "./choose-recipe";
+import { listening } from "./listening";
 import { newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
 
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
@@ -16,7 +17,9 @@ async function openTwoPhones(page: Page, browser: Browser) {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", rows);
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
+  const isListening = listening(page);
   await openList(page, account);
+  await isListening;
   await expect(items(family)).toHaveCount(3);
   await pressAndSave(page, "gul lök 1 st");
   await expect(box(family, "gul lök 1 st")).toBeChecked();

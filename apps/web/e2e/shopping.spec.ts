@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
+import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const basket = (page: Page) => page.getByRole("status");
@@ -70,7 +71,9 @@ test("BR-7 när veckan ändras är bara varor med samma mängd fortfarande avboc
 test("BR-7 en avbockning som databasen inte tar emot tas tillbaka och appen säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "salt"]);
+  const isListening = listening(page);
   await openList(page, account);
+  await isListening;
   await expect(box(page, "salt")).toBeVisible();
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 400 }));
   await box(page, "salt").click();
