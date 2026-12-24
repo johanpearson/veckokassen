@@ -3,6 +3,7 @@ import { goTo } from "../navigation/navigation";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
+import { useNewWeek } from "./use-new-week";
 import { dinners, type Week } from "./use-week";
 import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
@@ -16,6 +17,7 @@ interface ChooseScreenProps {
 }
 
 export function ChooseScreen({ week, thisWeek, nextWeek }: ChooseScreenProps) {
+  useNewWeek(thisWeek);
   return (
     <div className="page">
       <header className="choose-top">

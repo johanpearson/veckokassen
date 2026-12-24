@@ -66,8 +66,9 @@ select throws_ok('select * from public.week_recipes', '42501', null, 'BR-8-C en 
 select throws_ok($$insert into public.week_recipes (week, recipe_id) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000001')$$,
   '42501', null, 'BR-8-C en utloggad kan inte lägga recept i en vecka');
 
-select set_config('role', 'postgres', true);
-select results_eq('select household_id::text from public.week_recipes', $$values ('bbbbbbbb-0000-0000-0000-000000000000')$$, 'BR-8-C det andra hushållets vecka är orörd');
+-- Seen without row rules.
+reset role;
+select results_eq($$select household_id::text from public.week_recipes where household_id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000')$$, $$values ('bbbbbbbb-0000-0000-0000-000000000000')$$, 'BR-8-C det andra hushållets vecka är orörd');
 
 select * from finish();
 rollback;
