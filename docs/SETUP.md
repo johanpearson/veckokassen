@@ -15,7 +15,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    |---|---|---|
    | `VITE_SUPABASE_URL` | variable | projektets adress, `https://<projektets id>.supabase.co`. Finns under Connect. |
    | `VITE_SUPABASE_KEY` | variable | den publika nyckeln, börjar med `sb_publishable_`. Finns under Project Settings, API Keys. |
-   | `SUPABASE_SECRET_KEY` | secret | nyckeln med full åtkomst, bara för jobben. Behövs först i etapp 1. |
+   | `SUPABASE_SECRET_KEY` | secret | nyckeln med full åtkomst, bara för jobben. **Lägg inte in den än.** Inget jobb använder den. Den issue som behöver den säger till. |
 
    Ändrar du ett värde senare: kör Deploy igen under Actions, så att appen byggs om.
 
@@ -27,6 +27,13 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
    Resten av familjen bjuder du in med länk, i etapp 2.
 
+8. **Nyckel till ReceptAPI:** behövs för #62, inte för att publicera appen.
+   1. Öppna [prissidan](https://receptapi.se/priser), välj Hämta gratisnyckel och kopiera nyckeln.
+   2. Öppna projektet i Supabase, sedan Edge Functions i menyn till vänster och Secrets.
+   3. Skriv `RECEPTAPI_KEY` som namn, klistra in nyckeln som värde och spara.
+
+   Lägg den inte i GitHub. Då når den inte funktionen som ska använda den. Tror du att någon annan har sett nyckeln: skapa en ny under Konto hos ReceptAPI, så slutar den gamla att gälla.
+
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 
-Alla steg utom 7 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
+Alla steg utom 7 och 8, och utom `SUPABASE_SECRET_KEY` i steg 6, måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
