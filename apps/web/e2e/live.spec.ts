@@ -133,3 +133,14 @@ test("BR-8 en avbockning som inte gick att spara står kvar som fel när någon 
   await expect(box(page, "potatis 1 kg")).toBeVisible();
   await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
 });
+
+test("BR-7 appen säger direkt att mobilen är utan nät, även när en hämtning efter någon annans avbockning hänger sig", async ({ page, context, browser }) => {
+  const { family } = await openTwoPhones(page, browser);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const isFetching = page.waitForRequest((request) => request.url().includes("/rest/v1/checked_items") && request.method() === "GET");
+  await page.route("**/rest/v1/checked_items*", () => {});
+  await pressAndSave(family, "salt");
+  await isFetching;
+  await context.setOffline(true);
+  await expect(page.getByRole("alert")).toContainText("Du är utan nät.", { timeout: 1000 });
+});
