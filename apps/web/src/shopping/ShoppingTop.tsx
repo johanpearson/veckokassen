@@ -14,13 +14,11 @@ export function ShoppingTop({ week, cost }: { week: Week; cost: Cost }) {
       {cost.toBuy === 0 ? (
         <p className="shopping-week">{shoppingTexts.week(week)}</p>
       ) : (
-        <>
-          <p className="shopping-total">
-            <strong>{kronorText(cost.toBuy)}</strong> <span>{shoppingTexts.estimatedFor(week)}</span>
-          </p>
-          {cost.withoutPrice > 0 && <p className="without-price">{shoppingTexts.withoutPrice(cost)}</p>}
-        </>
+        <p className="shopping-total">
+          <strong>{kronorText(cost.toBuy)}</strong> <span>{shoppingTexts.estimatedFor(week)}</span>
+        </p>
       )}
+      {cost.withoutPrice > 0 && <p className="without-price">{shoppingTexts.withoutPrice(cost)}</p>}
     </header>
   );
 }

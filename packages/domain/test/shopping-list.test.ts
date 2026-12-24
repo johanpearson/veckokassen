@@ -1,11 +1,14 @@
 import { expect, test } from "vitest";
-import { type ShoppingItem, shoppingList, type ShoppingRow, type Unit } from "../src/index.ts";
+import { type ShoppingItem, shoppingList, type ShoppingRow, unitNames } from "../src/index.ts";
 
 /** "2 st gul lök", or only "salt". */
 function row(text: string): ShoppingRow {
-  const [, amount, unit, item = text] = /^([\d.]+) (\S+) (.+)$/u.exec(text) ?? [];
-  return { item, amount: amount ? Number(amount) : null, unit: (unit as Unit) ?? null };
+  const [, amount, word, item = text] = /^([\d.]+) (\S+) (.+)$/u.exec(text) ?? [];
+  const unit = unitNames.find((each) => each === word) ?? null;
+  if (word && !unit) throw new Error(`Unknown unit: ${text}`);
+  return { item, amount: amount ? Number(amount) : null, unit };
 }
+
 const listOf = (...rows: string[]) => shoppingList(rows.map(row));
 const written = ({ name, quantities, hasUnmeasured }: ShoppingItem) =>
   [name, ...quantities.map(({ amount, unit }) => `${amount} ${unit}`), ...(hasUnmeasured ? ["mer"] : [])].join(" | ");
@@ -16,7 +19,7 @@ test.each([
   [["1 st morot", "2 st morötter"], ["morötter | 3 st"]],
   [["1 st purjolök", "1 st purjolökar"], ["purjolök | 2 st"]],
   [["1 st äpple", "2 st äpplen"], ["äpplen | 3 st"]],
-  [["1 st äggula", "2 st äggulor"], ["äggulor | 3 st"]],
+  [["2 st ägg", "1 st äggula", "2 st äggulor"], ["ägg | 5 st"]],
   [["1 st röd paprika", "2 st röda paprikor"], ["röd paprika | 3 st"]],
   [["1 st rödlök", "2 st röda lökar"], ["rödlök | 3 st"]],
   [["1 st paprika", "2 st paprikor"], ["paprika | 3 st"]],
@@ -31,7 +34,6 @@ test.each([
   ["färsk och malen", ["1 kruka koriander", "1 tsk mald koriander"]],
   ["en ört som kan vara torkad och en färsk", ["1 tsk koriander", "1 dl färsk koriander"]],
   ["olika ris", ["2 dl jasminris", "2 dl risottoris"]],
-  ["ägg och äggulor", ["2 st ägg", "2 st äggulor"]],
 ])("BR-7-A olika varor slås inte ihop: %s", (_name, rows) => {
   expect(listOf(...rows)).toHaveLength(2);
 });

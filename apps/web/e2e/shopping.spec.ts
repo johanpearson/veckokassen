@@ -26,18 +26,24 @@ test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butik
   await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris. Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna.");
 });
 
-test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visas ingen summa", async ({ page }) => {
+test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visas ingen summa men antalet utan pris", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
-  await chooseRecipe(account, "Aaa ett", ["600 g blandfärs", "3 st citron", "2 burk majs"]);
+  await chooseRecipe(account, "Aaa ett", ["600 g blandfärs", "3 st citron", "citron", "2 burk majs"]);
   await openList(page, account);
-  await expect(items(page)).toHaveText([/^citron 3 st ca \d+ kr$/, /^blandfärs 2 × 500 g ca \d+ kr$/, /^majs 2 burkar ca \d+ kr$/]);
+  await expect(items(page)).toHaveText([/^citron 3 st och lite till ca \d+ kr$/, /^blandfärs 2 × 500 g ca \d+ kr$/, /^majs 2 burkar ca \d+ kr$/]);
   await expect(page.getByText("saknar pris")).toHaveCount(0);
+
+  // Nothing is left over from whole lemons, so the list does not say so.
+  const whole = await createAccountWithHousehold();
+  await chooseRecipe(whole, "Aaa ett", ["3 st citron"]);
+  await expect((await openListOnAnotherPhone(browser, whole)).getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris.");
 
   const other = await createAccountWithHousehold();
   await chooseRecipe(other, "Aaa ett", ["1 st drakfrukt"]);
-  await page.evaluate(() => localStorage.clear());
-  await openList(page, other);
+  page = await openListOnAnotherPhone(browser, other);
   await expect(items(page)).toHaveText(["drakfrukt 1 st"]);
+  await expect(page.getByRole("banner")).toContainText("Vecka 53");
+  await expect(page.getByRole("banner")).toContainText("1 vara saknar pris");
   await expect(page.getByRole("banner")).not.toContainText("kr");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });

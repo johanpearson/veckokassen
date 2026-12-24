@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { costOf, purchaseOf, shoppingList, type ShoppingRow, type Unit } from "../src/index.ts";
+import { costOf, purchaseOf, shoppingList, type ShoppingRow, unitNames } from "../src/index.ts";
 import { estimatedPrices } from "../src/prices.ts";
 import { productFor } from "../src/products.ts";
 import { readPrices } from "../src/read-prices.ts";
@@ -14,11 +14,14 @@ const prices = readPrices(`
   gurka | 1 st | 18 kr
 `);
 
-/** "2 st gurka", or only "salt". */
+/** "2 st gul lök", or only "salt". */
 function row(text: string): ShoppingRow {
-  const [, amount, unit, item = text] = /^([\d.]+) (\S+) (.+)$/u.exec(text) ?? [];
-  return { item, amount: amount ? Number(amount) : null, unit: (unit as Unit) ?? null };
+  const [, amount, word, item = text] = /^([\d.]+) (\S+) (.+)$/u.exec(text) ?? [];
+  const unit = unitNames.find((each) => each === word) ?? null;
+  if (word && !unit) throw new Error(`Unknown unit: ${text}`);
+  return { item, amount: amount ? Number(amount) : null, unit };
 }
+
 const listOf = (...rows: string[]) => shoppingList(rows.map(row));
 const purchases = (...rows: string[]) => listOf(...rows).map((item) => purchaseOf(item, prices));
 
@@ -64,6 +67,8 @@ test.each([
   ["pris som inte är en siffra", "potatis | 2 kg | gratis"],
   ["okänt mått", "potatis | 2 säckar | 28 kr"],
   ["omräkning till något annat än förpackningen", "potatis | 2 kg | 28 kr | 1 st = 1 dl"],
+  ["omräkning av förpackningens eget mått", "potatis | 2 kg | 28 kr | 1 kg = 500 g"],
+  ["samma omräkning två gånger", "potatis | 2 kg | 28 kr | 1 st = 100 g, 1 st = 900 g"],
   ["tom förpackning", "potatis | 0 kg | 28 kr"],
 ])("BR-6-C en felskriven rad i prisfilen stoppar och säger var: %s", (_name, line) => {
   expect(() => readPrices(line)).toThrow(line);

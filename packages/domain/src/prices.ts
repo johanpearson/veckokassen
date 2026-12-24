@@ -90,7 +90,6 @@ export const estimatedPrices = readPrices(`
   smör | 500 g | 60 kr | 1 dl = 95 g
   tzatziki | 200 g | 20 kr | 1 dl = 100 g
   ägg | 10 st | 35 kr
-  äggulor | 10 st | 35 kr
   bakpulver | 200 g | 18 kr | 1 dl = 95 g
   balsamvinäger | 250 ml | 25 kr
   barbecuesås | 500 ml | 30 kr

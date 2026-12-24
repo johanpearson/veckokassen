@@ -90,8 +90,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     parmesan: parmesanost
     smör
     tzatziki
-    ägg
-    äggulor: äggula`,
+    ägg: äggula, äggulor`,
   pantry: `
     bakpulver
     balsamvinäger

@@ -32,11 +32,17 @@ function readConversions(pack: Quantity, text: string | undefined): Price["packs
   const base = inBaseUnit(pack);
   const packsPer = new Map([[base.unit, 1 / base.amount]]);
   for (const conversion of text?.split(", ") ?? []) {
-    const [from, to] = conversion.split(" = ").map((side) => inBaseUnit(readQuantity(side)));
-    if (!from || to?.unit !== base.unit) throw new Error(`Not a conversion to the measure of the package: ${conversion}`);
+    const [from, to] = readConversion(conversion);
+    if (to.unit !== base.unit) throw new Error(`Not to the measure of the package: ${conversion}`);
+    if (packsPer.has(from.unit)) throw new Error(`Has a conversion already: ${conversion}`);
     packsPer.set(from.unit, to.amount / base.amount / from.amount);
   }
   return packsPer;
+}
+
+function readConversion(text: string): readonly [from: Quantity, to: Quantity] {
+  const [from = "", to = ""] = text.split(" = ");
+  return [inBaseUnit(readQuantity(from)), inBaseUnit(readQuantity(to))];
 }
 
 /** "1,5 kg" */
