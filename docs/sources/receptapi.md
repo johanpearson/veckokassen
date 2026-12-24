@@ -1,6 +1,6 @@
 # ReceptAPI (receptapi.se)
 
-Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor), som gäller från 11 december 2026, och [priserna](https://receptapi.se/priser) i sin webbläsare och skickade texten till Claude. Claude fick själv svar 429 från sajtens robotspärr på fyra sidor, även `robots.txt`, och slutade där. Dokumentationen är inte läst och inga recept är hämtade.
+Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor), som gäller från 11 december 2026, och [priserna](https://receptapi.se/priser) i sin webbläsare och skickade texten till Claude. Claude fick själv svar 429 från sajtens robotspärr på fyra sidor, även `robots.txt`, och slutade där. Johan skickade också API-beskrivningen, `openapi.json` version 1.0.0, samma dag. Claude har läst den. Inga recept är hämtade än, det gör provet i #62.
 
 **Rekommendation: ja, på gratisnivån och med kraven nedan.** Det är ett API som är gjort för appar, och villkoren tillåter det vi behöver.
 
@@ -28,6 +28,22 @@ Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor
 8. Inga recept därifrån i repot, inte heller i tester. Exemplen är påhittade.
 9. Inga personuppgifter i anropen (punkt 12).
 
+## Så fungerar API:et
+
+Enligt `openapi.json`. Det som står här är inte provat än.
+
+| Fråga | Svar |
+|---|---|
+| Hur söker man på mattyp? | `GET /recipes` tar `category` (exempel `huvudratt`), `tag` (exempel `vegetariskt`) och `ingredient` (exempel `kyckling`). Beskrivningen räknar inte upp vilka värden som finns. |
+| Hur söker man på ingrediens? | `ingredient` med ingrediensens korta namn, som finns i `GET /ingredients`. `q` söker fritt i titel, beskrivning, taggar och ingredienser. |
+| Hur söker man på tid? | Det går inte. `total_minutes` står i varje träff, så appen får sålla själv. |
+| Vad har ett recept? | Titel, portioner, tid, svårighet, kategori, kök, taggar, allergener, näring, källa med namn och länk, steg och ingredienser. Varje ingrediens har originalraden (`raw_text`) och deras egen tolkning. |
+| Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Fyra sökningar och sex recept blir tio anrop, alltså tio planeringar om dagen för alla hushåll tillsammans. |
+| Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. |
+| Hur märks gränsen? | Svar 429. `x-ratelimit-remaining` säger hur många anrop som är kvar. Saknas den är det troligen robotspärren. |
+
+Nyckeln skickas i `x-api-key`. Bilderna är AI-genererade och används inte, eftersom appen ritar tallrikar.
+
 ## Allergier
 
 Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (punkt 7). De får därför aldrig visa att ett recept är säkert. Vår egen kontroll av ingredienserna gäller, och deras uppgift får bara utesluta fler recept. Visar vi deras allergener krävs en reservation.
@@ -37,4 +53,4 @@ Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (pu
 - **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och recept kan komma från sajter som Johan har sagt nej till att hämta från.
 - **Beroendet.** En person driver tjänsten, utan garanti på gratisnivån. Villkor och gränser kan ändras med 30 dagars varsel. Startpaketet, länkar och egna recept ska därför alltid räcka för en vecka.
 - **Robotspärren.** Vi vet inte om den även stoppar anrop från Supabase. Det prövas först, med ett fåtal anrop. Stoppas de frågar vi ReceptAPI och går inte runt spärren.
-- **Gränsen.** 100 anrop per dag delas av alla hushåll. Det är inte känt hur många anrop en planering kräver.
+- **Gränsen.** 100 anrop per dag delas av alla hushåll. En planering beräknas kräva omkring tio anrop, se tabellen ovan.
