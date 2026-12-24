@@ -3,7 +3,7 @@ import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Week } from "./use-week";
 
 /** "2027-W01" is week 1. */
-const weekNumber = ({ name }: Week) => Number(name.slice(-2));
+export const weekNumber = ({ name }: Pick<Week, "name">) => Number(name.slice(-2));
 
 export const weekTexts = {
   title: (week: Week) => `Vad blir det vecka ${weekNumber(week)}?`,
@@ -18,6 +18,7 @@ export const weekTexts = {
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,
+  toShoppingList: "Till inköpslistan",
   add: "Lägg i veckan",
   takeAway: "Ta bort ur veckan",
   isIn: (week: Week) => `Ligger i vecka ${weekNumber(week)}.`,

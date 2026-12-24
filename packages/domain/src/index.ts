@@ -11,3 +11,7 @@ export { plateIngredient } from "./plate-ingredient.ts";
 export type { PlateRow } from "./plate-ingredient.ts";
 export { plateFor } from "./plate.ts";
 export type { Plate, PlateBase, PlateForm, PlateIngredient, PlatePalette, PlatePart, PlatePlace, PlateRecipe, PlateSauce } from "./plate.ts";
+export { shopGroups } from "./products.ts";
+export type { ShopGroup } from "./products.ts";
+export { shoppingList } from "./shopping-list.ts";
+export type { ShoppingItem, ShoppingRow } from "./shopping-list.ts";

@@ -1,4 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
+import { shoppingList } from "@veckokassen/domain";
 import { describe, expect, test } from "vitest";
 import { migrationFor } from "./migration-for.ts";
 import { readRecipe } from "./read-recipe.ts";
@@ -71,6 +72,13 @@ describe("BR-11-A startpaketet", () => {
     const risky = starterRecipes.filter(({ ingredients }) => ingredients.some(({ item }) => /^(?:kyckling(?!fond)|hel kyckling|nötfärs|blandfärs)/u.test(item)));
     expect(risky.length).toBeGreaterThan(20);
     expect(risky.filter(({ own_steps }) => !/genom(?:stekt|kokt)/u.test(own_steps)).map(({ title }) => title)).toEqual([]);
+  });
+
+  test("BR-7-B har bara varor som inköpslistan känner till", () => {
+    const rows = starterRecipes.flatMap(({ ingredients }) => ingredients);
+    expect(shoppingList(rows).filter(({ group }) => group === "other").map(({ name }) => name)).toEqual([]);
+    const leftOut = rows.filter((row) => shoppingList([row]).length === 0).map(({ item }) => item);
+    expect(new Set(leftOut)).toEqual(new Set(["vatten"]));
   });
 
   test("är det som den senaste migrationen läser in", () => {

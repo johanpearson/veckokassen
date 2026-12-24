@@ -2335,53 +2335,40 @@
    ]
   },
   {
-   "id": "ShoppingItem",
-   "name": "ShoppingItem",
-   "description": "En rad i listan, synkas live",
+   "id": "CheckedItem",
+   "name": "CheckedItem",
+   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Har hemma (SYN-4-A) läggs till när det byggs.",
    "satisfies": [
     "BR-7",
     "BR-8-B",
+    "BR-8-C",
     "SYN-4-A"
    ],
    "fields": [
     {
-     "name": "id",
+     "name": "household_id",
      "type": "uuid",
      "required": true
     },
     {
-     "name": "week_plan_id",
-     "type": "uuid",
+     "name": "week",
+     "type": "text",
      "required": true
     },
     {
-     "name": "item_id",
-     "type": "uuid",
+     "name": "item",
+     "type": "text",
      "required": true
     },
     {
-     "name": "packs",
-     "type": "int",
-     "required": true
-    },
-    {
-     "name": "checked",
-     "type": "bool",
-     "required": true
-    },
-    {
-     "name": "at_home",
-     "type": "bool",
+     "name": "quantity",
+     "type": "text",
      "required": true
     }
    ],
    "relations": [
     {
-     "to": "WeekPlan",
-     "cardinality": "n..1"
-    },
-    {
-     "to": "Item",
+     "to": "Household",
      "cardinality": "n..1"
     }
    ]

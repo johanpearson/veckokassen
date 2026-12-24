@@ -599,10 +599,30 @@ dialog .text-button {
 .week-bar {
   position: sticky;
   bottom: 0;
-  min-height: 74px;
-  padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
   background: var(--color-ink);
   color: var(--color-bg);
+}
+
+.week-bar > a {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 25px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.week-bar p {
+  flex-basis: 100%;
 }
 
 .week-bar output {
@@ -617,6 +637,144 @@ dialog .text-button {
 
 .week-bar :focus-visible {
   outline-color: var(--color-bg);
+}
+
+.shopping-top {
+  padding: calc(24px + env(safe-area-inset-top)) 20px 20px;
+  background: var(--color-deal);
+}
+
+.shopping-top div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.shopping-top h1 {
+  font: var(--font-section);
+  letter-spacing: 0;
+}
+
+.shopping-top a {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  color: inherit;
+  font: var(--font-link);
+}
+
+.shopping-top p {
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+}
+
+/* Stays in sight, so that the count shows however far down in the shop you are. */
+.basket {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: max(12px, env(safe-area-inset-top)) 20px 12px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.basket output {
+  font: var(--font-support);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping {
+  padding: 0 20px calc(24px + env(safe-area-inset-bottom));
+}
+
+.shopping h2 {
+  margin: 20px 0 4px;
+  font-size: 19px;
+}
+
+.shopping > p {
+  margin-top: 16px;
+}
+
+.shopping ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shopping li {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.shopping label {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.shopping :is(input, svg) {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.shopping input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--color-control);
+  border-radius: 7px;
+  appearance: none;
+}
+
+.shopping input:checked {
+  border-color: var(--color-beet);
+  background: var(--color-beet);
+}
+
+.shopping svg {
+  justify-self: center;
+  fill: none;
+  stroke: var(--color-bg);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.shopping label span {
+  overflow-wrap: anywhere;
+  text-decoration: line-through transparent;
+}
+
+/* The database has the names in lower case. */
+.shopping label span::first-letter {
+  text-transform: uppercase;
+}
+
+.shopping input:checked ~ span {
+  color: var(--color-muted);
+  text-decoration-color: currentcolor;
+}
+
+.shopping label:has(:disabled) {
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shopping :is(input, label span) {
+    transition: 200ms;
+    transition-property: background-color, border-color, color, text-decoration-color;
+  }
 }
 
 .week-button {
