@@ -3,6 +3,7 @@ import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { newYearsDay } from "./open-list";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const migrations = new URL("../../../supabase/migrations/", import.meta.url).pathname;
@@ -24,6 +25,7 @@ function readPackAgain() {
 test.afterAll(readPackAgain);
 
 test("BR-11-A receptet kommer från Veckokassen och visar stegen i stället för en länk", async ({ page }) => {
+  await page.clock.setFixedTime(newYearsDay);
   await openRecipe(page);
   await expect(page.getByText("40 min, 4 portioner, från Veckokassen")).toBeVisible();
   await expect(page.getByText("1. Sätt ugnen på 175 grader.")).toBeVisible();

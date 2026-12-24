@@ -1,4 +1,4 @@
-import { shoppingList } from "@veckokassen/domain";
+import { forPortions, portionsFor, shoppingList } from "@veckokassen/domain";
 import { allRecipes } from "../recipes/saved-recipes";
 import { loadWeek } from "../week/week-recipes";
 import { loadChecked, saveCheck } from "./checked-items";
@@ -36,10 +36,11 @@ async function sendAll(): Promise<Outcome> {
 }
 
 async function loadItems(week: string) {
-  const [recipeIds, recipes] = await Promise.all([loadWeek(week), allRecipes.load()]);
-  if (recipeIds === "unreachable" || recipes === "unreachable") return "unreachable";
-  const chosen = recipes.filter(({ id }) => recipeIds.includes(id));
-  return shoppingList(chosen.flatMap(({ ingredients }) => ingredients.filter((row) => row.status === "clear")));
+  const [loaded, recipes] = await Promise.all([loadWeek(week), allRecipes.load()]);
+  if (loaded === "unreachable" || recipes === "unreachable") return "unreachable";
+  const chosen = recipes.filter(({ id }) => loaded.recipeIds.includes(id));
+  const portions = portionsFor(loaded.plan);
+  return shoppingList(chosen.flatMap((recipe) => forPortions(recipe, portions).filter((row) => row.status === "clear")));
 }
 
 async function fetchList(week: string): Promise<Outcome> {

@@ -2,6 +2,7 @@ import { execSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { createAccountWithHousehold, signIn } from "./accounts";
+import { newYearsDay } from "./open-list";
 
 const commit = execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim();
 
@@ -31,8 +32,11 @@ test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
 });
 
 test("BR-13-A startsidan ser likadan ut som senast godkända skärmbild", async ({ page }) => {
+  // The title has the number of the week.
+  await page.clock.setFixedTime(newYearsDay);
   await page.goto("");
   await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Vuxna" })).toBeVisible();
   await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
 });
 
@@ -61,6 +65,10 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("");
   const controls = [
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
+    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar"].map((name) => ({
+      control: page.getByRole("button", { name }),
+      outlineColor: "rgb(26, 23, 25)",
+    })),
     { control: page.getByRole("link", { name: "Stickprov" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },

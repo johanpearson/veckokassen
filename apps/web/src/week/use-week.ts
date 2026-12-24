@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import type { WeekPlan } from "./week-plan";
 import { type Choice, loadWeek, saveChoice } from "./week-recipes";
 import type { weekTexts } from "./week.texts";
 
-// shortcut: always seven dinners, until the household can choose how many in #48.
-// Two people who choose the last one at the same time get eight. The count says so, and the list lets them remove one.
-export const dinners = 7;
-
 type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly problem?: "unreachable" }
-  | { readonly recipeIds: readonly string[]; readonly problem?: keyof typeof weekTexts.problems | undefined };
+  | { readonly recipeIds?: undefined; readonly plan?: undefined; readonly problem?: "unreachable" }
+  | { readonly recipeIds: readonly string[]; readonly plan: WeekPlan; readonly problem?: keyof typeof weekTexts.problems | undefined };
 
 export type Week = WeekState & {
   /** "2026-W53" */
@@ -25,19 +22,19 @@ function withChoice(ids: readonly string[], { recipeId, isChosen }: Choice, plac
 }
 
 const afterLoading = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>): WeekState =>
-  loaded === "unreachable" ? { ...state, problem: loaded } : { recipeIds: loaded };
+  loaded === "unreachable" ? { ...state, problem: loaded } : loaded;
 
 /** Only the answer can have been lost. Then the choice is there after all. */
 const afterFailure = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>, { recipeId, isChosen }: Choice): WeekState =>
-  loaded !== "unreachable" && loaded.includes(recipeId) === isChosen ? { recipeIds: loaded } : state;
+  loaded !== "unreachable" && loaded.recipeIds.includes(recipeId) === isChosen ? loaded : state;
 
 function useWeekState() {
   const [state, setState] = useState<WeekState>({});
   const changes = useRef(0);
 
-  const show = (change: (ids: readonly string[]) => WeekState) => {
+  const show = (change: (ids: readonly string[]) => Pick<WeekState, "problem"> & { readonly recipeIds: readonly string[] }) => {
     changes.current += 1;
-    setState((current) => (current.recipeIds ? change(current.recipeIds) : current));
+    setState((current) => (current.recipeIds ? { plan: current.plan, ...change(current.recipeIds) } : current));
   };
   /** For an answer that takes a while. It is already old when something has changed since the question. */
   const unlessChanged = useCallback(() => {
@@ -74,10 +71,11 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
   };
 
   const toggle = ({ id }: SavedRecipe) => {
-    const { recipeIds } = state;
+    const { recipeIds, plan } = state;
     if (!recipeIds || saving.current.has(id)) return;
     const place = recipeIds.indexOf(id);
-    if (place < 0 && recipeIds.length >= dinners) return show((ids) => ({ recipeIds: ids, problem: "full" }));
+    // Two people who choose the last one at the same time get one too many. The count says so, and the list lets them remove one.
+    if (place < 0 && recipeIds.length >= plan.dinners) return show((ids) => ({ recipeIds: ids, problem: "full" }));
     saving.current.add(id);
     void make({ week: name, recipeId: id, isChosen: place < 0 }, place).finally(() => saving.current.delete(id));
   };

@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
+import { newYearsDay } from "./open-list";
 
 const clear = (original: string, item: string, amount: number, unit: string) => ({ original, status: "clear", item, amount, unit });
 const meatballs = {
-  title: "Mormors köttbullar", minutes: 45, servings: 4, own_steps: "Rulla bullarna.\nStek i smör.",
+  title: "Mormors köttbullar", minutes: 45, servings: 2, own_steps: "Rulla bullarna.\nStek i smör.",
   ingredients: [clear("500 g blandfärs", "blandfärs", 500, "g"), clear("800 g potatismos", "potatismos", 800, "g"), clear("1 dl lingon", "lingon", 1, "dl")],
 };
 const fromSite = { minutes: 30, servings: 4 };
@@ -39,7 +40,7 @@ test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C m
   await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: titel, tid, portioner, minst en ingrediens.");
   await page.getByLabel("Titel").fill("Mormors köttbullar");
   await page.getByLabel("Tid i minuter").fill("45");
-  await page.getByLabel("Portioner").fill("4");
+  await page.getByLabel("Portioner").fill("2");
   await writeRow(page, "500 g blandfärs");
   await writeRow(page, "Salt efter smak");
   await writeRow(page, "smör");
@@ -55,7 +56,7 @@ test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C m
   await press(page, "Spara i Våra recept");
 
   const family = await browser.newPage();
-  await expect(page.getByText("45 min, 4 portioner, eget recept")).toBeVisible();
+  await expect(page.getByText("45 min, 2 portioner, eget recept")).toBeVisible();
   await openPage(family, await createAccountInHouseholdOf(account));
   await expect(cards(family)).toHaveText(["Mormors köttbullarEget recept"]);
   await cards(family).getByRole("link").click();
@@ -158,6 +159,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
 });
 
 test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {
+  await page.clock.setFixedTime(newYearsDay);
   const account = await createAccountWithHousehold();
   const id = await saveRecipe(account, meatballs);
   const others = [

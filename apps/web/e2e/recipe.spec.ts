@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { newYearsDay } from "./open-list";
 
 const sharedId = randomUUID();
 test.beforeAll(() => {
@@ -15,7 +16,8 @@ const salmon = {
   title: "Ugnslax med dill och potatis",
   source_url: "https://www.exempel.se/recept/ugnslax",
   minutes: 35,
-  servings: 4,
+  // As many as in a new household, so the amounts are the written ones.
+  servings: 2,
   ingredients: [
     clear("600 g laxfilé", "laxfilé", 600, "g"),
     clear("800 g kokt potatis", "potatis", 800, "g"),
@@ -53,7 +55,7 @@ test("BR-11-C receptet öppnas från Våra recept och visar källa, ingredienser
   await page.getByRole("link", { name: "Våra recept" }).click();
   await page.getByRole("link", { name: salmon.title }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(salmon.title);
-  await expect(page.getByText("35 min, 4 portioner, från exempel.se")).toBeVisible();
+  await expect(page.getByText("35 min, 2 portioner, från exempel.se")).toBeVisible();
   await expect(page.getByRole("link", { name: "Läs stegen på exempel.se" })).toHaveAttribute("href", salmon.source_url);
   await expect(page.getByRole("listitem")).toHaveText([
     "600 glaxfilé",
@@ -128,6 +130,7 @@ test("BR-12-A utan nät säger hjärtat och anteckningarna att det inte gick, oc
 });
 
 test("BR-13-A receptsidan ser ut som senast godkända skärmbild, utan axe-fel", async ({ page }) => {
+  await page.clock.setFixedTime(newYearsDay);
   await openRecipe(page, await createRecipe());
   await expect(page).toHaveScreenshot("recipe.png", { fullPage: true });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

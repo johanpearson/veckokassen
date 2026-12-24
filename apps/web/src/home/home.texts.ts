@@ -1,8 +1,29 @@
+import type { ChildAge } from "@veckokassen/domain";
+import type { WeekPlan } from "../week/week-plan";
+import { weekNumber } from "../week/week.texts";
+
+const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
+
 export const homeTexts = {
   ourRecipes: "Våra recept",
   check: "Stickprov",
-  title: "Veckans val",
-  notBuiltYet: "Tryck på Hitta recept och välj veckans middagar. Hur många ni är och hur ofta ni vill ha till exempel fisk går inte att ställa in än.",
+  /** On two lines, as in the design. */
+  title: (week: { readonly name: string }, plan?: WeekPlan) => {
+    const number = `Vecka ${weekNumber(week)}`;
+    return plan ? `${number},\n${numbers[plan.dinners]} ${plan.dinners === 1 ? "middag" : "middagar"}` : number;
+  },
+  isFilledIn: "Förra veckans val är ifyllda.",
+  adults: "Vuxna",
+  children: "Barn",
+  dinners: "Middagar",
+  childAge: (index: number, children: readonly ChildAge[]) => (children.length === 1 ? "Barnets ålder" : `Ålder, barn ${index + 1}`),
+  ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
+  notBuiltYet: "Hur ofta ni vill ha till exempel fisk går inte att ställa in än.",
+  loadingPlan: "Hämtar valen.",
+  problems: {
+    unreachable: "Vi når inte valen. Kontrollera nätet och försök igen.",
+    failed: "Valet sparades inte. Kontrollera nätet och försök igen.",
+  },
   loading: "Hämtar hushållet.",
   unreachable: "Vi når inte hushållet. Kontrollera nätet och försök igen.",
   household: (people: number) => `Ditt hushåll: ${people} ${people === 1 ? "person" : "personer"}`,

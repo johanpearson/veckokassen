@@ -90,6 +90,17 @@ h1 {
   text-decoration: none;
 }
 
+/* The title of Veckans val is on two lines. */
+.top-field h1 {
+  white-space: pre-line;
+}
+
+.top-field h1 + p {
+  margin-top: 12px;
+  font: var(--font-link);
+  font-weight: 400;
+}
+
 .top-field-blue {
   background: var(--color-plateBlue);
 }
@@ -493,6 +504,63 @@ dialog .text-button {
 .switch [aria-pressed="true"] {
   background: var(--color-ink);
   color: var(--color-bg);
+}
+
+.choice-row {
+  display: flex;
+  align-items: center;
+  height: 53px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.choice-row > :first-child {
+  flex: 1;
+  font: var(--font-button);
+  font-weight: 500;
+}
+
+.choice-row button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-beet);
+}
+
+.choice-row [aria-disabled="true"] {
+  color: var(--color-control);
+  cursor: default;
+}
+
+.choice-row svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+.choice-row output {
+  width: 30px;
+  font: var(--font-section);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.choice-row select {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: inherit;
+  font: var(--font-link);
 }
 
 /* Stays in sight, so that a chosen recipe shows here however far down in the list it is. */

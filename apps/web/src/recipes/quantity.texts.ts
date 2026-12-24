@@ -22,5 +22,5 @@ interface Quantity {
 /** "2 klyftor", "0,5 dl". Empty without an amount. */
 export function quantityText({ amount, unit }: Quantity): string {
   if (!amount || !unit) return "";
-  return `${amount.toLocaleString("sv-SE", { useGrouping: false })} ${(amount > 1 && plurals[unit]) || unit}`;
+  return `${amount.toLocaleString("sv-SE", { useGrouping: false, maximumFractionDigits: 2 })} ${(amount > 1 && plurals[unit]) || unit}`;
 }

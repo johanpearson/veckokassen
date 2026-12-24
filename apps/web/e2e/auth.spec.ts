@@ -57,7 +57,7 @@ test("BR-8-C inloggningen finns kvar utan nät, även när den behöver förnyas
   await context.setOffline(true);
   const offline = await context.newPage();
   await offline.goto("");
-  await expect(offline.getByRole("heading")).toHaveText("Veckans val");
+  await expect(offline.getByRole("heading")).toHaveText(/^Vecka \d+/);
   await expect(offline.getByText("Vi når inte hushållet.")).toBeVisible();
   await context.setOffline(false);
   await offline.getByRole("button", { name: "Försök igen" }).click();
