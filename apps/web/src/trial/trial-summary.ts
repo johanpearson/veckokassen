@@ -13,17 +13,18 @@ function countEach(names: readonly string[]): string {
 /** For the issue, so nothing that is written in a recipe may be here. */
 export function summaryOf(trial: Trial, rowsByRecipe: readonly (readonly CheckedRow[])[]): string[] {
   const { searches, recipes, stopped } = trial;
-  const rows = rowsByRecipe.flat();
+  const rows = rowsByRecipe.flat().filter(({ isHeading, isWrong }) => !isHeading || isWrong);
   const unsure = rows.filter(({ interpretation }) => !interpretation).length;
   const wrong = rows.filter(({ isWrong }) => isWrong).length;
   const counted = recipes.length > 0 && [
     trialTexts.rows({ recipes: recipes.length, total: rows.length, unsure, wrong }),
+    trialTexts.fields({ minutes: recipes.filter(({ minutes }) => minutes !== null).length, servings: recipes.filter(({ servings }) => servings !== null).length }),
     trialTexts.sources(countEach(recipes.map(({ url }) => siteOf(url)))),
     trialTexts.tags(countEach(recipes.flatMap(({ tags }) => tags))),
   ];
   return [
     trialTexts.calls(trial),
-    stopped && trialTexts.stopped(stopped),
+    stopped && trialTexts.stopped(stopped, trial.remaining),
     searches.length > 0 && trialTexts.searches(searches),
     ...(counted || []),
   ].filter((line) => typeof line === "string");

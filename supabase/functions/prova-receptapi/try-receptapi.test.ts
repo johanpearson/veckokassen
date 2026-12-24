@@ -76,8 +76,13 @@ test("BR-11-A högst 20 recept hämtas, ett i taget med paus och med nyckeln", a
 
 test("BR-11-D raderna kommer precis som de var skrivna, i receptets ordning och med källan", async () => {
   const result = await (await run()).response.json();
-  expect(result.recipes[0]).toEqual({ id: "1-0", title: "Rätt 1-0", url: "https://www.exempel.se/1-0", minutes: 30, tags: ["vardag"], rows: ["2\u00a0dl ris", "Salt"] });
-  expect(result.searches[0]).toEqual({ query: "tag=vegetariskt", total: 120 });
+  expect(result.recipes[0]).toEqual({ id: "1-0", title: "Rätt 1-0", url: "https://www.exempel.se/1-0", minutes: 30, servings: 4, tags: ["vardag"], rows: ["2\u00a0dl ris", "Salt"] });
+  expect(result.searches[0]).toEqual({ query: "category=huvudratt&tag=vegetariskt", total: 120 });
+});
+
+test("BR-11-A ett recept utan tid och portioner är med ändå", async () => {
+  const { response } = await run({ answerTo: (url, call) => (url.search ? generous(url, call) : answer({ ...whole("a"), total_minutes: null, servings: undefined })) });
+  expect(await response.json()).toMatchObject({ recipes: Array(20).fill({ minutes: null, servings: null }), stopped: null });
 });
 
 test("BR-11-A ett recept som finns i flera sökningar hämtas en gång", async () => {
@@ -101,6 +106,8 @@ test("BR-11-A ett svar som inte går att nå eller förstå stoppar också", asy
     () => { throw new TypeError("network"); },
     () => new Response("<html>"),
     () => answer("inte en lista"),
+    // The total is missing.
+    (url) => (url.search ? answer([listed("a")]) : answer(whole("a"))),
     (url, call) => (call < 5 ? generous(url, call) : answer({ ...whole("x"), ingredients: null })),
   ];
   for (const answerTo of broken) {

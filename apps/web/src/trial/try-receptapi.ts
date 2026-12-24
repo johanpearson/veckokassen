@@ -4,7 +4,8 @@ export interface TriedRecipe {
   readonly id: string;
   readonly title: string;
   readonly url: string;
-  readonly minutes: number;
+  readonly minutes: number | null;
+  readonly servings: number | null;
   readonly tags: readonly string[];
   /** The ingredients, as written. */
   readonly rows: readonly string[];

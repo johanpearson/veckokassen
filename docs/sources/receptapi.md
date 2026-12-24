@@ -53,4 +53,4 @@ Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (pu
 - **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och recept kan komma från sajter som Johan har sagt nej till att hämta från.
 - **Beroendet.** En person driver tjänsten, utan garanti på gratisnivån. Villkor och gränser kan ändras med 30 dagars varsel. Startpaketet, länkar och egna recept ska därför alltid räcka för en vecka.
 - **Robotspärren.** Vi vet inte om den även stoppar anrop från Supabase. Det prövas först, med ett fåtal anrop. Stoppas de frågar vi ReceptAPI och går inte runt spärren.
-- **Gränsen.** 100 anrop per dag delas av alla hushåll. Det är inte känt hur många anrop en planering kräver.
+- **Gränsen.** 100 anrop per dag delas av alla hushåll. En planering beräknas kräva omkring tio anrop, se tabellen ovan.

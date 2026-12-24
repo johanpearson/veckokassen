@@ -2,6 +2,7 @@ import { useState } from "react";
 import { checkTexts } from "../check/check.texts";
 import { checkUrl } from "../check/check-url";
 import { Page } from "../design/Page";
+import { LeaveGuard } from "../navigation/LeaveGuard";
 import { trialTexts } from "./trial.texts";
 import { TrialResult } from "./TrialResult";
 import { type Trial, type TrialError, tryReceptApi } from "./try-receptapi";
@@ -22,9 +23,12 @@ export function TrialScreen() {
       ) : (
         <>
           <output>{trial && (trial === "running" ? trialTexts.running : trialTexts.errors[trial])}</output>
-          <button type="button" className="main-button" disabled={trial === "running"} onClick={start}>
-            {trialTexts.start}
-          </button>
+          {trial !== "failed" && (
+            <button type="button" className="main-button" disabled={trial === "running"} onClick={start}>
+              {trialTexts.start}
+            </button>
+          )}
+          {trial === "running" && <LeaveGuard isBusy />}
         </>
       )}
     </Page>

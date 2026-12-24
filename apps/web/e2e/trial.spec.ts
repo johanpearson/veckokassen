@@ -2,16 +2,19 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccount, createAccountWithHousehold, signIn } from "./accounts";
 
-const recipe = { id: "ris", title: "Ris med lök", url: "https://www.exempel.se/ris", minutes: 20, tags: ["vardag"], rows: ["2 dl ris", "1 gul lök", "en rejäl näve bladpersilja"] };
+const recipe = { id: "ris", title: "Ris med lök", url: "https://www.exempel.se/ris", minutes: 20, servings: 4, tags: ["vardag"], rows: ["2 dl ris", "1 gul lök", "en rejäl näve bladpersilja"] };
 const trial = { searches: [{ query: "tag=vegetariskt", total: 120 }], recipes: [recipe], calls: 5, remaining: 95, stopped: null };
 
 /** The tests never call ReceptAPI, so the browser gets the function's answer from here. */
 async function startWith(page: Page, answer: { status?: number; json?: object }) {
   await page.route("**/functions/v1/prova-receptapi", (route) => route.fulfill({ ...answer, headers: { "access-control-allow-origin": "*" } }));
+  await openTrial(page);
+  await page.getByRole("button", { name: "Starta provet" }).click();
+}
+async function openTrial(page: Page) {
   await signIn(page, await createAccountWithHousehold());
   await page.getByRole("link", { name: "Stickprov" }).click();
   await page.getByRole("link", { name: "Prova ReceptAPI" }).click();
-  await page.getByRole("button", { name: "Starta provet" }).click();
 }
 const summary = (page: Page) => page.getByRole("region", { name: "Resultat" });
 
@@ -40,7 +43,7 @@ test("BR-11-D raderna visas med tolkning och källa, och en markerad rad räknas
 
 test("BR-11-A ett stoppat prov går inte att starta om härifrån", async ({ page }) => {
   await startWith(page, { json: { searches: [], recipes: [], calls: 1, remaining: null, stopped: { status: 429 } } });
-  await expect(page.getByRole("alert")).toHaveText("ReceptAPI stoppade provet. Kör det inte igen, utan skicka resultatet först.");
+  await expect(page.getByRole("alert")).toHaveText("Provet stoppades. Kör det inte igen, utan skicka resultatet först.");
   await expect(summary(page)).toContainText("Stoppat med svar 429");
   await expect(page.getByRole("button", { name: "Starta provet" })).toHaveCount(0);
 });
@@ -48,4 +51,26 @@ test("BR-11-A ett stoppat prov går inte att starta om härifrån", async ({ pag
 test("BR-11-A saknas nyckeln säger appen vad som ska göras", async ({ page }) => {
   await startWith(page, { status: 501 });
   await expect(page.getByRole("status")).toHaveText("Nyckeln saknas. Lägg den i Supabase som RECEPTAPI_KEY.");
+});
+
+test("BR-11-A medan provet pågår går det inte att lämna sidan och starta ett till", async ({ page }) => {
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/functions/v1/prova-receptapi", async (route) => {
+    await held;
+    await route.fulfill({ json: trial, headers: { "access-control-allow-origin": "*" } });
+  });
+  await openTrial(page);
+  await page.getByRole("button", { name: "Starta provet" }).click();
+  await page.getByRole("link", { name: "Tillbaka till Stickprov" }).click();
+  await expect(page.getByRole("status")).toHaveText("Hämtar recepten. Det tar upp till en minut.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Prova ReceptAPI");
+  release();
+  await expect(summary(page)).toBeVisible();
+});
+
+test("BR-11-A utan svar går provet inte att starta om, eftersom det kan ha gjort anrop", async ({ page }) => {
+  await startWith(page, { status: 504 });
+  await expect(page.getByRole("status")).toHaveText("Vi fick inget svar. Provet kan ändå ha gjort anrop, så kör det inte igen utan säg till först.");
+  await expect(page.getByRole("button", { name: "Starta provet" })).toHaveCount(0);
 });

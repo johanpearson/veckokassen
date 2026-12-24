@@ -17,7 +17,7 @@ export function receptApi({ key, fetch, pause }: Connection) {
   /** remaining is today's calls, and null when the answer does not say. */
   const usage: { calls: number; remaining: number | null } = { calls: 0, remaining: null };
 
-  async function ask<T>(path: string, read: (body: ReturnType<typeof Object>) => T): Promise<T> {
+  async function ask<T>(path: string, read: (answer: unknown) => T): Promise<T> {
     if (usage.calls > 0) await pause();
     usage.calls += 1;
     usage.remaining = null;
@@ -25,7 +25,7 @@ export function receptApi({ key, fetch, pause }: Connection) {
     const remaining = answer.headers.get("x-ratelimit-remaining");
     if (remaining !== null) usage.remaining = Number(remaining);
     if (!answer.ok) throw new Stopped(answer.status);
-    return read(Object(await answer.json()));
+    return read(await answer.json());
   }
   return { ask, usage };
 }

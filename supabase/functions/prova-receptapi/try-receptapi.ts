@@ -8,7 +8,7 @@ export interface Surroundings extends Omit<Connection, "key"> {
 }
 
 // One of each way to search. Four times five is the 20 recipes that the trial may fetch.
-const searches = ["tag=vegetariskt", "ingredient=kyckling", "ingredient=lax", "q=nötfärs"];
+const searches = ["tag=vegetariskt", "ingredient=kyckling", "ingredient=lax", "q=nötfärs"].map((filter) => `category=huvudratt&${filter}`);
 const recipesPerSearch = 5;
 
 /** The trial in issue 62. Nothing is saved or logged. */
@@ -26,7 +26,7 @@ async function fetchSample(connection: Connection) {
   try {
     const slugs = new Set<string>();
     for (const query of searches) {
-      const listed = await ask(`/recipes?${encodeURI(query)}&category=huvudratt&limit=${recipesPerSearch}`, readList);
+      const listed = await ask(`/recipes?${encodeURI(query)}&limit=${recipesPerSearch}`, readList);
       sample.searches.push({ query, total: listed.total });
       for (const slug of listed.slugs.slice(0, recipesPerSearch)) slugs.add(slug);
     }
