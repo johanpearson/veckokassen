@@ -3,14 +3,14 @@ import { expect } from "@playwright/test";
 import { type Account, callSupabase } from "./accounts";
 
 /** The week of newYearsDay. */
-const thisWeek = "2020-W53";
+export const thisWeek = "2020-W53";
 
 /** "2 st gul lök", or only "salt". */
 function ingredient(original: string) {
   const [, amount, unit = null, item = original] = /^([\d.]+) (\S+) (.+)$/u.exec(original) ?? [];
   return { original, status: "clear", item, amount: amount ? Number(amount) : null, unit };
 }
-async function call(account: Account, path: string, body: object) {
+export async function call(account: Account, path: string, body: object) {
   const response = await callSupabase(`/rest/v1/${path}`, { method: "POST", body: JSON.stringify(body) }, account.token);
   expect(response.ok).toBe(true);
 }
