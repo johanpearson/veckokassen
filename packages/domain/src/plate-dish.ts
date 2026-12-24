@@ -16,11 +16,13 @@ const bases: readonly [PlateBase, RegExp][] = [
 ];
 const bread = /tortilla(?!chips)|pitabröd|tacoskal/iu;
 
+const isPastaInTomatoSauce = (title: string) => /pasta/iu.test(title) && /tomatsås/iu.test(title);
+
 /** What kind of dish it is. Only the title says so, since a soup and a gratin can have the same ingredients. */
 export function dishFor(title: string, ingredients: readonly { readonly name: string }[]): Dish {
   // What comes after "med" is mostly served beside: "Biffar med tomatsallad".
   const [name = ""] = title.split(/ med /u);
-  if (wet.test(name) || /pasta.*tomatsås/iu.test(title)) return { kind: "wet" };
+  if (wet.test(name) || isPastaInTomatoSauce(title)) return { kind: "wet" };
   if (bowl.test(name)) return { kind: "bowl" };
   const base = bases.find(([, words]) => words.test(name))?.[0];
   if (base) return { base, kind: "base" };
