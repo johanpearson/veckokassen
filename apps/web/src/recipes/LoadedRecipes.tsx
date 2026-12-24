@@ -1,18 +1,18 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
-import { RecipeList } from "./RecipeList";
 import { recipesTexts } from "./recipes.texts";
-import { latestSavedRecipes, loadSavedRecipes, type SavedRecipe } from "./saved-recipes";
+import type { RecipeSource, SavedRecipe } from "./saved-recipes";
 
-export function SavedRecipes() {
-  const [recipes, setRecipes] = useState<SavedRecipe[] | undefined>(latestSavedRecipes);
+/** Shows the latest list at once, while it is fetched again. */
+export function LoadedRecipes({ list, children }: { list: RecipeSource; children: (recipes: readonly SavedRecipe[]) => ReactNode }) {
+  const [recipes, setRecipes] = useState(list.latest);
   const [isUnreachable, setIsUnreachable] = useState(false);
   useEffect(() => {
-    void loadSavedRecipes().then((loaded) => {
+    void list.load().then((loaded) => {
       if (loaded === "unreachable") setIsUnreachable(true);
       else setRecipes(loaded);
     });
-  }, []);
+  }, [list]);
 
   return (
     <>
@@ -22,7 +22,7 @@ export function SavedRecipes() {
           <RetryButton className="text-button" />
         </div>
       )}
-      {recipes ? <RecipeList recipes={recipes} /> : !isUnreachable && <p className="content">{recipesTexts.loading}</p>}
+      {recipes ? children(recipes) : !isUnreachable && <p className="content">{recipesTexts.loading}</p>}
     </>
   );
 }

@@ -3,12 +3,11 @@ import { ConfirmDialog } from "../design/ConfirmDialog";
 import { LeaveGuard } from "../navigation/LeaveGuard";
 import { goTo } from "../navigation/navigation";
 import { recipeTexts } from "./recipe.texts";
-import { recipesUrl } from "./recipes-url";
 import { removeRecipe } from "./remove-recipe";
 
 const texts = recipeTexts.removal;
 
-export function OwnRecipeActions({ id }: { id: string }) {
+export function OwnRecipeActions({ id, listUrl }: { id: string; listUrl: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"removing" | "failed">();
   const isRemoving = status === "removing";
@@ -16,7 +15,7 @@ export function OwnRecipeActions({ id }: { id: string }) {
   const remove = async () => {
     if (isRemoving) return;
     setStatus("removing");
-    if (await removeRecipe(id)) goTo({ path: recipesUrl });
+    if (await removeRecipe(id)) goTo({ path: listUrl });
     else setStatus("failed");
   };
 
@@ -25,7 +24,7 @@ export function OwnRecipeActions({ id }: { id: string }) {
 
   return (
     <>
-      <a className="main-button" href={`${recipesUrl}/${id}/andra`}>
+      <a className="text-button" href={`${listUrl}/${id}/andra`}>
         {recipeTexts.change}
       </a>
       <button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>

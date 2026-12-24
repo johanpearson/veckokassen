@@ -1,0 +1,86 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { SavedRecipe } from "../recipes/saved-recipes";
+import { type Choice, loadWeek, saveChoice } from "./week-recipes";
+import type { weekTexts } from "./week.texts";
+
+// shortcut: always seven dinners, until the household can choose how many in #48.
+// Two people who choose the last one at the same time get eight. The count says so, and the list lets them remove one.
+export const dinners = 7;
+
+type WeekState =
+  /** Not loaded yet. */
+  | { readonly recipeIds?: undefined; readonly problem?: "unreachable" }
+  | { readonly recipeIds: readonly string[]; readonly problem?: keyof typeof weekTexts.problems | undefined };
+
+export type Week = WeekState & {
+  /** "2026-W53" */
+  readonly name: string;
+  readonly toggle: (recipe: SavedRecipe) => void;
+};
+
+/** A chosen recipe gets the given place, or the last one. */
+function withChoice(ids: readonly string[], { recipeId, isChosen }: Choice, place = ids.length): readonly string[] {
+  const others = ids.filter((id) => id !== recipeId);
+  return isChosen ? others.toSpliced(place, 0, recipeId) : others;
+}
+
+const afterLoading = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>): WeekState =>
+  loaded === "unreachable" ? { ...state, problem: loaded } : { recipeIds: loaded };
+
+/** Only the answer can have been lost. Then the choice is there after all. */
+const afterFailure = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>, { recipeId, isChosen }: Choice): WeekState =>
+  loaded !== "unreachable" && loaded.includes(recipeId) === isChosen ? { recipeIds: loaded } : state;
+
+function useWeekState() {
+  const [state, setState] = useState<WeekState>({});
+  const changes = useRef(0);
+
+  const show = (change: (ids: readonly string[]) => WeekState) => {
+    changes.current += 1;
+    setState((current) => (current.recipeIds ? change(current.recipeIds) : current));
+  };
+  /** For an answer that takes a while. It is already old when something has changed since the question. */
+  const unlessChanged = useCallback(() => {
+    const before = changes.current;
+    return (change: (current: WeekState) => WeekState) => {
+      if (before === changes.current) setState(change);
+    };
+  }, []);
+  return { state, show, unlessChanged };
+}
+
+/** The household's week. It is loaded again when the shown screen changes, since someone else can have changed it. */
+export function useWeek(name: string, shownScreen: string | undefined): Week {
+  const { state, show, unlessChanged } = useWeekState();
+  const saving = useRef(new Set<string>());
+
+  useEffect(() => {
+    let isShown = true;
+    const showLoaded = unlessChanged();
+    void loadWeek(name).then((loaded) => {
+      if (isShown) showLoaded((current) => afterLoading(current, loaded));
+    });
+    return () => void (isShown = false);
+  }, [name, shownScreen, unlessChanged]);
+
+  /** Shows the choice at once, and takes it back if it was not saved. */
+  const make = async (choice: Choice, place: number) => {
+    show((ids) => ({ recipeIds: withChoice(ids, choice) }));
+    if (await saveChoice(choice)) return;
+    show((ids) => ({ recipeIds: withChoice(ids, { ...choice, isChosen: !choice.isChosen }, place), problem: "failed" }));
+    const showLoaded = unlessChanged();
+    const loaded = await loadWeek(name);
+    showLoaded((current) => afterFailure(current, loaded, choice));
+  };
+
+  const toggle = ({ id }: SavedRecipe) => {
+    const { recipeIds } = state;
+    if (!recipeIds || saving.current.has(id)) return;
+    const place = recipeIds.indexOf(id);
+    if (place < 0 && recipeIds.length >= dinners) return show((ids) => ({ recipeIds: ids, problem: "full" }));
+    saving.current.add(id);
+    void make({ week: name, recipeId: id, isChosen: place < 0 }, place).finally(() => saving.current.delete(id));
+  };
+
+  return { ...state, name, toggle };
+}

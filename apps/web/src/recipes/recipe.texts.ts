@@ -2,6 +2,7 @@ import { quantityText } from "./quantity.texts";
 import type { Recipe } from "./load-recipe";
 import { isOwn } from "./is-own";
 import { recipesTexts } from "./recipes.texts";
+import { recipesUrl } from "./recipes-url";
 import type { RecipeRow } from "./saved-recipes";
 import { siteOf } from "./site-of";
 
@@ -14,7 +15,7 @@ function originalNote(row: Extract<RecipeRow, { status: "clear" }>): string | un
 }
 
 export const recipeTexts = {
-  back: "Tillbaka till Våra recept",
+  back: (listUrl: string) => (listUrl === recipesUrl ? "Tillbaka till Våra recept" : "Tillbaka till veckans recept"),
   loading: "Hämtar receptet.",
   unreachable: "Vi når inte receptet. Kontrollera nätet och försök igen.",
   missing: "Receptet finns inte. Det kan ha tagits bort.",
@@ -39,7 +40,7 @@ export const recipeTexts = {
   remove: "Ta bort receptet",
   removal: {
     question: "Ta bort receptet?",
-    explanation: "Det försvinner för hela hushållet, med anteckningarna. Det går inte att ångra.",
+    explanation: "Det försvinner för hela hushållet, även ur veckan, med anteckningarna. Det går inte att ångra.",
     confirm: "Ta bort",
     cancel: "Behåll receptet",
     removing: "Tar bort receptet.",

@@ -19,25 +19,31 @@ export interface SavedRecipe {
 export const recipeColumns =
   "id, title, minutes, servings, url:source_url, householdId:household_id, ingredients:recipe_ingredients(original, status, item, amount, unit)";
 
-/** Shown at once when the person comes back to the list, while it is fetched again. */
-let latest: SavedRecipe[] | undefined;
 let changes = 0;
-export const latestSavedRecipes = () => latest;
-
 /** After a change, and when the account is signed out: the next one may belong to another household. */
-export function forgetSavedRecipes() {
-  latest = undefined;
-  changes += 1;
-}
+export const forgetSavedRecipes = () => void (changes += 1);
 
-/** The recipes in Våra recept, in alphabetical order. */
-export async function loadSavedRecipes(): Promise<SavedRecipe[] | "unreachable"> {
-  if (!navigator.onLine) return "unreachable";
-  const before = changes;
-  const saved = supabase.from("recipes").select(`${recipeColumns}, saved_recipes!inner()`).order("position", { referencedTable: "ingredients" });
-  const result = await orAfter(15, undefined, saved.overrideTypes<SavedRecipe[], { merge: false }>());
-  const recipes = result?.data?.sort((a, b) => a.title.localeCompare(b.title, "sv"));
-  // An answer from before the change is already old.
-  if (recipes && before === changes) latest = recipes;
-  return recipes ?? "unreachable";
+function recipeSource(columns: string) {
+  let latest: { recipes: SavedRecipe[]; changes: number } | undefined;
+  return {
+    /** Shown at once when the person comes back to the list, while it is fetched again. */
+    latest: () => (latest?.changes === changes ? latest.recipes : undefined),
+    /** In alphabetical order. */
+    async load(): Promise<SavedRecipe[] | "unreachable"> {
+      if (!navigator.onLine) return "unreachable";
+      const before = changes;
+      const asked = supabase.from("recipes").select(columns).order("position", { referencedTable: "ingredients" });
+      const result = await orAfter(15, undefined, asked.overrideTypes<SavedRecipe[], { merge: false }>());
+      const recipes = result?.data?.sort((a, b) => a.title.localeCompare(b.title, "sv"));
+      // Counted from before the question, since an answer from before a change is already old.
+      if (recipes) latest = { recipes, changes: before };
+      return recipes ?? "unreachable";
+    },
+  };
 }
+export type RecipeSource = ReturnType<typeof recipeSource>;
+
+/** The recipes in Våra recept. */
+export const savedRecipes = recipeSource(`${recipeColumns}, saved_recipes!inner()`);
+/** Every recipe that the household may see. */
+export const allRecipes = recipeSource(recipeColumns);

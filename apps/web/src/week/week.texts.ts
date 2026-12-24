@@ -1,0 +1,29 @@
+import { recipesTexts } from "../recipes/recipes.texts";
+import type { SavedRecipe } from "../recipes/saved-recipes";
+import type { Week } from "./use-week";
+
+/** "2027-W01" is week 1. */
+const weekNumber = ({ name }: Week) => Number(name.slice(-2));
+
+export const weekTexts = {
+  title: (week: Week) => `Vad blir det vecka ${weekNumber(week)}?`,
+  home: "Veckan",
+  whichWeek: "Vilken vecka?",
+  thisWeek: "Den här veckan",
+  nextWeek: "Nästa vecka",
+  chosenRecipes: "Valda recept",
+  days: ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
+  nothingChosen: "Inget valt",
+  minutes: recipesTexts.minutes,
+  choose: ({ title }: SavedRecipe) => `Välj ${title}`,
+  remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
+  count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,
+  add: "Lägg i veckan",
+  takeAway: "Ta bort ur veckan",
+  isIn: (week: Week) => `Ligger i vecka ${weekNumber(week)}.`,
+  problems: {
+    unreachable: "Vi når inte veckan. Kontrollera nätet och försök igen.",
+    failed: "Veckan ändrades inte. Kontrollera nätet och försök igen.",
+    full: "Veckan är full. Ta bort ett recept först.",
+  },
+};

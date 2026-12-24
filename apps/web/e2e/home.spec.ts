@@ -54,7 +54,7 @@ test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.setViewportSize({ width: 1280, height: 800 });
   expect(await page.getByRole("banner").boundingBox()).toMatchObject({ x: 400, width: 480 });
-  expect(await page.getByRole("button", { name: "Hitta recept" }).boundingBox()).toMatchObject({ x: 420, width: 440 });
+  expect(await page.getByRole("link", { name: "Hitta recept" }).boundingBox()).toMatchObject({ x: 420, width: 440 });
 });
 
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
@@ -63,7 +63,7 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
     { control: page.getByRole("link", { name: "Stickprov" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("button", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
+    { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
   ];
   await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
   for (const { control, outlineColor } of controls) {
