@@ -48,7 +48,8 @@ async function pressSignOut(page: Page) {
 }
 async function expectSignedOutAndEmpty(page: Page) {
   await expect(title(page)).toHaveText("Logga in");
-  await expect.poll(() => savedOnPhone(page)).toEqual([]);
+  // Tries again if the app reloads itself in the middle of the question, as it does after a sign-out.
+  await expect(async () => expect(await savedOnPhone(page)).toEqual([])).toPass({ timeout: 5000 });
 }
 
 test("BR-7 listan går att läsa utan nät även när appen har stängts, och säger när den hämtades", async ({ page, context }) => {
