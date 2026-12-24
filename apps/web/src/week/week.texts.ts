@@ -14,7 +14,8 @@ export const weekTexts = {
   chosenRecipes: "Valda recept",
   days: ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
   nothingChosen: "Inget valt",
-  minutes: recipesTexts.minutes,
+  /** "35 min, ca 118 kr" */
+  facts: (minutes: number, price: string | undefined) => [recipesTexts.minutes(minutes), price].filter(Boolean).join(", "),
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,

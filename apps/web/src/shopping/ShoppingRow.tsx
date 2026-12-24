@@ -8,6 +8,7 @@ interface ShoppingRowProps {
 }
 
 export function ShoppingRow({ item, isChecked, onChange }: ShoppingRowProps) {
+  const price = shoppingTexts.price(item);
   return (
     <li>
       <label>
@@ -18,6 +19,7 @@ export function ShoppingRow({ item, isChecked, onChange }: ShoppingRowProps) {
         <span>
           {item.name} {shoppingTexts.quantity(item)}
         </span>
+        {price && <strong> {price}</strong>}
       </label>
     </li>
   );

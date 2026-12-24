@@ -1,4 +1,5 @@
-import type { ShopGroup, ShoppingItem } from "@veckokassen/domain";
+import { type Cost, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem } from "@veckokassen/domain";
+import { priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
 import { weekNumber } from "../week/week.texts";
@@ -15,6 +16,15 @@ const groups: Record<ShopGroup, string> = {
   other: "Övrigt",
 };
 
+const weightsAndVolumes = new Set(["g", "kg", "ml", "dl", "l"]);
+/** Packages of a weight or volume are counted, so that nobody looks for a package of 1 kg when there are two of 500 g. */
+function packsText({ packs, pack }: Purchase, hasUnmeasured: boolean): string {
+  if (!weightsAndVolumes.has(pack.unit)) return withMore(quantityText({ ...pack, amount: packs * pack.amount }), hasUnmeasured);
+  // A pinch more is nearly always in a package of a weight or volume.
+  return packs > 1 ? `${packs} × ${quantityText(pack)}` : quantityText(pack);
+}
+const withMore = (quantity: string, hasUnmeasured: boolean) => (hasUnmeasured ? `${quantity} och lite till` : quantity);
+
 export const shoppingTexts = {
   title: "Inköpslista",
   recipes: "Recepten",
@@ -24,10 +34,22 @@ export const shoppingTexts = {
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
   shared: "Delas med familjen",
   groups,
-  /** "500 g + 1 st". Also saved with a checked item, to see if the amount has changed since. */
-  quantity: ({ quantities, hasUnmeasured }: ShoppingItem) => {
+  estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
+  withoutPrice: ({ withoutPrice }: Cost) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
+  about: "ca",
+  whyMore: ({ toBuy, used }: Cost) =>
+    toBuy - used < 1 ? "är vårt uppskattade pris." : `är vårt uppskattade pris. Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`,
+  price: (item: ShoppingItem) => {
+    const purchase = purchaseOf(item);
+    return purchase && priceText(purchase.kronor);
+  },
+  /** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". Also saved with a checked item, to see if the amount has changed since. */
+  quantity: (item: ShoppingItem) => {
+    const { quantities, hasUnmeasured } = item;
+    const purchase = purchaseOf(item);
+    if (purchase) return packsText(purchase, hasUnmeasured);
     const measured = quantities.map(quantityText).join(" + ");
-    return measured && hasUnmeasured ? `${measured} och lite till` : measured;
+    return measured && withMore(measured, hasUnmeasured);
   },
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {

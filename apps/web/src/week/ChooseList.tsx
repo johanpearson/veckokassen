@@ -1,7 +1,9 @@
+import { portionsFor } from "@veckokassen/domain";
 import { useLayoutEffect } from "react";
 import { restoreScroll } from "../navigation/memory";
 import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
+import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
@@ -20,7 +22,7 @@ export function ChooseList({ recipes, week }: { recipes: readonly SavedRecipe[];
               <Plate {...plateOf(recipe)} />
               <div>
                 <h2>{title}</h2>
-                <span className="support">{weekTexts.minutes(minutes)}</span>
+                <span className="support">{weekTexts.facts(minutes, week.plan && recipePriceText(recipe, portionsFor(week.plan)))}</span>
               </div>
             </a>
             <button type="button" className={isChosen ? "choose chosen" : "choose"} aria-label={isChosen ? weekTexts.remove(recipe) : weekTexts.choose(recipe)} disabled={!week.recipeIds} onClick={() => week.toggle(recipe)}>

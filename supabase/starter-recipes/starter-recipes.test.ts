@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { shoppingList } from "@veckokassen/domain";
+import { purchaseOf, shoppingList } from "@veckokassen/domain";
 import { describe, expect, test } from "vitest";
 import { migrationFor } from "./migration-for.ts";
 import { readRecipe } from "./read-recipe.ts";
@@ -79,6 +79,11 @@ describe("BR-11-A startpaketet", () => {
     expect(shoppingList(rows).filter(({ group }) => group === "other").map(({ name }) => name)).toEqual([]);
     const leftOut = rows.filter((row) => shoppingList([row]).length === 0).map(({ item }) => item);
     expect(new Set(leftOut)).toEqual(new Set(["vatten"]));
+  });
+
+  test("BR-7-A, BR-6-C har förpackning och pris på alla varor med mängd", () => {
+    const measured = starterRecipes.flatMap(({ ingredients }) => shoppingList(ingredients)).filter(({ quantities }) => quantities.length > 0);
+    expect(measured.filter((item) => !purchaseOf(item)).map(({ name, quantities }) => [name, ...quantities.map(({ unit }) => unit)])).toEqual([]);
   });
 
   test("är det som den senaste migrationen läser in", () => {
