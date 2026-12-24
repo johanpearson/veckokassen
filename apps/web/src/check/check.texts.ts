@@ -8,7 +8,6 @@ export const checkTexts = {
   home: "Till startsidan",
   back: "Tillbaka till Stickprov",
   intro: "Jämför hur appen har tolkat ingredienserna med hur de står i receptet. Minst 95 procent av raderna ska vara rätt i båda grupperna.",
-  trial: "Prova ReceptAPI",
   loading: "Hämtar recepten.",
   unreachable: "Vi når inte recepten. Kontrollera nätet och försök igen.",
   missing: "Receptet är inte med i stickprovet.",

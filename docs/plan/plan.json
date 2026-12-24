@@ -2664,7 +2664,7 @@
     }
    ],
    "chosen": "ReceptAPI på gratisnivån",
-   "rationale": "Johan godkände ReceptAPI 24 december 2026, med kraven i docs/sources/receptapi.md. Han sa nej till att hämta från Köket, Arla och ICA, och det gäller fortfarande. Länkimporten finns kvar. Stoppar robotspärren våra anrop frågar vi ReceptAPI och går inte runt den.",
+   "rationale": "Johan godkände ReceptAPI 24 december 2026, med kraven i docs/sources/receptapi.md. Efter provet i #62 sa han ja till alla källor som ReceptAPI har, även Köket, Arla och ICA, eftersom appen är privat och inte kommersiell. Han sa nej till att hämta direkt från de tre sajterna, och det gäller fortfarande. Länkimporten finns kvar. Stoppar robotspärren våra anrop frågar vi ReceptAPI och går inte runt den.",
    "satisfies": [
     "BR-11-A"
    ]
@@ -2814,7 +2814,7 @@
    "related": [
     "BR-11"
    ],
-   "answer": "ReceptAPI, godkänd 24 december 2026. Köket, Arla och ICA hämtas inte automatiskt. Startpaket och egna länkar finns kvar."
+   "answer": "ReceptAPI, godkänd 24 december 2026. Recept från Köket, Arla och ICA får komma därifrån, men hämtas inte direkt från sajterna. Startpaket och egna länkar finns kvar."
   }
  ],
  "risks": [

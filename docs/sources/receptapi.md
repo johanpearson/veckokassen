@@ -1,10 +1,19 @@
 # ReceptAPI (receptapi.se)
 
-Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor), som gäller från 11 december 2026, och [priserna](https://receptapi.se/priser) i sin webbläsare och skickade texten till Claude. Claude fick själv svar 429 från sajtens robotspärr på fyra sidor, även `robots.txt`, och slutade där. Johan skickade också API-beskrivningen, `openapi.json` version 1.0.0, samma dag. Claude har läst den. Inga recept är hämtade än, det gör provet i #62.
+Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor), som gäller från 11 december 2026, och [priserna](https://receptapi.se/priser) i sin webbläsare och skickade texten till Claude. Claude fick själv svar 429 från sajtens robotspärr på fyra sidor, även `robots.txt`, och slutade där. Johan skickade också API-beskrivningen, `openapi.json` version 1.0.0, samma dag. Claude har läst den. Provet i #62 hämtade 20 recept samma dag.
 
 **Rekommendation: ja, på gratisnivån och med kraven nedan.** Det är ett API som är gjort för appar, och villkoren tillåter det vi behöver.
 
-**Johans svar:** ja, 24 december 2026.
+**Johans svar:** ja, 24 december 2026. Efter provet svarade Johan ja igen, till alla källor som ReceptAPI har. Det gäller även recept från Köket, ICA och Arla, eftersom appen är privat och inte kommersiell. Vi hämtar fortfarande inget direkt från de sajterna.
+
+## Resultat av provet
+
+- Anropen från Supabase fungerar. Robotspärren stoppade inget av de 24 anropen.
+- 278 rader lästes: 248 säkra, 30 osäkra och 0 felaktiga. Johan gick igenom alla.
+- Källorna var tasteline.com (8 recept), koket.se (6), ica.se (4), arla.se (1) och coop.se (1).
+- 2 av 20 recept saknade tid. Alla hade portioner.
+- `category=huvudratt` räcker inte för att sålla. Taggarna godis och cupcakes förekom.
+- Provet räknade inte hur många recept som hade minst en osäker rad. Sådana recept föreslås inte.
 
 ## Svar på våra frågor
 
@@ -30,15 +39,15 @@ Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor
 
 ## Så fungerar API:et
 
-Enligt `openapi.json`. Det som står här är inte provat än.
+Enligt `openapi.json`. Sökning på kategori, tagg, ingrediens och fritext är provad, och att hämta ett recept.
 
 | Fråga | Svar |
 |---|---|
 | Hur söker man på mattyp? | `GET /recipes` tar `category` (exempel `huvudratt`), `tag` (exempel `vegetariskt`) och `ingredient` (exempel `kyckling`). Beskrivningen räknar inte upp vilka värden som finns. |
 | Hur söker man på ingrediens? | `ingredient` med ingrediensens korta namn, som finns i `GET /ingredients`. `q` söker fritt i titel, beskrivning, taggar och ingredienser. |
-| Hur söker man på tid? | Det går inte. `total_minutes` står i varje träff, så appen får sålla själv. |
+| Hur söker man på tid? | Det går inte. `total_minutes` ska stå i träffarna, så appen får sålla själv. En del recept saknar tid. |
 | Vad har ett recept? | Titel, portioner, tid, svårighet, kategori, kök, taggar, allergener, näring, källa med namn och länk, steg och ingredienser. Varje ingrediens har originalraden (`raw_text`) och deras egen tolkning. |
-| Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Fyra sökningar och sex recept blir tio anrop, alltså tio planeringar om dagen för alla hushåll tillsammans. |
+| Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Fyra sökningar och sex recept blir tio anrop, alltså tio planeringar om dagen för alla hushåll tillsammans. Det blir fler anrop när recept faller bort för osäkra rader. |
 | Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. |
 | Hur märks gränsen? | Svar 429. `x-ratelimit-remaining` säger hur många anrop som är kvar. Saknas den är det troligen robotspärren. |
 
@@ -50,7 +59,7 @@ Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (pu
 
 ## Risker
 
-- **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och recept kan komma från sajter som Johan har sagt nej till att hämta från.
+- **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och 11 av 20 recept i provet kom från sajter som Johan har sagt nej till att hämta från direkt. Johan känner till det och har sagt ja ändå. Vill en källa inte vara med stänger vi av den.
 - **Beroendet.** En person driver tjänsten, utan garanti på gratisnivån. Villkor och gränser kan ändras med 30 dagars varsel. Startpaketet, länkar och egna recept ska därför alltid räcka för en vecka.
-- **Robotspärren.** Vi vet inte om den även stoppar anrop från Supabase. Det prövas först, med ett fåtal anrop. Stoppas de frågar vi ReceptAPI och går inte runt spärren.
+- **Robotspärren.** Den släppte igenom provets anrop från Supabase. Stoppas anropen senare frågar vi ReceptAPI och går inte runt spärren.
 - **Gränsen.** 100 anrop per dag delas av alla hushåll. En planering beräknas kräva omkring tio anrop, se tabellen ovan.
