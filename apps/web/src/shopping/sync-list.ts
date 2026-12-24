@@ -53,14 +53,23 @@ async function fetchList(week: string): Promise<Outcome> {
 /** Sends the changes that the database does not have yet. */
 export const sendWaiting = shared(sendAll);
 
-/** Sends first, so that the fetched list has the phone's own changes. */
-export const listRefresher = (week: string) =>
-  shared(async () => {
+export const listRefreshers = (week: string) => ({
+  /** Sends first, so that the fetched list has the phone's own changes. */
+  refreshList: shared(async () => {
     const sent = await sendAll();
     if (sent === "unreachable") return sent;
     const fetched = await fetchList(week);
     return fetched === "done" ? sent : fetched;
-  });
+  }),
+  /** For when nothing else has changed. The recipes are much more to fetch. */
+  refreshChecked: shared(async () => {
+    const checked = await loadChecked(week);
+    if (checked === "unreachable") return checked;
+    const list = phoneList().lists[week];
+    if (list) keepList(week, { ...list, checked });
+    return "done";
+  }),
+});
 
 const events = ["online", "offline"];
 export function onNetworkChange(work: () => void) {

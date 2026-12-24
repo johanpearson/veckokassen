@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { whenShown } from "../navigation/when-shown";
+import { listenToHousehold } from "./household-changes";
 import { addWaiting, checkedNow, listenToPhoneList, phoneList } from "./phone-list";
-import { listRefresher, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
+import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
 
 /** The week's list, always shown from the phone's own copy so that it works without a network. */
 export function useShoppingList(week: string) {
@@ -9,21 +11,27 @@ export function useShoppingList(week: string) {
   const [outcome, setOutcome] = useState<Outcome>();
   const isUnreachable = outcome === "unreachable";
 
-  const refresh = useMemo(() => {
-    const refreshList = listRefresher(week);
-    return () => {
+  const { refresh, refreshChecked } = useMemo(() => {
+    const { refreshList, refreshChecked } = listRefreshers(week);
+    const refresh = () => {
       // The saved list is shown meanwhile, so say that it is old before the request gives up.
       const tooSlow = setTimeout(setOutcome, 5000, "unreachable");
       void refreshList().then((refreshed) => {
         clearTimeout(tooSlow);
-        setOutcome(refreshed);
+        // A refused change is still not saved, so the person needs to know until the next try.
+        setOutcome((before) => (before === "refused" && refreshed === "done" ? before : refreshed));
       });
     };
+    return { refresh, refreshChecked };
   }, [week]);
   useEffect(() => {
-    refresh();
-    return onNetworkChange(refresh);
-  }, [refresh]);
+    // What the person has been told about the rest of the list still holds.
+    const showChecked = () => void refreshChecked().then((refreshed) => setOutcome((before) => (refreshed === "done" ? before : refreshed)));
+    const stops = [whenShown(refresh), onNetworkChange(refresh), listenToHousehold((changed) => (changed === "checked" ? showChecked() : refresh()))];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, [refresh, refreshChecked]);
   useEffect(() => (isUnreachable ? tryRegularly(refresh) : undefined), [isUnreachable, refresh]);
 
   const change = (item: string, quantity: string | undefined) => {

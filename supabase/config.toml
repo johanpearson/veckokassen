@@ -16,10 +16,11 @@ enable_confirmations = false
 sign_in_sign_ups = 1000
 token_refresh = 1000
 
-# Not used yet, and off makes the tests start faster. Turn realtime on with the live list.
+# Tells the other phones when the list has changed.
 [realtime]
-enabled = false
+enabled = true
 
+# Not used yet, and off makes the tests start faster.
 [storage]
 enabled = false
 
