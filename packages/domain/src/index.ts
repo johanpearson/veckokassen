@@ -18,3 +18,6 @@ export type { ShoppingItem, ShoppingRow } from "./shopping-list.ts";
 export { forPortions } from "./for-portions.ts";
 export { portionsFor } from "./portions.ts";
 export type { ChildAge, Eaters } from "./portions.ts";
+export { costOf, purchaseOf } from "./purchase.ts";
+export type { Cost, Purchase } from "./purchase.ts";
+export type { Quantity } from "./added-quantities.ts";

@@ -8,6 +8,13 @@ export interface Quantity {
 const grams: Partial<Record<Unit, number>> = { g: 1, hg: 100, kg: 1000 };
 const milliliters: Partial<Record<Unit, number>> = { ml: 1, krm: 1, tsk: 5, msk: 15, cl: 10, dl: 100, l: 1000 };
 
+/** In grams or milliliters. A can or a piece stays as it is. */
+export function inBaseUnit({ amount, unit }: Quantity): Quantity {
+  if (grams[unit]) return { amount: amount * grams[unit], unit: "g" };
+  if (milliliters[unit]) return { amount: amount * milliliters[unit], unit: "ml" };
+  return { amount, unit };
+}
+
 /** Adds what can be added for certain: weights, volumes, and the same unit. A can or a piece can be of any size. */
 export function addedQuantities(quantities: readonly Quantity[]): readonly Quantity[] {
   const others = unitNames.filter((unit) => !grams[unit] && !milliliters[unit]);

@@ -10,7 +10,7 @@ const newYearsDay = new Date(2021, 0, 1, 12);
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
 const ingredients = [{ original: "2 dl ris", status: "clear", item: "ris", amount: 2, unit: "dl" }];
-const saveRecipe = async ({ token }: Account, recipe: { title: string; source_url?: string }) => {
+const saveRecipe = async ({ token }: Account, recipe: { title: string; source_url?: string; ingredients?: object[] }) => {
   const id = randomUUID();
   const body = { minutes: 20, servings: 4, ingredients, ...recipe, ...(!recipe.source_url && { id, own_steps: null }) };
   const response = await callSupabase(`/rest/v1/rpc/${recipe.source_url ? "save_recipe" : "save_own_recipe"}`, { method: "POST", body: JSON.stringify(body) }, token);
@@ -271,6 +271,21 @@ test("BR-2-B en gammal adress visar den här veckan", async ({ page }) => {
   await page.goto("vecka-2020-W30");
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
   await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt för dem som äter, och säger när det inte är hela priset", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const save = (title: string, rows: { item: string; amount: number | null; unit: string | null }[]) => saveRecipe(account, { title, ingredients: rows.map((row) => ({ original: row.item, status: "clear", ...row })) });
+  // Two of four portions: half a package of butter and nothing for the salt.
+  await save("Aaa hel", [{ item: "smör", amount: 500, unit: "g" }, { item: "salt", amount: null, unit: null }]);
+  await save("Aab delvis", [{ item: "smör", amount: 500, unit: "g" }, { item: "drakfrukt", amount: 1, unit: "st" }]);
+  await save("Aac okänd", [{ item: "drakfrukt", amount: 1, unit: "st" }]);
+  await openWeek(page, account);
+  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr$/);
+  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 30 kr och 1 vara utan pris$/);
+  await expect(link(page, "Aac okänd")).toContainText(/20 min$/);
+  await link(page, "Aab delvis").click();
+  await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 30 kr och 1 vara utan pris.")).toBeVisible();
 });
 
 test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

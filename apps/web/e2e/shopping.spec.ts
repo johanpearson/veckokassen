@@ -14,12 +14,32 @@ test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butikens ordning", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "600 g potatis", "salt och svartpeppar", "5 dl vatten", "1 st drakfrukt", "50 g smör"]);
-  await chooseRecipe(account, "Aaa två", ["2 st gula lökar", "1 kg potatis", "1 tsk salt", "2 msk smör"]);
+  await chooseRecipe(account, "Aaa två", ["2 st gula lökar", "1 kg potatis", "1 tsk salt", "2 msk smör", "drakfrukt"]);
   await chooseRecipe(account, "Aaa nästa vecka", ["1 kg morötter"], { week: "2021-W01" });
   await openList(page, account);
-  await expect(items(page)).toHaveText(["Gul lök 3 st", "Potatis 1,6 kg", "Smör 50 g + 2 msk", "Salt 1 tsk och lite till", "Svartpeppar", "Drakfrukt 1 st"], { ignoreCase: true });
+  await expect(items(page)).toHaveText(["Gul lök 1 kg ca 15 kr", "Potatis 2 kg ca 28 kr", "Smör 500 g ca 60 kr", "Salt 1 kg ca 14 kr", "Svartpeppar", "Drakfrukt 1 st och lite till"], { ignoreCase: true });
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Frukt och grönt", "Mejeri och ägg", "Skafferi och frys", "Övrigt"]);
   await expect(basket(page)).toHaveText("0 av 6 i korgen");
+  // The sum of the rows.
+  await expect(page.getByRole("banner")).toContainText("117 kr");
+  await expect(page.getByRole("banner")).toContainText("2 varor saknar pris och är inte med i summan.");
+  await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris. Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna.");
+});
+
+test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visas ingen summa", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseRecipe(account, "Aaa ett", ["600 g blandfärs", "3 st citron", "2 burk majs"]);
+  await openList(page, account);
+  await expect(items(page)).toHaveText([/^citron 3 st ca \d+ kr$/, /^blandfärs 2 × 500 g ca \d+ kr$/, /^majs 2 burkar ca \d+ kr$/]);
+  await expect(page.getByText("saknar pris")).toHaveCount(0);
+
+  const other = await createAccountWithHousehold();
+  await chooseRecipe(other, "Aaa ett", ["1 st drakfrukt"]);
+  await page.evaluate(() => localStorage.clear());
+  await openList(page, other);
+  await expect(items(page)).toHaveText(["drakfrukt 1 st"]);
+  await expect(page.getByRole("banner")).not.toContainText("kr");
+  await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
 test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den andra i hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
@@ -27,18 +47,18 @@ test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den 
   const rows = ["1 st gul lök", "600 g potatis", "salt"];
   await chooseRecipe(account, "Aaa ett", rows);
   await openList(page, account);
-  await pressAndSave(page, "potatis 600 g");
+  await pressAndSave(page, "potatis 2 kg");
   await pressAndSave(page, "salt");
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
-  await expect(page.getByText("potatis 600 g")).toHaveCSS("text-decoration-line", "line-through");
+  await expect(page.getByText("potatis 2 kg", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
   await page.reload();
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
-  await expect(box(page, "potatis 600 g")).toBeChecked();
-  await expect(box(page, "gul lök 1 st")).not.toBeChecked();
+  await expect(box(page, "potatis 2 kg")).toBeChecked();
+  await expect(box(page, "gul lök 1 kg")).not.toBeChecked();
 
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
   await expect(basket(family)).toHaveText("2 av 3 i korgen");
-  await pressAndSave(family, "potatis 600 g");
+  await pressAndSave(family, "potatis 2 kg");
   await page.reload();
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
 
@@ -50,19 +70,19 @@ test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den 
 
 test("BR-7 när veckan ändras är bara varor med samma mängd fortfarande avbockade", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "600 g potatis", "salt"]);
-  await chooseRecipe(account, "Aaa två", ["1 kg potatis", "salt", "2 dl ris"]);
+  await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "600 g drakfrukt", "salt"]);
+  await chooseRecipe(account, "Aaa två", ["1 kg drakfrukt", "salt", "2 dl ris"]);
   await openList(page, account);
-  for (const name of ["gul lök 1 st", "potatis 1,6 kg", "salt", "ris 2 dl"]) await pressAndSave(page, name);
+  for (const name of ["gul lök 1 kg", "drakfrukt 1,6 kg", "salt", "ris 1 kg"]) await pressAndSave(page, name);
   await expect(basket(page)).toHaveText("4 av 4 i korgen");
   await goTo(page, "Recepten");
   await page.getByRole("button", { name: "Ta bort Aaa två" }).click();
   await goTo(page, "Till inköpslistan");
   await expect(items(page)).toHaveCount(3);
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
-  await expect(box(page, "potatis 600 g")).not.toBeChecked();
+  await expect(box(page, "drakfrukt 600 g")).not.toBeChecked();
   // The new amount can be checked as well.
-  await pressAndSave(page, "potatis 600 g");
+  await pressAndSave(page, "drakfrukt 600 g");
   await page.reload();
   await expect(basket(page)).toHaveText("3 av 3 i korgen");
 });
@@ -124,10 +144,12 @@ test("BR-13-A Inköpslistan ser ut som senast godkända skärmbild, utan axe-fel
   await chooseRecipe(account, "Aaa två", ["600 g laxfilé", "600 g fläskfilé", "800 g högrev", "2 dl crème fraiche", "100 g smör", "smör", "500 g vitkål", "1 st vitkål"]);
   await chooseRecipe(account, "Aaa tre", ["2 burk kidneybönor", "salt och svartpeppar", `1 st ${"drakfrukt".repeat(6)}`]);
   await openList(page, account);
-  for (const name of ["potatis 2 kg", "gul lök 3 st", "morötter 1 kg"]) await pressAndSave(page, name);
+  for (const name of ["potatis 2 kg", "gul lök 1 kg", "morötter 1 kg"]) await pressAndSave(page, name);
   await expect(basket(page)).toHaveText("3 av 18 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page).toHaveScreenshot("shopping.png", { fullPage: true });
+  // The bar at the bottom would cover the middle of a full page.
+  await page.setViewportSize({ width: 390, height: 1500 });
+  await expect(page).toHaveScreenshot("shopping.png");
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

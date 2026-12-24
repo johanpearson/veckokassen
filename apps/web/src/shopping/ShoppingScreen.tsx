@@ -1,25 +1,22 @@
+import { costOf } from "@veckokassen/domain";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
-import { weekUrl } from "../week/week-url";
+import { AboutPrices } from "./AboutPrices";
 import { NoListYet } from "./NoListYet";
 import { shoppingTexts } from "./shopping.texts";
 import { ShoppingItems } from "./ShoppingItems";
+import { ShoppingTop } from "./ShoppingTop";
 import { useShoppingList } from "./use-shopping-list";
 
 /** Always made from the week's recipes, so it follows when they change. */
 export function ShoppingScreen({ week }: { week: Week }) {
   const { name, problem } = week;
   const { list, checked, outcome, hasNetwork, change } = useShoppingList(name);
+  const cost = costOf(list?.items ?? []);
   return (
     <div className="page">
-      <header className="shopping-top">
-        <div>
-          <h1>{shoppingTexts.title}</h1>
-          <a href={weekUrl(name)}>{shoppingTexts.recipes}</a>
-        </div>
-        <p>{shoppingTexts.week(week)}</p>
-      </header>
-      <main>
+      <ShoppingTop week={week} cost={cost} />
+      <main className="shopping-main">
         {/* The list says itself when it cannot be reached. */}
         {problem && problem !== "unreachable" && (
           <div className="content unreachable">
@@ -36,6 +33,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
           <NoListYet isUnreachable={outcome === "unreachable"} />
         )}
       </main>
+      <AboutPrices cost={cost} />
     </div>
   );
 }

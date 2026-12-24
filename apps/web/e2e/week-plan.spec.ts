@@ -201,21 +201,21 @@ test("BR-1-A när valen inte går att nå säger appen det i stället för att g
 
 test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som äter", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await chooseRecipe(account, "Aaa ett", ["600 g potatis", "1 st gul lök", "salt"], { servings: 4 });
-  await chooseRecipe(account, "Aaa två", ["300 g potatis"], { servings: 2 });
+  await chooseRecipe(account, "Aaa ett", ["600 g drakfrukt", "1 st gul lök", "salt"], { servings: 4 });
+  await chooseRecipe(account, "Aaa två", ["300 g drakfrukt"], { servings: 2 });
   await openHome(page, account);
   await pressAndSave(page, "Fler: Barn");
   // 2 + 0.4 portions: 600 / 4 * 2.4 + 300 / 2 * 2.4 = 360 + 360.
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
-  await expect(items(page)).toHaveText(["Gul lök 0,6 st", "Potatis 720 g", "Salt"], { ignoreCase: true });
+  await expect(items(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 720 g"], { ignoreCase: true });
   await goTo(page, "Recepten");
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
-  await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner.")).toBeVisible();
-  await expect(items(page)).toHaveText(["360 gpotatis", "0,6 stgul lök", "salt"]);
+  await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner")).toBeVisible();
+  await expect(items(page)).toHaveText(["360 gdrakfrukt", "0,6 stgul lök", "salt"]);
   // The recipe itself is not changed.
   await goTo(page, "Ändra receptet");
-  await expect(page.getByRole("button", { name: "Ändra: 600 g potatis" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ändra: 600 g drakfrukt" })).toBeVisible();
   await goTo(page, "Avbryt");
 
   await goTo(page, "Tillbaka till veckans recept");
@@ -224,18 +224,18 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
   // 2.7 portions: 405 + 405.
-  await expect(items(page)).toHaveText(["Gul lök 0,68 st", "Potatis 810 g", "Salt"], { ignoreCase: true });
+  await expect(items(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 810 g"], { ignoreCase: true });
 });
 
 test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await chooseRecipe(account, "Aaa ett", ["600 g potatis"], { servings: 4 });
+  await chooseRecipe(account, "Aaa ett", ["600 g drakfrukt"], { servings: 4 });
   await signIn(page, account);
   await page.route("**/rest/v1/week_plans*", (route) => route.fulfill({ status: 400 }));
   await goTo(page, "Våra recept");
   await goTo(page, "Aaa ett");
   await expect(page.getByText("För receptets 4 portioner.")).toBeVisible();
-  await expect(items(page)).toHaveText(["600 gpotatis"]);
+  await expect(items(page)).toHaveText(["600 gdrakfrukt"]);
 });
 
 test("BR-1-A antalet middagar styr hur många recept veckan rymmer och veckans rad", async ({ page }) => {

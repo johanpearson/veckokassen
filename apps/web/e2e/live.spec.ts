@@ -7,7 +7,7 @@ import { newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
 
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 const live = { timeout: 2000 };
-const rows = ["1 st gul lök", "600 g potatis", "salt"];
+const rows = ["1 st gul lök", "600 g drakfrukt", "salt"];
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
@@ -18,8 +18,8 @@ async function openTwoPhones(page: Page, browser: Browser) {
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
   await openList(page, account);
   await expect(items(family)).toHaveCount(3);
-  await pressAndSave(page, "gul lök 1 st");
-  await expect(box(family, "gul lök 1 st")).toBeChecked();
+  await pressAndSave(page, "gul lök 1 kg");
+  await expect(box(family, "gul lök 1 kg")).toBeChecked();
   return { account, family };
 }
 
@@ -27,19 +27,19 @@ const checkOnServer = (account: Account, item: string, quantity: string) => call
 
 test("BR-8-B, V5 en avbockning syns på den andra mobilen inom 2 sekunder, åt båda hållen", async ({ page, browser }) => {
   const { family } = await openTwoPhones(page, browser);
-  await box(page, "potatis 600 g").click();
-  await expect(box(family, "potatis 600 g")).toBeChecked(live);
-  await box(family, "potatis 600 g").click();
-  await expect(box(page, "potatis 600 g")).not.toBeChecked(live);
+  await box(page, "drakfrukt 600 g").click();
+  await expect(box(family, "drakfrukt 600 g")).toBeChecked(live);
+  await box(family, "drakfrukt 600 g").click();
+  await expect(box(page, "drakfrukt 600 g")).not.toBeChecked(live);
   await expect(page.getByRole("status")).toHaveText("1 av 3 i korgen");
 });
 
 test("BR-8-B listan ändras på den andra mobilen inom 2 sekunder när veckans recept eller antal som äter ändras", async ({ page, browser }) => {
   const { account, family } = await openTwoPhones(page, browser);
-  await chooseRecipe(account, "Aaa två", ["400 g potatis"]);
-  await expect(box(family, "potatis 1 kg")).toBeVisible(live);
+  await chooseRecipe(account, "Aaa två", ["400 g drakfrukt"]);
+  await expect(box(family, "drakfrukt 1 kg")).toBeVisible(live);
   await call(account, "rpc/change_week_plan", { week: thisWeek, change: { adults: 4 } });
-  await expect(box(family, "potatis 2 kg")).toBeVisible(live);
+  await expect(box(family, "drakfrukt 2 kg")).toBeVisible(live);
   expect((await callSupabase(`/rest/v1/week_recipes?week=eq.${thisWeek}`, { method: "DELETE" }, account.token)).ok).toBe(true);
   await expect(items(family)).toHaveCount(0, live);
 });
@@ -51,8 +51,8 @@ test("BR-8-B det som ändras medan mobilen är utan nät syns när nätet är ti
   await expect(box(page, "salt")).not.toBeChecked();
   await context.setOffline(false);
   await expect(box(page, "salt")).toBeChecked();
-  await pressAndSave(family, "potatis 600 g");
-  await expect(box(page, "potatis 600 g")).toBeChecked();
+  await pressAndSave(family, "drakfrukt 600 g");
+  await expect(box(page, "drakfrukt 600 g")).toBeChecked();
 });
 
 test("BR-8-B efter vila hämtas listan igen, och en anslutning som har dött ersätts", async ({ page, browser }) => {
@@ -76,8 +76,8 @@ test("BR-8-B efter vila hämtas listan igen, och en anslutning som har dött ers
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(box(page, "salt")).toBeChecked();
   await expect.poll(() => sockets.length).toBe(2);
-  await checkOnServer(account, "potatis", "600 g");
-  await expect(box(page, "potatis 600 g")).toBeChecked();
+  await checkOnServer(account, "drakfrukt", "600 g");
+  await expect(box(page, "drakfrukt 600 g")).toBeChecked();
 });
 
 test("BR-8-C ett annat hushåll och ett konto utan hushåll får inga ändringar från Realtime", async () => {
@@ -129,7 +129,7 @@ test("BR-8 en avbockning som inte gick att spara står kvar som fel när någon 
   await page.route("**/rest/v1/checked_items*", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 400 }) : route.continue()));
   await box(page, "salt").click();
   await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
-  await chooseRecipe(account, "Aaa två", ["400 g potatis"]);
-  await expect(box(page, "potatis 1 kg")).toBeVisible();
+  await chooseRecipe(account, "Aaa två", ["400 g drakfrukt"]);
+  await expect(box(page, "drakfrukt 1 kg")).toBeVisible();
   await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
 });

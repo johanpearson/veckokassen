@@ -13,7 +13,7 @@ export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week:
   return (
     <section>
       <h2>{recipeTexts.ingredients}</h2>
-      <p className="support">{plan ? recipeTexts.portionsFor(week, plan) : recipeTexts.ownPortions(recipe)}</p>
+      <p className="support">{plan ? recipeTexts.portionsFor(week, plan, recipe) : recipeTexts.ownPortions(recipe)}</p>
       <ul className="ingredients">
         {needed.map((row, index) => {
           if (row.status === "skipped" && areHeadings[index]) {

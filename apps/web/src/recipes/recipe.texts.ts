@@ -1,10 +1,11 @@
 import { type Eaters, portionsFor } from "@veckokassen/domain";
 import { quantityText } from "./quantity.texts";
+import { recipePriceText } from "./price.texts";
 import type { Recipe } from "./load-recipe";
 import { isOwn } from "./is-own";
 import { recipesTexts } from "./recipes.texts";
 import { recipesUrl } from "./recipes-url";
-import type { RecipeRow } from "./saved-recipes";
+import type { RecipeRow, SavedRecipe } from "./saved-recipes";
 import { siteOf } from "./site-of";
 import type { Week } from "../week/use-week";
 import { weekNumber } from "../week/week.texts";
@@ -17,6 +18,9 @@ function originalNote(row: Extract<RecipeRow, { status: "clear" }>): string | un
   return wordsIn(row.original).every((word) => shown.has(word)) ? undefined : `I receptet: ${row.original}`;
 }
 
+/** "4 portioner, ca 118 kr" */
+const portionsText = (recipe: SavedRecipe, portions: number) => [recipesTexts.servings(portions), recipePriceText(recipe, portions)].filter(Boolean).join(", ");
+
 export const recipeTexts = {
   back: (listUrl: string) => (listUrl === recipesUrl ? "Tillbaka till Våra recept" : "Tillbaka till veckans recept"),
   loading: "Hämtar receptet.",
@@ -28,12 +32,12 @@ export const recipeTexts = {
   },
   heart: { save: "Spara i Våra recept", remove: "Ta bort från Våra recept", saving: "", saved: "Sparat i Våra recept.", removed: "Borttaget från Våra recept.", failed: "Våra recept ändrades inte. Kontrollera nätet och försök igen." },
   ingredients: "Det här behövs",
-  portionsFor: (week: Week, eaters: Eaters) => {
+  portionsFor: (week: Week, eaters: Eaters, recipe: SavedRecipe) => {
     const { adults, children } = eaters;
     const who = [`${adults} ${adults === 1 ? "vuxen" : "vuxna"}`, ...(children.length > 0 ? [`${children.length} barn`] : [])];
-    return `Vecka ${weekNumber(week)}, för ${who.join(" och ")}: ${recipesTexts.servings(portionsFor(eaters))}.`;
+    return `Vecka ${weekNumber(week)}, för ${who.join(" och ")}: ${portionsText(recipe, portionsFor(eaters))}.`;
   },
-  ownPortions: ({ servings }: Pick<Recipe, "servings">) => `För receptets ${recipesTexts.servings(servings)}.`,
+  ownPortions: (recipe: SavedRecipe) => `För receptets ${portionsText(recipe, recipe.servings)}.`,
   note: (row: RecipeRow) => (row.status === "clear" ? originalNote(row) : { skipped: "Hoppades över när receptet sparades.", unsure: "Osäker rad." }[row.status]),
   allergy: ({ url }: Recipe) =>
     url
