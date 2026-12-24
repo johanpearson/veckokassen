@@ -4,7 +4,7 @@ Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor
 
 **Rekommendation: ja, på gratisnivån och med kraven nedan.** Det är ett API som är gjort för appar, och villkoren tillåter det vi behöver.
 
-**Johans svar:** väntar.
+**Johans svar:** ja, 24 december 2026.
 
 ## Svar på våra frågor
 

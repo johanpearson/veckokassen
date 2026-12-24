@@ -1576,24 +1576,31 @@
  ],
  "interfaces": [
   {
-   "id": "job-recept",
-   "kind": "job",
-   "name": "indexera-recept",
-   "summary": "Pausat, eftersom ingen källa är godkänd. Hittar recept på nätet och sparar ingredienser, tid, portioner och länk",
-   "schedule": "En gång i veckan, plus en större första körning",
-   "trigger": "GitHub Actions",
-   "steps": [
-    "Läs källans sitemap, aldrig söksidorna",
-    "Följ robots.txt och hämta långsamt, bara nya eller ändrade sidor",
-    "Läs receptdatan (schema.org/Recipe) i sidan",
-    "Tolka ingrediensraderna till vara, mängd och enhet",
-    "Märk osäkra rader för granskning",
-    "Spara fakta och länk, inte bilder eller brödtext"
-   ],
-   "on_failure": "Källan hoppas över. Redan indexerade recept finns kvar.",
+   "id": "receptapi",
+   "kind": "rpc",
+   "group": "Receptkällor",
+   "summary": "Hämtar recept från ReceptAPI när någon planerar",
+   "description": "Går via en edge function, så att nyckeln aldrig når appen. Svar som ingen har valt sparas som cache i högst 30 dagar. Ett recept som någon väljer sparas i hushållet med originalraderna orörda och tolkningen bredvid. Når vi inte tjänsten, eller är gränsen på 100 anrop per dag nådd, kommer förslagen från startpaketet och hushållets egna recept.",
    "satisfies": [
     "BR-11-A",
+    "BR-11-C",
     "BR-11-D"
+   ]
+  },
+  {
+   "id": "job-borttagna",
+   "kind": "job",
+   "name": "radera-borttagna-recept",
+   "summary": "Raderar recept som ReceptAPI har tagit bort",
+   "schedule": "En gång i veckan",
+   "steps": [
+    "Hämta listan över borttagna recept",
+    "Radera sparat innehåll för dem i alla hushåll, men behåll namnet",
+    "Radera cache som är äldre än 30 dagar"
+   ],
+   "on_failure": "Körs igen nästa dag. Appen visar när jobbet senast lyckades, eftersom innehållet måste vara borta inom 30 dagar.",
+   "satisfies": [
+    "BR-11-A"
    ]
   },
   {
@@ -2533,10 +2540,21 @@
   },
   {
    "id": "D-recept",
-   "title": "Recept från ett startpaket och egna länkar",
+   "title": "Recept från startpaketet, egna länkar och ReceptAPI",
    "status": "accepted",
    "context": "Du vill hitta recept online. Att söka live på sajterna vid varje planering är långsamt och skört, och vissa sajter ber robotar att undvika söksidorna.",
    "options": [
+    {
+     "name": "Startpaket, egen länk och ReceptAPI",
+     "pros": [
+      "Nya recept från nätet varje vecka",
+      "Villkoren tillåter appar att hämta och att spara det någon väljer"
+     ],
+     "cons": [
+      "Beroende av en tjänst som en person driver",
+      "100 anrop per dag på gratisnivån"
+     ]
+    },
     {
      "name": "Eget startpaket plus egen länk",
      "pros": [
@@ -2571,18 +2589,29 @@
      ]
     }
    ],
-   "chosen": "Eget startpaket plus egen länk",
-   "rationale": "Ändrat 23 december 2026, eftersom ingen receptsajt är godkänd för automatisk hämtning. Från länkar sparar vi fakta (ingredienser, tid, portioner) och länkar till källan för stegen. Foton sparas inte, eftersom de är skyddade.",
+   "chosen": "Startpaket, egen länk och ReceptAPI",
+   "rationale": "Ändrat 24 december 2026, när Johan godkände ReceptAPI. Startpaketet, länkar och egna recept räcker alltid för en vecka, även om ReceptAPI försvinner. Från länkar sparar vi fakta (ingredienser, tid, portioner) och länkar till källan för stegen. Foton sparas inte, eftersom de är skyddade.",
    "satisfies": [
     "BR-11"
    ]
   },
   {
    "id": "D-kallor",
-   "title": "Receptsajter: ingen är godkänd",
+   "title": "Receptkällor: bara ReceptAPI är godkänd",
    "status": "accepted",
-   "context": "Granskat 23 december 2026, se docs/sources. Kökets villkor läses som ett förbehåll mot datautvinning, Arlas villkor är oklara och ICA nekade hämtningen.",
+   "context": "Granskat 23 december 2026, se docs/sources. Kökets villkor läses som ett förbehåll mot datautvinning, Arlas villkor är oklara och ICA nekade hämtningen. ReceptAPI granskades 24 december 2026. Villkoren tillåter att appar hämtar recept och sparar dem som någon har valt.",
    "options": [
+    {
+     "name": "ReceptAPI på gratisnivån",
+     "pros": [
+      "Gjort för appar",
+      "0 kr"
+     ],
+     "cons": [
+      "Villkoren säger inte att de ursprungliga källorna har gett tillstånd",
+      "Vi får inte bygga upp en egen bank"
+     ]
+    },
     {
      "name": "Ingen automatisk hämtning",
      "pros": [
@@ -2602,8 +2631,8 @@
      ]
     }
    ],
-   "chosen": "Ingen automatisk hämtning",
-   "rationale": "Johan sa nej till alla tre och frågar dem inte. Länkimporten finns kvar. Veckojobbet kan byggas senare om en källa godkänns.",
+   "chosen": "ReceptAPI på gratisnivån",
+   "rationale": "Johan godkände ReceptAPI 24 december 2026, med kraven i docs/sources/receptapi.md. Han sa nej till att hämta från Köket, Arla och ICA, och det gäller fortfarande. Länkimporten finns kvar. Stoppar robotspärren våra anrop frågar vi ReceptAPI och går inte runt den.",
    "satisfies": [
     "BR-11-A"
    ]
@@ -2753,7 +2782,7 @@
    "related": [
     "BR-11"
    ],
-   "answer": "Ingen hämtas automatiskt. Först Köket, Arla och ICA, men ingen av dem är godkänd efter granskningen. Startpaket och egna länkar i stället."
+   "answer": "ReceptAPI, godkänd 24 december 2026. Köket, Arla och ICA hämtas inte automatiskt. Startpaket och egna länkar finns kvar."
   }
  ],
  "risks": [
@@ -2778,11 +2807,21 @@
    ]
   },
   {
+   "id": "R-receptapi",
+   "risk": "ReceptAPI försvinner, ändrar villkoren eller stoppar våra anrop",
+   "likelihood": "medium",
+   "impact": "medium",
+   "mitigation": "Källan kan stängas av för sig. Startpaketet, länkar och egna recept räcker för en vecka. Upphör nyckeln raderas allt därifrån inom 30 dagar.",
+   "satisfies": [
+    "BR-11-A"
+   ]
+  },
+  {
    "id": "R-allergi",
    "risk": "En allergen missas i ett recept från nätet",
    "likelihood": "medium",
    "impact": "high",
-   "mitigation": "Osäkra rader räknas som innehåller. Appen påminner om att läsa originalreceptet och förpackningen.",
+   "mitigation": "Osäkra rader räknas som innehåller. Appen påminner om att läsa originalreceptet och förpackningen. ReceptAPI:s egna allergiuppgifter får bara utesluta fler recept, aldrig visa att ett recept är säkert.",
    "satisfies": [
     "SYN-3-A"
    ]
@@ -2865,7 +2904,7 @@
   {
    "id": "M2",
    "title": "2. Planera och handla ihop",
-   "description": "Val, förslag och inköpslista med schablonpriser, delat live i familjen. Här kan ni börja använda appen på riktigt.",
+   "description": "Val, förslag även från ReceptAPI, och inköpslista med schablonpriser, delat live i familjen. Här kan ni börja använda appen på riktigt.",
    "includes": [
     "val",
     "forslag",
@@ -2874,7 +2913,9 @@
     "planerare",
     "vecka",
     "live",
-    "inbjudan"
+    "inbjudan",
+    "receptapi",
+    "job-borttagna"
    ]
   },
   {
