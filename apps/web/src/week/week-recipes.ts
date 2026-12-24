@@ -10,12 +10,13 @@ export interface LoadedWeek {
   /** In the order they were chosen. */
   readonly recipeIds: readonly string[];
   readonly plan: WeekPlan;
+  readonly problem?: "choicesFailed" | undefined;
 }
 
 /** The household's recipes and choices for the week. */
 export async function loadWeek(week: string): Promise<LoadedWeek | "unreachable"> {
   const [recipeIds, plan] = await Promise.all([loadRecipeIds(week), loadPlan(week)]);
-  return recipeIds === "unreachable" || plan === "unreachable" ? "unreachable" : { recipeIds, plan };
+  return recipeIds === "unreachable" || plan === "unreachable" ? "unreachable" : { recipeIds, plan, problem: plan.isChangeLost ? "choicesFailed" : undefined };
 }
 
 async function loadRecipeIds(week: string): Promise<string[] | "unreachable"> {

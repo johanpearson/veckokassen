@@ -3,9 +3,9 @@ import { RetryButton } from "../account/RetryButton";
 import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
 import { checkUrl } from "../check/check-url";
-import { recall, remember } from "../navigation/memory";
 import { recipesUrl } from "../recipes/recipes-url";
 import { nextWeekAfter, weekOf } from "../week/iso-week";
+import { lastShownWeek, rememberWeek } from "../week/last-shown-week";
 import { useNewWeek } from "../week/use-new-week";
 import { weekUrl } from "../week/week-url";
 import { WeekSwitch } from "../week/WeekSwitch";
@@ -17,13 +17,13 @@ import { usePlan } from "./use-plan";
 export function HomeScreen({ household }: { household: ShownHousehold }) {
   const [today] = useState(() => new Date());
   const weeks = { thisWeek: weekOf(today), nextWeek: nextWeekAfter(today) };
-  const [isNext, setIsNext] = useState(() => recall<{ week: string }>().week === weeks.nextWeek);
+  const [isNext, setIsNext] = useState(() => lastShownWeek() === weeks.nextWeek);
   const week = isNext ? weeks.nextWeek : weeks.thisWeek;
   const choices = usePlan(week);
   const { plan, problem } = choices;
   useNewWeek(weeks.thisWeek);
   const showWeek = (name: string) => {
-    remember({ week: name });
+    rememberWeek(name);
     setIsNext(name === weeks.nextWeek);
   };
   const isUnreachable = problem === "unreachable" || household.kind === "unreachable";

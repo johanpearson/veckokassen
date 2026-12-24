@@ -1,8 +1,10 @@
 import { canBeSuggested } from "@veckokassen/domain";
+import { useEffect } from "react";
 import { goTo } from "../navigation/navigation";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
+import { rememberWeek } from "./last-shown-week";
 import { useNewWeek } from "./use-new-week";
 import type { Week } from "./use-week";
 import { WeekProblem } from "./WeekProblem";
@@ -13,6 +15,7 @@ import { shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
   useNewWeek(weeks.thisWeek);
+  useEffect(() => rememberWeek(week.name), [week.name]);
   return (
     <div className="page">
       <header className="choose-top">

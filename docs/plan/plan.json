@@ -2285,14 +2285,10 @@
    "name": "WeekPlan",
    "description": "Veckans val: vuxna, barnens åldrar och antal middagar. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
    "satisfies": [
+    "BR-1-A",
     "BR-2-B"
    ],
    "fields": [
-    {
-     "name": "id",
-     "type": "uuid",
-     "required": true
-    },
     {
      "name": "household_id",
      "type": "uuid",

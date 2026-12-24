@@ -47,7 +47,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
           <h1 className="recipe-title">{recipe.title}</h1>
           <p className="support">{recipeTexts.facts(recipe)}</p>
         </div>
-        <RecipeIngredients recipe={recipe} plan={week.plan} />
+        <RecipeIngredients recipe={recipe} week={week} />
         <p className="support">{recipeTexts.allergy(recipe)}</p>
         {recipe.steps && (
           <section>

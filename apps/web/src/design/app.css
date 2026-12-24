@@ -517,7 +517,7 @@ dialog .text-button {
   border-bottom: 1px solid var(--color-line);
 }
 
-.choice-row :first-child {
+.choice-row > :first-child {
   flex: 1;
   font: var(--font-button);
   font-weight: 500;
@@ -735,63 +735,6 @@ dialog .text-button {
 .shopping-top p {
   font: var(--font-title);
   letter-spacing: var(--tracking-title);
-}
-
-.choice-row {
-  display: flex;
-  align-items: center;
-  height: 53px;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.choice-row :first-child {
-  flex: 1;
-  font: var(--font-button);
-  font-weight: 500;
-}
-
-.choice-row button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-beet);
-}
-
-.choice-row [aria-disabled="true"] {
-  color: var(--color-control);
-  cursor: default;
-}
-
-.choice-row svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-}
-
-.choice-row output {
-  width: 30px;
-  font: var(--font-section);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
-}
-
-.choice-row select {
-  height: 44px;
-  padding: 0 10px;
-  border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
-  color: inherit;
-  font: var(--font-link);
 }
 
 /* Stays in sight, so that the count shows however far down in the shop you are. */

@@ -17,7 +17,7 @@ const nothingYet: PlanState = { changes: [] };
 const withChanges = ({ saved, changes }: PlanState): LoadedPlan | undefined => saved && changes.reduce<LoadedPlan>((plan, change) => ({ ...plan, ...change }), saved);
 
 const afterLoading = (state: PlanState, loaded: LoadedPlan | "unreachable"): PlanState =>
-  loaded === "unreachable" ? { ...state, problem: loaded } : { ...state, saved: loaded, problem: undefined };
+  loaded === "unreachable" ? { ...state, problem: loaded } : { ...state, saved: loaded, problem: loaded.isChangeLost ? "failed" : undefined };
 
 const afterSaving = ({ saved, changes, problem }: PlanState, change: Change, answer: WeekPlan | undefined): PlanState => ({
   ...(saved && { saved: { ...saved, ...answer } }),
@@ -38,12 +38,19 @@ export function usePlan(week: string): PlanChoices {
   const update = (next: (state: PlanState) => PlanState) => setWeeks((all) => ({ ...all, [week]: next(all[week] ?? nothingYet) }));
 
   useEffect(() => {
-    void loadPlan(week).then((loaded) => setWeeks((all) => ({ ...all, [week]: afterLoading(all[week] ?? nothingYet, loaded) })));
+    const load = () => {
+      if (document.hidden) return;
+      void loadPlan(week).then((loaded) => setWeeks((all) => ({ ...all, [week]: afterLoading(all[week] ?? nothingYet, loaded) })));
+    };
+    load();
+    // Someone else can have changed the choices while the app was in the background.
+    document.addEventListener("visibilitychange", load);
+    return () => document.removeEventListener("visibilitychange", load);
   }, [week]);
 
   const change = (part: Change) => {
     update((state) => ({ ...state, changes: [...state.changes, part], problem: undefined }));
-    void savePlan(week, part).then((answer) => update((state) => afterSaving(state, part, answer)));
+    void savePlan({ week, change: part }).then((answer) => update((state) => afterSaving(state, part, answer)));
   };
 
   const state = weeks[week] ?? nothingYet;

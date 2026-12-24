@@ -1,10 +1,11 @@
 import { forPortions, headingsIn, portionsFor } from "@veckokassen/domain";
-import type { WeekPlan } from "../week/week-plan";
+import type { Week } from "../week/use-week";
 import type { SavedRecipe } from "./saved-recipes";
 import { quantityText } from "./quantity.texts";
 import { recipeTexts } from "./recipe.texts";
 
-export function RecipeIngredients({ recipe, plan }: { recipe: SavedRecipe; plan: WeekPlan | undefined }) {
+export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week: Week }) {
+  const { plan } = week;
   const rows = recipe.ingredients;
   // Without the week's choices, the recipe's own amounts are the only ones we know.
   const needed = plan ? forPortions(recipe, portionsFor(plan)) : rows;
@@ -12,7 +13,7 @@ export function RecipeIngredients({ recipe, plan }: { recipe: SavedRecipe; plan:
   return (
     <section>
       <h2>{recipeTexts.ingredients}</h2>
-      <p className="support">{plan ? recipeTexts.portionsFor(plan) : recipeTexts.ownPortions(recipe)}</p>
+      <p className="support">{plan ? recipeTexts.portionsFor(week, plan) : recipeTexts.ownPortions(recipe)}</p>
       <ul className="ingredients">
         {needed.map((row, index) => {
           if (row.status === "skipped" && areHeadings[index]) {

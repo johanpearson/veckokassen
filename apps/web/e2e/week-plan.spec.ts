@@ -141,6 +141,54 @@ test("BR-1-A ett val som inte gick att spara tas tillbaka och appen säger det",
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test("BR-1-A startsidan visar den vecka som man senast såg i Välj recept", async ({ page }) => {
+  await openHome(page, await createAccountWithHousehold());
+  await goTo(page, "Hitta recept");
+  await press(page, "Nästa vecka");
+  await expect(title(page)).toHaveText("Vad blir det vecka 1?");
+  await goTo(page, "Veckan");
+  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await page.reload();
+  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+});
+
+test("BR-1-A ett val som inte sparades innan man gick vidare sägs på nästa skärm", async ({ page }) => {
+  await openHome(page, await createAccountWithHousehold());
+  await page.route("**/rpc/change_week_plan", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.fulfill({ status: 400 });
+  });
+  await press(page, "Fler: Vuxna");
+  await goTo(page, "Hitta recept");
+  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val på Veckan sparades inte. Gå dit och försök igen.");
+  await goTo(page, "Veckan");
+  await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
+  await expect(value(page, "Vuxna")).toHaveText("2");
+});
+
+test("BR-1-A ett val som sparades fast svaret försvann syns som sparat", async ({ page }) => {
+  await openHome(page, await createAccountWithHousehold());
+  await page.route("**/rpc/change_week_plan", async (route) => {
+    await route.fetch();
+    await route.fulfill({ status: 400 });
+  });
+  const loadedAgain = page.waitForResponse((response) => response.url().includes("/rest/v1/week_plans"));
+  await press(page, "Fler: Barn");
+  await loadedAgain;
+  await page.waitForLoadState("networkidle");
+  await expect(value(page, "Barn")).toHaveText("1");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("BR-1-A startsidan hämtar valen igen när appen tas fram", async ({ page, browser }) => {
+  const account = await createAccountWithHousehold();
+  await openHome(page, account);
+  const family = await openHomeOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
+  await pressAndSave(family, "Fler: Barn");
+  await page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
+  await expect(value(page, "Barn")).toHaveText("1");
+});
+
 test("BR-1-A när valen inte går att nå säger appen det i stället för att gissa", async ({ page }) => {
   await page.route("**/rest/v1/week_plans*", (route) => route.fulfill({ status: 500 }));
   await signIn(page, await createAccountWithHousehold());
@@ -163,8 +211,12 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await expect(items(page)).toHaveText(["Gul lök 0,6 st", "Potatis 720 g", "Salt"], { ignoreCase: true });
   await goTo(page, "Recepten");
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
-  await expect(page.getByText("För 2 vuxna och 1 barn: 2,4 portioner.")).toBeVisible();
+  await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner.")).toBeVisible();
   await expect(items(page)).toHaveText(["360 gpotatis", "0,6 stgul lök", "salt"]);
+  // The recipe itself is not changed.
+  await goTo(page, "Ändra receptet");
+  await expect(page.getByRole("button", { name: "Ändra: 600 g potatis" })).toBeVisible();
+  await goTo(page, "Avbryt");
 
   await goTo(page, "Tillbaka till veckans recept");
   await goTo(page, "Veckan");

@@ -11,7 +11,7 @@ interface WeekRowProps {
   dinners: number | undefined;
 }
 
-export function WeekRow({ recipes, chosen, dinners = 7 }: WeekRowProps) {
+export function WeekRow({ recipes, chosen, dinners = weekTexts.days.length }: WeekRowProps) {
   // Also those that were chosen before the household wanted fewer dinners, since the shopping list has them.
   const days = weekTexts.days.slice(0, Math.max(dinners, chosen.length));
   return (
