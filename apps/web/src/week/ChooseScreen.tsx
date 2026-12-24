@@ -8,7 +8,7 @@ import { dinners, type Week } from "./use-week";
 import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
 import { weekTexts } from "./week.texts";
-import { weekUrl } from "./week-url";
+import { shoppingUrl, weekUrl } from "./week-url";
 
 interface ChooseScreenProps {
   week: Week;
@@ -45,6 +45,7 @@ export function ChooseScreen({ week, thisWeek, nextWeek }: ChooseScreenProps) {
       </main>
       <footer className="week-bar">
         <output>{week.recipeIds && weekTexts.count(week.recipeIds, dinners)}</output>
+        <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
         <WeekProblem problem={week.problem} />
       </footer>
     </div>
