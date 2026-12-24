@@ -1,62 +1,7 @@
 import type { PlateForm } from "@veckokassen/domain";
 import type { ReactNode } from "react";
-
-/** A food color from tokens.css. */
-const color = (name: string) => `var(--food-${name})`;
-
-type Spot = readonly [x: number, y: number, turn?: number, fill?: string];
-const spotTransform = ([x, y, turn = 0]: Spot) => `translate(${x} ${y}) rotate(${turn})`;
-
-interface PieceProps {
-  at: readonly Spot[];
-  size: readonly [width: number, height: number];
-  /** Used for the spots that have no color of their own. */
-  fill: string;
-  edge?: { color: string; width: number };
-}
-
-/** One oval per spot. */
-const Ovals = ({ at, size: [width, height], fill, edge }: PieceProps) =>
-  at.map((spot) => (
-    <ellipse
-      key={String(spot)}
-      rx={width / 2}
-      ry={height / 2}
-      transform={spotTransform(spot)}
-      style={{ fill: color(spot[3] ?? fill), stroke: edge && color(edge.color), strokeWidth: edge?.width }}
-    />
-  ));
-
-/** One rounded block per spot. */
-const Blocks = ({ at, size: [width, height], corner, fill, edge }: PieceProps & { corner: number }) =>
-  at.map((spot) => (
-    <rect
-      key={String(spot)}
-      x={-width / 2}
-      y={-height / 2}
-      width={width}
-      height={height}
-      rx={corner}
-      transform={spotTransform(spot)}
-      style={{ fill: color(spot[3] ?? fill), stroke: edge && color(edge.color), strokeWidth: edge?.width }}
-    />
-  ));
-
-/** The same stroke once per spot. */
-const Strokes = ({ d, at = [[0, 0]], stroke, width }: { d: string; at?: readonly Spot[]; stroke: string; width: number }) =>
-  at.map((spot) => (
-    <path
-      key={String(spot)}
-      d={d}
-      transform={spotTransform(spot)}
-      style={{ fill: "none", stroke: color(stroke), strokeWidth: width, strokeLinecap: "round", strokeLinejoin: "round" }}
-    />
-  ));
-
-const Leaves = ({ at }: { at: readonly Spot[] }) =>
-  at.map((spot) => (
-    <path key={String(spot)} d="M0 -7Q6 -1 0 7Q-6 -1 0 -7z" transform={spotTransform(spot)} style={{ fill: color(spot[3] ?? "leaf") }} />
-  ));
+import { foodPieces } from "./food-pieces";
+import { Blocks, color, Leaves, Ovals, type Spot, Strokes } from "./shapes";
 
 export interface FoodDrawing {
   /** Drawn around 0,0 in the plate's 100 x 100 units. */
@@ -68,8 +13,8 @@ export interface FoodDrawing {
 const sticks: readonly Spot[] = [[-3, -8, 15], [1, 0, -20], [-3, 8, 30]];
 const meatballs: readonly Spot[] = [[1, -12], [9, -1], [-3, 1], [4, 12], [-10, 13]];
 
-/** Shapes and measures come from docs/design/source/Plate.dc.html. */
-export const foodDrawings: Record<PlateForm, FoodDrawing> = {
+/** Shapes and measures of the first ones come from docs/design/source/Plate.dc.html. */
+const drawings: Partial<Record<PlateForm, FoodDrawing>> = {
   salmon: {
     drawing: (
       <>
@@ -218,4 +163,71 @@ export const foodDrawings: Record<PlateForm, FoodDrawing> = {
     ),
   },
   unknown: { size: "small", drawing: <Ovals at={[[-5, -6], [6, -2, 0, "unknown-dark"], [-2, 7]]} size={[17, 17]} fill="unknown" /> },
+  patties: {
+    drawing: (
+      <>
+        <Ovals at={[[-3, -13, 10], [8, 1, -20], [-5, 13, 5]]} size={[23, 18]} fill="meatball" />
+        <Strokes d="M-6 -2Q0 -5 6 -2M-6 3Q0 0 6 3" at={[[-3, -13, 10], [8, 1, -20], [-5, 13, 5]]} stroke="meatball-light" width={1.6} />
+      </>
+    ),
+  },
+  meatSauce: {
+    drawing: (
+      <>
+        <Ovals at={[[0, 0, -15]]} size={[38, 32]} fill="tomato-sauce" />
+        <Ovals at={[[-9, -5], [0, -9], [8, -6, 0, "meatball-light"], [11, 3], [3, 1], [-5, 3, 0, "meatball-light"], [-1, 10], [7, 9]]} size={[6.4, 5]} fill="meatball" />
+      </>
+    ),
+  },
+  drumstick: {
+    drawing: ([[-4, -8, 35], [4, 11, 60]] as const).map((spot) => (
+      <g key={String(spot)} transform={`translate(${spot[0]} ${spot[1]}) rotate(${spot[2]})`}>
+        <Blocks at={[[0, 14]]} size={[4.5, 14]} corner={2} fill="bone" />
+        <Ovals at={[[-1.8, 21], [1.8, 21]]} size={[5, 5]} fill="bone" />
+        <Ovals at={[[0, 0]]} size={[17, 24]} fill="roast" />
+        <Strokes d="M-4 -6Q-6 -1 -4 4" stroke="roast-light" width={2} />
+      </g>
+    )),
+  },
+  burger: {
+    drawing: (
+      <>
+        <Ovals at={[[0, 2, 0], [0, 2, 45], [0, 2, 90], [0, 2, 135]]} size={[43, 36]} fill="green" />
+        <Ovals at={[[0, 0]]} size={[35, 35]} fill="bun" />
+        <Ovals at={[[-8, -6, 30], [1, -10, 80], [9, -4, 10], [-3, 2, 120], [6, 7, 60], [-10, 5, 0]]} size={[3.6, 2]} fill="bone" />
+      </>
+    ),
+  },
+  grains: {
+    drawing: (
+      <>
+        <Ovals at={[[3, -2, 20]]} size={[32, 40]} fill="bone" />
+        <Ovals at={[[-3, -11], [5, -13], [-6, -2], [2, -4], [10, -5], [-3, 6], [6, 4], [12, 6], [2, 13]]} size={[3.6, 3.6]} fill="chickpea" />
+      </>
+    ),
+  },
+  olives: {
+    drawing: (
+      <>
+        <Ovals at={[[-7, 3], [4, -6], [6, 7]]} size={[6.4, 6.4]} fill="olive" />
+        <Ovals at={[[-7, 3], [4, -6], [6, 7]]} size={[2.2, 2.2]} fill="bone" />
+      </>
+    ),
+  },
+  nuts: {
+    drawing: <Strokes d="M-2.5 1.5Q0 -3 3 1" at={[[-7, 2, 20], [3, -7, -40], [7, 6, 80]]} stroke="nut" width={3.2} />,
+  },
 };
+
+const heap: readonly Spot[] = [[-6, -9], [6, -5, 60], [-7, 5, 130], [5, 8, 200]];
+
+/** A food without a drawing of its own is a heap of its pieces. */
+export const drawingFor = (form: PlateForm): FoodDrawing =>
+  drawings[form] ?? {
+    size: "small",
+    drawing: heap.map(([x, y, turn = 0]) => (
+      <g key={turn} transform={`translate(${x} ${y}) rotate(${turn})`}>
+        {foodPieces[form]}
+      </g>
+    )),
+  };

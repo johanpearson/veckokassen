@@ -14,10 +14,10 @@ export function PlatesScreen() {
           return (
             <li key={recipe}>
               <div className="plates-row">
-                <Plate ingredients={ingredients} />
+                <Plate title={recipe} ingredients={ingredients} />
                 <h2>{recipe}</h2>
               </div>
-              <Plate ingredients={ingredients} />
+              <Plate title={recipe} ingredients={ingredients} />
             </li>
           );
         })}

@@ -1,12 +1,13 @@
 import { expect, test } from "vitest";
-import { plateFor, plateIngredient, type PlateRow } from "../src/index.ts";
+import { plateFor, type PlateIngredient, plateIngredient, type PlateRow } from "../src/index.ts";
 
+const plate = (ingredients: readonly PlateIngredient[]) => plateFor({ title: "", ingredients });
 const row = (item: string, amount: number | null, unit: PlateRow["unit"]): PlateRow => ({ item, amount, unit });
 
 test("BR-13-A ugnslaxen ser ut som i designen när mängderna räknas om till gram", () => {
   const rows = [row("laxfilé", 600, "g"), row("potatis", 8, "st"), row("crème fraiche", 2, "dl"), row("dill", 1, "knippe"), row("citron", 1, "st"), row("gul lök", 1, "st")];
   const inGrams = { laxfilé: 600, potatis: 800, "crème fraiche": 200, dill: 20, citron: 100, "gul lök": 150 };
-  expect(plateFor(rows.map(plateIngredient))).toEqual(plateFor(Object.entries(inGrams).map(([name, grams]) => ({ name, grams }))));
+  expect(plate(rows.map(plateIngredient))).toEqual(plate(Object.entries(inGrams).map(([name, grams]) => ({ name, grams }))));
 });
 
 test.each<[PlateRow, number, number]>([
@@ -30,9 +31,9 @@ test("BR-13-A det första av två alternativ ritas", () => {
 
 test("BR-13-A en vara utan mängd syns bara om den är garnering", () => {
   const rows = [row("laxfilé", 600, "g"), row("dill", null, null), row("salt och peppar", null, null)];
-  expect(plateFor(rows.map(plateIngredient)).parts.map(({ form }) => form)).toEqual(["salmon", "dill"]);
+  expect(plate(rows.map(plateIngredient)).parts.map(({ form }) => form)).toEqual(["salmon", "dill"]);
 });
 
 test("BR-13-A en okänd vara får den neutrala formen", () => {
-  expect(plateFor([plateIngredient(row("drakfrukt", 2, "st"))])).toMatchObject({ palette: "neutral", parts: [{ form: "unknown" }] });
+  expect(plate([plateIngredient(row("drakfrukt", 2, "st"))])).toMatchObject({ palette: "neutral", parts: [{ form: "unknown" }] });
 });

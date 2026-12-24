@@ -6,14 +6,14 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tallrikar");
 });
 
-test("BR-13-A de tio tallrikarna ser ut som senast godkända skärmbild", async ({ page }) => {
+test("BR-13-A tallrikarna ser ut som senast godkända skärmbild", async ({ page }) => {
   await expect(page).toHaveScreenshot("plates.png", { fullPage: true });
 });
 
 test("BR-13-A varje tallrik visas i 44 och 370 px", async ({ page }) => {
   const widths = await page.locator("svg").evaluateAll((plates) => plates.map((plate) => plate.getBoundingClientRect().width));
-  expect(widths.filter((width) => width === 44)).toHaveLength(11);
-  expect(widths.filter((width) => width === 370)).toHaveLength(11);
+  expect(widths.filter((width) => width === 44)).toHaveLength(20);
+  expect(widths.filter((width) => width === 370)).toHaveLength(20);
 });
 
 test("BR-13-A tallrikarna är dekor för skärmläsare", async ({ page }) => {
