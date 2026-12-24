@@ -1,8 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
-import { callSupabase, type createAccountWithHousehold } from "./accounts";
-
-type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
+import { type Account, callSupabase } from "./accounts";
 
 /** The week of newYearsDay. */
 const thisWeek = "2020-W53";

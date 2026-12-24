@@ -36,6 +36,11 @@ async function openAppAgain(context: BrowserContext) {
   return page;
 }
 
+const expireSession = (page: Page) =>
+  page.evaluate(() => {
+    const key = "veckokassen-auth";
+    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), expires_at: 1 }));
+  });
 async function pressSignOut(page: Page) {
   await goTo(page, "Recepten");
   await goTo(page, "Veckan");
@@ -64,10 +69,7 @@ test("BR-7 listan går att läsa utan nät även när appen har stängts, och s�
 
 test("BR-7 listan går att läsa utan nät även när inloggningen behöver förnyas", async ({ page, context }) => {
   await openListWithRecipe(page);
-  await page.evaluate(() => {
-    const key = "veckokassen-auth";
-    localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), expires_at: 1 }));
-  });
+  await expireSession(page);
   await page.close();
   await context.setOffline(true);
   const reopened = await openAppAgain(context);
@@ -135,6 +137,44 @@ test("BR-7 när servern inte svarar är varan ändå avbockad, och skickas av si
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
 });
 
+test("BR-9-A listan går att läsa när Supabase har pausat projektet och inloggningen behöver förnyas", async ({ page }) => {
+  await openListWithRecipe(page);
+  await expireSession(page);
+  // 540 is Supabase's own "project paused".
+  await page.route(/\/(auth|rest)\/v1\//, (route) => route.fulfill({ status: 540, json: {} }));
+  await page.reload();
+  await expect(items(page)).toHaveCount(3);
+  await expect(notice(page)).toHaveText(unreachableNotice, { timeout: 8000 });
+});
+
+test("BR-7 listan säger att den är gammal utan att vänta ut ett nät som hänger sig, och varför när nätet försvinner", async ({ page, context }) => {
+  await openListWithRecipe(page);
+  await page.route("**/rest/v1/**", () => {});
+  await page.reload();
+  await expect(items(page)).toHaveCount(3);
+  await expect(notice(page)).toHaveText(unreachableNotice, { timeout: 8000 });
+  await context.setOffline(true);
+  await expect(notice(page)).toHaveText(offlineNotice);
+});
+
+test("BR-7 en vara som ändras medan den skickas får den senaste ändringen", async ({ page }) => {
+  await openListWithRecipe(page);
+  let send = () => {};
+  const isTimeToSend = new Promise<void>((resolve) => (send = resolve));
+  await page.route("**/rest/v1/checked_items*", async (route) => {
+    if (route.request().method() === "POST") await isTimeToSend;
+    await route.continue();
+  });
+  await box(page, "salt").click();
+  await box(page, "salt").click();
+  const undone = page.waitForResponse((response) => response.request().method() === "DELETE");
+  send();
+  await undone;
+  await expect(box(page, "salt")).not.toBeChecked();
+  await page.reload();
+  await expect(basket(page)).toHaveText("0 av 3 i korgen");
+});
+
 test("BR-7 på ett nät som hänger sig väntar inte varje avbockning på sitt eget försök", async ({ page }) => {
   await openListWithRecipe(page);
   let tries = 0;
@@ -184,6 +224,14 @@ test("BR-7 utan väntande ändringar frågar appen inte, och listan försvinner 
   await pressAndSave(page, "salt");
   await pressSignOut(page);
   await expectSignedOutAndEmpty(page);
+});
+
+test("BR-7 listan är borta från mobilen direkt vid utloggning, även när servern inte svarar", async ({ page }) => {
+  await openListWithRecipe(page);
+  await page.route("**/auth/v1/logout*", () => {});
+  await pressSignOut(page);
+  await expect(title(page)).toHaveText("Logga in");
+  expect(await savedOnPhone(page)).toEqual([]);
 });
 
 test("BR-8-C den som loggar in efter någon annan ser inte den förras lista och skickar inte dess ändringar", async ({ page, context }) => {

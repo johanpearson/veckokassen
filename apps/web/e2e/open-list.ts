@@ -1,7 +1,5 @@
 import { type Browser, expect, type Page } from "@playwright/test";
-import { type createAccountWithHousehold, signIn } from "./accounts";
-
-type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
+import { type Account, signIn } from "./accounts";
 
 /** Week 53. In the past, or the app would think that the session has expired. */
 export const newYearsDay = new Date(2021, 0, 1, 12);

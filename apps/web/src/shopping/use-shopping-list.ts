@@ -5,12 +5,20 @@ import { listRefresher, onNetworkChange, type Outcome, sendWaiting, tryRegularly
 /** The week's list, always shown from the phone's own copy so that it works without a network. */
 export function useShoppingList(week: string) {
   const saved = useSyncExternalStore(listenToPhoneList, phoneList);
+  const hasNetwork = useSyncExternalStore(onNetworkChange, () => navigator.onLine);
   const [outcome, setOutcome] = useState<Outcome>();
   const isUnreachable = outcome === "unreachable";
 
   const refresh = useMemo(() => {
     const refreshList = listRefresher(week);
-    return () => void refreshList().then(setOutcome);
+    return () => {
+      // The saved list is shown meanwhile, so say that it is old before the request gives up.
+      const tooSlow = setTimeout(setOutcome, 5000, "unreachable");
+      void refreshList().then((refreshed) => {
+        clearTimeout(tooSlow);
+        setOutcome(refreshed);
+      });
+    };
   }, [week]);
   useEffect(() => {
     refresh();
@@ -24,5 +32,5 @@ export function useShoppingList(week: string) {
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));
   };
 
-  return { list: saved.lists[week], checked: checkedNow(saved, week), outcome, change };
+  return { list: saved.lists[week], checked: checkedNow(saved, week), outcome, hasNetwork, change };
 }

@@ -20,7 +20,7 @@ export async function loadChecked(week: string): Promise<Checked | "unreachable"
   return result?.data ? Object.fromEntries(result.data.map(({ item, quantity }) => [item, quantity])) : "unreachable";
 }
 
-/** What the database answers when it understood the change and said no. Another try would get the same answer. */
+/** What the database answers when it understood the change and said no. Sending the same change again by ourselves would get the same answer. */
 const refusals = new Set([400, 403, 409]);
 
 export async function saveCheck({ week, item, quantity }: Check): Promise<"saved" | "refused" | "unreachable"> {

@@ -9,7 +9,7 @@ import { useShoppingList } from "./use-shopping-list";
 /** Always made from the week's recipes, so it follows when they change. */
 export function ShoppingScreen({ week }: { week: Week }) {
   const { name, problem } = week;
-  const { list, checked, outcome, change } = useShoppingList(name);
+  const { list, checked, outcome, hasNetwork, change } = useShoppingList(name);
   return (
     <div className="page">
       <header className="shopping-top">
@@ -28,7 +28,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
         )}
         {list ? (
           <ShoppingItems list={list} checked={checked} onChange={change}>
-            {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, navigator.onLine)}</p>}
+            {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, hasNetwork)}</p>}
             {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
             {list.items.length === 0 && <p>{shoppingTexts.empty(week)}</p>}
           </ShoppingItems>
