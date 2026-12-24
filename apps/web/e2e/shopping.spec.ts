@@ -1,54 +1,15 @@
-import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
-import { type Browser, expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
+import { expect, type Page, test } from "@playwright/test";
+import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
+import { box, pressAndSave } from "./check-item";
+import { chooseRecipe } from "./choose-recipe";
+import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
-type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
-
-// Week 53. In the past, or the app would think that the session has expired.
-const newYearsDay = new Date(2021, 0, 1, 12);
-const thisWeek = "2020-W53";
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
-
-/** "2 st gul lök", or only "salt". */
-function ingredient(original: string) {
-  const [, amount, unit = null, item = original] = /^([\d.]+) (\S+) (.+)$/u.exec(original) ?? [];
-  return { original, status: "clear", item, amount: amount ? Number(amount) : null, unit };
-}
-async function call(account: Account, path: string, body: object) {
-  const response = await callSupabase(`/rest/v1/${path}`, { method: "POST", body: JSON.stringify(body) }, account.token);
-  expect(response.ok).toBe(true);
-}
-/** Saves the recipe and puts it in the week. */
-async function chooseRecipe(account: Account, title: string, rows: string[], week = thisWeek) {
-  const id = randomUUID();
-  await call(account, "rpc/save_own_recipe", { id, title, minutes: 20, servings: 4, own_steps: null, ingredients: rows.map(ingredient) });
-  await call(account, "week_recipes", { week, recipe_id: id });
-}
-const goTo = (page: Page, link: string) => page.getByRole("link", { name: link }).click();
-const openList = async (page: Page, account: Account) => {
-  await signIn(page, account);
-  await goTo(page, "Hitta recept");
-  await goTo(page, "Till inköpslistan");
-  await expect(title(page)).toHaveText("Inköpslista");
-};
-const openListOnAnotherPhone = async (browser: Browser, account: Account) => {
-  const page = await browser.newPage();
-  await page.clock.setFixedTime(newYearsDay);
-  await openList(page, account);
-  return page;
-};
-const title = (page: Page) => page.getByRole("heading", { level: 1 });
 const basket = (page: Page) => page.getByRole("status");
-const box = (page: Page, name: string) => page.getByRole("checkbox", { name, exact: true });
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
-/** The change shows before it is saved, so wait for the database too. */
-const pressAndSave = async (page: Page, name: string) => {
-  const saved = page.waitForResponse((response) => response.url().includes("/rest/v1/checked_items") && ["POST", "DELETE"].includes(response.request().method()));
-  await box(page, name).click();
-  expect((await saved).ok()).toBe(true);
-};
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
 test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butikens ordning", async ({ page }) => {
   const account = await createAccountWithHousehold();
@@ -106,14 +67,14 @@ test("BR-7 när veckan ändras är bara varor med samma mängd fortfarande avboc
   await expect(basket(page)).toHaveText("3 av 3 i korgen");
 });
 
-test("BR-7 en avbockning som inte sparades tas tillbaka och appen säger det", async ({ page }) => {
+test("BR-7 en avbockning som databasen inte tar emot tas tillbaka och appen säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "salt"]);
   await openList(page, account);
-  await expect(box(page, "salt")).toBeEnabled();
+  await expect(box(page, "salt")).toBeVisible();
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 400 }));
   await box(page, "salt").click();
-  await expect(page.getByRole("alert")).toHaveText("Avbockningen sparades inte. Kontrollera nätet och försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
   await expect(box(page, "salt")).not.toBeChecked();
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
   await page.unroute("**/rest/v1/checked_items*");
@@ -125,7 +86,7 @@ test("BR-7 en avbockning som fortfarande sparas är kvar när man går till rece
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "salt"]);
   await openList(page, account);
-  await expect(box(page, "salt")).toBeEnabled();
+  await expect(box(page, "salt")).toBeVisible();
   await page.route("**/rest/v1/checked_items*", async (route) => {
     if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.continue();
@@ -136,14 +97,13 @@ test("BR-7 en avbockning som fortfarande sparas är kvar när man går till rece
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
 });
 
-test("BR-7 när avbockningarna inte går att nå visas listan, men den säger inte att korgen är tom", async ({ page }) => {
+test("BR-7 när avbockningarna inte går att nå säger appen det, och inte att korgen är tom", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "salt"]);
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 500 }));
   await openList(page, account);
-  await expect(page.getByRole("alert")).toHaveText("Vi når inte det som är avbockat. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(box(page, "salt")).toBeDisabled();
-  await expect(basket(page)).toBeEmpty();
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte listan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+  await expect(basket(page)).toHaveCount(0);
   await expectNoAxeErrors(page);
   await page.unroute("**/rest/v1/checked_items*");
   await page.getByRole("button", { name: "Försök igen" }).click();

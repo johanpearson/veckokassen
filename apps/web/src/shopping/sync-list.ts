@@ -1,0 +1,86 @@
+import { shoppingList } from "@veckokassen/domain";
+import { allRecipes } from "../recipes/saved-recipes";
+import { loadWeek } from "../week/week-recipes";
+import { loadChecked, saveCheck } from "./checked-items";
+import { keepList, phoneList, settle } from "./phone-list";
+
+export type Outcome = "done" | "refused" | "unreachable";
+
+let last: Promise<unknown> = Promise.resolve();
+/** One thing at a time, or a list from before a change could arrive after it. */
+function inTurn(work: () => Promise<Outcome>): Promise<Outcome> {
+  const result = last.then(work);
+  last = result.catch(() => {});
+  return result;
+}
+
+/** On a network that hangs, a new press joins the try that has not started yet, instead of waiting for one of its own. */
+function shared(work: () => Promise<Outcome>) {
+  let next: Promise<Outcome> | undefined;
+  return () =>
+    (next ??= inTurn(() => {
+      next = undefined;
+      return work();
+    }));
+}
+
+async function sendAll(): Promise<Outcome> {
+  let outcome: Outcome = "done";
+  for (let check = phoneList().waiting[0]; check; check = phoneList().waiting[0]) {
+    const answer = await saveCheck(check);
+    if (answer === "unreachable") return answer;
+    if (answer === "refused") outcome = answer;
+    settle(check, answer === "saved");
+  }
+  return outcome;
+}
+
+async function loadItems(week: string) {
+  const [recipeIds, recipes] = await Promise.all([loadWeek(week), allRecipes.load()]);
+  if (recipeIds === "unreachable" || recipes === "unreachable") return "unreachable";
+  const chosen = recipes.filter(({ id }) => recipeIds.includes(id));
+  return shoppingList(chosen.flatMap(({ ingredients }) => ingredients.filter((row) => row.status === "clear")));
+}
+
+async function fetchList(week: string): Promise<Outcome> {
+  const [items, checked] = await Promise.all([loadItems(week), loadChecked(week)]);
+  if (items === "unreachable" || checked === "unreachable") return "unreachable";
+  keepList(week, { fetchedAt: Date.now(), items, checked });
+  return "done";
+}
+
+/** Sends the changes that the database does not have yet. */
+export const sendWaiting = shared(sendAll);
+
+/** Sends first, so that the fetched list has the phone's own changes. */
+export const listRefresher = (week: string) =>
+  shared(async () => {
+    const sent = await sendAll();
+    if (sent === "unreachable") return sent;
+    const fetched = await fetchList(week);
+    return fetched === "done" ? sent : fetched;
+  });
+
+const events = ["online", "offline"];
+export function onNetworkChange(work: () => void) {
+  for (const event of events) addEventListener(event, work);
+  return () => {
+    for (const event of events) removeEventListener(event, work);
+  };
+}
+
+/** For when the phone says that it has a network, but the network does not work. */
+export function tryRegularly(work: () => void) {
+  const timer = setInterval(work, 20_000);
+  return () => clearInterval(timer);
+}
+
+/** Whatever screen is shown. Costs nothing when no change is waiting. */
+export function keepSending() {
+  const send = () => void sendWaiting();
+  send();
+  const stops = [onNetworkChange(send), tryRegularly(send)];
+  return () => {
+    for (const stop of stops) stop();
+  };
+}

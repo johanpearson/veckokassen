@@ -766,10 +766,6 @@ dialog .text-button {
   text-decoration-color: currentcolor;
 }
 
-.shopping label:has(:disabled) {
-  cursor: default;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .shopping :is(input, label span) {
     transition: 200ms;

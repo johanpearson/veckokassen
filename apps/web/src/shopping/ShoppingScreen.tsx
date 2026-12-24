@@ -1,16 +1,15 @@
-import { LoadedRecipes } from "../recipes/LoadedRecipes";
-import { allRecipes } from "../recipes/saved-recipes";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
 import { weekUrl } from "../week/week-url";
+import { NoListYet } from "./NoListYet";
 import { shoppingTexts } from "./shopping.texts";
 import { ShoppingItems } from "./ShoppingItems";
-import { useChecked } from "./use-checked";
+import { useShoppingList } from "./use-shopping-list";
 
 /** Always made from the week's recipes, so it follows when they change. */
 export function ShoppingScreen({ week }: { week: Week }) {
-  const { name, recipeIds, problem } = week;
-  const basket = useChecked(name);
+  const { name, problem } = week;
+  const { list, checked, outcome, change } = useShoppingList(name);
   return (
     <div className="page">
       <header className="shopping-top">
@@ -21,15 +20,20 @@ export function ShoppingScreen({ week }: { week: Week }) {
         <p>{shoppingTexts.week(week)}</p>
       </header>
       <main>
-        {problem && (
+        {/* The list says itself when it cannot be reached. */}
+        {problem && problem !== "unreachable" && (
           <div className="content unreachable">
             <WeekProblem problem={problem} />
           </div>
         )}
-        {!recipeIds && !problem && <p className="content">{shoppingTexts.loading}</p>}
-        {recipeIds?.length === 0 && <p className="content">{shoppingTexts.empty(week)}</p>}
-        {recipeIds && recipeIds.length > 0 && (
-          <LoadedRecipes list={allRecipes}>{(recipes) => <ShoppingItems recipes={recipes.filter(({ id }) => recipeIds.includes(id))} basket={basket} />}</LoadedRecipes>
+        {list ? (
+          <ShoppingItems list={list} checked={checked} onChange={change}>
+            {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, navigator.onLine)}</p>}
+            {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
+            {list.items.length === 0 && <p>{shoppingTexts.empty(week)}</p>}
+          </ShoppingItems>
+        ) : (
+          <NoListYet isUnreachable={outcome === "unreachable"} />
         )}
       </main>
     </div>

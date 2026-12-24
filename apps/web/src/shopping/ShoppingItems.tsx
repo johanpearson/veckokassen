@@ -1,28 +1,29 @@
-import { shopGroups, shoppingList } from "@veckokassen/domain";
-import { RetryButton } from "../account/RetryButton";
-import type { SavedRecipe } from "../recipes/saved-recipes";
+import { shopGroups } from "@veckokassen/domain";
+import type { ReactNode } from "react";
+import type { Checked } from "./checked-items";
+import type { FetchedList } from "./phone-list";
 import { shoppingTexts } from "./shopping.texts";
 import { ShoppingRow } from "./ShoppingRow";
-import type { useChecked } from "./use-checked";
 
 interface ShoppingItemsProps {
-  /** The chosen ones. */
-  recipes: readonly SavedRecipe[];
-  basket: ReturnType<typeof useChecked>;
+  list: FetchedList;
+  checked: Checked;
+  /** Without a quantity, the item is not checked any more. */
+  onChange: (item: string, quantity: string | undefined) => void;
+  /** What the person needs to know about the list. */
+  children: ReactNode;
 }
 
-export function ShoppingItems({ recipes, basket: { checked, problem, change } }: ShoppingItemsProps) {
-  const list = shoppingList(recipes.flatMap(({ ingredients }) => ingredients.filter((row) => row.status === "clear")));
-  const items = list.map((item) => ({ item, isChecked: checked?.get(item.name) === shoppingTexts.quantity(item) }));
+export function ShoppingItems({ list, checked, onChange, children }: ShoppingItemsProps) {
+  const items = list.items.map((item) => ({ item, isChecked: checked[item.name] === shoppingTexts.quantity(item) }));
   return (
     <>
       <div className="basket">
-        <output>{checked && shoppingTexts.inBasket(items)}</output>
+        <output>{shoppingTexts.inBasket(items)}</output>
         <span className="support">{shoppingTexts.shared}</span>
       </div>
       <div className="shopping">
-        {problem && <p role="alert">{shoppingTexts.problems[problem]}</p>}
-        {problem === "unreachable" && <RetryButton className="text-button" />}
+        {children}
         {shopGroups
           .map((group) => ({ group, inGroup: items.filter(({ item }) => item.group === group) }))
           .filter(({ inGroup }) => inGroup.length > 0)
@@ -31,7 +32,7 @@ export function ShoppingItems({ recipes, basket: { checked, problem, change } }:
               <h2>{shoppingTexts.groups[group]}</h2>
               <ul>
                 {inGroup.map(({ item, isChecked }) => (
-                  <ShoppingRow key={item.name} item={item} isChecked={isChecked} onChange={checked && ((isNowChecked) => void change(item.name, isNowChecked ? shoppingTexts.quantity(item) : undefined))} />
+                  <ShoppingRow key={item.name} item={item} isChecked={isChecked} onChange={(isNowChecked) => onChange(item.name, isNowChecked ? shoppingTexts.quantity(item) : undefined)} />
                 ))}
               </ul>
             </section>
