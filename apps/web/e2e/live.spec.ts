@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { box, pressAndSave } from "./check-item";
 import { call, chooseRecipe, thisWeek } from "./choose-recipe";
+import { listening } from "./listening";
 import { newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
 
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
@@ -16,7 +17,9 @@ async function openTwoPhones(page: Page, browser: Browser) {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", rows);
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
+  const isListening = listening(page);
   await openList(page, account);
+  await isListening;
   await expect(items(family)).toHaveCount(3);
   await pressAndSave(page, "gul lök 1 st");
   await expect(box(family, "gul lök 1 st")).toBeChecked();
@@ -132,4 +135,15 @@ test("BR-8 en avbockning som inte gick att spara står kvar som fel när någon 
   await chooseRecipe(account, "Aaa två", ["400 g potatis"]);
   await expect(box(page, "potatis 1 kg")).toBeVisible();
   await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
+});
+
+test("BR-7 appen säger direkt att mobilen är utan nät, även när en hämtning efter någon annans avbockning hänger sig", async ({ page, context, browser }) => {
+  const { family } = await openTwoPhones(page, browser);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  const isFetching = page.waitForRequest((request) => request.url().includes("/rest/v1/checked_items") && request.method() === "GET");
+  await page.route("**/rest/v1/checked_items*", () => {});
+  await pressAndSave(family, "salt");
+  await isFetching;
+  await context.setOffline(true);
+  await expect(page.getByRole("alert")).toContainText("Du är utan nät.", { timeout: 1000 });
 });

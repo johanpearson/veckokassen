@@ -4,6 +4,9 @@ import { listenToHousehold } from "./household-changes";
 import { addWaiting, checkedNow, listenToPhoneList, phoneList } from "./phone-list";
 import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
 
+/** A refused change is still not saved, so the person needs to know until the next try. */
+const afterRefresh = (refreshed: Outcome) => (before?: Outcome) => (before === "refused" && refreshed === "done" ? before : refreshed);
+
 /** The week's list, always shown from the phone's own copy so that it works without a network. */
 export function useShoppingList(week: string) {
   const saved = useSyncExternalStore(listenToPhoneList, phoneList);
@@ -14,12 +17,13 @@ export function useShoppingList(week: string) {
   const { refresh, refreshChecked } = useMemo(() => {
     const { refreshList, refreshChecked } = listRefreshers(week);
     const refresh = () => {
+      // Known at once, but the refresh can have to wait for one that hangs.
+      if (!navigator.onLine) setOutcome("unreachable");
       // The saved list is shown meanwhile, so say that it is old before the request gives up.
       const tooSlow = setTimeout(setOutcome, 5000, "unreachable");
       void refreshList().then((refreshed) => {
         clearTimeout(tooSlow);
-        // A refused change is still not saved, so the person needs to know until the next try.
-        setOutcome((before) => (before === "refused" && refreshed === "done" ? before : refreshed));
+        setOutcome(afterRefresh(refreshed));
       });
     };
     return { refresh, refreshChecked };
