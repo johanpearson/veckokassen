@@ -2,11 +2,11 @@
 
 Granskad 24 december 2026, efter Johans fråga i #51 om vi kan hämta riktiga priser. Claude har läst [villkoren](https://primat.nu/villkor) (uppdaterade samma dag), [nivåerna](https://primat.nu/data), [API-beskrivningen](https://primat.nu/api) och robots.txt, och ställt en fråga om vilka butiker som finns på en ort. Inga priser är hämtade.
 
-**Rekommendation: ja, om Primat bekräftar att gratisnivån räcker för en familjeapp.** Då gäller också kraven nedan. Primat har ICA, City Gross och Lidl i ett API som är gjort för appar. Då behöver vi inte hämta från butikernas egna sajter.
+**Rekommendation: ja, på gratisnivån och med kraven nedan.** Primat har ICA, City Gross och Lidl i ett API som är gjort för appar. Då behöver vi inte hämta från butikernas egna sajter.
 
 **En sida nekade oss.** `primat.nu/butik/` svarade 403, och då slutade vi läsa sidorna. API:t är en annan väg, som villkoren hänvisar program till.
 
-**Johans svar:** väntar.
+**Johans svar:** ja, 24 december 2026, på samma villkor som [ReceptAPI](receptapi.md): appen är privat och inte kommersiell, och vi använder gratisnivån.
 
 ## Svar på våra frågor
 
@@ -29,7 +29,7 @@ Granskad 24 december 2026, efter Johans fråga i #51 om vi kan hämta riktiga pr
 
 ## Risker
 
-- **Gratisnivån.** Den gäller "utveckling, test och enklare appar". Nivån för 249 kr beskrivs som den för "appar i drift mot användare". En app för en familj bör räknas som enklare, men fråga `kontakt@primat.nu` innan vi bygger. Räcker inte gratisnivån blir svaret nej, eftersom appen ska vara gratis i drift.
+- **Gratisnivån.** Den gäller "utveckling, test och enklare appar". Nivån för 249 kr beskrivs som den för "appar i drift mot användare". En app för en familj bör räknas som enklare, men Primat har inte bekräftat det. Säger de nej slutar vi, eftersom appen ska vara gratis i drift.
 - **Källorna.** Primat samlar in priserna från kedjorna. Villkoren säger inte att kedjorna har gett tillstånd. Det är samma sorts risk som med ReceptAPI.
 - **Beroendet.** Tjänsten är under utveckling och kan ändras. De uppskattade priserna gör att appen fungerar utan den.
 - **Fel vara.** Varje basvara ska kopplas för hand till en vara i varje butik. Osäkra träffar används inte.
