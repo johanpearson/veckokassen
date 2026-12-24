@@ -38,5 +38,9 @@ enabled = true
 # The function asks the database who the caller is. This check only knows the older kind of key.
 verify_jwt = false
 
+# Only for the trial in issue 78.
+[functions.prova-primat]
+verify_jwt = false
+
 [local_smtp]
 enabled = false

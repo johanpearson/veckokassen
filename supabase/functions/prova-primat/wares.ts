@@ -1,0 +1,23 @@
+/** With the names in packages/domain/src/prices.ts. */
+export const wares: readonly string[] = [
+  "gul lök",
+  "potatis",
+  "morötter",
+  "röd paprika",
+  "gurka",
+  "vitlök",
+  "nötfärs",
+  "kycklingfilé",
+  "falukorv",
+  "laxfilé",
+  "mjölk",
+  "ägg",
+  "smör",
+  "crème fraiche",
+  "halloumi",
+  "krossade tomater",
+  "spaghetti",
+  "basmatiris",
+  "vetemjöl",
+  "olivolja",
+];

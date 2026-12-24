@@ -21,7 +21,10 @@ async function openTwoPhones(page: Page, browser: Browser) {
   await openList(page, account);
   await isListening;
   await expect(items(family)).toHaveCount(3);
+  // The phone hears its own change too, and fetches again. A later change must not come along with that.
+  const fetchedAgain = page.waitForResponse((response) => response.url().includes("/rest/v1/checked_items") && response.request().method() === "GET");
   await pressAndSave(page, "gul lök 1 kg");
+  await fetchedAgain;
   await expect(box(family, "gul lök 1 kg")).toBeChecked();
   return { account, family };
 }
