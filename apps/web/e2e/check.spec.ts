@@ -31,6 +31,11 @@ async function markHalloumiAndSave(page: Page) {
   // On to the next one that is left, which is from the starter pack.
   await expect(page.getByRole("button", { name: "Allt är rätt" })).toBeVisible();
 }
+async function saveAsRight(page: Page) {
+  await page.getByRole("link", { name: imported.title }).click();
+  await page.getByRole("button", { name: "Allt är rätt" }).click();
+  await expect(page.getByRole("link", { name: "exempel.se" })).toHaveCount(0);
+}
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test("BR-11-D ett importerat recept granskas rad för rad, och resultatet syns för hela hushållet men inte för andra", async ({ page, browser }) => {
@@ -84,6 +89,25 @@ test("BR-11-D granskningen går att ändra, frågar innan markeringar försvinne
   await expect(wrong).toHaveCount(0);
   await page.goto("stickprov");
   await expect(group(page, "Från nätet")).toContainText("66 % rätt, 0 fel utan märkning, 1 osäker rad");
+});
+
+test("BR-11-D ett recept som tolkas på ett nytt sätt sedan granskningen ska granskas igen", async ({ page }) => {
+  const account = await openCheck(page);
+  await saveAsRight(page);
+  // As if the parser understood none of the rows when the recipe was checked.
+  const response = await callSupabase("/rest/v1/recipe_checks?unsure=eq.1", { method: "PATCH", body: JSON.stringify({ unsure: 2, wrong: ["400 g halloumi"] }) }, account.token);
+  expect(response.ok).toBe(true);
+  await page.goto("stickprov");
+  await expect(group(page, "Från nätet")).toContainText("0 av 1 granskade");
+  await expect(group(page, "Från nätet")).toContainText("Appen tolkar nu fler rader. Öppna recepten där det står Granska igen.");
+  await expect(page.getByRole("listitem").filter({ hasText: imported.title })).toHaveText(`${imported.title}Granska igen`);
+  await expect(group(page, "Från nätet")).not.toContainText("Fel utan märkning");
+  await page.getByRole("link", { name: imported.title }).click();
+  await page.getByRole("button", { name: "Fel: 400 g halloumi" }).click();
+  await page.getByRole("button", { name: "Allt är rätt" }).click();
+  await expect(page.getByRole("link", { name: "exempel.se" })).toHaveCount(0);
+  await page.goto("stickprov");
+  await expect(group(page, "Från nätet")).toContainText("1 av 1 granskade");
 });
 
 test("BR-11-D den som inte har sett en annans granskning skriver inte över den", async ({ page, browser }) => {

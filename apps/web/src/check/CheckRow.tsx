@@ -6,9 +6,9 @@ interface CheckRowProps {
   onToggle: () => void;
 }
 
-/** The row as written, and below it how it was read. */
+/** The row as written, and below it how it was read. A heading is only written once. */
 export function CheckRow({ row, onToggle }: CheckRowProps) {
-  const { original, interpretation, isWrong } = row;
+  const { original, interpretation, isWrong, isHeading } = row;
   if (!interpretation) {
     return (
       <li>
@@ -21,7 +21,7 @@ export function CheckRow({ row, onToggle }: CheckRowProps) {
   return (
     <li className="closed-row">
       <div>
-        <span className="support">{original}</span>
+        {!isHeading && <span className="support">{original}</span>}
         <strong>{`${quantity} ${item}`.trim()}</strong>
         {notes.length > 0 && <span className="support">{checkTexts.note(notes)}</span>}
       </div>

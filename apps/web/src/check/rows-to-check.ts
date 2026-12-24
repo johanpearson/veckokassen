@@ -1,5 +1,4 @@
 import { headingsIn } from "@veckokassen/domain";
-import { checkTexts } from "./check.texts";
 import { interpretationOf } from "./interpretation";
 import type { CheckedRecipe } from "./sample";
 
@@ -8,6 +7,7 @@ export interface CheckedRow {
   readonly original: string;
   readonly interpretation: ReturnType<typeof interpretationOf>;
   readonly isWrong: boolean;
+  readonly isHeading: boolean;
 }
 
 /** A row that has become unsure since the last check is no longer wrong. */
@@ -15,9 +15,10 @@ export function rowsToCheck({ ingredients, check }: CheckedRecipe): CheckedRow[]
   const left = [...(check?.wrong ?? [])];
   const areHeadings = headingsIn(ingredients.map(({ original }) => original));
   return ingredients.map(({ original }, index) => {
-    const interpretation = areHeadings[index] ? { quantity: "", item: checkTexts.heading, notes: [] } : interpretationOf(original);
+    const isHeading = areHeadings[index] === true;
+    const interpretation = isHeading ? { quantity: "", item: original, notes: [] } : interpretationOf(original);
     const place = interpretation ? left.indexOf(original) : -1;
     if (place >= 0) left.splice(place, 1);
-    return { original, interpretation, isWrong: place >= 0 };
+    return { original, interpretation, isWrong: place >= 0, isHeading };
   });
 }

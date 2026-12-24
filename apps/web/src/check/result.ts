@@ -1,10 +1,11 @@
+import { isCheckedNow } from "./check-of";
 import type { CheckedRecipe } from "./sample";
 
 const enough = 95;
 const sum = (numbers: readonly number[]) => numbers.reduce((total, number) => total + number, 0);
 
 export function resultOf(recipes: readonly CheckedRecipe[]) {
-  const checks = recipes.flatMap(({ check }) => check ?? []);
+  const checks = recipes.filter(isCheckedNow).flatMap(({ check }) => check ?? []);
   const total = sum(checks.map((check) => check.total));
   const unsure = sum(checks.map((check) => check.unsure));
   const wrong = sum(checks.map((check) => check.wrong.length));

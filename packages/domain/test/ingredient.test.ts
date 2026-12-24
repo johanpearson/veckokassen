@@ -210,7 +210,7 @@ test.each([
   ["2 dl panko eller ströbröd", "2 dl panko | ströbröd"],
   ["1 msk honung (eller strösocker)", "1 msk honung | strösocker"],
   ["1 grönsaksbuljongtärning eller motsvarande mängd grönsaksfond", "1 st grönsaksbuljongtärning | grönsaksfond"],
-  ["2 tärningar hönsbuljong", "2 st hönsbuljong"],
+  ["2 tärningar hönsbuljong", "2 st hönsbuljongtärning"],
   ["5 dl Arla Ko® Mellanmjölk", "5 dl mellanmjölk"],
   ["2 dl Påhittad®havredryck", "2 dl påhittad havredryck"],
 ])("BR-11-D läser %s", (row, answer) => expect(show(row)).toBe(answer));
