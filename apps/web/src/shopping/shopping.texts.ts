@@ -2,6 +2,10 @@ import type { ShopGroup, ShoppingItem } from "@veckokassen/domain";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
 import { weekNumber } from "../week/week.texts";
+import type { FetchedList } from "./phone-list";
+
+/** "24 december kl. 14:05" */
+const time = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 const groups: Record<ShopGroup, string> = {
   produce: "Frukt och grönt",
@@ -25,8 +29,10 @@ export const shoppingTexts = {
     const measured = quantities.map(quantityText).join(" + ");
     return measured && hasUnmeasured ? `${measured} och lite till` : measured;
   },
-  problems: {
-    unreachable: "Vi når inte det som är avbockat. Kontrollera nätet och försök igen.",
-    failed: "Avbockningen sparades inte. Kontrollera nätet och försök igen.",
+  unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
+  saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {
+    const [reason, later] = hasNetwork ? ["Vi når inte servern.", "vi når den igen"] : ["Du är utan nät.", "nätet är tillbaka"];
+    return `${reason} Listan hämtades ${time.format(fetchedAt)}. Det du bockar av sparas i mobilen och skickas när ${later}.`;
   },
+  refused: "Avbockningen gick inte att spara. Försök igen.",
 };

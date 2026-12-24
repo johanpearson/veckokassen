@@ -45,6 +45,8 @@ export async function createAccountWithHousehold() {
   return account;
 }
 
+export type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
+
 export async function fillAndSignIn(page: Page, account: { email: string }) {
   await page.getByLabel("E-postadress").fill(account.email);
   await page.getByLabel("Lösenord").fill(password);

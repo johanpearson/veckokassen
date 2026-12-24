@@ -9,6 +9,7 @@ import { NoHouseholdScreen } from "./NoHouseholdScreen";
 import { ReceiveShare } from "../recipes/ReceiveShare";
 import { forgetSavedRecipes } from "../recipes/saved-recipes";
 import { RecipesRoute } from "../recipes/RecipesRoute";
+import { keepSending } from "../shopping/sync-list";
 import { WeekRoute } from "../week/WeekRoute";
 
 // shortcut: the few screens fit in one expression, add a router when there are more.
@@ -18,6 +19,7 @@ export function SignedIn() {
   const [household, setHousehold] = useState<Household>({ kind: "loading" });
   useEffect(() => void loadHousehold().then(setHousehold), []);
   useEffect(() => forgetSavedRecipes, []);
+  useEffect(keepSending, []);
   const path = useSyncExternalStore(listen, shownPath);
   useLayoutEffect(() => {
     restoreScroll();
