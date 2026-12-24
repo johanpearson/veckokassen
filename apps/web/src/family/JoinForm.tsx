@@ -1,7 +1,7 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { invitedWith } from "./family-url";
 import { familyTexts } from "./family.texts";
-import { join } from "./join";
+import { join, type Refusal } from "./join";
 
 /** Opens the app again with the household. The invite has done its work, so its address goes away. */
 function openHousehold() {
@@ -10,8 +10,15 @@ function openHousehold() {
 }
 
 export function JoinForm() {
-  const [refusal, setRefusal] = useState<Awaited<ReturnType<typeof join>>>();
+  const [refusal, setRefusal] = useState<Refusal>();
   const [busy, setBusy] = useState(false);
+
+  // Another invite was opened here. Only the end of the address changed, so the browser keeps the page.
+  useEffect(() => {
+    const loadAgain = () => location.reload();
+    addEventListener("hashchange", loadAgain);
+    return () => removeEventListener("hashchange", loadAgain);
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

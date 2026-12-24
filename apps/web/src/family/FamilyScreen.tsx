@@ -22,14 +22,15 @@ export function FamilyScreen() {
       {isUnreachable && (
         <>
           <p role="alert">{familyTexts.unreachable}</p>
-          <RetryButton className="text-button" />
+          {/* Loads the app again, and a code that is shown would be lost. */}
+          {!family && <RetryButton className="text-button" />}
         </>
       )}
       {family ? (
         <>
           <h2>{familyTexts.members}</h2>
           <MemberList members={family.members} />
-          <Invites invites={family.invites} reload={load} />
+          <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />
         </>
       ) : (
         !isUnreachable && <p>{familyTexts.loading}</p>

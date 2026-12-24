@@ -33,10 +33,12 @@ export function createHousehold(account: { id: string }) {
 
 const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
 
+export const acceptInvite = async (account: { token: string }, code: string) => expect(await callFunction("accept_invite", account, { code })).toBe("joined");
+
 export async function createAccountInHouseholdOf(member: { token: string }) {
   const account = await createAccount();
   const { code } = await callFunction("create_invite", member);
-  expect(await callFunction("accept_invite", account, { code })).toBe("joined");
+  await acceptInvite(account, code);
   return account;
 }
 

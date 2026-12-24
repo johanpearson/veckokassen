@@ -58,6 +58,9 @@ select is_empty('select id from public.households', 'BR-8-C den som har stoppats
 select is(public.accept_invite(' ' || replace(replace(replace(lower(pg_temp.code('good')), '-', ' '), '0', 'o'), '1', 'l') || ' '), 'joined', 'BR-8-A koden fungerar med små bokstäver, mellanslag, o för 0 och l för 1');
 select results_eq('select id from public.households', $$values ('aaaaaaaa-0000-0000-0000-000000000000'::uuid)$$, 'BR-8-A den som har gått med ser hushållet');
 select is((select count(*) from public.members), 2::bigint, 'BR-8-A den som har gått med ser medlemmarna');
+select is(public.accept_invite(pg_temp.code('good')), 'joined', 'BR-8-A den vars svar försvann får samma svar igen');
+select is(public.accept_invite(pg_temp.code('revoked')), 'has_household', 'BR-8-A den som har gått med kan inte använda en annan inbjudan');
+select is_empty('update public.invites set revoked_at = now() where used_at is not null returning id', 'BR-8-A en använd inbjudan går inte att återkalla');
 select is_empty('select id from public.members where is_owner', 'BR-8-C den som har gått med är inte ägare');
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000d');

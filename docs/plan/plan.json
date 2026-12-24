@@ -1986,6 +1986,11 @@
      "name": "portion_factor",
      "type": "numeric",
      "required": true
+    },
+    {
+     "name": "joined_at",
+     "type": "timestamptz",
+     "required": true
     }
    ],
    "relations": [

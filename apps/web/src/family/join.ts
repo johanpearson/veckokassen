@@ -1,13 +1,12 @@
-import { orAfter, supabase } from "../account/supabase";
-import type { familyTexts } from "./family.texts";
+import { answerOf, supabase } from "../account/supabase";
 
-type Answer = "joined" | "has_household" | Exclude<keyof typeof familyTexts.refusals, "unreachable" | "empty">;
+/** What accept_invite in the database answers when the code did not work. */
+const refusals = ["has_household", "unknown", "used", "revoked", "expired", "too_many_tries"] as const;
+export type Refusal = (typeof refusals)[number] | "empty" | "unreachable";
 
-/** Why the code did not work. undefined when the account has a household. */
-export async function join(code: string): Promise<keyof typeof familyTexts.refusals | undefined> {
+/** Why the code did not work. undefined when the account has joined. */
+export async function join(code: string): Promise<Refusal | undefined> {
   if (code.trim() === "") return "empty";
-  if (!navigator.onLine) return "unreachable";
-  const answer: Answer | undefined = (await orAfter(15, undefined, supabase.rpc("accept_invite", { code })))?.data ?? undefined;
-  // Someone without a household who gets "has_household" joined at the last try, but the answer was lost.
-  return answer === "joined" || answer === "has_household" ? undefined : (answer ?? "unreachable");
+  const answer = await answerOf<unknown>(supabase.rpc("accept_invite", { code }));
+  return answer === "joined" ? undefined : (refusals.find((refusal) => refusal === answer) ?? "unreachable");
 }

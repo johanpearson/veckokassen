@@ -1,5 +1,5 @@
 import type { Eaters } from "@veckokassen/domain";
-import { orAfter, supabase } from "../account/supabase";
+import { answerOf, supabase } from "../account/supabase";
 
 /** What the household has chosen for a week. */
 export interface WeekPlan extends Eaters {
@@ -28,9 +28,6 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   last = result.catch(() => {});
   return result;
 }
-
-/** undefined when the database refused, or did not answer in time. */
-const answerOf = async <T>(asked: PromiseLike<{ data: T }>): Promise<T | undefined> => (navigator.onLine ? (await orAfter(15, undefined, asked))?.data : undefined);
 
 // Stopped when we give up, or it could arrive after a later change.
 const timeLimit = () => AbortSignal.timeout(15_000);

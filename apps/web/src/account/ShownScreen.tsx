@@ -7,7 +7,7 @@ import { ReceiveShare } from "../recipes/ReceiveShare";
 import { RecipesRoute } from "../recipes/RecipesRoute";
 import { WeekRoute } from "../week/WeekRoute";
 
-// shortcut: the few screens fit in one expression, add a router when there are more.
+// shortcut: one expression for all addresses, add a router when one needs a third level.
 const screenAt = (path: string) => /^(?:(?<share>dela)|(?<family>familj)|(?<invite>inbjudan)|(?<check>stickprov)(?:\/(?<checked>[\da-f-]{36}))?|(?<list>vara-recept|vecka-(?<week>\d{4}-W\d\d))(?:\/(?:(?<step>nytt|granska)|(?<shopping>inkopslista)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?)$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
 
 /** The screen that the address asks for, for an account with a household. */

@@ -3,10 +3,11 @@ import type { Invite } from "./family";
 import { familyTexts } from "./family.texts";
 import { InviteRow } from "./InviteRow";
 import { InviteStatus } from "./InviteStatus";
-import { useInvites } from "./use-invites";
+import { type InviteList, useInvites } from "./use-invites";
 
-export function Invites({ invites, reload }: { invites: readonly Invite[]; reload: () => Promise<void> }) {
-  const { outcome, created, create, share, revoke } = useInvites(reload);
+export function Invites(list: InviteList) {
+  const { outcome, created, create, share, revoke } = useInvites(list);
+  const { invites } = list;
   const inviteButton = useRef<HTMLButtonElement>(null);
   const revokeAndMove = async (invite: Invite) => {
     await revoke(invite);

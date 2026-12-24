@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { createAccount, createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, newEmail, password, runSql, signIn } from "./accounts";
+import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, newEmail, password, runSql, signIn } from "./accounts";
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
@@ -125,6 +125,7 @@ test("BR-8-A den som redan har ett hushåll får veta det, och inbjudan går for
   await page.goto("about:blank");
   await page.goto(link);
   await expect(title(page)).toHaveText("Du har redan ett hushåll");
+  await expect(page.getByText("Ett konto kan bara vara med i ett hushåll.", { exact: true })).toBeVisible();
   await expectNoAxeErrors(page);
   await goTo(page, "Till Veckan");
   await expect(title(page)).toHaveText(/^Vecka \d+/);
@@ -132,6 +133,52 @@ test("BR-8-A den som redan har ett hushåll får veta det, och inbjudan går for
   await expect(invites(page)).toHaveCount(1);
   // Only the database's hash is left, so the code cannot be shown again.
   await expect(page.getByTestId("invite-code")).toHaveCount(0);
+});
+
+test("BR-8-A den som redan har gått med i ett annat hushåll får veta att koden inte användes", async ({ page, browser }) => {
+  await openFamily(page, await createAccountWithHousehold());
+  const { code } = await invite(page);
+  const phone = await newPhone(browser);
+  const account = await createAccount();
+  await signIn(phone, account);
+  await expect(phone.getByLabel("Kod")).toBeVisible();
+  createHousehold(account);
+  await join(phone, code);
+  await expect(phone.getByRole("alert")).toHaveText("Ditt konto har redan ett hushåll, så koden användes inte. Tryck på Försök igen för att öppna det.");
+});
+
+test("BR-8-A en ny länk i samma flik ersätter den gamla koden", async ({ page }) => {
+  await signIn(page, await createAccount());
+  await page.goto("inbjudan#00000-00000");
+  await press(page, "Gå med i hushållet");
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.goto("inbjudan#7KQ2M-XR4TB");
+  await expect(page.getByLabel("Kod")).toHaveValue("7KQ2M-XR4TB");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("BR-8-A den som återkallar en inbjudan som just har använts får veta det och ser den nya medlemmen", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await openFamily(page, account);
+  const { code } = await invite(page);
+  await acceptInvite(await createAccount(), code);
+  await press(page, "Återkalla");
+  await expect(page.getByRole("alert")).toHaveText("Inbjudan hann användas, så den gick inte att återkalla.");
+  await expect(members(page)).toHaveCount(2);
+  await expect(invites(page)).toHaveCount(0);
+});
+
+test("BR-8-A koden visas även när hushållet inte går att hämta igen", async ({ page }) => {
+  await openFamily(page, await createAccountWithHousehold());
+  await expect(members(page)).toHaveCount(1);
+  await page.route("**/rest/v1/members*", (route) => route.fulfill({ status: 400 }));
+  await press(page, "Bjud in");
+  await expect(page.getByTestId("invite-code")).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte hushållet. Kontrollera nätet och försök igen.");
+  await expect(page.getByTestId("invite-code")).toBeVisible();
+  // It loads the app again, and then the code is gone.
+  await expect(page.getByRole("button", { name: "Försök igen" })).toHaveCount(0);
 });
 
 test("BR-8-A mobilens egen delning används när den finns, och att stänga den är inget fel", async ({ page }) => {

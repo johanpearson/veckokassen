@@ -19,8 +19,11 @@ grant select (id, household_id, created_at, expires_at, used_at, revoked_at), up
 create policy "Members see their household's invites" on public.invites
   for select to authenticated using (household_id = (select private.my_household_id()));
 create policy "Members revoke their household's invites" on public.invites
-  for update to authenticated using (household_id = (select private.my_household_id()))
+  for update to authenticated using (household_id = (select private.my_household_id()) and used_at is null)
   with check (household_id = (select private.my_household_id()) and revoked_at is not null);
+
+-- The members have no names, so the app numbers them in the order they came.
+alter table public.members add column joined_at timestamptz not null default now();
 
 -- Only for accept_invite. Nobody has any right to it.
 create table private.invite_tries (
@@ -45,7 +48,7 @@ declare
   -- Bytes 6 to 9 are not used, since parts of them say which kind of uuid it is.
   random bytea := uuid_send(gen_random_uuid());
   code text;
-  invite_id uuid;
+  created public.invites;
 begin
   if household is null then
     raise insufficient_privilege using message = 'Only members can invite';
@@ -53,8 +56,8 @@ begin
   -- 10 characters with 32 possible values each, so 50 random bits.
   select string_agg(substr('0123456789ABCDEFGHJKMNPQRSTVWXYZ', get_byte(random, byte) % 32 + 1, 1), '' order by byte)
     into code from unnest(array[0, 1, 2, 3, 4, 5, 10, 11, 12, 13]) as byte;
-  insert into public.invites (household_id, code_hash) values (household, private.invite_hash(code)) returning id into invite_id;
-  return jsonb_build_object('id', invite_id, 'code', left(code, 5) || '-' || right(code, 5));
+  insert into public.invites (household_id, code_hash) values (household, private.invite_hash(code)) returning * into created;
+  return jsonb_build_object('id', created.id, 'expiresAt', created.expires_at, 'code', left(code, 5) || '-' || right(code, 5));
 end
 $$;
 
@@ -65,6 +68,7 @@ language plpgsql security definer set search_path = '' as $$
 declare
   me uuid := auth.uid();
   try integer;
+  my_household uuid;
   invite public.invites;
 begin
   -- Also locks the row, so that tries at the same time are counted one by one.
@@ -73,7 +77,14 @@ begin
       tries = case when mine.since <= now() - interval '1 hour' then 1 else mine.tries + 1 end,
       since = case when mine.since <= now() - interval '1 hour' then now() else mine.since end
     returning tries into try;
-  if private.my_household_id() is not null then return 'has_household'; end if;
+  my_household := private.my_household_id();
+  if my_household is not null then
+    -- The answer to an earlier try can have been lost, so a used code to the own household gets the same answer again.
+    return case when exists (
+      select from public.invites as mine
+      where mine.code_hash = private.invite_hash(accept_invite.code) and mine.household_id = my_household and mine.used_at is not null
+    ) then 'joined' else 'has_household' end;
+  end if;
   if try > 10 then return 'too_many_tries'; end if;
 
   select * into invite from public.invites where code_hash = private.invite_hash(accept_invite.code) for update;

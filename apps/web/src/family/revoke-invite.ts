@@ -1,9 +1,9 @@
-import { orAfter, supabase } from "../account/supabase";
+import { answerOf, supabase } from "../account/supabase";
 import type { Invite } from "./family";
 
-/** false when the database refused, or did not answer in time. */
-export async function revokeInvite({ id }: Invite): Promise<boolean> {
-  if (!navigator.onLine) return false;
-  const result = await orAfter(15, undefined, supabase.from("invites").update({ revoked_at: new Date().toISOString() }).eq("id", id));
-  return result?.error === null;
+/** The database leaves a used invite as it is. */
+export async function revokeInvite({ id }: Invite): Promise<"revoked" | "alreadyUsed" | "notRevoked"> {
+  const revoked = await answerOf<unknown[] | null>(supabase.from("invites").update({ revoked_at: new Date().toISOString() }).eq("id", id).select("id"));
+  if (!revoked) return "notRevoked";
+  return revoked.length > 0 ? "revoked" : "alreadyUsed";
 }
