@@ -1,4 +1,4 @@
-/** Made-up recipes for the ten plates in the design, plus one with a food we have no drawing for. Grams per ingredient. */
+/** Made-up recipes: the ten plates in the design, one of each kind of dish, and one with foods we have no drawing for. Grams per ingredient. */
 export const samples: Record<string, Record<string, number>> = {
   "Ugnslax med dill och potatis": { Laxfilé: 600, Potatis: 800, "Crème fraiche": 200, Dill: 20, Citron: 100, "Gul lök": 150 },
   "Kycklinggryta med kokos": { Kycklingfilé: 600, Ris: 300, Kokosmjölk: 400, "Röd chili": 15, Koriander: 20 },
@@ -10,5 +10,14 @@ export const samples: Record<string, Record<string, number>> = {
   "Kycklingfajitas i ugn": { Kycklingfilé: 600, Paprika: 450, "Gul lök": 150, Koriander: 20 },
   "Halloumi med kikärter": { Halloumi: 400, Kikärter: 460, Tomater: 250, Basilika: 20 },
   "Mormors köttbullar": { Blandfärs: 500, Potatismos: 800, Lingon: 150, Persilja: 10 },
-  "Recept med okända råvaror": { Drakfrukt: 400, Quinoa: 300, Persilja: 20 },
+  "Spenatsoppa med ägg": { "Fryst spenat": 500, Ägg: 240, Mjölk: 500 },
+  "Boeuf bourguignon med potatismos": { Högrev: 1000, Potatis: 1000, Champinjoner: 250, Morötter: 200, "Rött vin": 400, Persilja: 20 },
+  Lasagne: { Nötfärs: 500, "Krossade tomater": 800, Mjölk: 700 },
+  "Spenat- och fetaostpaj": { "Fryst spenat": 300, Fetaost: 200, Ägg: 180 },
+  "Tacobowl med sötpotatis": { Nötfärs: 500, Sötpotatis: 500, Avokado: 200, Körsbärstomater: 250, Gräddfil: 200, Koriander: 20 },
+  "Tacos med nötfärs": { Nötfärs: 600, Majs: 200, Tomater: 300, Tortillabröd: 400, Gräddfil: 200 },
+  "Pannkakor med blåbär": { Vetemjöl: 300, Mjölk: 600, Ägg: 240, Blåbär: 300 },
+  "Räkwok med nudlar": { Äggnudlar: 250, Räkor: 400, Broccoli: 300, "Röd paprika": 150, Lime: 100 },
+  "Hamburgare med klyftpotatis": { Hamburgerbröd: 400, Nötfärs: 600, Potatis: 1000, Tomater: 200 },
+  "Recept med okända råvaror": { Drakfrukt: 400, Kronärtskocka: 300, Persilja: 20 },
 };
