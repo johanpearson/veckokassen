@@ -5,7 +5,7 @@ Matplanerare för en familj: gör veckans val, välj bland 10-15 recept från n�
 ## Läs innan du bygger
 
 - `docs/plan/requirements.json`: kraven (BR-*) med acceptanskriterier. Sanningen om vad som ska byggas.
-- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din issue gäller. Tre extra krav (SYN-*) ligger också här.
+- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din issue gäller. Fyra extra krav (SYN-*) ligger också här.
 - `docs/design/DESIGN.md` och `docs/design/screens/`: utseendet. Vid konflikt vinner designen över planens prototyp om utseende, och planen om funktion.
 - GitHub Issues: det som ska byggas nu, en PR per issue. Se `docs/agents/issue-tracker.md`.
 

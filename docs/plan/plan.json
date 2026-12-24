@@ -71,6 +71,28 @@
      "text": "Varor markerade som hemma räknas inte in i totalen."
     }
    ]
+  },
+  {
+   "id": "SYN-5",
+   "title": "Veckor som delar varor",
+   "statement": "Appen ska föreslå veckor där recepten använder upp varandras öppnade förpackningar.",
+   "normative_strength": "should",
+   "why": "Det blir billigare, och mindre mat slängs.",
+   "verification_note": "Enhetstest på planeraren: av två lika bra recept väljs det som använder upp en öppnad färskvara.",
+   "acceptance_criteria": [
+    {
+     "id": "SYN-5-A",
+     "text": "Mellan recept som passar lika bra väljs det som använder upp mest av de färskvaror som veckan redan öppnar. Det gäller alltid, utan inställning."
+    },
+    {
+     "id": "SYN-5-B",
+     "text": "Hur ofta, allergier och ogillat går alltid före, och veckan blir inte enformig."
+    },
+    {
+     "id": "SYN-5-C",
+     "text": "Förslaget visar vilken vara det använder resten av."
+    }
+   ]
   }
  ],
  "start": "val",
@@ -1694,12 +1716,13 @@
    "group": "Modulgränser",
    "summary": "Ren funktion som väljer recept",
    "signature": "suggest(preferences, recipes, prices, seed): Suggestion[] | Conflict",
-   "note": "Sparade recept får förtur. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
+   "note": "Sparade recept får förtur. Mellan recept som passar lika bra väljs det som använder upp öppnade färskvaror. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
    "satisfies": [
     "BR-2-A",
     "BR-1-B",
     "BR-5-B",
-    "BR-10-A"
+    "BR-10-A",
+    "SYN-5-A"
    ]
   },
   {
@@ -3057,6 +3080,18 @@
    "then": "syns det i den andra inom 2 sekunder",
    "satisfies": [
     "BR-8-B"
+   ]
+  },
+  {
+   "id": "V-SYN-5",
+   "title": "Delade varor bryter aldrig valen",
+   "type": "unit",
+   "given": "1 000 slumpade kombinationer av val",
+   "when": "planeraren tar hänsyn till delade varor",
+   "then": "följs varje frekvens och uteslutning, och samma seed ger samma förslag",
+   "satisfies": [
+    "SYN-5-A",
+    "SYN-5-B"
    ]
   }
  ]
