@@ -34,6 +34,10 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
    Nyckeln ska inte ligga i GitHub. Appen behöver den aldrig.
 
+9. **Primat, bara om riktiga priser ska användas:**
+   1. Logga in på [primat.nu/data](https://primat.nu/data) och tryck på Skapa nyckel. Stanna på gratisnivån. En nyckel som skapas utan inloggning slutar gälla efter sju dagar om den inte bekräftas.
+   2. Lägg till `PRIMAT_API_KEY` på samma ställe som `RECEPTAPI_KEY`.
+
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 
-Alla steg utom 7 och 8 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
+Alla steg utom 7, 8 och 9 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
