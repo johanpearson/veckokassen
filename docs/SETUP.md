@@ -27,6 +27,13 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
    Resten av familjen bjuder du in med länk, i etapp 2.
 
+8. **ReceptAPI, bara om källan ska provas eller användas:**
+   1. Skaffa en gratisnyckel på receptapi.se.
+   2. Öppna Edge Functions, Secrets i Supabase.
+   3. Lägg till `RECEPTAPI_KEY` med nyckeln som värde. Funktionerna läser den direkt, inget behöver publiceras om.
+
+   Nyckeln ska inte ligga i GitHub. Appen behöver den aldrig.
+
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 
-Alla steg utom 7 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
+Alla steg utom 7 och 8 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.

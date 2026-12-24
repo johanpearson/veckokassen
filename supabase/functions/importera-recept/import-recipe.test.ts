@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { Access } from "./access.ts";
+import type { Access } from "../_shared/access.ts";
 import type { FetchedPage } from "./page.ts";
 import { importRecipe } from "./import-recipe.ts";
 

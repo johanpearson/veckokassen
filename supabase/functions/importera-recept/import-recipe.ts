@@ -1,6 +1,6 @@
 import { nameOf, type ParsedIngredient, parseIngredient } from "@veckokassen/domain";
 import { readRecipe } from "@veckokassen/recipe-sources";
-import type { Access } from "./access.ts";
+import type { Access } from "../_shared/access.ts";
 import type { FetchedPage } from "./page.ts";
 
 export interface Surroundings {

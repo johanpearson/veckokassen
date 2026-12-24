@@ -10,8 +10,12 @@ export interface CheckedRow {
   readonly isHeading: boolean;
 }
 
+interface RecipeWithRows extends Pick<CheckedRecipe, "check"> {
+  readonly ingredients: readonly { readonly original: string }[];
+}
+
 /** A row that has become unsure since the last check is no longer wrong. */
-export function rowsToCheck({ ingredients, check }: CheckedRecipe): CheckedRow[] {
+export function rowsToCheck({ ingredients, check }: RecipeWithRows): CheckedRow[] {
   const left = [...(check?.wrong ?? [])];
   const areHeadings = headingsIn(ingredients.map(({ original }) => original));
   return ingredients.map(({ original }, index) => {

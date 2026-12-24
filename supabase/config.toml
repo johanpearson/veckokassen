@@ -37,5 +37,9 @@ enabled = true
 # The function asks the database who the caller is. This check only knows the older kind of key.
 verify_jwt = false
 
+# The trial in issue 62. Remove it when Johan has answered.
+[functions.prova-receptapi]
+verify_jwt = false
+
 [local_smtp]
 enabled = false
