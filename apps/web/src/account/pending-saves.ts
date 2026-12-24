@@ -1,7 +1,7 @@
 import { orAfter } from "./supabase";
 
 /** Keeps track of changes on their way to the database. */
-export function saveQueue() {
+export function pendingSaves() {
   let saving: Promise<unknown> = Promise.resolve();
   return {
     /** Wait for this before loading, or the answer could be from before a change that is already shown. */

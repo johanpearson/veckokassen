@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { type Checked, loadChecked, saveCheck } from "./checked-items";
 import type { shoppingTexts } from "./shopping.texts";
 
-interface CheckedState {
-  /** undefined until it is loaded. */
-  readonly checked?: Checked;
-  readonly problem?: keyof typeof shoppingTexts.problems;
-}
+type CheckedState =
+  /** Not loaded yet. */
+  | { readonly checked?: undefined; readonly problem?: "unreachable" }
+  | { readonly checked: Checked; readonly problem?: keyof typeof shoppingTexts.problems };
 
 function withCheck(checked: Checked | undefined, item: string, quantity: string | undefined): Checked {
   const others = [...(checked ?? [])].filter(([other]) => other !== item);
@@ -28,7 +27,7 @@ export function useChecked(week: string) {
     saving.current.add(item);
     const before = state.checked?.get(item);
     setState(({ checked }) => ({ checked: withCheck(checked, item, quantity) }));
-    // shortcut: if only the answer was lost, the item is checked after all and shows so the next time. The queue in #47 replaces this.
+    // shortcut: a second press waits for the first, and a change whose answer was lost shows first the next time. The queue in #47 replaces this.
     const isSaved = await saveCheck({ week, item, quantity });
     saving.current.delete(item);
     if (!isSaved) setState(({ checked }) => ({ checked: withCheck(checked, item, before), problem: "failed" }));

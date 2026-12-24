@@ -1,7 +1,7 @@
-import { saveQueue } from "../account/save-queue";
+import { pendingSaves } from "../account/pending-saves";
 import { orAfter, supabase } from "../account/supabase";
 
-const choices = saveQueue();
+const choices = pendingSaves();
 
 const weekRecipes = () => supabase.from("week_recipes");
 

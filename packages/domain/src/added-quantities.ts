@@ -6,7 +6,7 @@ export interface Quantity {
 }
 
 const grams: Partial<Record<Unit, number>> = { g: 1, hg: 100, kg: 1000 };
-const milliliters: Partial<Record<Unit, number>> = { krm: 1, tsk: 5, msk: 15, ml: 1, cl: 10, dl: 100, l: 1000 };
+const milliliters: Partial<Record<Unit, number>> = { ml: 1, krm: 1, tsk: 5, msk: 15, cl: 10, dl: 100, l: 1000 };
 
 /** Adds what can be added for certain: weights, volumes, and the same unit. A can or a piece can be of any size. */
 export function addedQuantities(quantities: readonly Quantity[]): readonly Quantity[] {
@@ -28,7 +28,7 @@ function weight(quantities: readonly Quantity[]): Quantity {
 function volume(quantities: readonly Quantity[]): Quantity {
   const total = sum(quantities, milliliters);
   const sizeOf = (unit: Unit) => milliliters[unit] ?? 0;
-  const largest = quantities.map(({ unit }) => unit).reduce<Unit>((max, unit) => (sizeOf(unit) > sizeOf(max) ? unit : max), "krm");
-  const unit = largest === "dl" && total >= 1000 ? "l" : largest;
+  const largest = quantities.map(({ unit }) => unit).reduce<Unit>((max, unit) => (sizeOf(unit) >= sizeOf(max) ? unit : max), "ml");
+  const unit = total >= 1000 ? "l" : largest;
   return { amount: total / sizeOf(unit), unit };
 }

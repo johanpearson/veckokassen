@@ -19,6 +19,8 @@ test.each([
   [["1 st äggula", "2 st äggulor"], ["äggulor | 3 st"]],
   [["1 st röd paprika", "2 st röda paprikor"], ["röd paprika | 3 st"]],
   [["1 st rödlök", "2 st röda lökar"], ["rödlök | 3 st"]],
+  [["1 st paprika", "2 st paprikor"], ["paprika | 3 st"]],
+  [["1 st schalottenlök", "2 st schalottenlökar"], ["schalottenlök | 3 st"]],
   [["1 dl Ris", "2 dl  ris "], ["ris | 3 dl"]],
 ])("BR-7-A samma vara blir en rad: %j", (rows, expected) => {
   expect(writtenList(...rows)).toEqual(expected);
@@ -27,6 +29,7 @@ test.each([
 test.each([
   ["olika lök", ["1 st gul lök", "1 st rödlök"]],
   ["färsk och malen", ["1 kruka koriander", "1 tsk mald koriander"]],
+  ["en ört som kan vara torkad och en färsk", ["1 tsk koriander", "1 dl färsk koriander"]],
   ["olika ris", ["2 dl jasminris", "2 dl risottoris"]],
   ["ägg och äggulor", ["2 st ägg", "2 st äggulor"]],
 ])("BR-7-A olika varor slås inte ihop: %s", (_name, rows) => {
@@ -41,6 +44,8 @@ test.each([
   ["skedar till deciliter", ["1 dl rapsolja", "2 msk rapsolja"], "rapsolja | 1.3 dl"],
   ["te- och matskedar", ["3 tsk majsstärkelse", "1 msk majsstärkelse"], "majsstärkelse | 2 msk"],
   ["deciliter till liter", ["6 dl mjölk", "6 dl mjölk"], "mjölk | 1.2 l"],
+  ["milliliter", ["400 ml kokosmjölk"], "kokosmjölk | 400 ml"],
+  ["centiliter till liter", ["80 cl mjölk", "80 cl mjölk"], "mjölk | 1.6 l"],
   ["utan avrundningsfel", ["0.1 dl mjölk", "0.2 dl mjölk"], "mjölk | 0.3 dl"],
   ["en tredjedel", ["1 msk smör", "1 tsk smör"], "smör | 1.33 msk"],
 ])("BR-7-A mängder räknas om: %s", (_name, rows, expected) => {
@@ -70,7 +75,7 @@ test("BR-7-A en mängd för två varor delas inte upp på en gissning", () => {
 });
 
 test("BR-7-A vatten är inte med, men det som kan vara något annat är det", () => {
-  expect(listOf("5 dl vatten", "vatten", "2 dl kallt vatten")).toEqual([]);
+  expect(listOf("5 dl vatten", "vatten", "2 dl kallt vatten", "3 dl fingervarmt vatten", "1 dl pastavatten")).toEqual([]);
   expect(writtenList("salt och vatten")).toEqual(["salt | mer"]);
   expect(writtenList("5 dl vatten eller buljong", "1 l mineralvatten")).toEqual(["mineralvatten | 1 l", "vatten eller buljong | 5 dl"]);
 });

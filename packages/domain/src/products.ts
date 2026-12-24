@@ -4,30 +4,40 @@ export type ShopGroup = (typeof shopGroups)[number];
 
 /**
  * Every product the app knows. One per line: the name on the list, then other names for exactly the same thing.
- * Never add a name that could mean something else, since the amounts are added together. "Lök" is not always "gul lök".
+ * Never add a name that could mean something else, since the amounts are added together. "Lök" is not always "gul lök", and "1 tsk koriander" is hardly fresh.
  */
 const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
   produce: `
     auberginer: aubergine
     avokado: avokador
-    basilika: färsk basilika
+    basilika
+    färsk basilika
     broccoli
-    champinjoner: champinjon, färska champinjoner
+    champinjoner: champinjon
+    färska champinjoner
     citron: citroner
-    dill: färsk dill
+    dill
+    färsk dill
     fänkål
     färsk ingefära
     färsk babyspenat: babyspenat
-    gräslök: färsk gräslök
+    gräslök
+    färsk gräslök
+    lök: lökar
+    paprika: paprikor
+    schalottenlök: schalottenlökar
+    sötpotatis: sötpotatisar
     grön paprika: gröna paprikor
     gul lök: gula lökar
     gurka: gurkor
     haricots verts
-    koriander: färsk koriander
+    koriander
+    färsk koriander
     lime: limefrukt, limefrukter
     morötter: morot
     palsternackor: palsternacka
-    persilja: färsk persilja
+    persilja
+    färsk persilja
     potatis: potatisar
     mjölig potatis: mjöliga potatisar
     purjolök: purjolökar
@@ -65,7 +75,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     räkor
     torskfilé: torskfiléer`,
   dairy: `
-    crème fraiche: creme fraiche
+    crème fraiche: creme fraiche, créme fraiche
     fast tofu
     fetaost
     gräddfil
@@ -94,6 +104,10 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     curry
     dijonsenap
     fiskfond
+    flingsalt
+    havssalt
+    olja
+    peppar
     fisksås
     fryst spenat
     frysta blåbär
@@ -103,7 +117,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     grönsaksfond
     gurkmeja
     hamburgerbröd
-    honung
+    honung: flytande honung
     inlagda rödbetor
     japansk soja
     jasminris

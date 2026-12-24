@@ -28,7 +28,7 @@ export function shoppingList(rows: readonly ShoppingRow[]): readonly ShoppingIte
 }
 
 /** From the tap. "Mineralvatten" is another thing. */
-const isTapWater = (name: string) => /^(?:(?:kallt|iskallt|ljummet|varmt|kokande|hett) )?vatten$/u.test(name);
+const isTapWater = (name: string) => /^(?:(?:kallt|iskallt|ljummet|fingervarmt|varmt|kokande|kokhett|hett) |is|pasta)?vatten$/u.test(name);
 
 /** "salt och svartpeppar" is two products, but one amount for two does not say how much of each. */
 function namesIn({ item, amount }: ShoppingRow): readonly string[] {
