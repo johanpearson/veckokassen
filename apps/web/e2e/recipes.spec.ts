@@ -164,7 +164,8 @@ test("BR-11-D en underrubrik är inget att rätta, visas som rubrik på receptet
   await openRecipes(page);
   const row = (original: string, item: string | null) => ({ original, confident: item !== null, item, amount: null, unit: null, notes: [] });
   await review(page, { ...recipe, ingredients: [row("salt", "salt"), row("Tomatsalsa", null), row("gräddfil", "gräddfil")] });
-  await expect(page.getByRole("listitem").filter({ hasText: "Tomatsalsa" })).toHaveText("TomatsalsaUnderrubrikTa med");
+  await expect(page.getByRole("listitem").filter({ hasText: "Tomatsalsa" })).toHaveText("TomatsalsaTa med");
+  await expect(page.getByRole("heading", { name: "Tomatsalsa" })).toBeVisible();
   await expect(page.getByRole("status")).toBeEmpty();
   await page.getByRole("button", { name: "Ta med: Tomatsalsa" }).click();
   await expect(page.getByLabel("Vara")).toHaveValue("tomatsalsa");

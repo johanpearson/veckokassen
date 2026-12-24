@@ -1,3 +1,4 @@
+import { isCheckedNow } from "./check-of";
 import { checkTexts } from "./check.texts";
 import { checkUrl } from "./check-url";
 import { CheckResult } from "./CheckResult";
@@ -12,23 +13,24 @@ interface CheckGroupProps {
 }
 
 export function CheckGroup({ name, recipes, hint }: CheckGroupProps) {
-  const wrong = recipes.flatMap(({ check }) => check?.wrong ?? []);
+  const wrong = recipes.filter(isCheckedNow).flatMap(({ check }) => check?.wrong ?? []);
   const unsure = recipes.flatMap(rowsToCheck).filter(({ interpretation }) => !interpretation);
   return (
     <section className="check-group" aria-label={name}>
       <h2>{name}</h2>
       <CheckResult recipes={recipes} />
+      {recipes.some((recipe) => recipe.check && !isCheckedNow(recipe)) && <p>{checkTexts.hasChanged}</p>}
       {hint && <p className="support">{hint}</p>}
       <RowList title={checkTexts.unsureRows} rows={unsure.map(({ original }) => original)} />
       <RowList title={checkTexts.wrongRows} rows={wrong} />
       {recipes.length > 0 && <h3>{checkTexts.recipes}</h3>}
       <ul className="rows">
-        {recipes.map(({ id, title, check }) => (
-          <li key={id} className="closed-row">
-            <a className="source" href={`${checkUrl}/${id}`}>
-              {title}
+        {recipes.map((recipe) => (
+          <li key={recipe.id} className="closed-row">
+            <a className="source" href={`${checkUrl}/${recipe.id}`}>
+              {recipe.title}
             </a>
-            {check && <span className="support checked">{checkTexts.isChecked}</span>}
+            {recipe.check && <span className="support checked">{isCheckedNow(recipe) ? checkTexts.isChecked : checkTexts.checkAgain}</span>}
           </li>
         ))}
       </ul>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { Page } from "../design/Page";
 import { goTo } from "../navigation/navigation";
+import { isCheckedNow } from "./check-of";
 import { checkTexts } from "./check.texts";
 import { checkUrl } from "./check-url";
 import { loadCheckedRecipes } from "./load-checked-recipes";
@@ -35,7 +36,7 @@ export function CheckRoute({ id }: { id: string | undefined }) {
   }
   const showNext = (check: Check) => {
     setRecipes(recipes.map((other) => (other === recipe ? { ...recipe, check } : other)));
-    const next = inOrder.find((other) => other !== recipe && !other.check);
+    const next = inOrder.find((other) => other !== recipe && !isCheckedNow(other));
     goTo(next ? { path: `${checkUrl}/${next.id}`, isReplacing: true } : { path: checkUrl });
   };
   return <CheckRecipeScreen key={id} recipe={recipe} onSaved={showNext} />;

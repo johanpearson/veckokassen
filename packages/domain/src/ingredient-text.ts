@@ -23,7 +23,7 @@ const clean = (original: string) =>
     .trim()
     .replace(/^(?:finrivet |rivet )?(?:saft|saften|skal|skalet|zest) (?:av|från) (?=\d|en |ett )/u, "")
     .replace(/^(?:en |ett )?halvt? /u, "1/2 ")
-    .replace(/(?<=^\d+ )tärning(?:ar)? (\p{L}*buljong)(?= |$)/u, "$1")
+    .replace(/(?<=^\d+ )tärning(?:ar)? (\p{L}*buljong)(?= |$)/u, "$1tärning")
     .replaceAll(" eller motsvarande mängd ", " eller ")
     .replace(/^\p{L}+(?=[ -])|(?<=^\p{L}+-)\p{L}+(?= )/gu, (word) => numberWords[word] ?? word);
 

@@ -243,6 +243,11 @@ a.text-button {
   justify-content: center;
 }
 
+.closed-row h3 {
+  margin: 0;
+  font: var(--font-label);
+}
+
 .closed-row .text-button {
   flex: none;
 }
