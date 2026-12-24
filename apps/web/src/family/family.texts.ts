@@ -1,0 +1,63 @@
+import { homeTexts } from "../home/home.texts";
+import type { Member } from "./family";
+import type { Refusal } from "./join";
+
+/** "31 december" */
+const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
+
+export const familyTexts = {
+  title: "Vårt hushåll",
+  home: "Veckan",
+  loading: "Hämtar hushållet.",
+  unreachable: "Vi når inte hushållet. Kontrollera nätet och försök igen.",
+  members: "Medlemmar",
+  /** We have no names. The address is never shown, since nobody has checked that it is theirs. */
+  member: ({ ageGroup }: Member, number: number) => (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${homeTexts.ages[ageGroup]}`),
+  about: ({ accountId, isOwner }: Member, me: string | undefined) => {
+    if (accountId === null) return "Inget konto";
+    if (accountId === me) return isOwner ? "Du, startade hushållet" : "Du";
+    return isOwner ? "Startade hushållet" : "";
+  },
+  invitesTitle: "Bjud in någon",
+  explanation: "Den du bjuder in ser och ändrar samma recept, vecka och inköpslista som du. Varje inbjudan gäller för en person.",
+  invites: "Inbjudningar som gäller",
+  until: ({ expiresAt }: { readonly expiresAt: string }) => `Gäller till ${day.format(new Date(expiresAt))}.`,
+  codeIsGone: "Koden visas bara när inbjudan är ny. Behöver du den igen kan du återkalla den här och bjuda in på nytt.",
+  invite: "Bjud in",
+  share: "Dela länken",
+  revoke: "Återkalla",
+  message: (link: string, code: string) => `Gå med i vårt hushåll i Veckokassen: ${link}\nHar du redan appen kan du skriva koden där: ${code}`,
+  statuses: {
+    busy: "",
+    created: "Inbjudan är skapad. Dela länken eller läs upp koden.",
+    shared: "",
+    closed: "",
+    copied: "Länken och koden är kopierade. Klistra in dem i en chatt.",
+    revoked: "Inbjudan är återkallad.",
+  },
+  problems: {
+    notCreated: "Inbjudan skapades inte. Kontrollera nätet och försök igen.",
+    notCopied: "Länken gick inte att kopiera. Läs upp koden i stället.",
+    alreadyUsed: "Inbjudan hann användas, så den gick inte att återkalla.",
+    notRevoked: "Inbjudan återkallades inte. Kontrollera nätet och försök igen.",
+  },
+  code: "Kod",
+  join: "Gå med i hushållet",
+  refusals: {
+    empty: "Skriv koden som du har fått.",
+    unknown: "Koden stämmer inte. Kontrollera den och försök igen.",
+    used: "Inbjudan är redan använd. Be om en ny.",
+    revoked: "Inbjudan är återkallad. Be om en ny.",
+    expired: "Inbjudan är för gammal. Be om en ny.",
+    too_many_tries: "Det blev för många försök. Vänta en timme och försök igen.",
+    has_household: "Ditt konto har redan ett hushåll, så koden användes inte. Tryck på Försök igen för att öppna det.",
+    unreachable: "Vi når inte servern. Kontrollera nätet och försök igen.",
+  } satisfies Record<Refusal, string>,
+  invited: {
+    title: "Inbjudan",
+    signIn: "Du är inbjuden till ett hushåll. Skapa ett konto eller logga in, så kommer du tillbaka till inbjudan.",
+    hasHousehold: "Du har redan ett hushåll",
+    explanation: "Ett konto kan bara vara med i ett hushåll.",
+    toWeek: "Till Veckan",
+  },
+};

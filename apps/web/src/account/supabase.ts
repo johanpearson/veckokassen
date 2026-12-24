@@ -25,6 +25,9 @@ export const signedInAccount = (): string | undefined => JSON.parse(localStorage
 export const orAfter = <T, F>(seconds: number, fallback: F, answer: PromiseLike<T>): Promise<T | F> =>
   Promise.race([answer, new Promise<F>((resolve) => setTimeout(resolve, seconds * 1000, fallback))]);
 
+/** undefined when the database refused, or did not answer in time. */
+export const answerOf = async <T>(asked: PromiseLike<{ data: T }>): Promise<T | undefined> => (navigator.onLine ? (await orAfter(15, undefined, asked))?.data : undefined);
+
 /** "local" keeps the account signed in on other phones. */
 export async function signOut(forget: () => void) {
   forget();

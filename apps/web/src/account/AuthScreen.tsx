@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from "react";
 import { Page } from "../design/Page";
+import { invitedWith } from "../family/family-url";
+import { familyTexts } from "../family/family.texts";
 import { accountTexts } from "./account.texts";
 import { type AuthMode, authErrorText } from "./auth-error";
 import { newPasswordError } from "./password";
@@ -19,7 +21,8 @@ async function authenticate(mode: AuthMode, form: HTMLFormElement): Promise<stri
 }
 
 export function AuthScreen() {
-  const [mode, setMode] = useState<AuthMode>("signIn");
+  const isInvited = invitedWith() !== undefined;
+  const [mode, setMode] = useState<AuthMode>(isInvited ? "signUp" : "signIn");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const isSignUp = mode === "signUp";
@@ -35,6 +38,7 @@ export function AuthScreen() {
 
   return (
     <Page title={accountTexts[mode]}>
+      {isInvited && <p>{familyTexts.invited.signIn}</p>}
       <form className="form" noValidate onSubmit={submit}>
         <label htmlFor="email">{accountTexts.email}</label>
         <input id="email" name="email" type="email" autoComplete="username" autoCapitalize="none" />

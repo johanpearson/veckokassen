@@ -1,4 +1,5 @@
 import { Page } from "../design/Page";
+import { JoinForm } from "../family/JoinForm";
 import { accountTexts } from "./account.texts";
 import { RetryButton } from "./RetryButton";
 import { SignOutButton } from "./SignOutButton";
@@ -10,12 +11,13 @@ export function NoHouseholdScreen({ accountId }: { accountId: string }) {
     <Page title={texts.title}>
       <p>{texts.explanation}</p>
       <p>{texts.join}</p>
+      <JoinForm />
       <p>{texts.start}</p>
       <p className="account-id" data-testid="account-id">
         {accountId}
       </p>
+      <RetryButton className="text-button" />
       <SignOutButton />
-      <RetryButton className="main-button" />
     </Page>
   );
 }

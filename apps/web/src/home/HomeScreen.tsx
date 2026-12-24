@@ -3,6 +3,7 @@ import { RetryButton } from "../account/RetryButton";
 import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
 import { checkUrl } from "../check/check-url";
+import { familyUrl } from "../family/family-url";
 import { recipesUrl } from "../recipes/recipes-url";
 import { nextWeekAfter, weekOf } from "../week/iso-week";
 import { lastShownWeek, rememberWeek } from "../week/last-shown-week";
@@ -33,6 +34,9 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
       <HomePlan {...choices} />
       <p className="support">{homeTexts.notBuiltYet}</p>
       <HouseholdStatus household={household} />
+      <a className="source" href={familyUrl}>
+        {homeTexts.family}
+      </a>
       {isUnreachable && <RetryButton className="text-button" />}
       <a className="source" href={checkUrl}>
         {homeTexts.check}
