@@ -22,8 +22,8 @@ const inBowl: Layout = (portions) => [
 ];
 
 /** A crust or cheese hides all but what the title names. */
-const onBase: Layout = (portions, { base }) => {
-  const isOpen = base === "tortilla" || base === "pizza";
+const onBase: Layout = (portions, dish) => {
+  const isOpen = dish.kind === "base" && (dish.base === "tortilla" || dish.base === "pizza");
   const seen = withRoles(portions, "protein", "side").filter(({ isNamed }) => isOpen || isNamed);
   return [...partsAt("onTop", seen.slice(0, 4)), ...garnishesAt("centre", portions)];
 };

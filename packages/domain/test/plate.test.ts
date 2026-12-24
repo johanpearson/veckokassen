@@ -109,7 +109,7 @@ test.each([
 });
 
 test.each([
-  "Fläskgrytbitar", "Lammgrytbitar", "Harissapasta", "Röd curry pasta", "Tomatpasta", "Pastasås", "Flax", "Laxrom",
+  "Fläskgrytbitar", "Harissapasta", "Röd curry pasta", "Tomatpasta", "Pastasås", "Flax", "Laxrom",
   "Kycklingkorv", "Kycklingkrydda", "Fläskkorv", "Potatischips", "Tomatketchup", "Ris vinäger",
   "Rotpersilja", "Mald koriander", "Sweet chili sauce", "Saft av citron", "Paprikakrydda",
   "Smördeg", "Sockermajs", "Vetemjölstortilla", "Kycklingfilé i smör",

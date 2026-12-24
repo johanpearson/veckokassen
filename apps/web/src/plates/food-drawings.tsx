@@ -13,7 +13,7 @@ export interface FoodDrawing {
 const sticks: readonly Spot[] = [[-3, -8, 15], [1, 0, -20], [-3, 8, 30]];
 const meatballs: readonly Spot[] = [[1, -12], [9, -1], [-3, 1], [4, 12], [-10, 13]];
 
-/** Shapes and measures of the first ones come from docs/design/source/Plate.dc.html. */
+/** Shapes and measures of those that are in the design come from docs/design/source/Plate.dc.html. */
 const drawings: Partial<Record<PlateForm, FoodDrawing>> = {
   salmon: {
     drawing: (
@@ -163,6 +163,14 @@ const drawings: Partial<Record<PlateForm, FoodDrawing>> = {
     ),
   },
   unknown: { size: "small", drawing: <Ovals at={[[-5, -6], [6, -2, 0, "unknown-dark"], [-2, 7]]} size={[17, 17]} fill="unknown" /> },
+  breaded: {
+    drawing: (
+      <>
+        <Blocks at={[[-3, -11, -18], [2, 2, -18], [6, 15, -18]]} size={[30, 9.5]} corner={3} fill="crust" />
+        <Ovals at={[[-9, -10], [3, -13], [-4, 4], [8, 0], [0, 17], [12, 13]]} size={[4, 2.6]} fill="cheese" />
+      </>
+    ),
+  },
   patties: {
     drawing: (
       <>

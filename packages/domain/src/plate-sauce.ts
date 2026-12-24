@@ -16,7 +16,7 @@ export function sauceFor(title: string, ingredients: readonly PlateIngredient[])
     ["green", greens.test(title)],
     ["curry", has(/kokos(?:mjölk|grädde)|^curry$|gurkmeja/u) && !hasPuree],
     ["tomatoCream", isCreamy && (hasTomato || hasPuree)],
-    ["tomato", hasTomato],
+    ["tomato", hasTomato || /chili/iu.test(title)],
     ["cream", isCreamy || has(/risottoris/u)],
     ["gravy", has(/högrev|av nöt|nötkött|nötgryt|nötfärs|kalv|rött vin/u)],
     ["tomatoCream", hasPuree],

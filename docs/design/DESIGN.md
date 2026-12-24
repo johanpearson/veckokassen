@@ -45,7 +45,7 @@ Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det g
 - `source/Plate.dc.html` har tio färdiga tallrikar och hjälpfunktioner för former.
 - I appen byggs tallriken av titeln och receptets största råvaror. Samma recept ger alltid samma tallrik.
 - Titeln avgör vilken sorts rätt det är. En soppa eller gryta fyller tallriken med såsens färg, en gratäng, paj, pizza, pannkaka eller tortilla ritas som sig själv, och i en bowl eller sallad får varje råvara sin del. Annars ligger huvudråvaran till höger med två tillbehör bredvid.
-- Det som står i titeln syns alltid. En okänd råvara ritas inte alls, om det finns något annat att rita. Hellre få tydliga former än många.
+- Det som står i titeln syns alltid. En okänd råvara ritas bara när det inte finns annat än garnering att rita. Hellre få tydliga former än många.
 - Titta på alla på sidan `/tallrikar` när något ändras.
 - Den är dekor (`aria-hidden`), eftersom receptets namn alltid står bredvid.
 

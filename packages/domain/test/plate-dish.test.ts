@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { plateFor } from "../src/index.ts";
+import { dishFor } from "../src/plate-dish.ts";
 
 const plate = (title: string, ingredients: Record<string, number>) =>
   plateFor({ title, ingredients: Object.entries(ingredients).map(([name, grams]) => ({ name, grams })) });
@@ -12,6 +13,7 @@ test.each<[string, Record<string, number>, string]>([
   ["Butter chicken", { Kycklinglårfilé: 600, Tomatpuré: 30, Matlagningsgrädde: 200 }, "tomatoCream"],
   ["Svampgryta", { Champinjoner: 500, Vispgrädde: 200 }, "cream"],
   ["Kikärtscurry", { Kikärter: 460, "Krossade tomater": 400, Kokosmjölk: 400 }, "curry"],
+  ["Högrevschili", { Högrev: 800, Kidneybönor: 400 }, "tomato"],
   ["Kalops", { Högrev: 800, Kalvfond: 45, Vatten: 800 }, "gravy"],
   ["Ärtsoppa", { "Torkade gula ärtor": 500, Vatten: 2000 }, "yellowPea"],
   ["Nudelsoppa med kyckling", { Äggnudlar: 200, Kycklingfilé: 500, Vatten: 1500 }, "broth"],
@@ -59,6 +61,10 @@ test("BR-13-A ägget ligger helt på soppan", () => {
     { form: "spinach", place: "mixed" },
     { form: "egg", place: "centre" },
   ]);
+});
+
+test.each(["Zucchini", "Halloumi", "Tonfisk"])("BR-13-A %s i titeln syns på en gratäng", (name) => {
+  expect(plate(`${name}gratäng`, { [name]: 300 }).parts).toHaveLength(1);
 });
 
 test("BR-13-A i en bowl får varje råvara sin del av skålen", () => {
@@ -128,4 +134,52 @@ test("BR-13-A det största tillbehöret får mest plats", () => {
 
 test("BR-13-A tallriken får färg av det som har en", () => {
   expect(plate("Quesadillas", { Tortillabröd: 320, Majs: 400, Kidneybönor: 300 }).palette).toBe("beef");
+});
+
+test.each([
+  ["Stekt fläsk med potatis", "Rimmat fläsk", "bacon"],
+  ["Fiskpinnar med mos", "Fiskpinnar", "breaded"],
+  ["Schnitzel med pommes", "Schnitzel", "breaded"],
+  ["Gravad lax", "Gravad lax", "salmon"],
+  ["Varmkorv med mos", "Varmkorv", "sausage"],
+  ["Lammgryta", "Lammgrytbitar", "beef"],
+  ["Renskav", "Renskav", "beef"],
+  ["Blomkålssoppa", "Blomkål", "cauliflower"],
+  ["Pommes", "Pommes frites", "potato"],
+  ["Linsgryta", "Gröna linser", "lentils"],
+  ["Entrecôte", "Entrecôte", "beef"],
+  ["Pasta", "Farfalle", "pasta"],
+  ["Tomatsallad", "Cocktailtomater", "tomato"],
+])("BR-13-A %s ritas med %s", (title, name, form) => {
+  expect(forms(title, { [name]: 500 })).toEqual([form]);
+});
+
+test.each([
+  ["Lasagnesoppa", "wet"],
+  ["Ramen", "wet"],
+  ["Minestrone", "wet"],
+  ["Shakshuka", "wet"],
+  ["Kyckling i currysås", "wet"],
+  ["Pizzasallad", "bowl"],
+  ["Sweet chili-kyckling", "plain"],
+  ["Köttfärslimpa med tomatsås", "plain"],
+])("BR-13-A %s är av rätt sort", (title, kind) => {
+  expect(dishFor(title, []).kind).toBe(kind);
+});
+
+test("BR-13-A tacoskal är ett bröd, men inte tortillachips", () => {
+  expect(plate("Tacos", { Nötfärs: 500, Tacoskal: 150 }).base).toBe("tortilla");
+  expect(plate("Nachos", { Nötfärs: 500, Tortillachips: 150 }).base).toBeUndefined();
+});
+
+test("BR-13-A biffar av grönsaker är biffar", () => {
+  expect(forms("Morotsbiffar", { Morötter: 500, Ägg: 60 })).toContain("patties");
+});
+
+test("BR-13-A flera okända råvaror ritas en gång", () => {
+  expect(forms("Bowl", { Drakfrukt: 300, Kronärtskocka: 300 })).toEqual(["unknown"]);
+});
+
+test("BR-13-A en okänd råvara ritas när det annars bara finns en garnering", () => {
+  expect(forms("Något gott", { Drakfrukt: 400, Persilja: 20 })).toEqual(["unknown", "herb"]);
 });

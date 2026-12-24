@@ -24,7 +24,7 @@ export function plateFor(recipe: PlateRecipe): Plate {
   return {
     palette: colored?.palette ?? "neutral",
     ...(dish.kind === "wet" && { sauce: sauceFor(title, ingredients) }),
-    ...(dish.base && { base: dish.base }),
+    ...(dish.kind === "base" && { base: dish.base }),
     parts: layouts[dish.kind](portions, dish),
   };
 }

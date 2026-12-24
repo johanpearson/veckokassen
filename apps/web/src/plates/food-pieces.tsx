@@ -86,6 +86,13 @@ export const foodPieces: Partial<Record<PlateForm, ReactNode>> = {
       <Ovals at={[[-3, -1.6], [2.4, -4], [4, 0.6]]} size={[2.2, 2.2]} fill="green" />
     </>
   ),
+  cauliflower: (
+    <>
+      <Blocks at={[[0, 5]]} size={[4, 7]} corner={1.6} fill="cucumber" />
+      <Ovals at={[[-4, 0], [4, 0], [0, -3.6]]} size={[8.6, 8.6]} fill="bone" />
+      <Ovals at={[[-3, -1.6], [2.4, -4], [4, 0.6]]} size={[2.2, 2.2]} fill="mushroom" />
+    </>
+  ),
   spinach: <Leaves at={[[-3, 0, -40], [3.4, 1, 50, "leaf-light"]]} />,
   mushroom: (
     <>
