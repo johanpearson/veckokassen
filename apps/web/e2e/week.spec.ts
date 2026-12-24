@@ -1,0 +1,235 @@
+import { randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { type Browser, expect, type Page, test } from "@playwright/test";
+import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+
+type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
+
+// New Year's Day belongs to week 53. In the past, or the app would think that the session has expired.
+const newYearsDay = new Date(2021, 0, 1, 12);
+test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+
+const ingredients = [{ original: "2 dl ris", status: "clear", item: "ris", amount: 2, unit: "dl" }];
+const saveRecipe = async ({ token }: Account, recipe: { title: string; source_url?: string }) => {
+  const id = randomUUID();
+  const body = { minutes: 20, servings: 4, ingredients, ...recipe, ...(!recipe.source_url && { id, own_steps: null }) };
+  const response = await callSupabase(`/rest/v1/rpc/${recipe.source_url ? "save_recipe" : "save_own_recipe"}`, { method: "POST", body: JSON.stringify(body) }, token);
+  expect(response.ok).toBe(true);
+  return id;
+};
+const openWeek = async (page: Page, account: Account) => {
+  await signIn(page, account);
+  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await expect(page.getByText("av 7 valda")).toBeVisible();
+};
+const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
+  const page = await browser.newPage();
+  await page.clock.setFixedTime(newYearsDay);
+  await openWeek(page, account);
+  return page;
+};
+const title = (page: Page) => page.getByRole("heading", { level: 1 });
+const count = (page: Page) => page.getByRole("contentinfo").getByRole("status");
+const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const week = (page: Page) => page.getByRole("list", { name: "Valda recept" });
+const link = (page: Page, name: string) => page.getByRole("main").getByRole("link", { name });
+/** The change shows before it is saved, so wait for the database too. */
+const pressAndSave = async (page: Page, name: string) => {
+  const saved = page.waitForResponse((response) => response.url().includes("/rest/v1/week_recipes") && response.request().method() !== "GET" && response.request().method() !== "OPTIONS");
+  await press(page, name);
+  expect((await saved).ok()).toBe(true);
+};
+const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med en osäker rad", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Aaa eget" });
+  await saveRecipe(account, { title: "Aaa importerat", source_url: "https://www.exempel.se/a" });
+  const unsure = await saveRecipe(account, { title: "Aaa osäkert" });
+  runSql(`update public.recipe_ingredients set status = 'unsure', item = null, amount = null, unit = null where recipe_id = '${unsure}'`);
+  await openWeek(page, account);
+  await expect(link(page, "Aaa eget")).toBeVisible();
+  await expect(link(page, "Aaa importerat")).toBeVisible();
+  await expect(link(page, "Köttbullar med potatismos och lingon")).toHaveCount(1);
+  await expect(link(page, "Aaa osäkert")).toHaveCount(0);
+  // The starter pack has 71. Another test adds a shared recipe for a while.
+  expect(await page.getByRole("main").getByRole("link").count()).toBeGreaterThanOrEqual(73);
+});
+
+test("BR-2-B ett recept markeras och avmarkeras, finns kvar efter omladdning och syns för den andra i hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
+  const account = await createAccountWithHousehold();
+  for (const name of ["Aaa ett", "Aaa två"]) await saveRecipe(account, { title: name });
+  await openWeek(page, account);
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  await pressAndSave(page, "Välj Aaa två");
+  await pressAndSave(page, "Välj Aaa ett");
+  await expect(count(page)).toHaveText("2 av 7 valda");
+  const chosen = week(page).getByRole("listitem");
+  await expect(chosen.nth(0)).toHaveText("Mån Aaa två");
+  await expect(chosen.nth(1)).toHaveText("Tis Aaa ett");
+  await expect(chosen.nth(2)).toHaveText("Ons Inget valt");
+  await page.reload();
+  await expect(count(page)).toHaveText("2 av 7 valda");
+  await expect(chosen.nth(0)).toHaveText("Mån Aaa två");
+
+  const family = await openWeekOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
+  await expect(count(family)).toHaveText("2 av 7 valda");
+  await pressAndSave(family, "Ta bort Aaa två");
+  await expect(count(family)).toHaveText("1 av 7 valda");
+  await expect(family.getByRole("button", { name: "Välj Aaa två" })).toBeVisible();
+  await page.reload();
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  await expect(chosen.nth(0)).toHaveText("Mån Aaa ett");
+
+  const stranger = await openWeekOnAnotherPhone(browser, await createAccountWithHousehold());
+  await expect(count(stranger)).toHaveText("0 av 7 valda");
+});
+
+test("BR-2-B valet syns direkt, och tas tillbaka om det inte gick att spara", async ({ page, context }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Aaa ett" });
+  await openWeek(page, account);
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/week_recipes*", async (route) => {
+    await answered;
+    await route.abort();
+  });
+  await press(page, "Välj Aaa ett");
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  await context.setOffline(true);
+  answer();
+  await expect(page.getByRole("alert")).toHaveText("Veckan ändrades inte. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  await expect(page.getByRole("button", { name: "Välj Aaa ett" })).toBeVisible();
+});
+
+test("BR-2-B när veckan inte går att nå säger appen det och går inte att ändra", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await page.route("**/rest/v1/week_recipes*", (route) => route.fulfill({ status: 500 }));
+  await signIn(page, account);
+  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+  await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
+  await expectNoAxeErrors(page);
+  await page.unroute("**/rest/v1/week_recipes*");
+  await press(page, "Försök igen");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+});
+
+test("BR-2-B ett åttonde recept får inte plats", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  for (let index = 1; index <= 8; index += 1) await saveRecipe(account, { title: `Aaa ${index}` });
+  await openWeek(page, account);
+  for (let index = 1; index <= 7; index += 1) await press(page, `Välj Aaa ${index}`);
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await press(page, "Välj Aaa 8");
+  await expect(page.getByRole("alert")).toHaveText("Veckan är full. Ta bort ett recept först.");
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await press(page, "Ta bort Aaa 1");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await press(page, "Välj Aaa 8");
+  await expect(count(page)).toHaveText("7 av 7 valda");
+});
+
+test("BR-2-B receptet öppnas, läggs i veckan där och bakåt leder till samma plats i listan", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Pppaj" });
+  await openWeek(page, account);
+  await link(page, "Pppaj").scrollIntoViewIfNeeded();
+  const place = await page.evaluate(() => window.scrollY);
+  expect(place).toBeGreaterThan(300);
+  await link(page, "Pppaj").click();
+  await expect(title(page)).toHaveText("Pppaj");
+  await pressAndSave(page, "Lägg i veckan");
+  await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ta bort ur veckan" })).toBeFocused();
+  await expectNoAxeErrors(page);
+  // Someone else can have changed the week, so a failed load says so, and the next one that works takes it back.
+  await page.route("**/rest/v1/week_recipes*", (route) => route.fulfill({ status: 400 }));
+  await page.getByRole("link", { name: "Tillbaka till veckans recept" }).click();
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.");
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(place);
+  await page.unroute("**/rest/v1/week_recipes*");
+
+  await link(page, "Pppaj").click();
+  await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await pressAndSave(page, "Ta bort ur veckan");
+  await expect(page.getByRole("button", { name: "Lägg i veckan" })).toBeVisible();
+  // An own recipe is changed and removed from here too, without leaving the week.
+  await page.getByRole("link", { name: "Ändra receptet" }).click();
+  await page.getByLabel("Titel").fill("Pppaj med ost");
+  await press(page, "Spara i Våra recept");
+  await expect(title(page)).toHaveText("Pppaj med ost");
+  await press(page, "Lägg i veckan");
+  await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
+  await press(page, "Ta bort receptet");
+  await press(page, "Ta bort");
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  await expect(link(page, "Pppaj med ost")).toHaveCount(0);
+  await page.getByRole("link", { name: "Veckan", exact: true }).click();
+  await expect(title(page)).toHaveText("Veckans val");
+});
+
+test("BR-2-B från Våra recept läggs receptet i den här veckan", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Aaa ett" });
+  await signIn(page, account);
+  await page.getByRole("link", { name: "Våra recept" }).click();
+  await page.getByRole("link", { name: "Aaa ett" }).click();
+  await pressAndSave(page, "Lägg i veckan");
+  await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
+  await page.getByRole("link", { name: "Tillbaka till Våra recept" }).click();
+  await page.getByRole("link", { name: "Veckan" }).click();
+  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await expect(count(page)).toHaveText("1 av 7 valda");
+});
+
+test("BR-2-B den här och nästa vecka har var sitt val, även runt nyår", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Aaa ett" });
+  await openWeek(page, account);
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+  await press(page, "Nästa vecka");
+  await expect(title(page)).toHaveText("Vad blir det vecka 1?");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  await pressAndSave(page, "Välj Aaa ett");
+  await page.reload();
+  await expect(title(page)).toHaveText("Vad blir det vecka 1?");
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  await press(page, "Den här veckan");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  // The week is not a step of its own.
+  await page.evaluate(() => void setTimeout(() => history.back()));
+  await expect(title(page)).toHaveText("Veckans val");
+});
+
+test("BR-2-B en gammal adress visar den här veckan", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  await page.goto("vecka-2020-W30");
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+});
+
+test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
+  await openWeek(page, await createAccountWithHousehold());
+  for (let chosen = 1; chosen <= 5; chosen += 1) {
+    await page.getByRole("button", { name: /^Välj / }).first().click();
+    await expect(count(page)).toHaveText(`${chosen} av 7 valda`);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page).toHaveScreenshot("week.png");
+  await expectNoAxeErrors(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  for (const target of await page.locator("button, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  // The week stays in sight further down in the list.
+  await page.evaluate(() => window.scrollTo(0, 2000));
+  await expect(week(page)).toBeInViewport({ ratio: 1 });
+  await expect(count(page)).toBeInViewport({ ratio: 1 });
+});

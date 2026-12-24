@@ -198,6 +198,15 @@ a.text-button {
   font: var(--font-link);
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .support {
   color: var(--color-muted);
   font: var(--font-support);
@@ -431,6 +440,193 @@ dialog[open] {
 /* Last to look at but first in the code, so that it gets the focus instead of the button that removes. */
 dialog .text-button {
   order: 1;
+}
+
+.choose-top {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(28px + env(safe-area-inset-top)) 20px 0;
+}
+
+.choose-title {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.choose-title h1 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.choose-title a {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font: var(--font-link);
+  text-decoration: none;
+}
+
+.switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-field);
+}
+
+.switch button {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-link);
+}
+
+.switch [aria-pressed="true"] {
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+/* Stays in sight, so that a chosen recipe shows here however far down in the list it is. */
+.week-row {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: max(16px, env(safe-area-inset-top)) 20px 14px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+  list-style: none;
+}
+
+.week-row li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  font: var(--font-support);
+  font-weight: 500;
+}
+
+.week-row div {
+  width: 100%;
+  max-width: 44px;
+  aspect-ratio: 1;
+}
+
+.week-row div:empty {
+  border: 2px dashed var(--color-control);
+  border-radius: 50%;
+}
+
+.choose-main {
+  flex: 1;
+}
+
+.choose-list {
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+}
+
+.choose-list li {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.choose-list a {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.choose-list h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.choose {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-beet);
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-beet);
+}
+
+.chosen {
+  background: var(--color-beet);
+  color: var(--color-bg);
+}
+
+.choose svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.6;
+}
+
+:is(.choose, .week-button button):disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.week-bar {
+  position: sticky;
+  bottom: 0;
+  min-height: 74px;
+  padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.week-bar output {
+  font: var(--font-section);
+  font-variant-numeric: tabular-nums;
+}
+
+.week-bar .text-button {
+  padding: 0;
+  color: inherit;
+}
+
+.week-bar :focus-visible {
+  outline-color: var(--color-bg);
+}
+
+.week-button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.week-button :is(output, p) {
+  font: var(--font-label);
 }
 
 .recipe-field {

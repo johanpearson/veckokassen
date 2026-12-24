@@ -1,6 +1,8 @@
 import { type FormEvent, useEffect, useState } from "react";
+import { LoadedRecipes } from "./LoadedRecipes";
+import { RecipeList } from "./RecipeList";
 import { recipesTexts } from "./recipes.texts";
-import { SavedRecipes } from "./SavedRecipes";
+import { savedRecipes } from "./saved-recipes";
 import { recipesUrl } from "./recipes-url";
 import { useImport } from "./use-import";
 
@@ -41,7 +43,7 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
         </form>
       </header>
       <main className="saved-recipes">
-        <SavedRecipes />
+        <LoadedRecipes list={savedRecipes}>{(recipes) => <RecipeList recipes={recipes} />}</LoadedRecipes>
       </main>
       <footer className="bottom-bar">
         <a className="main-button" href={`${recipesUrl}/nytt`}>

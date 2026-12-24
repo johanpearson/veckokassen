@@ -18,7 +18,7 @@ export function RecipesRoute({ step }: { step: string | undefined }) {
     if (isOldAddress) goTo({ path: recipesUrl });
   }, [isOldAddress]);
 
-  if (step === "nytt") return <OwnRecipeScreen onSaved={(id) => goTo({ path: `${recipesUrl}/${id}`, isReplacing: true })} />;
+  if (step === "nytt") return <OwnRecipeScreen backTo={recipesUrl} onSaved={(id) => goTo({ path: `${recipesUrl}/${id}`, isReplacing: true })} />;
   if (step === "granska" && imported) return <ImportedScreen recipe={imported} onSaved={showInList} />;
   return <RecipesScreen isJustSaved={isJustSaved} onShown={forgetSaved} />;
 

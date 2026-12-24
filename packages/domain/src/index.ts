@@ -1,3 +1,4 @@
+export { canBeSuggested } from "./can-be-suggested.ts";
 export { parseIngredient } from "./ingredient.ts";
 export { amountIsUpToTheCook } from "./amount-is-up-to-the-cook.ts";
 export { headingsIn } from "./headings.ts";

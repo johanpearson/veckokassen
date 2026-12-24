@@ -4,16 +4,17 @@ import { emptyDraft, ownDraft } from "./own-draft";
 import { ownRecipeTexts } from "./own-recipe.texts";
 import { OwnRecipeFields } from "./OwnRecipeFields";
 import { RecipeForm } from "./RecipeForm";
-import { recipesUrl } from "./recipes-url";
 import { saveOwnRecipe } from "./save-recipe";
 
 interface OwnRecipeScreenProps {
   /** Without it, the recipe is new. */
   recipe?: Recipe;
+  /** The screen above. */
+  backTo: string;
   onSaved: (id: string) => void;
 }
 
-export function OwnRecipeScreen({ recipe, onSaved }: OwnRecipeScreenProps) {
+export function OwnRecipeScreen({ recipe, backTo, onSaved }: OwnRecipeScreenProps) {
   const [id] = useState(() => recipe?.id ?? crypto.randomUUID());
   return (
     <RecipeForm
@@ -22,7 +23,7 @@ export function OwnRecipeScreen({ recipe, onSaved }: OwnRecipeScreenProps) {
       start={recipe ? ownDraft(recipe) : emptyDraft}
       save={(draft) => saveOwnRecipe(draft, id)}
       onSaved={() => onSaved(id)}
-      backTo={recipe ? `${recipesUrl}/${id}` : recipesUrl}
+      backTo={backTo}
     >
       {(part) => <OwnRecipeFields {...part} />}
     </RecipeForm>
