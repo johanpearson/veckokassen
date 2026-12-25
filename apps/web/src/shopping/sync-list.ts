@@ -1,7 +1,7 @@
 import { forPortions, portionsFor, shoppingList } from "@veckokassen/domain";
 import { allRecipes } from "../recipes/saved-recipes";
 import { loadWeek } from "../week/week-recipes";
-import { loadChecked, saveCheck } from "./checked-items";
+import { loadMarks, saveMark } from "./checked-items";
 import { keepList, phoneList, settle } from "./phone-list";
 
 export type Outcome = "done" | "refused" | "unreachable";
@@ -26,11 +26,11 @@ function shared(work: () => Promise<Outcome>) {
 
 async function sendAll(): Promise<Outcome> {
   let outcome: Outcome = "done";
-  for (let check = phoneList().waiting[0]; check; check = phoneList().waiting[0]) {
-    const answer = await saveCheck(check);
+  for (let mark = phoneList().waiting[0]; mark; mark = phoneList().waiting[0]) {
+    const answer = await saveMark(mark);
     if (answer === "unreachable") return answer;
     if (answer === "refused") outcome = answer;
-    settle(check, answer === "saved");
+    settle(mark, answer === "saved");
   }
   return outcome;
 }
@@ -44,9 +44,9 @@ async function loadItems(week: string) {
 }
 
 async function fetchList(week: string): Promise<Outcome> {
-  const [items, checked] = await Promise.all([loadItems(week), loadChecked(week)]);
-  if (items === "unreachable" || checked === "unreachable") return "unreachable";
-  keepList(week, { fetchedAt: Date.now(), items, checked });
+  const [items, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
+  if (items === "unreachable" || marks === "unreachable") return "unreachable";
+  keepList(week, { fetchedAt: Date.now(), items, ...marks });
   return "done";
 }
 
@@ -63,10 +63,10 @@ export const listRefreshers = (week: string) => ({
   }),
   /** For when nothing else has changed. The recipes are much more to fetch. */
   refreshChecked: shared(async () => {
-    const checked = await loadChecked(week);
-    if (checked === "unreachable") return checked;
+    const marks = await loadMarks(week);
+    if (marks === "unreachable") return marks;
     const list = phoneList().lists[week];
-    if (list) keepList(week, { ...list, checked });
+    if (list) keepList(week, { ...list, ...marks });
     return "done";
   }),
 });

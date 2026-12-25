@@ -7,7 +7,8 @@ import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const basket = (page: Page) => page.getByRole("status");
-const items = (page: Page) => page.getByRole("main").getByRole("listitem");
+/** What is written on each row, without its button. */
+const items = (page: Page) => page.getByRole("main").getByRole("listitem").locator("label");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
@@ -103,7 +104,7 @@ test("BR-7 en avbockning som databasen inte tar emot tas tillbaka och appen säg
   await expect(box(page, "salt")).toBeVisible();
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 400 }));
   await box(page, "salt").click();
-  await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Ändringen gick inte att spara. Försök igen.");
   await expect(box(page, "salt")).not.toBeChecked();
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
   await page.unroute("**/rest/v1/checked_items*");

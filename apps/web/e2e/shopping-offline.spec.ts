@@ -11,7 +11,7 @@ const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const rows = ["1 st gul lök", "600 g drakfrukt", "salt"];
 const allRows = ["gul lök 1 kg", "salt", "drakfrukt 600 g"];
-const offlineNotice = "Du är utan nät. Listan hämtades 1 januari kl. 12:00. Det du bockar av sparas i mobilen och skickas när nätet är tillbaka.";
+const offlineNotice = "Du är utan nät. Listan hämtades 1 januari kl. 12:00. Det du ändrar sparas i mobilen och skickas när nätet är tillbaka.";
 const unreachableNotice = offlineNotice.replace("Du är utan nät.", "Vi når inte servern.").replace("nätet är tillbaka", "vi når den igen");
 
 const notice = (page: Page) => page.getByRole("alert");
@@ -216,7 +216,7 @@ test("BR-7 när man loggar ut försvinner listan från mobilen, och väntande ä
   await box(page, "salt").click();
   await pressSignOut(page);
   const dialog = page.getByRole("dialog", { name: "Logga ut ändå?" });
-  await expect(dialog).toContainText("Det du har bockat av har inte skickats än. Loggar du ut nu försvinner det.");
+  await expect(dialog).toContainText("Det du har ändrat på listan har inte skickats än. Loggar du ut nu försvinner det.");
   await expectNoAxeErrors(page);
   await dialog.getByRole("button", { name: "Avbryt" }).click();
   expect(await savedOnPhone(page)).toContain("veckokassen-list");

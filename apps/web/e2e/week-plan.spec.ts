@@ -32,6 +32,8 @@ const expectChoices = async (page: Page, [adults, children, dinners]: [string, s
   await expect(value(page, "Middagar")).toHaveText(dinners);
 };
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
+/** On the shopping list, without the buttons. */
+const itemsToBuy = (page: Page) => items(page).locator("label");
 
 test("BR-1-A valen finns kvar efter omladdning, BR-8 syns för den andra i hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
@@ -208,7 +210,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   // 2 + 0.4 portions: 600 / 4 * 2.4 + 300 / 2 * 2.4 = 360 + 360.
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
-  await expect(items(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 720 g"], { ignoreCase: true });
+  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 720 g"], { ignoreCase: true });
   await goTo(page, "Recepten");
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner")).toBeVisible();
@@ -224,7 +226,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
   // 2.7 portions: 405 + 405.
-  await expect(items(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 810 g"], { ignoreCase: true });
+  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 810 g"], { ignoreCase: true });
 });
 
 test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det", async ({ page }) => {

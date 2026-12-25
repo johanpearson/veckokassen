@@ -2626,7 +2626,7 @@
   {
    "id": "CheckedItem",
    "name": "CheckedItem",
-   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Har hemma (SYN-4-A) läggs till när det byggs.",
+   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
    "satisfies": [
     "BR-7",
     "BR-8-B",
@@ -2652,6 +2652,11 @@
     {
      "name": "quantity",
      "type": "text",
+     "required": true
+    },
+    {
+     "name": "at_home",
+     "type": "bool",
      "required": true
     }
    ],

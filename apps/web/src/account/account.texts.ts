@@ -5,7 +5,7 @@ export const accountTexts = {
   signingOut: "Loggar ut",
   unsent: {
     question: "Logga ut ändå?",
-    explanation: "Det du har bockat av har inte skickats än. Loggar du ut nu försvinner det.",
+    explanation: "Det du har ändrat på listan har inte skickats än. Loggar du ut nu försvinner det.",
     confirm: "Logga ut",
     cancel: "Avbryt",
   },
