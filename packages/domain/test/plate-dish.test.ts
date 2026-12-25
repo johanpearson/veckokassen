@@ -77,6 +77,7 @@ test.each([
   ["Köttbullar med mos", "meatballs"],
   ["Kalvfärsbiffar", "patties"],
   ["Köttfärslimpa", "patties"],
+  ["Kålpudding", "patties"],
   ["Köttfärsröra", "mince"],
 ])("BR-13-A färsen i %s ritas som %s", (title, form) => {
   expect(forms(title, { Nötfärs: 500 })).toEqual([form]);

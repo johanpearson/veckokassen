@@ -97,7 +97,7 @@
 5. Häll skyn från formen i en kastrull med grädde, fond och soja. Låt koka i 5 minuter. Red av med majsstärkelsen utrörd i lite kallt vatten.
 6. Låt limpan vila i 5 minuter innan du skivar den. Servera med sås, potatis och lingon.
 
-## 70. Kåldolmar i form
+## 70. Kålpudding
 75 min, 4 portioner: nöt, fläsk, matlåda
 
 - 1,5 dl ris

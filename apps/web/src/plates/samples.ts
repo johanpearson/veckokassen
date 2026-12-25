@@ -10,6 +10,7 @@ export const samples: Record<string, Record<string, number>> = {
   "Kycklingfajitas i ugn": { Kycklingfilé: 600, Paprika: 450, "Gul lök": 150, Koriander: 20 },
   "Halloumi med kikärter": { Halloumi: 400, Kikärter: 460, Tomater: 250, Basilika: 20 },
   "Mormors köttbullar": { Blandfärs: 500, Potatismos: 800, Lingon: 150, Persilja: 10 },
+  Kålpudding: { Vitkål: 1000, Blandfärs: 500, Potatis: 800, Lingon: 50 },
   "Spenatsoppa med ägg": { "Fryst spenat": 500, Ägg: 240, Mjölk: 500 },
   "Boeuf bourguignon med potatismos": { Högrev: 1000, Potatis: 1000, Champinjoner: 250, Morötter: 200, "Rött vin": 400, Persilja: 20 },
   Lasagne: { Nötfärs: 500, "Krossade tomater": 800, Mjölk: 700 },
