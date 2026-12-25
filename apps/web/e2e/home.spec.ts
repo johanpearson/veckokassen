@@ -15,7 +15,8 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
 });
 
-for (const path of ["", "recept/42"]) {
+// Stickprov is gone, but its addresses may be saved on a phone.
+for (const path of ["", "recept/42", "stickprov", "stickprov/00000000-0000-4000-8000-000000000001"]) {
   test(`BR-9-A startsidan visar namn och version på /veckokassen/${path}, även efter omladdning`, async ({ page }) => {
     await page.goto(path);
     await page.reload();
@@ -75,7 +76,6 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
     { control: page.locator("summary"), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Vårt hushåll" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Våra butiker" }), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("link", { name: "Stickprov" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
   ];
