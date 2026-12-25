@@ -137,7 +137,7 @@ export function cookedAs(food: Food, title: string): Food {
 
 const cooked: readonly { readonly from: PlateForm; readonly words: RegExp; readonly form: PlateForm; readonly role?: Food["role"] }[] = [
   { from: "mince", words: /bullar/iu, form: "meatballs" },
-  { from: "mince", words: /biff|limpa|järpar|dolmar|wallenbergare/iu, form: "patties" },
+  { from: "mince", words: /biff|limpa|pudding|järpar|dolmar|wallenbergare/iu, form: "patties" },
   { from: "mince", words: /köttfärssås|bolognese/iu, form: "meatSauce" },
   { from: "carrot", words: /morotsbiff/iu, form: "patties", role: "protein" },
   { from: "beetroot", words: /rödbetsbiff/iu, form: "patties", role: "protein" },

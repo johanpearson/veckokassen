@@ -26,6 +26,7 @@ insert into public.members (household_id, user_id, age_group, portion_factor) va
 
 select is_empty($$select from pg_temp.pack where household_id is not null or source_url is not null or own_steps is null$$, 'BR-11-A recepten är gemensamma, har steg och ingen länk');
 select is_empty($$select from pg_temp.pack_rows where status <> 'clear'$$, 'BR-11-D alla rader är säkra');
+select is((select title from pg_temp.pack where id = '00000000-0000-4000-8000-000000000070'), 'Kålpudding', 'BR-11-A recept 70 heter Kålpudding');
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select is((select count(*) from pg_temp.pack), 71::bigint, 'BR-11-A en medlem ser hela startpaketet');
