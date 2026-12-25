@@ -1,4 +1,5 @@
 import { type RefObject, useEffect, useRef } from "react";
+import { BudgetNotice } from "./BudgetNotice";
 import { SuggestAnother } from "./SuggestAnother";
 import { SuggestedList } from "./SuggestedList";
 import type { SuggestedRecipesProps } from "./SuggestedRecipes";
@@ -26,14 +27,16 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
   }, [easingRef]);
   if (!suggestion) return null;
   const { count, recipeIds } = suggestion;
+  const swapping = { isReady, latest: latestSwap, swap };
   return (
     <>
+      <BudgetNotice week={week} recipes={everyRecipe} swapping={swapping} />
       <div className="suggestions-top">
         <h2 ref={heading} tabIndex={-1}>{weekTexts.suggestions}</h2>
         {count > 0 && <SuggestAnother isEmpty={week.recipeIds?.length === 0} isReady={isReady} onSuggest={suggestAnother} />}
       </div>
       {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
-      <SuggestedList recipes={recipes} suggestedIds={recipeIds} week={week} swapping={{ isReady, latest: latestSwap, swap }} />
+      <SuggestedList recipes={recipes} suggestedIds={recipeIds} week={week} swapping={swapping} />
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
     </>
   );

@@ -66,6 +66,13 @@ select is(public.change_week_plan('2027-W06', '{"adults": 2}') -> 'lunchboxes', 
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W06', change), '23514', null, 'BR-3-A går inte att spara: ' || change)
   from unnest(array['{"lunchboxes": 13}', '{"lunchboxes": -1}', '{"lunchboxes": 1.5}', '{"lunchboxes": "2"}', '{"lunchboxes": null}']) as change;
 
+select is(public.change_week_plan('2027-W07', '{"priceLevel": "budget", "budget": 900}') - '{adults,snabb,enkel,långkok,matlåda,lunchboxes}'::text[], '{"priceLevel": "budget", "budget": 900}', 'BR-5-A en budget i kronor sparas');
+select is(public.change_week_plan('2027-W08', '{"priceLevel": "cheapest"}') -> 'budget', '900', 'BR-5-A beloppet finns kvar nästa vecka, även när man väljer så billigt som möjligt');
+select is(public.change_week_plan('2027-W09', '{"adults": 2}') -> 'priceLevel', '"cheapest"', 'BR-5-A så billigt som möjligt finns kvar nästa vecka');
+select is(public.change_week_plan('2027-W09', '{"priceLevel": "any", "budget": 99999}') -> 'priceLevel', '"any"', 'BR-5-A priset får spela ingen roll');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W09', change), '23514', null, 'BR-5-A går inte att spara: ' || change)
+  from unnest(array['{"priceLevel": "free"}', '{"priceLevel": null}', '{"priceLevel": 1}', '{"budget": 0}', '{"budget": -5}', '{"budget": 100000}', '{"budget": 99.5}', '{"budget": "900"}', '{"budget": null}', '{"budget": [900]}']) as change;
+
 -- An account without a household.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.week_plans', 'BR-8-C ett konto utan hushåll ser inga val');

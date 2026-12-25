@@ -71,9 +71,9 @@ function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["sw
     const next = rememberSwap(week, change);
     if (next) setLatest({ suggestion: next, weekIds: [], ...latest });
   };
-  return (from) => {
+  return (from, target) => {
     // Another number on each phone, or two who swap at the same time would always get the same recipe.
-    const swapped = swapIn({ suggestion, week, recipes, from, seed: anySeed(), onFailure: ({ from: before, to }) => show({ from: to, to: before }) });
+    const swapped = swapIn({ suggestion, week, recipes, from, target, seed: anySeed(), onFailure: ({ from: before, to }) => show({ from: to, to: before }) });
     if (typeof swapped === "string") return swapped;
     show(swapped, { latestSwap: swapped });
     return "swapped";

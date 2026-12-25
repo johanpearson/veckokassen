@@ -43,7 +43,7 @@ export const weekTexts = {
   few: (count: number) => `Bara ${count} recept följer era val.`,
   withoutSwapped: "Recept som ni har bytt bort räknas inte.",
   swap: "Byt",
-  swapLabel: ({ title }: SavedRecipe) => `Byt ${title}`,
+  swapLabel: ({ title }: SavedRecipe, to?: SavedRecipe) => (to ? `Byt ${title} mot ${to.title}` : `Byt ${title}`),
   /** Read aloud. */
   swapped: ({ from, to }: { readonly from: SavedRecipe; readonly to: SavedRecipe }) => `${from.title} byttes mot ${to.title}.`,
   isSaving: "Veckan sparas fortfarande. Försök igen om en stund.",

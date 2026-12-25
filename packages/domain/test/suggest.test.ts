@@ -1,8 +1,8 @@
 import { describe, expect, test } from "vitest";
-import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, type TagRow, typeCounts, wishedStyles } from "../src/index.ts";
+import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, typeCounts, wishedStyles } from "../src/index.ts";
 
-const row = (item: string): TagRow => ({ status: "clear", original: `1 st ${item}`, item });
-const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, ingredients: [row("ris")], isSaved: false, wasLastWeek: false, ...changes });
+const row = (item: string): PlannableRecipe["ingredients"][number] => ({ status: "clear", original: item, item, amount: null, unit: null });
+const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], isSaved: false, wasLastWeek: false, ...changes });
 /** "fisk 1", "fisk 2" and so on. */
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${tag} ${index + 1}`, [tag], changes));
 
@@ -12,7 +12,7 @@ const plenty = [...many(8, "fisk"), ...many(8, "vego"), ...many(8, "kyckling"), 
 
 type Wishes = Partial<Omit<SuggestionRequest, "frequencies" | "styles">> & { readonly frequencies?: Partial<Frequencies>; readonly styles?: Partial<StyleWishes> };
 /** Seven dinners without other choices, except the given ones. */
-const requestOf = ({ frequencies, styles, ...others }: Wishes): SuggestionRequest => ({ recipes: plenty, dinners: 7, exclusions: { allergies: [], dislikes: [] }, seed: 1, ...others, frequencies: { ...free, ...frequencies }, styles: { ...noStyle, ...styles } });
+const requestOf = ({ frequencies, styles, ...others }: Wishes): SuggestionRequest => ({ recipes: plenty, dinners: 7, exclusions: { allergies: [], dislikes: [] }, seed: 1, isCheapest: false, portions: 2, lunchboxes: 0, ...others, frequencies: { ...free, ...frequencies }, styles: { ...noStyle, ...styles } });
 const ask = (wishes: Wishes) => suggest(requestOf(wishes));
 const easing = (wishes: Wishes) => limitsOf(requestOf(wishes)).easing;
 /** For when there must be a week. */
@@ -294,7 +294,7 @@ test("BR-1-B, BR-1-C, SYN-3-A, V1 med 1 000 slumpade val följs varje frekvens o
     const wishes = { dinners: 1 + below(7), frequencies };
     const excluded: readonly string[] = [...exclusions.allergies, ...exclusions.dislikes];
     const allowed = pool.filter(({ has }) => !has.some((each) => excluded.includes(each))).map((each) => each.recipe);
-    const request = { recipes: pool.map((each) => each.recipe), exclusions, styles, seed, ...wishes };
+    const request = { recipes: pool.map((each) => each.recipe), exclusions, styles, seed, isCheapest: below(2) === 0, portions: 2, lunchboxes: 0, ...wishes };
     const answer = suggest(request);
     const about = JSON.stringify({ seed, wishes, exclusions, answer });
 

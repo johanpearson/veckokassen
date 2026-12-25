@@ -60,7 +60,7 @@ export const shoppingTexts = {
     return `${names.charAt(0).toUpperCase()}${names.slice(1)} har ni hemma.`;
   },
   estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
-  withoutPrice: ({ withoutPrice }: Cost) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
+  withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
   about: "ca",
   whyMore: ({ toBuy, used }: Cost) =>
     toBuy - used < 1 ? "är vårt uppskattade pris." : `är vårt uppskattade pris. Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`,

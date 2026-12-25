@@ -25,6 +25,10 @@ export const homeTexts = {
   frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
   gladly: "Gärna",
   styles: { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" },
+  price: "Pris",
+  priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },
+  budget: "Budget, kr per vecka",
+  wrongBudget: "Skriv ett belopp i hela kronor, från 1 till 99 999.",
   loadingPlan: "Hämtar valen.",
   problems: {
     unreachable: "Vi når inte valen. Kontrollera nätet och försök igen.",

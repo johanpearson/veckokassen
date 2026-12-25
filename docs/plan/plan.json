@@ -2553,11 +2553,13 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta och stil. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, stil, pris och budget. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
     "BR-2-B",
-    "BR-3-A"
+    "BR-3-A",
+    "BR-5-A",
+    "BR-5-B"
    ],
    "fields": [
     {

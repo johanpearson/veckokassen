@@ -17,7 +17,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
   const cost = costOf(toBuy.map(({ item }) => item));
   return (
     <div className="page">
-      <ShoppingTop week={week} cost={cost} />
+      <ShoppingTop week={week} cost={cost} budget={list?.budget} />
       <main className="shopping-main">
         {/* The list says itself when it cannot be reached. */}
         {problem && problem !== "unreachable" && (

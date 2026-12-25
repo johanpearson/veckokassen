@@ -288,7 +288,7 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
   await openWeek(page, account);
   await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr$/);
   await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 30 kr och 1 vara utan pris$/);
-  await expect(link(page, "Aac okänd")).toContainText(/20 min$/);
+  await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris$/);
   await link(page, "Aab delvis").click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 30 kr och 1 vara utan pris.")).toBeVisible();
 });

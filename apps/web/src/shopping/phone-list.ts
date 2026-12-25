@@ -12,6 +12,8 @@ export interface FetchedList extends Marks {
   readonly items: readonly ShoppingItem[];
   /** Not in the items. Phones can have lists from before it existed. */
   readonly lunchboxesWithoutDish?: number;
+  /** In kronor, when the household has one. Phones can have lists from before it existed. */
+  readonly budget?: number;
 }
 
 interface Saved {
@@ -98,5 +100,5 @@ export function settle(mark: Mark, isSaved: boolean) {
 }
 
 /** With the changes that wait to be sent. */
-export const marksNow = ({ lists, waiting }: Saved, week: string): Marks =>
-  waiting.filter((mark) => mark.week === week).reduce<Marks>(withMark, lists[week] ?? { checked: {} });
+export const marksNow = ({ lists, waiting }: Saved, week: string): Marks => withWaiting(lists[week] ?? { checked: {} }, waiting.filter((mark) => mark.week === week));
+export const withWaiting = (marks: Marks, waiting: readonly Mark[]): Marks => waiting.reduce<Marks>(withMark, marks);

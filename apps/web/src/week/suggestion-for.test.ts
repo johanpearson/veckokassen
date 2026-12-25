@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import type { AnyRecipe } from "../recipes/saved-recipes";
-import { limitsFor, suggestionFor } from "./suggestion-for";
+import { choicesOf, limitsFor, suggestionFor } from "./suggestion-for";
 import type { WeekPlan } from "./week-plan";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   id: `vego ${index}`,
   title: `Vego ${index}`,
@@ -27,6 +27,19 @@ test("BR-2-C det bortbytta föreslås inte igen", () => {
 
 test("BR-2-C det bortbytta kommer inte tillbaka ens när veckan inte går ihop utan det", () => {
   expect(suggested(["vego 3", "vego 5", "vego 7"])).toMatchObject({ count: 0, recipeIds: [] });
+});
+
+test("BR-5-A så billigt som möjligt visar det billigaste per portion först, och det som saknar pris sist", () => {
+  const costing = (id: string, item: string, amount: number, servings = 4): AnyRecipe => ({ ...recipes[0]!, id, servings, ingredients: [{ status: "clear", original: "", item, amount, unit: "dl" }] });
+  const bank = [costing("okänt", "drakfrukt", 1), costing("dyrt", "ris", 8), costing("billigt", "ris", 2), costing("stort", "ris", 6, 6), costing("mellan", "ris", 5)];
+  const cheapest = { ...week, recipeIds: ["mellan"], plan: { ...plan, dinners: 2, priceLevel: "cheapest" as const } };
+  expect(suggestionFor({ name: "2026-W53", week: cheapest, recipes: bank, seed: 1, swappedOut: [] }).suggestion.recipeIds).toEqual(["billigt", "stort", "mellan", "dyrt", "okänt"]);
+});
+
+test("BR-5-A ett byte mellan budget och så billigt som möjligt ger nya förslag, men inte ett nytt belopp", () => {
+  const choicesWith = (change: Partial<WeekPlan>) => choicesOf({ ...week, plan: { ...plan, ...change } });
+  expect(choicesWith({ priceLevel: "cheapest" })).not.toBe(choicesWith({ priceLevel: "budget" }));
+  expect(choicesWith({ priceLevel: "budget", budget: 500 })).toBe(choicesWith({}));
 });
 
 test("BR-2-D alla recept som passar visas, även när veckan redan har recept som inte gör det", () => {
