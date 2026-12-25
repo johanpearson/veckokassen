@@ -15,6 +15,7 @@ import { WeekSwitch } from "../week/WeekSwitch";
 import { homeTexts } from "./home.texts";
 import { HomePlan } from "./HomePlan";
 import { HouseholdStatus, type ShownHousehold } from "./HouseholdStatus";
+import { RemovalsCheck } from "./RemovalsCheck";
 import { usePlan } from "./use-plan";
 
 export function HomeScreen({ household }: { household: ShownHousehold }) {
@@ -44,6 +45,7 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
         {homeTexts.stores}
       </a>
       {isUnreachable && <RetryButton className="text-button" />}
+      <RemovalsCheck />
       <p className="support">{homeTexts.version(import.meta.env.VITE_COMMIT)}</p>
       <SignOutButton />
       <a className="main-button" href={weekUrl(week)}>

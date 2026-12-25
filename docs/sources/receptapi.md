@@ -30,8 +30,8 @@ Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor
 1. Texten "Data från ReceptAPI – receptapi.se" syns där recepten används, med länk. Receptets egen källa syns också (punkt 3 och 4).
 2. Förslag hämtas när någon planerar. Vi bygger aldrig upp en egen bank (punkt 3 och 5).
 3. Ett recept som ingen har valt raderas senast efter 30 dagar.
-4. Minst en gång i veckan hämtas listan över borttagna recept. Sparat innehåll för dem raderas inom 30 dagar från borttagningen. Namnet får vara kvar (punkt 5).
-5. Upphör nyckeln raderas allt från ReceptAPI inom 30 dagar (punkt 5).
+4. Minst en gång i veckan hämtas listan över borttagna recept. Sparat innehåll för dem raderas inom 30 dagar från borttagningen. Namnet får vara kvar (punkt 5). Jobbet `radera-borttagna-recept` gör det.
+5. Upphör nyckeln raderas allt från ReceptAPI inom 30 dagar (punkt 5). `docs/SETUP.md` säger hur.
 6. Nyckeln ligger bara i Supabase och får inte delas (punkt 2). Anropen går via en edge function.
 7. Svaren kan ha en osynlig märkning i typografin och i taggarnas ordning, som vi inte får ta bort (punkt 3). Spara därför texten precis som den kom, och spara tolkningen bredvid.
 8. Inga recept därifrån i repot, inte heller i tester. Exemplen är påhittade.
@@ -48,7 +48,7 @@ Enligt `openapi.json`. Sökning på kategori, tagg, ingrediens och fritext är p
 | Hur söker man på tid? | Det går inte. `total_minutes` ska stå i träffarna, så appen får sålla själv. En del recept saknar tid. |
 | Vad har ett recept? | Titel, portioner, tid, svårighet, kategori, kök, taggar, allergener, näring, källa med namn och länk, steg och ingredienser. Varje ingrediens har originalraden (`raw_text`) och deras egen tolkning. |
 | Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Appen gör högst 15 anrop per gång: upp till tre sökningar, och sedan recept tills fyra går att föreslå. Med högst 90 anrop per dag räcker det till sex planeringar om dagen för alla hushåll tillsammans. Resten är till för listan över borttagna recept. |
-| Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. |
+| Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. `since` är en tidpunkt, till exempel `2026-11-01T00:00:00Z`. Listan har den äldsta borttagningen först och ger 100 rader åt gången, eller upp till 1 000 med `limit`. Jobbet hämtar högst tio sidor. Går svaret inte att läsa blir jobbet rött och inget raderas. |
 | Hur märks gränsen? | Svar 429. `x-ratelimit-remaining` säger hur många anrop som är kvar. Saknas den är det troligen robotspärren. |
 
 Nyckeln skickas i `x-api-key`. Bilderna är AI-genererade och används inte, eftersom appen ritar tallrikar.
