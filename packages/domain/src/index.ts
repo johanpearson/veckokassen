@@ -30,3 +30,7 @@ export { isQuick } from "./is-quick.ts";
 export { recipeTags, styles, suggestedTags } from "./recipe-tags.ts";
 export type { RecipeTag, UntaggedRecipe } from "./recipe-tags.ts";
 export { hasFoodType, isFoodType, toggledTag } from "./tag-choice.ts";
+export { allergies } from "./allergy-wares.ts";
+export type { Allergy } from "./allergy-wares.ts";
+export { exclusionOf } from "./exclusion.ts";
+export type { Exclusion, Exclusions } from "./exclusion.ts";

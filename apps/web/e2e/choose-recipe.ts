@@ -4,6 +4,7 @@ import { type Account, callSupabase } from "./accounts";
 
 /** The week of newYearsDay. */
 export const thisWeek = "2020-W53";
+export const nextWeek = "2021-W01";
 
 /** "2 st gul lök", or only "salt". */
 function ingredient(original: string) {

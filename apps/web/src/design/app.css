@@ -1246,6 +1246,113 @@ dialog .text-button {
   color: var(--color-bg);
 }
 
+.exclusions {
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--color-line);
+}
+.exclusions summary {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px 40px 8px 0;
+  font: var(--font-button);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.exclusions summary::-webkit-details-marker {
+  display: none;
+}
+.exclusions summary::after {
+  position: absolute;
+  top: calc(50% - 8px);
+  right: 18px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--color-beet);
+  border-width: 0 2.6px 2.6px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+.exclusions[open] summary::after {
+  top: calc(50% - 3px);
+  transform: rotate(225deg);
+}
+.exclusions .tags {
+  margin: 12px 0 24px;
+}
+.dislikes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.dislikes label {
+  font: var(--font-section);
+}
+.dislike-row {
+  display: flex;
+  gap: 8px;
+}
+.dislike-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-control);
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+}
+.dislike-row .mark {
+  padding: 0 14px;
+}
+.removable {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.removable svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 2.6;
+}
+.excluded {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--color-field);
+  overflow-wrap: anywhere;
+}
+.excluded p {
+  font-weight: 600;
+}
+.excluded .support {
+  display: block;
+}
+.excluded .text-button {
+  flex: none;
+  min-width: 44px;
+}
+.exclusion-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.exclusion-notes:not(:empty) {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-line);
+}
 .tag-buttons {
   display: flex;
   gap: 16px;

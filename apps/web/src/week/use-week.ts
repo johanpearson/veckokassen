@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { whenShown } from "../navigation/when-shown";
 import type { SavedRecipe } from "../recipes/saved-recipes";
-import type { WeekPlan } from "./week-plan";
-import { type Choice, loadWeek, saveChoice } from "./week-recipes";
+import { type Choice, type LoadedWeek, loadWeek, saveChoice } from "./week-recipes";
 import type { weekTexts } from "./week.texts";
 
 type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly plan?: undefined; readonly problem?: "unreachable" }
-  | { readonly recipeIds: readonly string[]; readonly plan: WeekPlan; readonly problem?: keyof typeof weekTexts.problems | undefined };
+  | { readonly recipeIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly problem?: "unreachable" }
+  | (Pick<LoadedWeek, "recipeIds" | "plan" | "exclusions"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
 
 export type Week = WeekState & {
   /** "2026-W53" */
@@ -34,7 +34,7 @@ function useWeekState() {
 
   const show = (change: (ids: readonly string[]) => Pick<WeekState, "problem"> & { readonly recipeIds: readonly string[] }) => {
     changes.current += 1;
-    setState((current) => (current.recipeIds ? { plan: current.plan, ...change(current.recipeIds) } : current));
+    setState((current) => (current.recipeIds ? { ...current, problem: undefined, ...change(current.recipeIds) } : current));
   };
   /** For an answer that takes a while. It is already old when something has changed since the question. */
   const unlessChanged = useCallback(() => {
@@ -46,18 +46,23 @@ function useWeekState() {
   return { state, show, unlessChanged };
 }
 
-/** The household's week. It is loaded again when the shown screen changes, since someone else can have changed it. */
+/** The household's week. It is loaded again when the shown screen changes and when the app comes back, since someone else can have changed it. */
 export function useWeek(name: string, shownScreen: string | undefined): Week {
   const { state, show, unlessChanged } = useWeekState();
   const saving = useRef(new Set<string>());
 
   useEffect(() => {
     let isShown = true;
-    const showLoaded = unlessChanged();
-    void loadWeek(name).then((loaded) => {
+    const load = async () => {
+      const showLoaded = unlessChanged();
+      const loaded = await loadWeek(name);
       if (isShown) showLoaded((current) => afterLoading(current, loaded));
-    });
-    return () => void (isShown = false);
+    };
+    const stop = whenShown(() => void load());
+    return () => {
+      isShown = false;
+      stop();
+    };
   }, [name, shownScreen, unlessChanged]);
 
   /** Shows the choice at once, and takes it back if it was not saved. */

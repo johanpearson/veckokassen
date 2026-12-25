@@ -3,6 +3,8 @@ import { RetryButton } from "../account/RetryButton";
 import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
 import { checkUrl } from "../check/check-url";
+import { ExcludeChoices } from "../exclusions/ExcludeChoices";
+import { useExclusions } from "../exclusions/use-exclusions";
 import { familyUrl } from "../family/family-url";
 import { recipesUrl } from "../recipes/recipes-url";
 import { storesUrl } from "../stores/stores-url";
@@ -23,16 +25,18 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
   const week = isNext ? weeks.nextWeek : weeks.thisWeek;
   const choices = usePlan(week);
   const { plan, problem } = choices;
+  const exclusions = useExclusions();
   useNewWeek(weeks.thisWeek);
   const showWeek = (name: string) => {
     rememberWeek(name);
     setIsNext(name === weeks.nextWeek);
   };
-  const isUnreachable = problem === "unreachable" || household.kind === "unreachable";
+  const isUnreachable = problem === "unreachable" || exclusions.problem === "unreachable" || household.kind === "unreachable";
   return (
     <Page title={homeTexts.title({ name: week }, plan)} intro={plan?.isFromEarlierWeek && homeTexts.isFilledIn} link={<a href={recipesUrl}>{homeTexts.ourRecipes}</a>}>
       <WeekSwitch {...weeks} shown={week} onChange={showWeek} />
       <HomePlan {...choices} />
+      <ExcludeChoices {...exclusions} {...weeks} />
       <p className="support">{homeTexts.notBuiltYet}</p>
       <HouseholdStatus household={household} />
       <a className="source" href={familyUrl}>
