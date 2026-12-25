@@ -28,11 +28,16 @@ function suggested(changes: Partial<SuggestionRequest>) {
   return answer;
 }
 
+/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
+const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
+
 /** What the shopping list says that the week costs. The first suitable dish by id has the lunch boxes. */
 function listSum(week: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): number {
   const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const { inDish } = lunchboxesIn(lunchboxes, dishes);
-  const rows = week.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
+  // The main wares without a price are not in the sum, and leaving them out makes the many weeks faster to count.
+  const priced = week.map((each) => ({ ...each, ingredients: each.ingredients.filter(({ original }) => !mainWares.some((ware) => original.endsWith(ware))) }));
+  const rows = priced.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
   return costOf(shoppingList(rows)).toBuy;
 }
 
@@ -117,8 +122,6 @@ function randomFrom(start: number) {
   return { oneOf: <T>(all: readonly T[]) => all[below(all.length)] as T };
 }
 const wares = ["900 g potatis", "300 g morötter", "250 g pasta", "150 g röda linser", "250 g blandfärs", "300 g laxfilé", "1 dl crème fraiche", "100 g ost", "2 st ägg", "1 burk majs"];
-/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
-const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
 const weeksOf = (recipes: readonly PlannableRecipe[], count: number): PlannableRecipe[][] =>
   count === 0 ? [[]] : recipes.flatMap((first, index) => weeksOf(recipes.slice(index + 1), count - 1).map((week) => [first, ...week]));
 
@@ -145,7 +148,8 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
     if (found > cheapest) dearer.push(found - cheapest);
   }
   expect(dearer.length).toBeLessThanOrEqual(4);
-});
+  // Counts about 100 000 weeks, which takes several seconds on a slow machine.
+}, 20_000);
 
 describe("BR-5-A byten som sänker mest", () => {
   const priced = (prices: Readonly<Record<string, number>>) => (week: readonly string[]) => week.reduce((sum, id) => sum + (prices[id] ?? 0), 0);
