@@ -2,7 +2,6 @@ import { useState } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
-import { checkUrl } from "../check/check-url";
 import { ExcludeChoices } from "../exclusions/ExcludeChoices";
 import { useExclusions } from "../exclusions/use-exclusions";
 import { familyUrl } from "../family/family-url";
@@ -45,9 +44,6 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
         {homeTexts.stores}
       </a>
       {isUnreachable && <RetryButton className="text-button" />}
-      <a className="source" href={checkUrl}>
-        {homeTexts.check}
-      </a>
       <p className="support">{homeTexts.version(import.meta.env.VITE_COMMIT)}</p>
       <SignOutButton />
       <a className="main-button" href={weekUrl(week)}>

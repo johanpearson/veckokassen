@@ -21,6 +21,7 @@ insert into public.members (id, household_id, user_id, age_group, portion_factor
   ('bbbbbbbb-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'adult', 1),
   ('bbbbbbbb-0000-0000-0000-000000000002', 'bbbbbbbb-0000-0000-0000-000000000000', null, 'child_4_9', 0.7);
 
+select hasnt_table('public', 'recipe_checks', '#60 markeringarna från den godkända granskningen är borttagna');
 select is_empty(
   $$select relname from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and not relrowsecurity$$,
   'BR-8-C varje tabell har radregler påslagna');
