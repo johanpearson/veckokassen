@@ -7,6 +7,10 @@ import { timeLimit } from "../account/time-limit";
 export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
   readonly dinners: number;
   readonly lunchboxes: number;
+  /** "budget" is the sum below, "cheapest" is as cheap as possible, and with "any" the price does not matter. */
+  readonly priceLevel: "budget" | "cheapest" | "any";
+  /** In whole kronor for the week. Kept when something else than "budget" is chosen. */
+  readonly budget: number;
 }
 
 export interface LoadedPlan extends WeekPlan {
@@ -22,7 +26,7 @@ interface PlanChange {
 }
 
 /** For what the household has never chosen. */
-const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
+const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
 
 const inTurn = oneAtATime();
 

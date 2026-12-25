@@ -35,7 +35,7 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
   return (
     <Page title={homeTexts.title({ name: week }, plan)} intro={plan?.isFromEarlierWeek && homeTexts.isFilledIn} link={<a href={recipesUrl}>{homeTexts.ourRecipes}</a>}>
       <WeekSwitch {...weeks} shown={week} onChange={showWeek} />
-      <HomePlan {...choices} />
+      <HomePlan key={week} {...choices} />
       <ExcludeChoices {...exclusions} {...weeks} />
       <HouseholdStatus household={household} />
       <a className="source" href={familyUrl}>

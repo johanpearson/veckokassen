@@ -3,6 +3,8 @@ import { pendingSaves } from "../account/pending-saves";
 import { orAfter, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
 import { type LoadedExclusions, loadExclusions } from "../exclusions/exclusions";
+import { loadAtHome } from "../shopping/at-home";
+import type { Quantities } from "../shopping/checked-items";
 import { weekBefore } from "./iso-week";
 import { loadPlan, type WeekPlan } from "./week-plan";
 
@@ -19,11 +21,18 @@ export interface LoadedWeek {
   readonly lastWeekIds: readonly string[];
   readonly plan: WeekPlan;
   readonly exclusions: LoadedExclusions;
+  /** What the household does not need to buy, as on the shopping list. */
+  readonly atHome: Quantities;
   readonly problem?: "choicesFailed" | undefined;
 }
 
 /** The household's recipes and choices for the week. */
 export async function loadWeek(week: string): Promise<LoadedWeek | "unreachable"> {
+  const [chosen, atHome] = await Promise.all([loadChosen(week), loadAtHome(week)]);
+  return chosen === "unreachable" || atHome === "unreachable" ? "unreachable" : { ...chosen, atHome };
+}
+
+async function loadChosen(week: string): Promise<Omit<LoadedWeek, "atHome"> | "unreachable"> {
   const [recipes, choices] = await Promise.all([loadBothWeeks([week, weekBefore(week)]), loadChoices(week)]);
   return recipes === "unreachable" || choices === "unreachable" ? "unreachable" : { ...recipes, ...choices };
 }
@@ -34,7 +43,7 @@ async function loadBothWeeks([week, before]: readonly [string, string]): Promise
 }
 
 /** What is chosen on the start screen. */
-async function loadChoices(week: string): Promise<Omit<LoadedWeek, "recipeIds" | "dishes" | "lastWeekIds"> | "unreachable"> {
+async function loadChoices(week: string): Promise<Pick<LoadedWeek, "plan" | "exclusions" | "problem"> | "unreachable"> {
   const [plan, exclusions] = await Promise.all([loadPlan(week), loadExclusions()]);
   if (plan === "unreachable" || exclusions === "unreachable") return "unreachable";
   return { plan, exclusions, problem: plan.isChangeLost || exclusions.isChangeLost ? "choicesFailed" : undefined };

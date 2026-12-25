@@ -1,4 +1,5 @@
-import { candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
+import { bestFirst, candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
+import { cheapestWeek } from "./cheapest-week.ts";
 import { possibleNext } from "./possible-next.ts";
 import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 
@@ -25,8 +26,9 @@ const without = (recipes: readonly PlannableRecipe[], chosen: readonly Plannable
 
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
-  const { dinners, styles } = request;
-  const nextOf = nextWith(styles);
+  const { dinners, isCheapest } = request;
+  // A heart does not make a recipe cheaper.
+  const nextOf = isCheapest ? ([best]: readonly PlannableRecipe[]) => best : nextWith(request.styles);
   /** Adds recipes one at a time, until there are enough or none that can come next. */
   const filled = (chosen: readonly PlannableRecipe[], count: number, candidatesAfter: (chosen: readonly PlannableRecipe[]) => readonly PlannableRecipe[]): readonly PlannableRecipe[] => {
     const next = chosen.length < count ? nextOf(candidatesAfter(chosen), chosen.length) : undefined;
@@ -34,7 +36,8 @@ export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
   };
   const all = candidatesFor(request);
   const fresh = all.filter(({ wasLastWeek }) => !wasLastWeek);
-  const weekFrom = (recipes: readonly PlannableRecipe[]) => filled([], dinners, (chosen) => possibleNext(without(recipes, chosen), chosen, request));
+  const weekFrom = (recipes: readonly PlannableRecipe[]) =>
+    isCheapest ? (cheapestWeek(recipes, request)?.toSorted(bestFirst(request)) ?? []) : filled([], dinners, (chosen) => possibleNext(without(recipes, chosen), chosen, request));
   // Last week's recipes are only for a week that is not possible without them.
   const week = [fresh, all].map(weekFrom).find(({ length }) => length === dinners);
   if (!week) return "tooFew";
