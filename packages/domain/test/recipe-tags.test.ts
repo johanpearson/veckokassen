@@ -48,6 +48,11 @@ test.each([
   ["benfri högrev", ["nöt"]],
   ["grytbitar av nötkött", ["nöt"]],
   ["fransyska", ["nöt"]],
+  ["högrev i grytbitar", ["nöt"]],
+  ["grytbitar av högrev", ["nöt"]],
+  ["oxkinder", ["nöt"]],
+  ["malet nötkött", ["nöt"]],
+  ["lammbringa", ["annat"]],
   ["torskryggar", ["fisk"]],
   ["bacontärningar", ["fläsk"]],
 ])("BR-1-B %s känns igen som %j", (item, types) => {
@@ -64,20 +69,24 @@ test("BR-1-B, BR-1-C boeuf bourguignon på 90 minuter är nöt och långkok", ()
 });
 
 test.each([
-  ...["högrev", "Benfri högrev", "grytbitar av nötkött", "nötkött", "lammlägg", "fläskkarré"].map((item) => [item, 90, true] as const),
+  ...["högrev", "Benfri högrev", "grytbitar av nötkött", "nötkött", "lammlägg", "fläskkarré", "högrevsbitar", "högrev i grytbitar", "grytbitar av högrev", "oxkinder"].map((item) => [item, 90, true] as const),
   ["högrev", 89, false],
-  ...["nötfärs", "högrevsfärs", "hel kyckling", "kalvfond", "bacon"].map((item) => [item, 119, false] as const),
+  ...["nötfärs", "högrevsfärs", "hel kyckling", "kalvfond", "bacon", "malet nötkött", "strimlat nötkött", "grytbitar av kyckling", "rökt karré", "högrev eller tofu"].map((item) => [item, 119, false] as const),
 ] as const)("BR-1-C %s i %i minuter är långkok: %s", (item, minutes, isSlow) => {
   expect(suggestedTags({ minutes, ingredients: [clear(item)] }).includes("långkok")).toBe(isSlow);
 });
 
-test("BR-1-B en olöst rad gör mattypen osäker", () => {
+test("BR-1-B en olöst rad räknas som en okänd vara", () => {
   expect(typesOf({ status: "unsure", original: "lite lax" })).toEqual([]);
 });
 
 test.each(["kalvfond", "hönsbuljong", "fisksås", "röd currypasta", "gräddsås"])("BR-1-B %s gör inte ett recept vegetariskt, men stör inte heller", (item) => {
   expect(typesOf(clear(item))).toEqual([]);
   expect(typesOf(clear(item), clear("laxfilé"))).toEqual(["fisk"]);
+});
+
+test.each(["kan bytas mot lax", "servera gärna med bacon om du vill"])("BR-1-B en överhoppad rad som inte går att läsa helt säger inget om mattypen: %s", (row) => {
+  expect(typesOf(skipped(row))).toEqual([]);
 });
 
 test("BR-1-B peppar från kvarn är ingen okänd vara", () => {

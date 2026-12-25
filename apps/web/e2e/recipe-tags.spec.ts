@@ -42,7 +42,7 @@ test("BR-1-B ett recept som redan är sparat får ett förslag, som går att än
   await expectTags(family, "Nöt, enkelt, bra matlåda");
 });
 
-test("BR-1-B en okänd vara gör mattypen osäker, och appen ber om ett val i stället för att gissa", async ({ page }) => {
+test("BR-1-B en okänd vara utan kött och fisk gör mattypen osäker, och appen ber om ett val i stället för att gissa", async ({ page }) => {
   await openRecipe(page, await createRecipe(["ris", "drakfrukt"]));
   await expectTags(page, "Osäker mattyp, enkelt");
   await press(page, "Välj mattyp");

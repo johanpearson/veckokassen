@@ -19,9 +19,10 @@ function oneOf(names: readonly string[]): Contents {
 
 const contentsOfItem = ({ item }: { readonly item: string }): readonly Contents[] => item.toLowerCase().split(" och ").map((part) => oneOf(part.split(" eller ")));
 
-const usage = new Set(["servering", "garnering", "dekoration", "stekning", "smak", "topping", "tillbehör", "från", "kvarn"]);
+/** Words about how a ware is used, or where the pepper comes from. */
+const usage = new Set(["servering", "garnering", "dekoration", "stekning", "smak", "topping", "tillbehör", "kvarn"]);
 
-/** A skipped row was never read as a ware, so every word that could be one must be known. */
+/** A skipped row was never read as a ware, so every word that could be one must be known. "kan bytas mot lax" does not mean that there is salmon. */
 function contentsOfSkipped({ original }: TagRow): readonly Contents[] {
   const item = nameWithoutAmount(original);
   const whole = item ? contentsOfItem({ item }) : ["unknown" as const];
@@ -29,7 +30,8 @@ function contentsOfSkipped({ original }: TagRow): readonly Contents[] {
   const words: readonly string[] = original.toLowerCase().match(/\p{L}+/gu) ?? [];
   const wares = words.filter((word) => !notInName.has(word) && !usage.has(word) && !isDetail(word));
   if (wares.length === 0 || words.includes("eller")) return [oneOf(wares)];
-  return wares.map((name) => contentsOf({ name }));
+  const contents = wares.map((name) => contentsOf({ name }));
+  return contents.includes("unknown") ? ["unknown"] : contents;
 }
 
 function contentsOfRow(row: TagRow): readonly Contents[] {
