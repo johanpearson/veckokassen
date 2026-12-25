@@ -204,17 +204,38 @@ test("BR-2-A en vecka som inte gick att spara tas tillbaka och appen säger det"
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
 });
 
-test("BR-2-A när ingen vecka följer valen säger appen det och leder tillbaka till dem", async ({ page }) => {
+test("BR-2-D när ingen vecka följer valen säger appen vad som begränsar mest, och knappen lättar på det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await suggestNothing(account);
   await signIn(page, account);
   await goTo(page, "Hitta recept");
-  await expect(page.getByText(/^Vi får inte ihop en vecka som följer era val\./)).toBeVisible();
+  await expect(page.getByText("Inga recept passar ihop till en vecka som följer era val.")).toBeVisible();
+  const explanation = page.getByText(/^Valet ".+ 3 gånger" begränsar mest\. Om ni låter .+ vara fritt passar \d+ recept\.$/);
+  await expect(explanation).toBeVisible();
   await expect(count(page)).toHaveText("0 av 7 valda");
   await expect(page.getByRole("button", { name: "Föreslå en ny vecka" })).toHaveCount(0);
+  // The number follows the starter pack, and another test adds a shared recipe for a while.
+  await explanation.evaluate((element) => (element.textContent = element.textContent?.replace(/\d+ recept/, "70 recept") ?? null));
   await expect(page).toHaveScreenshot("no-week.png");
   await expectNoAxeErrors(page);
   await expectToFit(page);
+
+  await page.getByRole("button", { name: /^Låt .+ vara fritt$/ }).click();
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await expect(titles(page)).toHaveCount(12);
+  await expect(typeCounts(page)).toHaveText(/^\S+ 3 av 3\S+ 3 av 3$/);
+  await expect(explanation).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Förslag" })).toBeFocused();
+  await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
+  await page.reload();
+  await expect(typeCounts(page)).toHaveText(/^\S+ 3 av 3\S+ 3 av 3$/);
+});
+
+test("BR-2-D den andra knappen går till valen", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await suggestNothing(account);
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
   await goTo(page, "Ändra valen");
   await expect(title(page)).toHaveText("Vecka 53, sju middagar");
   await pressAndSave(page, "Kyckling Fritt");
@@ -223,11 +244,43 @@ test("BR-2-A när ingen vecka följer valen säger appen det och leder tillbaka 
   await expect(typeCounts(page)).toHaveText("Fisk 3 av 3Vego 3 av 3");
 });
 
+test("BR-2-D lättar på något ni ogillar, men aldrig på en allergi", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await call(account, "exclusions", { kind: "allergy", name: "mjölk" });
+  await call(account, "exclusions", { kind: "dislike", name: "lök" });
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  await expect(page.getByText(/^Bortsett från allergierna begränsar valet "Gillar inte lök" mest\. Om ni tillåter lök passar \d+ recept\. Det ni inte gillar gäller alla veckor\.$/)).toBeVisible();
+  await expectNoAxeErrors(page);
+  await press(page, "Tillåt lök");
+  await expect(page.getByRole("button", { name: "Tillåt lök" })).toHaveCount(0);
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  const left: { name: string }[] = await (await callSupabase("/rest/v1/exclusions?select=name", {}, account.token)).json();
+  expect(left).toEqual([{ name: "mjölk" }]);
+});
+
+test("BR-2-D ett val som inte gick att spara ändras inte och appen säger det", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await suggestNothing(account);
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  await page.route("**/rpc/change_week_plan", (route) => route.fulfill({ status: 400 }));
+  const button = page.getByRole("button", { name: /^Låt .+ vara fritt$/ });
+  await button.click();
+  await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  await page.unroute("**/rpc/change_week_plan");
+  await button.click();
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("BR-2-A räcker recepten till veckan men inte till 10 förslag säger appen hur många som passar", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await call(account, "exclusions", { kind: "allergy", name: "mjölk" });
   await openSuggestions(page, account);
   await expect(page.getByText(/^Bara [789] recept följer era val\.$/)).toBeVisible();
+  await expect(page.getByText("Bortsett från allergierna finns det inget val att lätta på.")).toBeVisible();
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(page.getByRole("link", { name: "Ändra valen" })).toBeVisible();
   await expectNoAxeErrors(page);

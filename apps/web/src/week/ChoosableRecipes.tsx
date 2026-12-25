@@ -41,7 +41,7 @@ export function ChoosableRecipes({ recipes, status, week }: ChoosableRecipesProp
           </p>
         )}
       </div>
-      <SuggestedRecipes recipes={recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe))} status={status} week={week} />
+      <SuggestedRecipes everyRecipe={recipes} recipes={recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe))} status={status} week={week} />
     </>
   );
 }

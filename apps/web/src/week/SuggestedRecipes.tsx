@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import type { ListStatus } from "../recipes/LoadedRecipes";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
@@ -7,17 +8,20 @@ import { rememberedFor } from "./use-suggestion";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
-interface SuggestedRecipesProps {
+export interface SuggestedRecipesProps {
   /** Every recipe that the household can choose. */
   recipes: readonly AnyRecipe[];
+  /** Also those that the household leaves out, to count how many more there would be without a choice. */
+  everyRecipe: readonly AnyRecipe[];
   status: ListStatus;
   week: Week;
 }
 
 /** Waits for what the suggestions are made from. Starts again if someone in the household changes the choices meanwhile. */
-export function SuggestedRecipes({ recipes, status, week }: SuggestedRecipesProps) {
+export function SuggestedRecipes({ recipes, everyRecipe, status, week }: SuggestedRecipesProps) {
+  const easingRef = useRef(false);
   const isReady = status === "fresh" && week.recipeIds !== undefined;
-  if (isReady || rememberedFor(week)) return <Suggestions key={week.plan && choicesOf(week)} recipes={recipes} isReady={isReady} week={week} />;
+  if (isReady || rememberedFor(week)) return <Suggestions key={week.plan && choicesOf(week)} recipes={recipes} everyRecipe={everyRecipe} isReady={isReady} week={week} easingRef={easingRef} />;
   // Then the list from the last time is better than nothing.
   if ([status, week.problem].includes("unreachable")) return <ChooseList recipes={recipes} week={week} />;
   return <p className="content">{weekTexts.suggesting}</p>;

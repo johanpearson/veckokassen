@@ -1,40 +1,38 @@
-import type { AnyRecipe } from "../recipes/saved-recipes";
+import { type RefObject, useEffect, useRef } from "react";
 import { SuggestAnother } from "./SuggestAnother";
 import { SuggestedList } from "./SuggestedList";
-import { swappedOut } from "./swapped-out";
+import type { SuggestedRecipesProps } from "./SuggestedRecipes";
+import { fewestPromised } from "./suggestion-for";
+import { TooFew } from "./TooFew";
 import { useSuggestion } from "./use-suggestion";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
-interface SuggestionsProps {
-  recipes: readonly AnyRecipe[];
+interface SuggestionsProps extends Pick<SuggestedRecipesProps, "recipes" | "everyRecipe"> {
   /** New ones can be made. */
   isReady: boolean;
   week: Week;
+  /** The person has pressed the button that eases a choice, and new suggestions are on their way. */
+  easingRef: RefObject<boolean>;
 }
 
-/** Fewer than this is less to choose from than the app promises. */
-const few = 10;
-
-export function Suggestions({ recipes, isReady, week }: SuggestionsProps) {
-  const { suggestion, suggestAnother, latestSwap, swap } = useSuggestion({ recipes, week });
+export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: SuggestionsProps) {
+  const { suggestion, suggestAnother, latestSwap, swap } = useSuggestion({ recipes: everyRecipe, week });
+  const heading = useRef<HTMLHeadingElement>(null);
+  // The pressed button disappeared with the old suggestions.
+  useEffect(() => {
+    if (easingRef.current) heading.current?.focus({ preventScroll: true });
+    easingRef.current = false;
+  }, [easingRef]);
   if (!suggestion) return null;
   const { count, recipeIds } = suggestion;
   return (
     <>
       <div className="suggestions-top">
-        <h2>{weekTexts.suggestions}</h2>
+        <h2 ref={heading} tabIndex={-1}>{weekTexts.suggestions}</h2>
         {count > 0 && <SuggestAnother isEmpty={week.recipeIds?.length === 0} isReady={isReady} onSuggest={suggestAnother} />}
       </div>
-      {count < few && (
-        <div className="few">
-          <p>{count === 0 ? weekTexts.noWeek : weekTexts.few(count)}</p>
-          {swappedOut(week).length > 0 && <p>{weekTexts.withoutSwapped}</p>}
-          <a className="text-button" href={import.meta.env.BASE_URL}>
-            {weekTexts.changeChoices}
-          </a>
-        </div>
-      )}
+      {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
       <SuggestedList recipes={recipes} suggestedIds={recipeIds} week={week} swapping={{ isReady, latest: latestSwap, swap }} />
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
     </>

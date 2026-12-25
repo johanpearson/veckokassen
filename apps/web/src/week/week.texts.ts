@@ -32,7 +32,7 @@ export const weekTexts = {
     confirm: "Föreslå en ny vecka",
     cancel: "Behåll veckan",
   },
-  noWeek: "Vi får inte ihop en vecka som följer era val. Antingen passar för få recept, eller så har ni valt fler gånger under Hur ofta än det finns middagar.",
+  noWeek: "Inga recept passar ihop till en vecka som följer era val.",
   few: (count: number) => `Bara ${count} recept följer era val.`,
   withoutSwapped: "Recept som ni har bytt bort räknas inte.",
   swap: "Byt",
@@ -53,6 +53,7 @@ export const weekTexts = {
     unreachable: "Vi når inte veckan. Kontrollera nätet och försök igen.",
     failed: "Veckan ändrades inte. Kontrollera nätet och försök igen.",
     choicesFailed: "Ditt senaste val på Veckan sparades inte. Gå dit och försök igen.",
+    notEased: "Valet sparades inte. Kontrollera nätet och försök igen.",
     full: "Veckan är full. Ta bort ett recept först.",
   },
 };

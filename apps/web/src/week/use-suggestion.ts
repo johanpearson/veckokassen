@@ -36,10 +36,11 @@ function firstFor(week: Week, recipes: readonly AnyRecipe[]): Shown {
 const anotherFor = (week: Week, recipes: readonly AnyRecipe[]): Shown | undefined =>
   week.recipeIds && suggestionFor({ name: week.name, week: { ...week, recipeIds: [] }, recipes, seed: anySeed(), swappedOut: swappedOut(week) });
 
-/** Remembers the suggestion. True only once, when nothing has been suggested for the week since the screen was opened. */
+/** Remembers the suggestion. True the first time since the screen was opened, and again for new choices when nothing could be suggested before. */
 function isFirstShown(week: Week, suggestion: Suggestion): boolean {
   if (rememberedFor(week)?.seed === suggestion.seed) return false;
-  const isFirst = recall<Memory>().suggestion?.week !== week.name;
+  const before = recall<Memory>().suggestion;
+  const isFirst = before?.week !== week.name || before.count === 0;
   remember({ suggestion } satisfies Memory);
   return isFirst;
 }
