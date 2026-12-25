@@ -94,13 +94,23 @@ test.each([
   expect(failure).not.toBeInstanceOf(Refused);
 });
 
-const removed = (answer: () => Response) => ask(answer, (source) => source.removedSince({ since: "2026-12-18" }));
+const removed = (answer: () => Response, offset = 0) => ask(answer, (source) => source.removed({ since: "2026-12-18", offset }));
+const removedRows = (count: number) => Array.from({ length: count }, (_, index) => ({ slug: `borta-${index}`, title: null, reason: "rights", removed_at: "2026-12-19T00:00:00Z" }));
 
-test("BR-11-A listan över borttagna recept hämtas från en viss dag", async () => {
-  const { result, asked } = await removed(() => Response.json({ data: [{ slug: "borta" }, { slug: "också-borta" }], meta: { total: 2 } }));
-  expect(result).toEqual(["borta", "också-borta"]);
-  expect(asked.map(({ url }) => url)).toEqual(["https://receptapi.se/api/v1/recipes/removed?since=2026-12-18"]);
-  expect((await removed(() => Response.json({ data: [] }))).result).toEqual([]);
+test("BR-11-A listan över borttagna recept hämtas från en viss tidpunkt, med så många som möjligt åt gången", async () => {
+  const { result, asked } = await removed(() => Response.json({ data: removedRows(2), meta: { total: 1002 } }), 1000);
+  expect(result).toEqual({ slugs: ["borta-0", "borta-1"], isLast: true });
+  const { pathname, searchParams } = new URL(asked[0]?.url ?? "");
+  expect([pathname, ...searchParams]).toEqual(["/api/v1/recipes/removed", ["since", "2026-12-18T00:00:00Z"], ["limit", "1000"], ["offset", "1000"]]);
+});
+
+test.each([
+  ["en tom lista", 0, 0, true],
+  ["en full sida utan antal", 1000, undefined, false],
+  ["en kort sida utan antal", 3, undefined, true],
+  ["färre än vi bad om, fast det finns fler", 100, 250, false],
+])("BR-11-A %s är den sista bara när inget finns kvar", async (_, count, total, isLast) => {
+  expect((await removed(() => Response.json({ data: removedRows(count), meta: { total } }))).result.isLast).toBe(isLast);
 });
 
 test.each([400, 422])("BR-11-A svar %i på listan över borttagna är vårt fel, och stänger inte källan", async (status) => {
@@ -117,7 +127,7 @@ test.each([401, 403, 429])("BR-11-A svar %i på listan över borttagna är ett n
 test.each([
   ["ingen lista", () => Response.json({ data: {} })],
   ["en rad utan namn", () => Response.json({ data: [{ slug: "borta" }, { id: 5 }] })],
-  ["bara början av listan", () => Response.json({ data: [{ slug: "borta" }], meta: { total: 2 } })],
+  ["ett antal som inte går att läsa", () => Response.json({ data: [], meta: { total: "2" } })],
   ["svaret 404", () => new Response(null, { status: 404 })],
   ["svaret 503", () => new Response(null, { status: 503 })],
 ])("BR-11-A %s är ett fel, inte att inget är borttaget", async (_, answer) => {

@@ -27,6 +27,7 @@ async function runJob(slug: string) {
   const answer = await removeRecipes({
     key: "hemlig-nyckel",
     fetch: async () => Response.json({ data: [{ slug }] }),
+    pause: async () => {},
     database: { ...database, claim: async () => ({ status: "free", since: "2020-12-25" }) },
   });
   return answer.json();

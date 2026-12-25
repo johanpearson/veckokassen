@@ -48,7 +48,7 @@ Enligt `openapi.json`. Sökning på kategori, tagg, ingrediens och fritext är p
 | Hur söker man på tid? | Det går inte. `total_minutes` ska stå i träffarna, så appen får sålla själv. En del recept saknar tid. |
 | Vad har ett recept? | Titel, portioner, tid, svårighet, kategori, kök, taggar, allergener, näring, källa med namn och länk, steg och ingredienser. Varje ingrediens har originalraden (`raw_text`) och deras egen tolkning. |
 | Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Appen gör högst 15 anrop per gång: upp till tre sökningar, och sedan recept tills fyra går att föreslå. Med högst 90 anrop per dag räcker det till sex planeringar om dagen för alla hushåll tillsammans. Resten är till för listan över borttagna recept. |
-| Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. Listans form är inte kontrollerad mot `openapi.json`. Appen väntar sig `data` med `slug` i varje rad, som i de andra svaren, och `since` som ett datum. Ser svaret ut på ett annat sätt blir jobbet rött och inget raderas. |
+| Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. `since` är en tidpunkt, till exempel `2026-11-01T00:00:00Z`. Listan har den äldsta borttagningen först och ger 100 rader åt gången, eller upp till 1 000 med `limit`. Jobbet hämtar högst tio sidor. Går svaret inte att läsa blir jobbet rött och inget raderas. |
 | Hur märks gränsen? | Svar 429. `x-ratelimit-remaining` säger hur många anrop som är kvar. Saknas den är det troligen robotspärren. |
 
 Nyckeln skickas i `x-api-key`. Bilderna är AI-genererade och används inte, eftersom appen ritar tallrikar.

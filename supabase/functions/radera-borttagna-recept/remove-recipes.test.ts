@@ -6,8 +6,8 @@ const key = "hemlig-nyckel";
 interface Run {
   claim?: Awaited<ReturnType<Database["claim"]>>;
   isKeyMissing?: boolean;
-  /** Made up. We have not seen how a real one looks, see readRemoved. */
-  answer?: () => Response;
+  /** Made up, with the same fields as https://receptapi.se/openapi.json. */
+  answer?: (offset: number) => Response;
 }
 
 /** steps has everything that was done, in order. */
@@ -15,7 +15,12 @@ async function run({ claim = { status: "free", since: "2026-12-18" }, isKeyMissi
   const steps: string[] = [];
   const response = await removeRecipes({
     key: isKeyMissing ? undefined : key,
-    fetch: async ({ url }) => (steps.push(url), answer()),
+    fetch: async ({ url }) => {
+      const offset = Number(new URL(url).searchParams.get("offset"));
+      steps.push(`visit ${offset}`);
+      return answer(offset);
+    },
+    pause: async () => void steps.push("pause"),
     database: {
       claim: async () => claim,
       release: async ({ refusedStatus, isUsedUp }) => void steps.push(refusedStatus ? `refused ${refusedStatus}` : isUsedUp ? "used up" : "release"),
@@ -24,7 +29,7 @@ async function run({ claim = { status: "free", since: "2026-12-18" }, isKeyMissi
   });
   return { status: response.status, answer: await response.json(), steps };
 }
-const visit = "https://receptapi.se/api/v1/recipes/removed?since=2026-12-18";
+const visit = "visit 0";
 
 test("BR-11-A det som ReceptAPI har tagit bort raderas, och svaret säger bara hur många", async () => {
   expect(await run()).toEqual({ status: 200, answer: { removed: 3 }, steps: [visit, "remove a,b"] });
@@ -32,6 +37,18 @@ test("BR-11-A det som ReceptAPI har tagit bort raderas, och svaret säger bara h
 
 test("BR-11-A är inget borttaget är jobbet ändå klart", async () => {
   expect((await run({ answer: () => Response.json({ data: [] }) })).steps).toEqual([visit, "remove "]);
+});
+
+test("BR-11-A en lång lista hämtas en sida i taget med paus, och allt raderas på en gång", async () => {
+  const { steps } = await run({ answer: (offset) => Response.json({ data: [{ slug: `r${offset}` }], meta: { total: 3 } }) });
+  expect(steps).toEqual([visit, "pause", "visit 1", "pause", "visit 2", "remove r0,r1,r2"]);
+});
+
+test("BR-11-A tar listan aldrig slut raderas inget, och jobbet blir rött efter tio anrop", async () => {
+  const { answer, steps } = await run({ answer: () => Response.json({ data: [{ slug: "a" }], meta: { total: 5000 } }) });
+  expect(answer).toEqual({ problem: "failed" });
+  expect(steps.filter((step) => step.startsWith("visit"))).toHaveLength(10);
+  expect(steps.at(-1)).toBe("release");
 });
 
 test("BR-11-A har det inte gått en vecka görs inget, och det är inget fel", async () => {
