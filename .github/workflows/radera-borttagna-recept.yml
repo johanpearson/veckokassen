@@ -13,7 +13,8 @@ jobs:
     timeout-minutes: 5
     steps:
       # The answer only says how many were deleted, or why it failed. See docs/SETUP.md.
-      - run: curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/radera-borttagna-recept"
+      - run: |
+          curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/radera-borttagna-recept"
         env:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
