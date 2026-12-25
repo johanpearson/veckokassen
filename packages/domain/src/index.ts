@@ -39,8 +39,8 @@ export type { CountedType, Frequencies, Frequency, TypeCount } from "./frequency
 export { suggest } from "./suggest.ts";
 export type { Suggestions } from "./suggest.ts";
 export type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
-export { easingFor } from "./easing.ts";
-export type { EasedChoice, Easing } from "./easing.ts";
+export { limitsOf } from "./easing.ts";
+export type { EasedChoice, Easing, Limits } from "./easing.ts";
 export { replacementFor } from "./replacement-for.ts";
 export type { Swap } from "./replacement-for.ts";
 export { wishedStyles } from "./style-wish.ts";

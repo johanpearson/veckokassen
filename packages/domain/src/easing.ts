@@ -34,8 +34,15 @@ const choicesIn = ({ frequencies, exclusions }: SuggestionRequest): readonly Eas
 const dislikedIn = ({ ingredients }: PlannableRecipe, { exclusions }: SuggestionRequest): readonly string[] =>
   exclusions.dislikes.filter((name) => exclusionOf(ingredients, { allergies: [], dislikes: [name] }));
 
-/** What limits the suggestions the most: the choice that gives the most recipes when it is eased. Several when one is not enough. undefined when nothing but the allergies can give more. */
-export function easingFor(request: SuggestionRequest): Easing | undefined {
+export interface Limits {
+  /** The recipes that fit in some week that follows every choice. */
+  readonly count: number;
+  /** The choice that gives the most recipes when it is eased, or several when one is not enough. undefined when nothing but the allergies can give more. */
+  readonly easing: Easing | undefined;
+}
+
+/** What limits the suggestions the most. */
+export function limitsOf(request: SuggestionRequest): Limits {
   const choices = choicesIn(request);
   // Reads every row of every recipe, so only once and not for each choice.
   const allowed = candidatesFor(choices.reduce(ease, request)).map((recipe) => ({ ...recipe, disliked: dislikedIn(recipe, request) }));
@@ -45,15 +52,17 @@ export function easingFor(request: SuggestionRequest): Easing | undefined {
     return { eased, count: possibleNext(liked, [], after).length };
   };
   const now = easedTo([]);
+  const { count } = now;
   const best = choices.map((choice) => easedTo([choice])).reduce((most, each) => (each.count > most.count ? each : most), now);
-  if (best !== now) return best;
+  if (best !== now) return { count, easing: best };
 
   const { length: most } = allowed;
-  if (most <= now.count) return undefined;
+  if (most <= count) return { count, easing: undefined };
   const fewer: readonly EasedChoice[] = most < request.dinners ? [{ kind: "dinners", from: request.dinners, to: most }] : [];
   // Takes back each one that is not needed. What somebody dislikes goes first, since that is for every week.
-  return choices.toReversed().reduce((all, choice) => {
+  const easing = choices.toReversed().reduce((all, choice) => {
     const without = easedTo(all.eased.filter((each) => each !== choice));
-    return without.count > now.count ? without : all;
+    return without.count > count ? without : all;
   }, easedTo([...fewer, ...choices]));
+  return { count, easing };
 }

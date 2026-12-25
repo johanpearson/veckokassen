@@ -3,10 +3,10 @@ import { type LoadedExclusions, saveExclusion } from "../exclusions/exclusions";
 import { savePlan, type WeekPlan } from "./week-plan";
 
 const planChange = (eased: readonly EasedChoice[]): Partial<WeekPlan> =>
-  Object.fromEntries(eased.flatMap((choice) => {
-    if (choice.kind === "dislike") return [];
-    return [choice.kind === "dinners" ? ["dinners", choice.to] : [choice.type, null]];
-  }));
+  eased.reduce<Partial<WeekPlan>>((change, choice) => {
+    if (choice.kind === "dislike") return change;
+    return choice.kind === "dinners" ? { ...change, dinners: choice.to } : { ...change, [choice.type]: null };
+  }, {});
 
 const withoutDislikes = (exclusions: LoadedExclusions, names: readonly string[]): LoadedExclusions => ({ ...exclusions, dislikes: exclusions.dislikes.filter((name) => !names.includes(name)) });
 

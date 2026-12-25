@@ -215,7 +215,8 @@ test("BR-2-D när ingen vecka följer valen säger appen vad som begränsar mest
   await expect(count(page)).toHaveText("0 av 7 valda");
   await expect(page.getByRole("button", { name: "Föreslå en ny vecka" })).toHaveCount(0);
   // The number follows the starter pack, and another test adds a shared recipe for a while.
-  await expect(page).toHaveScreenshot("no-week.png", { mask: [explanation] });
+  await explanation.evaluate((element) => (element.textContent = element.textContent?.replace(/\d+ recept/, "70 recept") ?? null));
+  await expect(page).toHaveScreenshot("no-week.png");
   await expectNoAxeErrors(page);
   await expectToFit(page);
 

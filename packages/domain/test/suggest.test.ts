@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type CountedType, countedTypes, easingFor, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, type TagRow, typeCounts, wishedStyles } from "../src/index.ts";
+import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, type TagRow, typeCounts, wishedStyles } from "../src/index.ts";
 
 const row = (item: string): TagRow => ({ status: "clear", original: `1 st ${item}`, item });
 const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, ingredients: [row("ris")], isSaved: false, wasLastWeek: false, ...changes });
@@ -14,7 +14,7 @@ type Wishes = Partial<Omit<SuggestionRequest, "frequencies" | "styles">> & { rea
 /** Seven dinners without other choices, except the given ones. */
 const requestOf = ({ frequencies, styles, ...others }: Wishes): SuggestionRequest => ({ recipes: plenty, dinners: 7, exclusions: { allergies: [], dislikes: [] }, seed: 1, ...others, frequencies: { ...free, ...frequencies }, styles: { ...noStyle, ...styles } });
 const ask = (wishes: Wishes) => suggest(requestOf(wishes));
-const easing = (wishes: Wishes) => easingFor(requestOf(wishes));
+const easing = (wishes: Wishes) => limitsOf(requestOf(wishes)).easing;
 /** For when there must be a week. */
 function suggested(wishes: Wishes) {
   const answer = ask(wishes);
@@ -351,10 +351,10 @@ const withChange = (request: SuggestionRequest, change: Partial<SuggestionReques
   exclusions: { ...request.exclusions, dislikes: request.exclusions.dislikes.filter((name) => name !== disliked) },
 });
 
-test("BR-2-D, V1 med 500 slumpade val är antalet uträknat rätt, och inget annat val begränsar mer", () => {
+test("BR-2-D, V1 med 1 000 slumpade val är antalet uträknat rätt, och inget annat val begränsar mer", () => {
   const { below, oneOf } = randomFrom(57);
   const found = { one: 0, several: 0, none: 0 };
-  for (let seed = 0; seed < 500; seed += 1) {
+  for (let seed = 0; seed < 1000; seed += 1) {
     const pool = Array.from({ length: 3 + below(8) }, (_, index) => {
       const ware = oneOf(wares);
       return { has: ware.has, recipe: recipe(`${index}`, oneOf(kinds), { ingredients: [row(ware.item)] }) };
@@ -369,7 +369,8 @@ test("BR-2-D, V1 med 500 slumpade val är antalet uträknat rätt, och inget ann
       ...exclusions.dislikes.map((name) => fitting(withChange(request, {}, name), has)),
     ];
     const most = Math.max(now, ...singles);
-    const answer = easingFor(request);
+    const { count, easing: answer } = limitsOf(request);
+    expect(count, about).toBe(now);
     if (!answer) {
       found.none += 1;
       const allEased = withChange({ ...request, dinners: 1, exclusions: { ...exclusions, dislikes: [] } }, Object.fromEntries(countedTypes.map((type) => [type, null])));

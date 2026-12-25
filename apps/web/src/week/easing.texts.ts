@@ -2,6 +2,7 @@ import type { EasedChoice, Easing } from "@veckokassen/domain";
 import { tagsTexts } from "../recipes/tags.texts";
 
 const dinnersText = (dinners: number) => `${dinners} ${dinners === 1 ? "middag" : "middagar"}`;
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const listOf = (texts: readonly string[]) => texts.join(", ").replace(/, ([^,]*)$/u, " och $1");
 
 interface ChoiceTexts {
@@ -26,9 +27,9 @@ function textsOf(choice: EasedChoice): ChoiceTexts {
 function explanation({ eased, count }: Easing, hasAllergies: boolean): string {
   const texts = eased.map(textsOf);
   const names = listOf(texts.map(({ name }) => `"${name}"`));
-  const [subject, how] = eased.length === 1 ? [`valet ${names}`, "mest"] : [`valen ${names}`, "tillsammans"];
+  const [choice, how] = eased.length === 1 ? ["valet", "mest"] : ["valen", "tillsammans"];
   // Allergies can limit more, but they are never eased.
-  const limits = hasAllergies ? `Bortsett från allergierna begränsar ${subject} ${how}.` : `${subject.replace("v", "V")} begränsar ${how}.`;
+  const limits = hasAllergies ? `Bortsett från allergierna begränsar ${choice} ${names} ${how}.` : `${capitalized(choice)} ${names} begränsar ${how}.`;
   const everyWeek = eased.some(({ kind }) => kind === "dislike") ? " Det ni inte gillar gäller alla veckor." : "";
   return `${limits} Om ni ${listOf(texts.map(({ ifEased }) => ifEased))} passar ${count} recept.${everyWeek}`;
 }

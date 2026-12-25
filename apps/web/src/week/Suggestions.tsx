@@ -2,7 +2,7 @@ import { type RefObject, useEffect, useRef } from "react";
 import { SuggestAnother } from "./SuggestAnother";
 import { SuggestedList } from "./SuggestedList";
 import type { SuggestedRecipesProps } from "./SuggestedRecipes";
-import { few } from "./suggestion-for";
+import { fewestPromised } from "./suggestion-for";
 import { TooFew } from "./TooFew";
 import { useSuggestion } from "./use-suggestion";
 import type { Week } from "./use-week";
@@ -32,7 +32,7 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
         <h2 ref={heading} tabIndex={-1}>{weekTexts.suggestions}</h2>
         {count > 0 && <SuggestAnother isEmpty={week.recipeIds?.length === 0} isReady={isReady} onSuggest={suggestAnother} />}
       </div>
-      {count < few && <TooFew suggestion={suggestion} week={week} easingRef={easingRef} />}
+      {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
       <SuggestedList recipes={recipes} suggestedIds={recipeIds} week={week} swapping={{ isReady, latest: latestSwap, swap }} />
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
     </>

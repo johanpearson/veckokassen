@@ -1,4 +1,4 @@
-import { countedTypes, type Easing, easingFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { countedTypes, type Limits, limitsOf, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { LoadedWeek } from "./week-recipes";
@@ -13,12 +13,10 @@ export interface Suggestion {
   readonly recipeIds: readonly string[];
   /** How many of the recipes that follow the choices. 0 when they are too few for a week. */
   readonly count: number;
-  /** What gives more, when they are few. */
-  readonly easing?: Easing | undefined;
 }
 
 /** Fewer than this is less to choose from than the app promises. */
-export const few = 10;
+export const fewestPromised = 10;
 
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
   JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), allergies, dislikes]);
@@ -42,16 +40,24 @@ const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: 
   seed,
 });
 
+/** Without those that somebody has changed from. */
+function requestWithout({ swappedOut, ...asked }: Omit<Asked, "name">): SuggestionRequest {
+  const request = requestFor(asked);
+  return { ...request, recipes: request.recipes.filter(({ id }) => !swappedOut.includes(id)) };
+}
+
+/** Why there are few suggestions. The order does not matter, so any seed gives the same. */
+export const limitsFor = (asked: Omit<Asked, "name" | "seed">): Limits => limitsOf(requestWithout({ ...asked, seed: 0 }));
+
 /** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
 export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
-  const { name, week, seed, swappedOut } = asked;
-  const every = requestFor(asked);
-  const request = { ...every, recipes: every.recipes.filter(({ id }) => !swappedOut.includes(id)) };
-  const found = suggest(request);
+  const { name, week, seed } = asked;
+  const found = suggest(requestWithout(asked));
   const { week: weekIds, others } = found === "tooFew" ? { week: [], others: [] } : found;
   const count = weekIds.length + others.length;
-  const shown = [...new Set([...week.recipeIds, ...weekIds, ...others])].slice(0, Math.max(count, week.recipeIds.length));
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: shown, count, easing: count < few ? easingFor(request) : undefined }, weekIds };
+  const all = [...new Set([...week.recipeIds, ...weekIds, ...others])];
+  const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: shown, count }, weekIds };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */
