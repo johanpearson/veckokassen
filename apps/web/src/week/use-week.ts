@@ -1,6 +1,8 @@
+import type { EasedChoice } from "@veckokassen/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { easingChoices } from "./ease-choices";
 import { type Choice, type LoadedWeek, loadWeek, saveChoice } from "./week-recipes";
 import { useReplacing } from "./use-replacing";
 import type { weekTexts } from "./week.texts";
@@ -16,6 +18,8 @@ export type Week = WeekState & {
   readonly toggle: (recipe: SavedRecipe) => void;
   /** Changes the whole week to these recipes. false when it cannot be changed now. */
   readonly replaceWith: (recipeIds: readonly string[], onFailure?: () => void) => boolean;
+  /** false when they were not all saved. */
+  readonly ease: (eased: readonly EasedChoice[]) => Promise<boolean>;
 };
 
 /** A chosen recipe gets the given place, or the last one. */
@@ -35,9 +39,9 @@ function useWeekState() {
   const [state, setState] = useState<WeekState>({});
   const changes = useRef(0);
 
-  const show = (change: (ids: readonly string[]) => Pick<WeekState, "problem"> & { readonly recipeIds: readonly string[] }) => {
+  const show = (change: (ids: readonly string[], exclusions: LoadedWeek["exclusions"]) => Pick<WeekState, "problem"> & Partial<Omit<LoadedWeek, "problem">>) => {
     changes.current += 1;
-    setState((current) => (current.recipeIds ? { ...current, problem: undefined, ...change(current.recipeIds) } : current));
+    setState((current) => (current.recipeIds ? { ...current, problem: undefined, ...change(current.recipeIds, current.exclusions) } : current));
   };
   /** For an answer that takes a while. It is already old when something has changed since the question. */
   const unlessChanged = useCallback(() => {
@@ -93,5 +97,6 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
   };
 
   const replaceWith = useReplacing({ name, recipeIds: state.recipeIds, saving, show, showAfterFailure });
-  return { ...state, name, toggle, replaceWith };
+  const ease = easingChoices({ name, show });
+  return { ...state, name, toggle, replaceWith, ease };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { type CountedType, countedTypes, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, type TagRow, typeCounts, wishedStyles } from "../src/index.ts";
+import { type CountedType, countedTypes, easingFor, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, type TagRow, typeCounts, wishedStyles } from "../src/index.ts";
 
 const row = (item: string): TagRow => ({ status: "clear", original: `1 st ${item}`, item });
 const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, ingredients: [row("ris")], isSaved: false, wasLastWeek: false, ...changes });
@@ -8,12 +8,13 @@ const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> =
 
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const noStyle: StyleWishes = { snabb: false, enkel: false, långkok: false, matlåda: false };
-const nothingExcluded = { allergies: [], dislikes: [] };
 const plenty = [...many(8, "fisk"), ...many(8, "vego"), ...many(8, "kyckling"), ...many(8, "nöt"), ...many(8, "fläsk")];
 
 type Wishes = Partial<Omit<SuggestionRequest, "frequencies" | "styles">> & { readonly frequencies?: Partial<Frequencies>; readonly styles?: Partial<StyleWishes> };
-const requestOf = ({ frequencies, styles, ...others }: Wishes): SuggestionRequest => ({ recipes: plenty, dinners: 7, exclusions: nothingExcluded, seed: 1, ...others, frequencies: { ...free, ...frequencies }, styles: { ...noStyle, ...styles } });
+/** Seven dinners without other choices, except the given ones. */
+const requestOf = ({ frequencies, styles, ...others }: Wishes): SuggestionRequest => ({ recipes: plenty, dinners: 7, exclusions: { allergies: [], dislikes: [] }, seed: 1, ...others, frequencies: { ...free, ...frequencies }, styles: { ...noStyle, ...styles } });
 const ask = (wishes: Wishes) => suggest(requestOf(wishes));
+const easing = (wishes: Wishes) => easingFor(requestOf(wishes));
 /** For when there must be a week. */
 function suggested(wishes: Wishes) {
   const answer = ask(wishes);
@@ -210,9 +211,43 @@ test("BR-1-B räknar hur många det är och hur många det skulle vara", () => {
   ]);
 });
 
+describe("BR-2-D förklarar vad som begränsar", () => {
+  test("det val som ger flest recept när man lättar på det begränsar mest", () => {
+    const recipes = [...many(2, "fisk"), ...many(4, "vego"), ...many(9, "nöt")];
+    expect(easing({ recipes, frequencies: { vego: 0, nöt: 0 } })).toEqual({ eased: [{ kind: "frequency", type: "nöt", from: 0 }], count: 11 });
+  });
+
+  test("för få fiskrätter: utan valet passar alla recept", () => {
+    expect(easing({ recipes: [...many(2, "fisk"), ...many(9, "nöt")], frequencies: { fisk: 3 } })).toEqual({ eased: [{ kind: "frequency", type: "fisk", from: 3 }], count: 11 });
+  });
+
+  test("något ni ogillar", () => {
+    const recipes = [...many(5, "vego"), ...many(6, "vego", { ingredients: [row("koriander")] }), ...many(1, "vego", { ingredients: [row("oliver")] })];
+    expect(easing({ recipes, exclusions: { allergies: [], dislikes: ["oliver", "koriander"] } })).toEqual({ eased: [{ kind: "dislike", name: "koriander" }], count: 11 });
+  });
+
+  test("när inget enskilt val räcker kommer bara de som behövs tillsammans", () => {
+    const recipes = [...many(9, "fisk"), ...many(9, "vego"), ...many(9, "kyckling"), ...many(9, "nöt"), ...many(1, "vego", { ingredients: [row("oliver")] })];
+    const answer = easing({ recipes, frequencies: { fisk: 3, vego: 3, kyckling: 3, nöt: 3 }, exclusions: { allergies: [], dislikes: ["oliver"] } });
+    expect(answer?.eased).toHaveLength(2);
+    expect(answer?.eased.map(({ kind }) => kind)).toEqual(["frequency", "frequency"]);
+  });
+
+  test("färre middagar är sista utvägen", () => {
+    expect(easing({ recipes: many(5, "vego") })).toEqual({ eased: [{ kind: "dinners", from: 7, to: 5 }], count: 5 });
+    expect(easing({ recipes: many(2, "vego"), frequencies: { vego: 0 } })).toEqual({ eased: [{ kind: "dinners", from: 7, to: 2 }, { kind: "frequency", type: "vego", from: 0 }], count: 2 });
+  });
+
+  test("en allergi lättas aldrig, inte ens när den ensam begränsar", () => {
+    const exclusions = { allergies: ["jordnötter"], dislikes: ["jordnötter"] } as const;
+    expect(easing({ recipes: many(9, "vego", { ingredients: [row("jordnötter")] }), exclusions })).toBeUndefined();
+    expect(easing({ recipes: [...many(8, "vego"), ...many(9, "vego", { ingredients: [row("jordnötter")] })], exclusions })).toBeUndefined();
+  });
+});
+
 /** Written by hand. "has" is not taken from the app's own list. */
 const wares = [
-  { item: "ris", has: [] },
+  { item: "ris", has: ["ris"] },
   { item: "smör", has: ["mjölk"] },
   { item: "jordnötssmör", has: ["jordnötter"] },
   { item: "äggula", has: ["ägg"] },
@@ -220,15 +255,21 @@ const wares = [
 ] as const;
 const kinds: readonly (readonly RecipeTag[])[] = [["fisk"], ["vego"], ["kyckling"], ["nöt"], ["fläsk"], ["nöt", "fläsk"], ["annat"]];
 
-/** Tries every choice of recipes, so that "tooFew" is checked by something else than the planner. */
-function hasWeek(recipes: readonly PlannableRecipe[], { dinners, frequencies }: Pick<SuggestionRequest, "dinners" | "frequencies">): boolean {
-  if (dinners === 0) return countedTypes.every((type) => !frequencies[type]);
-  if (recipes.length < dinners) return false;
-  const [first, ...rest] = recipes;
-  if (!first) return false;
+type WeekToFill = Pick<SuggestionRequest, "dinners" | "frequencies">;
+
+/** The week has the first recipe, and any of the others. */
+function hasWeekWith(first: PlannableRecipe, others: readonly PlannableRecipe[], { dinners, frequencies }: WeekToFill): boolean {
   const left = Object.fromEntries(countedTypes.map((type) => [type, frequencies[type] === null ? null : frequencies[type] - (first.tags.includes(type) ? 1 : 0)])) as Record<CountedType, number | null>;
   const fits = countedTypes.every((type) => (left[type] ?? 0) >= 0);
-  return (fits && hasWeek(rest, { dinners: dinners - 1, frequencies: left as Frequencies })) || hasWeek(rest, { dinners, frequencies });
+  return fits && hasWeek(others, { dinners: dinners - 1, frequencies: left as Frequencies });
+}
+
+/** Tries every choice of recipes, so that the planner is checked by something else than itself. */
+function hasWeek(recipes: readonly PlannableRecipe[], week: WeekToFill): boolean {
+  if (week.dinners === 0) return countedTypes.every((type) => !week.frequencies[type]);
+  const [first, ...rest] = recipes;
+  if (!first || recipes.length < week.dinners) return false;
+  return hasWeekWith(first, rest, week) || hasWeek(rest, week);
 }
 
 /** The same numbers every time, so that a failure can be repeated. */
@@ -296,4 +337,54 @@ test("BR-2-C med 1 000 slumpade val följer veckan fortfarande valen när ett re
     expect(typeCounts(after, frequencies).filter(({ count, wanted }) => count !== wanted), JSON.stringify({ request, answer, recipeId, replacement })).toEqual([]);
   }
   expect(swaps).toBeGreaterThan(200);
+});
+
+/** Counts the recipes that are in some week, by trying every week. */
+const fitting = ({ recipes, exclusions, ...choices }: SuggestionRequest, has: ReadonlyMap<string, readonly string[]>) => {
+  const excluded: readonly string[] = [...exclusions.allergies, ...exclusions.dislikes];
+  const allowed = recipes.filter(({ id }) => !has.get(id)?.some((each) => excluded.includes(each)));
+  return allowed.filter((first) => hasWeekWith(first, allowed.filter((each) => each !== first), choices)).length;
+};
+const withChange = (request: SuggestionRequest, change: Partial<SuggestionRequest["frequencies"]>, disliked?: string): SuggestionRequest => ({
+  ...request,
+  frequencies: { ...request.frequencies, ...change },
+  exclusions: { ...request.exclusions, dislikes: request.exclusions.dislikes.filter((name) => name !== disliked) },
+});
+
+test("BR-2-D, V1 med 500 slumpade val är antalet uträknat rätt, och inget annat val begränsar mer", () => {
+  const { below, oneOf } = randomFrom(57);
+  const found = { one: 0, several: 0, none: 0 };
+  for (let seed = 0; seed < 500; seed += 1) {
+    const pool = Array.from({ length: 3 + below(8) }, (_, index) => {
+      const ware = oneOf(wares);
+      return { has: ware.has, recipe: recipe(`${index}`, oneOf(kinds), { ingredients: [row(ware.item)] }) };
+    });
+    const has = new Map(pool.map((each) => [each.recipe.id, each.has]));
+    const exclusions = { allergies: oneOf([[], ["mjölk"], ["jordnötter", "ägg"]] as const), dislikes: oneOf([[], ["morot"], ["morot", "ris"]]) };
+    const request = requestOf({ recipes: pool.map((each) => each.recipe), dinners: 1 + below(5), frequencies: randomFrequencies(oneOf), exclusions, seed });
+    const about = JSON.stringify(request);
+    const now = fitting(request, has);
+    const singles = [
+      ...countedTypes.filter((type) => request.frequencies[type] !== null).map((type) => fitting(withChange(request, { [type]: null }), has)),
+      ...exclusions.dislikes.map((name) => fitting(withChange(request, {}, name), has)),
+    ];
+    const most = Math.max(now, ...singles);
+    const answer = easingFor(request);
+    if (!answer) {
+      found.none += 1;
+      const allEased = withChange({ ...request, dinners: 1, exclusions: { ...exclusions, dislikes: [] } }, Object.fromEntries(countedTypes.map((type) => [type, null])));
+      expect(fitting(allEased, has), about).toBe(now);
+      continue;
+    }
+    found[answer.eased.length === 1 && answer.eased[0]?.kind !== "dinners" ? "one" : "several"] += 1;
+    const after = answer.eased.reduce((each, choice) => {
+      if (choice.kind === "dinners") return { ...each, dinners: choice.to };
+      return choice.kind === "frequency" ? withChange(each, { [choice.type]: null }) : withChange(each, {}, choice.name);
+    }, request);
+    expect(after.exclusions.allergies).toEqual(exclusions.allergies);
+    expect(answer.count, about).toBe(fitting(after, has));
+    expect(answer.count, about).toBeGreaterThan(now);
+    if (most > now) expect(answer, about).toMatchObject({ eased: [{}], count: most });
+  }
+  expect(Math.min(...Object.values(found))).toBeGreaterThan(10);
 });
