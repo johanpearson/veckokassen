@@ -18,6 +18,7 @@ export const homeTexts = {
   adults: "Vuxna",
   children: "Barn",
   dinners: "Middagar",
+  lunchboxes: "Matlådor",
   childAge: (index: number, children: readonly ChildAge[]) => (children.length === 1 ? "Barnets ålder" : `Ålder, barn ${index + 1}`),
   ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
   howOften: "Hur ofta?",

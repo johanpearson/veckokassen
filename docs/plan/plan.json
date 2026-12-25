@@ -2553,10 +2553,11 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, hur ofta och stil. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta och stil. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
-    "BR-2-B"
+    "BR-2-B",
+    "BR-3-A"
    ],
    "fields": [
     {
@@ -2585,9 +2586,10 @@
   {
    "id": "WeekRecipe",
    "name": "WeekRecipe",
-   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. week är ISO-veckan, till exempel 2026-W53.",
+   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar tas från veckans första rätt som är märkt matlåda. week är ISO-veckan, till exempel 2026-W53.",
    "satisfies": [
     "BR-2-B",
+    "BR-3-A",
     "BR-8-C"
    ],
    "fields": [
@@ -2605,6 +2607,11 @@
      "name": "recipe_id",
      "type": "uuid",
      "required": true
+    },
+    {
+     "name": "lunchboxes",
+     "type": "int?",
+     "required": false
     },
     {
      "name": "added_at",

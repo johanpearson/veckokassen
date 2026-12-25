@@ -41,6 +41,12 @@ select throws_ok($$update public.week_recipes set household_id = 'bbbbbbbb-0000-
   '42501', null, 'BR-8-C en vecka går inte att ge till det andra hushållet');
 select throws_ok(format('insert into public.week_recipes (week, recipe_id) values (%L, %L)', week, 'cccccccc-0000-0000-0000-000000000001'),
   '23514', null, 'BR-2-B veckan ' || week || ' finns inte') from unnest(array['2026-W00', '2026-W54', '2026-53', '']) as week;
+select results_eq($$update public.week_recipes set lunchboxes = 3 where week = '2027-W01' returning lunchboxes::int$$, 'values (3)', 'BR-3-A matlådor sparas på ett recept i veckan');
+select throws_ok(format('update public.week_recipes set lunchboxes = %s', lunchboxes), '23514', null, 'BR-3-A går inte att spara: ' || lunchboxes || ' matlådor') from unnest(array[-1, 13]) as lunchboxes;
+select throws_ok(format('update public.week_recipes set %s', change), '42501', null, 'BR-3-A bara matlådorna går att ändra: ' || change)
+  from unnest(array[$$week = '2027-W02'$$, $$recipe_id = 'cccccccc-0000-0000-0000-000000000001'$$]) as change;
+-- Without "where" only the rule itself applies. The last test shows that household b was left alone.
+select lives_ok('update public.week_recipes set lunchboxes = 1', 'BR-8-C ändra matlådor utan villkor är tillåtet');
 
 -- Ali lives with Anna.
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
@@ -59,16 +65,18 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.week_recipes', 'BR-8-C ett konto utan hushåll ser ingen vecka');
 select throws_ok($$insert into public.week_recipes (week, recipe_id) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000001')$$,
   '42501', null, 'BR-8-C ett konto utan hushåll kan inte lägga recept i en vecka');
+select is_empty('update public.week_recipes set lunchboxes = 5 returning 1', 'BR-8-C ett konto utan hushåll kan inte välja matlådor');
 
 -- Signed out.
 select set_config('role', 'anon', true);
 select throws_ok('select * from public.week_recipes', '42501', null, 'BR-8-C en utloggad kan inte läsa veckan');
 select throws_ok($$insert into public.week_recipes (week, recipe_id) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000001')$$,
   '42501', null, 'BR-8-C en utloggad kan inte lägga recept i en vecka');
+select throws_ok('update public.week_recipes set lunchboxes = 5', '42501', null, 'BR-8-C en utloggad kan inte välja matlådor');
 
 -- Seen without row rules.
 reset role;
-select results_eq($$select household_id::text from public.week_recipes where household_id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000')$$, $$values ('bbbbbbbb-0000-0000-0000-000000000000')$$, 'BR-8-C det andra hushållets vecka är orörd');
+select results_eq($$select household_id::text, lunchboxes::int from public.week_recipes where household_id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000')$$, $$values ('bbbbbbbb-0000-0000-0000-000000000000', null::int)$$, 'BR-8-C det andra hushållets vecka är orörd');
 
 select * from finish();
 rollback;

@@ -1,7 +1,7 @@
-import { forPortions, portionsFor, shoppingList } from "@veckokassen/domain";
+import { forPortions, lunchboxesIn, portionsFor, shoppingList } from "@veckokassen/domain";
 import { allRecipes } from "../recipes/saved-recipes";
 import { loadPlan } from "../week/week-plan";
-import { loadRecipeIds } from "../week/week-recipes";
+import { loadDishes } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
 import { keepList, phoneList, settle } from "./phone-list";
 
@@ -38,18 +38,19 @@ async function sendAll(): Promise<Outcome> {
 
 /** Without what the household leaves out, since the list is for what is already chosen. */
 async function loadItems(week: string) {
-  const [recipeIds, plan, recipes] = await Promise.all([loadRecipeIds(week), loadPlan(week), allRecipes.load()]);
+  const [dishes, plan, recipes] = await Promise.all([loadDishes(week), loadPlan(week), allRecipes.load()]);
   if (recipes === "unreachable") return recipes;
-  if (recipeIds === "unreachable" || plan === "unreachable") return "unreachable";
-  const chosen = recipes.filter(({ id }) => recipeIds.includes(id));
-  const portions = portionsFor(plan);
-  return shoppingList(chosen.flatMap((recipe) => forPortions(recipe, portions).filter((row) => row.status === "clear")));
+  if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
+  const chosen = recipes.filter(({ id }) => dishes.some((dish) => dish.id === id));
+  const { inDish, withoutDish } = lunchboxesIn(plan.lunchboxes, dishes);
+  const rows = chosen.flatMap((recipe) => forPortions(recipe, portionsFor(plan, inDish.get(recipe.id))).filter((row) => row.status === "clear"));
+  return { items: shoppingList(rows), lunchboxesWithoutDish: withoutDish };
 }
 
 async function fetchList(week: string): Promise<Outcome> {
-  const [items, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
-  if (items === "unreachable" || marks === "unreachable") return "unreachable";
-  keepList(week, { fetchedAt: Date.now(), items, ...marks });
+  const [list, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
+  if (list === "unreachable" || marks === "unreachable") return "unreachable";
+  keepList(week, { fetchedAt: Date.now(), ...list, ...marks });
   return "done";
 }
 

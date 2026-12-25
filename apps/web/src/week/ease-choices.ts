@@ -1,5 +1,6 @@
 import type { EasedChoice } from "@veckokassen/domain";
 import { type LoadedExclusions, saveExclusion } from "../exclusions/exclusions";
+import type { ShowWeek } from "./use-week";
 import { savePlan, type WeekPlan } from "./week-plan";
 
 const planChange = (eased: readonly EasedChoice[]): Partial<WeekPlan> =>
@@ -16,11 +17,6 @@ async function removeDislikes(names: readonly string[]): Promise<readonly string
   return names.filter((_, index) => areRemoved[index]);
 }
 
-interface Choices {
-  readonly plan: WeekPlan;
-  readonly exclusions: LoadedExclusions;
-}
-
 /** Only some of them can have been saved. */
 async function saveEased(week: string, eased: readonly EasedChoice[]) {
   const change = planChange(eased);
@@ -32,13 +28,13 @@ async function saveEased(week: string, eased: readonly EasedChoice[]) {
 
 interface Asked {
   readonly name: string;
-  readonly show: (change: (ids: readonly string[], exclusions: LoadedExclusions) => Partial<Choices> & { readonly problem?: "notEased" }) => void;
+  readonly show: ShowWeek;
 }
 
 /** Eases choices, and shows them when they are saved. false when they were not all saved. */
 export const easingChoices = ({ name, show }: Asked) => async (eased: readonly EasedChoice[]): Promise<boolean> => {
   const { plan, removed, isSaved } = await saveEased(name, eased);
   // An allergy can have been added meanwhile, so the names are taken from what is shown now.
-  show((_, exclusions) => ({ exclusions: withoutDislikes(exclusions, removed), ...(plan && { plan }), ...(!isSaved && { problem: "notEased" }) }));
+  show(({ exclusions }) => ({ exclusions: withoutDislikes(exclusions, removed), ...(plan && { plan }), ...(!isSaved && { problem: "notEased" }) }));
   return isSaved;
 };
