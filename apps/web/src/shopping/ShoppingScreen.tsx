@@ -2,6 +2,7 @@ import { costOf } from "@veckokassen/domain";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
 import { AboutPrices } from "./AboutPrices";
+import { byPlace } from "./by-place";
 import { NoListYet } from "./NoListYet";
 import { shoppingTexts } from "./shopping.texts";
 import { ShoppingItems } from "./ShoppingItems";
@@ -11,8 +12,9 @@ import { useShoppingList } from "./use-shopping-list";
 /** Always made from the week's recipes, so it follows when they change. */
 export function ShoppingScreen({ week }: { week: Week }) {
   const { name, problem } = week;
-  const { list, checked, outcome, hasNetwork, change } = useShoppingList(name);
-  const cost = costOf(list?.items ?? []);
+  const { list, marks, outcome, hasNetwork, change } = useShoppingList(name);
+  const { toBuy, atHome } = byPlace(list?.items ?? [], marks);
+  const cost = costOf(toBuy.map(({ item }) => item));
   return (
     <div className="page">
       <ShoppingTop week={week} cost={cost} />
@@ -24,7 +26,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
           </div>
         )}
         {list ? (
-          <ShoppingItems list={list} checked={checked} onChange={change}>
+          <ShoppingItems toBuy={toBuy} atHome={atHome} onChange={change}>
             {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, hasNetwork)}</p>}
             {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
             {list.items.length === 0 && <p>{shoppingTexts.empty(week)}</p>}
@@ -33,7 +35,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
           <NoListYet isUnreachable={outcome === "unreachable"} />
         )}
       </main>
-      <AboutPrices cost={cost} />
+      <AboutPrices cost={cost} atHome={atHome} />
     </div>
   );
 }

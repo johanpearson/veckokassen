@@ -953,11 +953,34 @@ dialog .text-button {
 }
 
 .shopping li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
   border-bottom: 1px solid var(--color-line);
+}
+
+.shopping .text-button {
+  flex: none;
+  min-width: 44px;
+  margin-right: -8px;
+  padding: 0 8px;
+  font: var(--font-support);
+  font-weight: 600;
+}
+
+.at-home li {
+  min-height: 48px;
+}
+
+.at-home li span {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-muted);
 }
 
 .shopping label {
   display: grid;
+  flex: 1;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: center;
@@ -995,13 +1018,16 @@ dialog .text-button {
   pointer-events: none;
 }
 
-.shopping label span {
+.shopping li span {
   overflow-wrap: anywhere;
+}
+
+.shopping label span {
   text-decoration: line-through transparent;
 }
 
 /* The database has the names in lower case. */
-.shopping label span::first-letter {
+.shopping li span::first-letter {
   text-transform: uppercase;
 }
 

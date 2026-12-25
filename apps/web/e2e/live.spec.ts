@@ -134,10 +134,10 @@ test("BR-8 en avbockning som inte gick att spara står kvar som fel när någon 
   const { account } = await openTwoPhones(page, browser);
   await page.route("**/rest/v1/checked_items*", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 400 }) : route.continue()));
   await box(page, "salt").click();
-  await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Ändringen gick inte att spara. Försök igen.");
   await chooseRecipe(account, "Aaa två", ["400 g drakfrukt"]);
   await expect(box(page, "drakfrukt 1 kg")).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveText("Avbockningen gick inte att spara. Försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Ändringen gick inte att spara. Försök igen.");
 });
 
 test("BR-7 appen säger direkt att mobilen är utan nät, även när en hämtning efter någon annans avbockning hänger sig", async ({ page, context, browser }) => {

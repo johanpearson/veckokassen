@@ -30,6 +30,10 @@ select lives_ok($$insert into public.checked_items (week, item, quantity) values
   'BR-7 samma vara bockas av i två veckor, och i två hushåll, även utan mängd');
 select lives_ok($$insert into public.checked_items (week, item, quantity) values ('2026-W53', 'potatis', '2 kg')
   on conflict (household_id, week, item) do update set week = excluded.week, item = excluded.item, quantity = excluded.quantity$$, 'BR-7 en vara bockas av igen när mängden har ändrats');
+select results_eq($$insert into public.checked_items (week, item, quantity) values ('2027-W01', 'ris', '1 kg') returning at_home$$, 'values (false)', 'SYN-4-A en vara är inte hemma om ingen har sagt det');
+select results_eq($$insert into public.checked_items (week, item, quantity, at_home) values ('2027-W01', 'ris', '1 kg', true)
+  on conflict (household_id, week, item) do update set quantity = excluded.quantity, at_home = excluded.at_home returning at_home$$, 'values (true)', 'SYN-4-A en vara markeras som hemma, även när den redan är avbockad');
+select throws_ok($$insert into public.checked_items (week, item, quantity, at_home) values ('2027-W01', 'pasta', '', null)$$, '23502', null, 'SYN-4-A en vara är hemma eller inte');
 select throws_ok($$insert into public.checked_items (household_id, week, item, quantity) values ('bbbbbbbb-0000-0000-0000-000000000000', '2026-W53', 'salt', '')$$,
   '42501', null, 'BR-8-C det går inte att bocka av i det andra hushållets lista');
 select throws_ok($$update public.checked_items set household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
@@ -39,8 +43,9 @@ select throws_ok($$insert into public.checked_items (week, item, quantity) value
 
 -- Ali lives with Anna.
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
-select results_eq('select week, item, quantity from public.checked_items order by 1, 2',
-  $$values ('2026-W53', 'potatis', '2 kg'), ('2026-W53', 'salt', ''), ('2027-W01', 'potatis', '600 g')$$, 'BR-8 den andra i hushållet ser samma avbockningar');
+select results_eq('select week, item, quantity, at_home from public.checked_items order by 1, 2',
+  $$values ('2026-W53', 'potatis', '2 kg', false), ('2026-W53', 'salt', '', false), ('2027-W01', 'potatis', '600 g', false), ('2027-W01', 'ris', '1 kg', true)$$,
+  'BR-8, SYN-4-A den andra i hushållet ser samma avbockningar och vad som finns hemma');
 select isnt_empty($$delete from public.checked_items where week = '2026-W53' and item = 'salt' returning 1$$, 'BR-8 den andra i hushållet tar bort en avbockning');
 -- Without "where" only the rules themselves apply. The last test shows that household b was left alone.
 select lives_ok($$update public.checked_items set quantity = 'ändrad'$$, 'BR-8-C ändra utan villkor är tillåtet');
