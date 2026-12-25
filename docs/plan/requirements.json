@@ -124,6 +124,12 @@
      "given": "valet så billigt som möjligt",
      "when": "förslagen skapas",
      "then": "sorteras de efter lägst pris per portion"
+    },
+    {
+     "id": "BR-5-C",
+     "given": "att en budget eller så billigt som möjligt är valt",
+     "when": "förslagen sorteras",
+     "then": "kommer det billigaste per portion först med kampanjpriser inräknade, och när skillnaden är högst 10 procent går hjärtmärkta recept först och sedan recept med varor på extrapris"
     }
    ]
   },
@@ -136,7 +142,7 @@
    "acceptance_criteria": [
     {
      "id": "BR-6-A",
-     "given": "att ICA, City Gross och Lidl är valda",
+     "given": "att flera butiker är valda, till exempel ICA, City Gross, Lidl och Coop",
      "when": "inköpslistan prissätts",
      "then": "föreslås den enda butik där hela listan blir billigast, med de andra butikernas summa som jämförelse"
     },
@@ -151,6 +157,18 @@
      "given": "att pris saknas eller hämtningen misslyckas",
      "when": "priset räknas ut",
      "then": "används schablonpriset och märks som uppskattat"
+    },
+    {
+     "id": "BR-6-D",
+     "given": "ett pris som kräver medlemskort",
+     "when": "priset räknas ut",
+     "then": "används det bara om hushållet har kryssat i att det har kort i butiken"
+    },
+    {
+     "id": "BR-6-E",
+     "given": "ett pris som gäller vid köp av flera",
+     "when": "priset räknas ut",
+     "then": "används det bara om listan ändå behöver så många, och appen föreslår aldrig att köpa fler"
     }
    ]
   },

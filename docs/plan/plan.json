@@ -346,7 +346,8 @@
      "type": "card",
      "title": "Butiker att jämföra",
      "satisfies": [
-      "BR-6-A"
+      "BR-6-A",
+      "BR-6-D"
      ],
      "elements": [
       {
@@ -363,6 +364,35 @@
        "type": "checkbox",
        "label": "City Gross",
        "checked": true
+      },
+      {
+       "type": "checkbox",
+       "label": "Coop",
+       "checked": true
+      },
+      {
+       "type": "text",
+       "text": "Vi har medlemskort i"
+      },
+      {
+       "type": "checkbox",
+       "label": "ICA, kort",
+       "checked": true
+      },
+      {
+       "type": "checkbox",
+       "label": "Lidl, kort",
+       "checked": false
+      },
+      {
+       "type": "checkbox",
+       "label": "City Gross, kort",
+       "checked": false
+      },
+      {
+       "type": "checkbox",
+       "label": "Coop, kort",
+       "checked": false
       }
      ]
     },
@@ -1681,17 +1711,18 @@
    "id": "job-priser",
    "kind": "job",
    "name": "hamta-priser",
-   "summary": "Hämtar kampanjer och skriver dem till Supabase",
+   "summary": "Hämtar priser och kampanjer från Primat och skriver dem till Supabase",
    "schedule": "Måndag och torsdag morgon",
-   "trigger": "GitHub Actions",
+   "trigger": "GitHub Actions startar en edge function. Nyckeln till Primat finns bara i Supabase.",
    "steps": [
-    "Kör varje butiksadapter för sig",
+    "Kör varje butik för sig",
+    "Slå upp de kopplade varorna",
+    "Hämta butikens kampanjer för sig, eftersom de kan gälla ett annat märke",
     "Validera svaret mot ett schema",
-    "Matcha varor mot basvaror",
-    "Skriv priser med giltighetstid",
-    "Logga antal träffar per butik"
+    "Skriv priser med giltighetstid och tid för hämtningen",
+    "Logga antal träffar per butik, aldrig priser"
    ],
-   "on_failure": "Butiken hoppas över, gamla kampanjer löper ut och schablonpris används. Jobbet blir rött i GitHub.",
+   "on_failure": "Butiken hoppas över, gamla priser löper ut och schablonpris används. Nekar Primat oss görs inget nytt försök. Jobbet blir rött i GitHub.",
    "satisfies": [
     "BR-6-B",
     "BR-6-C",
@@ -1702,9 +1733,9 @@
    "id": "adapter",
    "kind": "rpc",
    "group": "Modulgränser",
-   "summary": "PriceSource, samma kontrakt för alla butiker",
-   "signature": "fetchOffers(storeId, week): Promise<Offer[]>",
-   "implementations": "ica, citygross, lidl, schablon",
+   "summary": "PriceSource, samma kontrakt för alla butiker. Primat är källan för alla kedjor.",
+   "signature": "fetchPrices(store, wares): Promise<StorePrice[]>",
+   "implementations": "primat, schablon",
    "satisfies": [
     "BR-10-B",
     "BR-6"
@@ -1716,13 +1747,14 @@
    "group": "Modulgränser",
    "summary": "Ren funktion som väljer recept",
    "signature": "suggest(preferences, recipes, prices, seed): Suggestion[] | Conflict",
-   "note": "Sparade recept får förtur. Mellan recept som passar lika bra väljs det som använder upp öppnade färskvaror. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
+   "note": "Hur ofta, allergier och ogillat går alltid först. Med budget eller så billigt som möjligt sorteras resten efter pris per portion. Är skillnaden högst 10 procent går hjärtmärkta recept först, sedan recept med extrapris. Med spelar ingen roll får hjärtmärkta recept förtur. Mellan recept som passar lika bra väljs det som använder upp öppnade färskvaror. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
    "satisfies": [
     "BR-2-A",
     "BR-1-B",
     "BR-5-B",
     "BR-10-A",
-    "SYN-5-A"
+    "SYN-5-A",
+    "BR-5-C"
    ]
   },
   {
@@ -1846,7 +1878,41 @@
      "kind": "decision",
      "next": [
       {
+       "to": "v",
+       "label": "ja"
+      },
+      {
+       "to": "o",
+       "label": "nej"
+      }
+     ]
+    },
+    {
+     "id": "v",
+     "label": "Uppfyller ni villkoret, kort eller antal?",
+     "kind": "decision",
+     "next": [
+      {
        "to": "h",
+       "label": "ja, eller inget villkor"
+      },
+      {
+       "to": "o",
+       "label": "nej"
+      }
+     ],
+     "satisfies": [
+      "BR-6-D",
+      "BR-6-E"
+     ]
+    },
+    {
+     "id": "o",
+     "label": "Finns butikens pris?",
+     "kind": "decision",
+     "next": [
+      {
+       "to": "i",
        "label": "ja"
       },
       {
@@ -1854,6 +1920,11 @@
        "label": "nej"
       }
      ]
+    },
+    {
+     "id": "i",
+     "label": "Butikens pris utan villkor, märks hämtat",
+     "kind": "end"
     },
     {
      "id": "h",
@@ -2479,7 +2550,7 @@
    "id": "sources",
    "name": "packages/price-sources",
    "kind": "library",
-   "tech": "En mapp per butik",
+   "tech": "Läser priser från Primat",
    "depends_on": [
     "domain"
    ],
@@ -2542,12 +2613,12 @@
   },
   {
    "id": "butiker",
-   "name": "Butikernas sajter",
+   "name": "Primat",
    "kind": "external",
    "depends_on": [
     {
      "to": "sources",
-     "label": "kampanjer"
+     "label": "priser och kampanjer"
     }
    ],
    "satisfies": [
@@ -2732,10 +2803,58 @@
    ]
   },
   {
+   "id": "D-prisgranssnitt",
+   "title": "Priskälla: Primat",
+   "status": "accepted",
+   "context": "Granskat och provat 24 december 2026, se docs/sources/primat.md och #78. ICA och Coop får inte hämtas direkt.",
+   "options": [
+    {
+     "name": "Primat på gratisnivån",
+     "pros": [
+      "Ett API för alla kedjor, gjort för appar",
+      "19 av 20 varor rätt hos ICA och City Gross"
+     ],
+     "cons": [
+      "Beroende av en tjänst under utveckling",
+      "Mest erbjudanden för Lidl och Coop",
+      "2 000 rader per dag"
+     ]
+    },
+    {
+     "name": "En egen hämtning per butik",
+     "pros": [
+      "Inget beroende av en mellanhand"
+     ],
+     "cons": [
+      "Tillåts inte av ICA och Coop",
+      "Går sönder när en sajt ändras"
+     ]
+    }
+   ],
+   "chosen": "Primat på gratisnivån",
+   "rationale": "Johan sa ja 25 december 2026, på samma villkor som ReceptAPI: appen är privat och inte kommersiell. Han lade också till Coop. Saknas ett pris används schablonpriset.",
+   "satisfies": [
+    "BR-6",
+    "BR-10-B"
+   ]
+  },
+  {
+   "id": "D-prisval",
+   "title": "Kort, flerköp och kampanjer i förslagen",
+   "status": "accepted",
+   "context": "Omkring 5 procent av raderna i provet hade ett lägsta pris som kräver kort eller flera köp.",
+   "rationale": "Johan sa ja 25 december 2026. Kortpris räknas bara där hushållet har kort, och flerköp bara när listan ändå behöver så många. Annars blir summan för låg. En kampanj ger inga egna poäng, den gör receptet billigare. Kampanjer från olika butiker blandas inte, eftersom ni handlar i en butik per vecka.",
+   "satisfies": [
+    "BR-5-C",
+    "BR-6-D",
+    "BR-6-E"
+   ]
+  },
+  {
    "id": "D-butik",
    "title": "En butik per vecka",
    "status": "accepted",
-   "rationale": "Appen prissätter hela listan i varje butik och föreslår den billigaste. När de flesta priser är uppskattade visas skillnaden som osäker.",
+   "rationale": "Appen prissätter hela listan i varje butik och föreslår den billigaste. När de flesta priser är uppskattade visas skillnaden som osäker. Lidl och Coop har mest erbjudanden hos Primat, så där är skillnaden ofta osäker.",
    "satisfies": [
     "BR-6-A"
    ]
@@ -2922,20 +3041,20 @@
   },
   {
    "id": "R-skrap",
-   "risk": "En butik ändrar sin sajt och hämtningen slutar fungera",
-   "likelihood": "high",
+   "risk": "Primat försvinner, ändrar villkoren eller stoppar våra anrop",
+   "likelihood": "medium",
    "impact": "low",
-   "mitigation": "En adapter per butik, schemavalidering och schablonpris som reserv.",
+   "mitigation": "Gratisnivån är inte bekräftad för en familjeapp. Schablonpriserna gör att appen fungerar utan Primat. Nekas vi slutar vi hämta och går inte runt det.",
    "satisfies": [
     "BR-10-B"
    ]
   },
   {
    "id": "R-villkor",
-   "risk": "Butikernas villkor tillåter inte automatisk hämtning",
+   "risk": "Kedjorna har inte gett Primat tillstånd att samla in priserna",
    "likelihood": "medium",
    "impact": "medium",
-   "mitigation": "Läs villkor och robots.txt innan varje adapter byggs. Annars manuell inmatning av veckans kampanjer.",
+   "mitigation": "Priserna ligger bakom inloggning och sprids inte. Säger en kedja nej stängs den butiken av. Annars manuell inmatning av veckans kampanjer.",
    "satisfies": [
     "BR-6"
    ]
@@ -3015,7 +3134,7 @@
   {
    "id": "M3",
    "title": "3. Riktiga priser",
-   "description": "ICA först, sedan City Gross och Lidl. En leverans per butik.",
+   "description": "Varorna kopplas till Primat, priserna hämtas, billigaste butiken föreslås och förslagen viktas efter pris. ICA, City Gross, Lidl och Coop.",
    "includes": [
     "pris",
     "job-priser",
@@ -3115,9 +3234,9 @@
    "id": "V4",
    "title": "Trasig butik stoppar inget",
    "type": "integration",
-   "given": "att ICA-adaptern kastar fel",
+   "given": "att hämtningen för ICA kastar fel",
    "when": "prisjobbet körs",
-   "then": "sparas City Gross och Lidl, och ICA får schablonpris",
+   "then": "sparas de andra butikerna, och ICA får schablonpris",
    "satisfies": [
     "BR-10-B",
     "BR-6-C"

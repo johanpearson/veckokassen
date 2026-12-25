@@ -1,12 +1,24 @@
 # Priser och kampanjer från butiker: Primat (primat.nu)
 
-Granskad 24 december 2026, efter Johans fråga i #51 om vi kan hämta riktiga priser. Claude har läst [villkoren](https://primat.nu/villkor) (uppdaterade samma dag), [nivåerna](https://primat.nu/data), [API-beskrivningen](https://primat.nu/api) och robots.txt, och ställt en fråga om vilka butiker som finns på en ort. Inga priser är hämtade.
+Granskad 24 december 2026, efter Johans fråga i #51 om vi kan hämta riktiga priser. Claude har läst [villkoren](https://primat.nu/villkor) (uppdaterade samma dag), [nivåerna](https://primat.nu/data), [API-beskrivningen](https://primat.nu/api) och robots.txt, och ställt en fråga om vilka butiker som finns på en ort. Provet i #78 hämtade 331 rader samma dag.
 
 **Rekommendation: ja, på gratisnivån och med kraven nedan.** Primat har ICA, City Gross och Lidl i ett API som är gjort för appar. Då behöver vi inte hämta från butikernas egna sajter.
 
 **En sida nekade oss.** `primat.nu/butik/` svarade 403, och då slutade vi läsa sidorna. API:t är en annan väg, som villkoren hänvisar program till.
 
-**Johans svar:** ja, 24 december 2026, på samma villkor som [ReceptAPI](receptapi.md): appen är privat och inte kommersiell, och vi använder gratisnivån.
+**Johans svar:** ja, 24 december 2026, på samma villkor som [ReceptAPI](receptapi.md): appen är privat och inte kommersiell, och vi använder gratisnivån. Efter provet svarade Johan ja igen, 25 december 2026, och lade till Coop.
+
+## Resultat av provet
+
+Provet sökte 20 varor hos ICA, City Gross och Lidl. Inget sparades.
+
+- Anropen från Supabase fungerar. Inget av de 69 anropen nekades.
+- ICA och City Gross: 19 säkra och 1 fel vara i varje butik.
+- Lidl: 3 säkra, 8 osäkra, 8 som inte fanns och 1 fel. Primat har mest erbjudanden för Lidl. Coop var inte med, men de Coop-butiker det gäller är märkta på samma sätt.
+- 33 av 331 rader hade en kampanj, och 14 av dem ett slutdatum. Ett hämtat pris får därför inte användas länge.
+- 16 rader hade ett lägsta pris som kräver kort eller flera köp. Reglerna för dem står i beslutet D-prisval.
+- 317 rader hade streckkod.
+- Att söka på alla varor varje gång ger fler rader än gratisnivån tillåter. Varje vara kopplas därför en gång och slås sedan upp.
 
 ## Svar på våra frågor
 
@@ -15,8 +27,8 @@ Granskad 24 december 2026, efter Johans fråga i #51 om vi kan hämta riktiga pr
 | Får appen hämta priser automatiskt? | Ja, via API:t. "Appar och skript som hämtar data gör det genom API:t, inte genom att läsa sidorna." |
 | Får vi spara priserna? | Ja, för eget bruk. "Dit räknas en app som visar priserna för sina användare, så länge den inte lämnar dem vidare som dataset, spegel eller API." |
 | Vad kostar det? | 0 kr för 60 anrop i minuten och 2 000 rader om dagen. En rad är en vara i en butik. Nästa nivå kostar 249 kr i månaden plus moms och är inte aktuell. |
-| Räcker det? | Ja, enligt vår räkning. Knappt 170 varor i tre butiker är omkring 500 rader per hämtning. |
-| Vilka butiker finns? | De tre butiker som Johan handlar i finns med. ICA och City Gross har hela sortimentet. Lidl har främst erbjudanden. |
+| Räcker det? | Ja, om varorna slås upp på streckkod: högst en rad per vara och butik, alltså omkring 850 rader för 170 varor i fem butiker. Hur många rader butikernas kampanjer kräver är inte mätt. |
+| Vilka butiker finns? | De butiker som Johan handlar i finns med. ICA och City Gross har hela sortimentet. Lidl och Coop har främst erbjudanden. |
 | Finns kampanjer? | Ja: ordinarie pris, kampanjpris, medlemspris och flerköp, med giltighetstid. |
 
 ## Krav på appen
