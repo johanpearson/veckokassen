@@ -12,6 +12,7 @@
     "@fontsource/familjen-grotesk": "5.3.1",
     "@supabase/supabase-js": "2.121.0",
     "@veckokassen/domain": "*",
+    "@veckokassen/price-sources": "*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

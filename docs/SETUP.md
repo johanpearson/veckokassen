@@ -37,6 +37,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 9. **Primat, bara om riktiga priser ska användas:**
    1. Logga in på [primat.nu/data](https://primat.nu/data) och tryck på Skapa nyckel. Stanna på gratisnivån. En nyckel som skapas utan inloggning slutar gälla efter sju dagar om den inte bekräftas.
    2. Lägg till `PRIMAT_API_KEY` på samma ställe som `RECEPTAPI_KEY`.
+   3. Säger appen att Primat har sagt nej? Då görs inga fler försök. Se svarskoden i SQL Editor: `select refused_status from private.primat;`. 401 betyder att nyckeln är fel, 429 att gränsen är nådd. Rätta orsaken och öppna sedan igen: `update private.primat set refused_status = null where is_only_row;`.
 
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 

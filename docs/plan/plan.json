@@ -1708,6 +1708,40 @@
    ]
   },
   {
+   "id": "fraga-primat",
+   "kind": "http",
+   "method": "POST",
+   "path": "/functions/v1/fraga-primat",
+   "group": "Supabase",
+   "summary": "Hittar butiker på en ort, eller söker några varor i hushållets butiker",
+   "auth": "Inloggad medlem i ett hushåll",
+   "description": "Med place hämtas butikerna, och det kostar inga rader. Med wares satt till true söks högst tio varor, och träffarna sparas i StoreWare. Appen frågar igen tills left är 0. Före varje besök frågar funktionen databasen (claim_primat): högst 1 500 rader per dag, ett besök i taget och inget efter ett nekande. Bara Johan kan öppna igen, se docs/SETUP.md. Funktionen har ingen egen nyckel till databasen.",
+   "request": {
+    "wares": true
+   },
+   "responses": {
+    "200": {
+     "description": "left eller stores, och problem om det tog slut i förtid: unknownPlace, noKey, refused, busy, usedUp eller failed.",
+     "body": {
+      "left": 320
+     }
+    },
+    "400": {
+     "description": "Varken en ort eller wares."
+    },
+    "401": {
+     "description": "Inte inloggad."
+    },
+    "403": {
+     "description": "Kontot hör inte till något hushåll."
+    }
+   },
+   "satisfies": [
+    "BR-6",
+    "BR-10-B"
+   ]
+  },
+  {
    "id": "job-priser",
    "kind": "job",
    "name": "hamta-priser",
@@ -2319,6 +2353,115 @@
     }
    ],
    "relations": []
+  },
+  {
+   "id": "Store",
+   "name": "Store",
+   "description": "En butik som hushållet jämför. En butik som kryssas ur ligger kvar med is_chosen falskt, så att de granskade varorna finns om den kryssas i igen. store_id är Primats och bara unikt i kedjan. Orten sparas inte.",
+   "satisfies": [
+    "BR-6-A",
+    "BR-6-D",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "chain",
+     "type": "enum",
+     "required": true
+    },
+    {
+     "name": "store_id",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "is_whole",
+     "type": "bool",
+     "required": true
+    },
+    {
+     "name": "is_chosen",
+     "type": "bool",
+     "required": true
+    },
+    {
+     "name": "has_card",
+     "type": "bool",
+     "required": true
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "StoreWare",
+   "name": "StoreWare",
+   "description": "Vad en basvara heter i en butik. hits är träffarna från Primat, utan priser. product är den träff som hushållet har godkänt. Granskad utan product betyder att butiken inte har varan. Saknas raden är varan inte sökt än.",
+   "satisfies": [
+    "BR-6",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "ware",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "chain",
+     "type": "enum",
+     "required": true
+    },
+    {
+     "name": "store_id",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "hits",
+     "type": "json",
+     "required": true
+    },
+    {
+     "name": "is_reviewed",
+     "type": "bool",
+     "required": true
+    },
+    {
+     "name": "product",
+     "type": "json",
+     "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    },
+    {
+     "to": "Store",
+     "cardinality": "n..1"
+    }
+   ]
   },
   {
    "id": "Offer",
@@ -3064,7 +3207,7 @@
    "risk": "Fel vara matchas och priset blir missvisande",
    "likelihood": "high",
    "impact": "medium",
-   "mitigation": "Manuell mappning för basvarorna, osäkra träffar används inte, och ni kan rätta priset.",
+   "mitigation": "Varje basvara kopplas en gång per butik och godkänns av er i appen. Bara träffar med alla ord i varans namn föreslås, osäkra används inte, och ni kan rätta priset.",
    "satisfies": [
     "BR-6-B"
    ]
