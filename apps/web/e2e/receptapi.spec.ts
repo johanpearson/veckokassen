@@ -210,3 +210,15 @@ test("SYN-3-A en allergen som bara ReceptAPI anger utesluter receptet", async ({
   await expect(titles(page).filter({ hasText: "Nätets" })).toHaveCount(3);
   await expect(titles(page).filter({ hasText: / 0$/ })).toHaveCount(0);
 });
+
+test("BR-11-A, BR-11-D ett sparat recept vars rader appen har lärt sig läsa föreslås utan att hämtas igen", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const recipe = { slug: "sparat", title: "Nätets sparade", source_url: "https://www.exempel.se/sparat", minutes: 35, servings: 4, allergens: [] };
+  const ingredients = ["400 g kycklingfilé", "1 mogen avokado"].map((original) => ({ original, status: "unsure" }));
+  await callSupabase("/rest/v1/rpc/save_receptapi_recipe", { method: "POST", body: JSON.stringify({ ...recipe, ingredients }) }, account.token);
+  await turnOn(page, async () => ({}));
+  await openSuggestions(page, account);
+  await expect(titles(page).filter({ hasText: "Nätets sparade" })).toBeVisible();
+  await titles(page).filter({ hasText: "Nätets sparade" }).click();
+  await expect(page.getByText("Osäker rad.")).toHaveCount(0);
+});

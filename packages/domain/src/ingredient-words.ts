@@ -17,12 +17,12 @@ const unitWords = {
   förpackning: "förpackning förpackningar förp frp paket pkt påse påsar ask askar flaska flaskor tub tuber",
   klyfta: "klyfta klyftor",
   kruka: "kruka krukor",
-  knippe: "knippe knippen bunt buntar",
+  knippe: "knippe knippa knippen bunt buntar",
   näve: "näve nävar handfull",
   skiva: "skiva skivor",
   kvist: "kvist kvistar",
   stjälk: "stjälk stjälkar",
-  bit: "bit bitar",
+  bit: "bit bitar portionsbit portionsbitar",
   cm: "cm",
   nypa: "nypa nypor",
 };
@@ -41,9 +41,12 @@ export const sizes = words("stor stort stora liten litet små medelstor medelsto
 export const pantry = words("salt havssalt flingsalt peppar svartpeppar vitpeppar olja olivolja rapsolja smör socker vatten");
 
 /** Words that describe the next word, so they are not an ingredient by themselves. */
-export const describing = words("gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta hel hela");
+export const describing = words("gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta mogen moget mogna hel hela");
 // shortcut: guesses on the ending, replace with the list of ingredients when stage 2 has one.
 export const mayDescribe = (word: string) => describing.has(word) || /(ad|ade|ig|iga|igt|isk|iska|iskt|kt|kta|fri|fria|fritt)$/u.test(word);
+
+/** After "för": "6 morötter (ca 400 g för 4 port)". */
+export const forPortions = String.raw` ?för \d+ (?:port|portioner|pers|personer)\.?`;
 
 /** Left in a name, one of these means that part of the row was not understood. */
 export const notInName = new Set([
@@ -53,6 +56,6 @@ export const notInName = new Set([
     "en ett två tre fyra fem sex sju åtta nio tio elva tolv halv halvt kvarts tredjedels fjärdedels och eller el alt alternativt resp respektive samt plus att à ca cirka ungefär drygt knappt av från till för per som ev eventuellt gärna " +
       "valfri valfritt valfria annan annat andra liknande motsvarande några par lite mer mycket rejäl rejält rejäla " +
       "portion portioner port person personer pers grader min minuter timme timmar dag dagar vuxna barn omgång omgångar kastrull ugnsform pajform pajformar klick skvätt stänk droppe droppar tärning tärningar kula kulor rulle rullar platta plattor ark " +
-      "kopp koppar glas mugg dussin nät säck strut topp toppar gren grenar blad",
+      "topping toppning tillbehör garnering servering dekoration något gott gör den det de kopp koppar glas mugg dussin nät säck strut topp toppar gren grenar blad",
   ),
 ]);

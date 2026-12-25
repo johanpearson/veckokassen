@@ -11,7 +11,7 @@ export function ownRow(original: string): IngredientDraft {
   return { ...draft, isOpen: whatIsMissing(draft) !== undefined };
 }
 
-function understand(original: string): ImportedIngredient {
+export function understand(original: string): ImportedIngredient {
   const parsed = parseIngredient(original);
   if (!parsed.confident) return parsed;
   return { confident: true, original, item: nameOf(parsed), amount: parsed.quantity?.amount ?? null, unit: parsed.quantity?.unit ?? null };

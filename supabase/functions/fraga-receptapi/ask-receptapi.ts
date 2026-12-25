@@ -25,7 +25,7 @@ interface Visit extends Pick<Surroundings, "pause" | "random"> {
 /** The whole visit takes about 10 seconds. See maxSeconds in index.ts. */
 const maxCalls = 15;
 const maxTypes = 3;
-/** Recipes that can be suggested. Most have an unsure row, and then another one is fetched. */
+/** Recipes that can be suggested. One with an unsure row cannot, and then another one is fetched. */
 const wanted = 4;
 
 /** The answers are described in docs/plan/plan.json, interface receptapi. Nothing is logged. */
