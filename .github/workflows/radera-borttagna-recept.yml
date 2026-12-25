@@ -1,0 +1,19 @@
+name: Radera borttagna recept
+# Never on a pull request, since the key gives full access to the database.
+on:
+  schedule:
+    # Every night, but the database only lets it ask ReceptAPI once a week. A night that failed is tried again the next.
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  remove:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # The answer only says how many were deleted, or why it failed. See docs/SETUP.md.
+      - run: curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/radera-borttagna-recept"
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

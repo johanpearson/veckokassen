@@ -1668,12 +1668,16 @@
    "kind": "job",
    "name": "radera-borttagna-recept",
    "summary": "Raderar recept som ReceptAPI har tagit bort",
-   "schedule": "En gång i veckan",
+   "schedule": "Varje natt, men ReceptAPI får bara en fråga var sjätte natt",
+   "trigger": "GitHub Actions startar en edge function. Nyckeln till ReceptAPI finns bara i Supabase.",
    "steps": [
+    "Radera det som ingen har valt och som är äldre än 29 dagar",
+    "Fråga databasen om det är dags och om något från ReceptAPI är sparat, även när källan är avstängd",
     "Hämta listan över borttagna recept",
-    "Radera sparat innehåll för dem i alla hushåll, men behåll namnet"
+    "Radera recepten i alla hushåll, men behåll namnet i veckorna (RemovedRecipe)",
+    "Svara med antalet raderade (removed), aldrig med namn, eftersom loggen är publik. Vid fel är svaret 502 med problem: noKey, refused, busy, usedUp eller failed"
    ],
-   "on_failure": "Körs igen nästa dag. Appen visar när jobbet senast lyckades, eftersom innehållet måste vara borta inom 30 dagar.",
+   "on_failure": "Jobbet blir rött i GitHub och körs igen nästa dag. Efter ett nekande görs inget nytt försök förrän Johan öppnar igen. Appen visar när jobbet senast lyckades, eftersom innehållet måste vara borta inom 30 dagar.",
    "satisfies": [
     "BR-11-A"
    ]
@@ -2666,6 +2670,38 @@
     },
     {
      "to": "Recipe",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "RemovedRecipe",
+   "name": "RemovedRecipe",
+   "description": "Namnet på ett recept som låg i veckan när ReceptAPI tog bort det. Allt annat om receptet är raderat. Bara databasen skriver här.",
+   "satisfies": [
+    "BR-11-A",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "week",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "title",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
      "cardinality": "n..1"
     }
    ]

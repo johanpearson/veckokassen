@@ -3,7 +3,8 @@ export interface Caller {
   readonly supabaseUrl: string | undefined;
 }
 
-const signedInAs = ({ headers }: Request) => ({ authorization: headers.get("authorization") ?? "", apikey: headers.get("apikey") ?? "" });
+/** The key of a job comes alone, without an authorization. */
+const signedInAs = ({ headers }: Request) => Object.fromEntries([...headers].filter(([name]) => name === "authorization" || name === "apikey"));
 
 /** Asks as the caller, so the same rules decide here as in the rest of the app. The functions have no key of their own to the database. */
 export async function callDatabase({ request, supabaseUrl }: Caller, path: string, body?: object) {

@@ -1,6 +1,7 @@
 import { canBeSuggested, type CountedType, countedTypes, hasFoodType, suggestedTags } from "@veckokassen/domain";
-import { type Connection, type OnlineRecipe, receptApi, Refused, UsedUp } from "@veckokassen/recipe-sources";
+import { type Connection, type OnlineRecipe, receptApi } from "@veckokassen/recipe-sources";
 import type { Access } from "../_shared/access.ts";
+import { endFailedVisit } from "../_shared/end-visit.ts";
 import { type Database, type RecipeToSave } from "./database.ts";
 import { savedRow } from "./saved-row.ts";
 
@@ -46,7 +47,7 @@ function readTypes(body: unknown): readonly CountedType[] | undefined {
   return isUsable && known.length === types.length ? known : undefined;
 }
 
-/** Returns why the visit ended early. A refusal is saved, so that nobody tries to get past it. */
+/** Returns why the visit ended early. */
 async function visitReceptApi(visit: Visit, types: readonly CountedType[]) {
   const { database } = visit;
   const claim = await database.claim(maxCalls);
@@ -54,9 +55,7 @@ async function visitReceptApi(visit: Visit, types: readonly CountedType[]) {
   try {
     await fetchRecipes(visit, types);
   } catch (error) {
-    if (error instanceof Refused) return database.release({ refusedStatus: error.status }).then(() => "refused");
-    if (error instanceof UsedUp) return database.release({ isUsedUp: true }).then(() => "usedUp");
-    return database.release({}).then(() => "failed");
+    return endFailedVisit(error, database.release);
   }
   await database.release({});
   return undefined;

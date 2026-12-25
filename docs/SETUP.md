@@ -15,7 +15,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    |---|---|---|
    | `VITE_SUPABASE_URL` | variable | projektets adress, `https://<projektets id>.supabase.co`. Finns under Connect. |
    | `VITE_SUPABASE_KEY` | variable | den publika nyckeln, börjar med `sb_publishable_`. Finns under Project Settings, API Keys. |
-   | `SUPABASE_SECRET_KEY` | secret | nyckeln med full åtkomst, bara för jobben. Behövs först i etapp 1. |
+   | `SUPABASE_SECRET_KEY` | secret | nyckeln med full åtkomst, bara för jobben. Börjar med `sb_secret_`. Finns under Project Settings, API Keys. Behövs innan jobbet Radera borttagna recept körs, annars blir det rött varje natt. |
 
    Ändrar du ett värde senare: kör Deploy igen under Actions, så att appen byggs om.
 
@@ -34,10 +34,19 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
    Nyckeln ska inte ligga i GitHub. Appen behöver den aldrig.
 
-   Källan är avstängd från början. Slå inte på den för familjen förrän #64 är klar. Kör i SQL Editor:
+   Källan är avstängd från början. Så slår du på den första gången:
+   1. Öppna Actions i GitHub, välj Radera borttagna recept och tryck på Run workflow. Den ska bli grön. Då fungerar nyckeln till databasen.
+   2. Slå på källan med raden nedan och hämta recept genom att öppna Hitta recept för en tom vecka.
+   3. Kör Radera borttagna recept igen. Först nu frågar jobbet ReceptAPI. Den ska bli grön, och startsidan ska visa dagens datum. Blir den röd: stäng av källan och skicka svaret, till exempel `failed`, till Claude.
+
+   Kör i SQL Editor:
    - Slå på: `update private.receptapi set is_on = true where is_only_row;`
    - Stäng av: `update private.receptapi set is_on = false where is_only_row;`
    - Ta bort hämtade recept som ingen har valt: `select private.remove_unchosen_recipes(interval '0 days');` Annars ligger de kvar bland förslagen i upp till 30 dagar.
+
+   Jobbet Radera borttagna recept körs varje natt och frågar ReceptAPI minst en gång i veckan vad de har tagit bort. Misslyckas det blir det rött i GitHub och försöker igen nästa natt. Startsidan visar när det senast lyckades, och säger till om det är mer än åtta dagar sedan. GitHub kan stänga av jobbet om ingen ändrar i repot på länge, och då blir inget rött. Slå på det igen under Actions. Villkoren ger oss 30 dagar. Går det inte att rätta i tid, radera allt med raden nedan. Jobbet fortsätter även när källan är avstängd, så länge något därifrån är sparat.
+
+   Upphör nyckeln, eller vill du sluta med ReceptAPI: `select private.remove_everything_from_receptapi();` Det stänger av källan och raderar alla recept därifrån i alla hushåll, även hjärtan och anteckningar på dem. Det går inte att ångra. Kör raden en gång till efter en minut, så att inget som höll på att hämtas blir kvar. Den ska då svara 0. Startpaketet och era egna recept är kvar.
 
    Säger appen att ReceptAPI har sagt nej? Då görs inga fler försök. Se svarskoden: `select refused_status from private.receptapi;`. 401 betyder att nyckeln är fel, 429 att robotspärren stoppade oss. Vid 429 frågar du ReceptAPI innan du öppnar igen: `update private.receptapi set refused_status = null where is_only_row;`.
 

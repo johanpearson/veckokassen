@@ -39,6 +39,15 @@ function readDinner(found: unknown): readonly string[] {
   return sweet.test([title, ...list(tags)].join(" ")) ? [] : [text(slug)];
 }
 
+/** shortcut: we have not seen how this answer looks, so it is read like the others. Compare it with openapi.json. Throws when anything is odd or missing, since a recipe that we do not see here would stay although it has been removed. */
+export function readRemoved(answer: unknown): readonly string[] {
+  const { data, meta } = record(answer);
+  const slugs = list(data).map((removed) => text(record(removed).slug));
+  const { total = slugs.length } = Object(meta);
+  if (total !== slugs.length) throw new RangeError("not the whole list");
+  return slugs;
+}
+
 /** undefined when something is missing, and for an allergen that we do not know, since it must not pass unseen. */
 export const readOnlineRecipe = (answer: unknown): OnlineRecipe | undefined => unlessOdd(() => readWhole(answer));
 

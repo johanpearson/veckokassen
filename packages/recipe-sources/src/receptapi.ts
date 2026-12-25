@@ -1,5 +1,5 @@
 import type { CountedType } from "@veckokassen/domain";
-import { type OnlineRecipe, readList, readOnlineRecipe } from "./receptapi-answer.ts";
+import { type OnlineRecipe, readList, readOnlineRecipe, readRemoved } from "./receptapi-answer.ts";
 
 export interface Connection {
   readonly key: string;
@@ -44,10 +44,23 @@ async function ask({ key, fetch }: Connection, path: string): Promise<unknown> {
   return answer.json();
 }
 
+/** 400 and 422 mean that we asked in the wrong way. That must not close the source, since the other questions still work. */
+function unlessMisunderstood(error: unknown): never {
+  if (error instanceof Refused && [400, 422].includes(error.status)) throw new Error(error.message);
+  throw error;
+}
+
+interface Removals {
+  /** A day, "2026-12-18". */
+  readonly since: string;
+}
+
 /** The only place that knows ReceptAPI's addresses. Each question is one call of the day's 100. */
 export const receptApi = (connection: Connection) => ({
   /** The slugs of the recipes that are worth fetching. */
   search: async (type: CountedType): Promise<readonly string[]> => readList(await ask(connection, `?${new URLSearchParams([["category", "huvudratt"], [...searches[type]], ["limit", "100"]])}`)),
   /** undefined when it has been removed or cannot be used. */
   recipe: async (slug: string): Promise<OnlineRecipe | undefined> => readOnlineRecipe(await ask(connection, `/${encodeURIComponent(slug)}`)),
+  /** The slugs of the recipes that have been removed. */
+  removedSince: async ({ since }: Removals): Promise<readonly string[]> => readRemoved(await ask(connection, `/removed?${new URLSearchParams({ since })}`).catch(unlessMisunderstood)),
 });

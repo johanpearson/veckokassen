@@ -93,3 +93,33 @@ test.each([
   expect(failure).toBeInstanceOf(Error);
   expect(failure).not.toBeInstanceOf(Refused);
 });
+
+const removed = (answer: () => Response) => ask(answer, (source) => source.removedSince({ since: "2026-12-18" }));
+
+test("BR-11-A listan över borttagna recept hämtas från en viss dag", async () => {
+  const { result, asked } = await removed(() => Response.json({ data: [{ slug: "borta" }, { slug: "också-borta" }], meta: { total: 2 } }));
+  expect(result).toEqual(["borta", "också-borta"]);
+  expect(asked.map(({ url }) => url)).toEqual(["https://receptapi.se/api/v1/recipes/removed?since=2026-12-18"]);
+  expect((await removed(() => Response.json({ data: [] }))).result).toEqual([]);
+});
+
+test.each([400, 422])("BR-11-A svar %i på listan över borttagna är vårt fel, och stänger inte källan", async (status) => {
+  const failure = await removed(() => new Response(null, { status })).catch((error: unknown) => error);
+  expect(failure).toBeInstanceOf(Error);
+  expect(failure).not.toBeInstanceOf(Refused);
+});
+
+test.each([401, 403, 429])("BR-11-A svar %i på listan över borttagna är ett nekande", async (status) => {
+  await expect(removed(() => new Response(null, { status }))).rejects.toEqual(new Refused(status));
+});
+
+// Otherwise a recipe could stay although it has been removed, and nobody would know.
+test.each([
+  ["ingen lista", () => Response.json({ data: {} })],
+  ["en rad utan namn", () => Response.json({ data: [{ slug: "borta" }, { id: 5 }] })],
+  ["bara början av listan", () => Response.json({ data: [{ slug: "borta" }], meta: { total: 2 } })],
+  ["svaret 404", () => new Response(null, { status: 404 })],
+  ["svaret 503", () => new Response(null, { status: 503 })],
+])("BR-11-A %s är ett fel, inte att inget är borttaget", async (_, answer) => {
+  await expect(removed(answer)).rejects.toThrow();
+});

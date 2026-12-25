@@ -44,5 +44,8 @@ verify_jwt = false
 [functions.fraga-receptapi]
 verify_jwt = false
 
+[functions.radera-borttagna-recept]
+verify_jwt = false
+
 [local_smtp]
 enabled = false
