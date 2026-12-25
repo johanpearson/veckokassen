@@ -14,7 +14,7 @@ export const waresTexts = {
   loading: "Hämtar varorna.",
   unreachable: "Vi når inte varorna. Kontrollera nätet och försök igen.",
   progress: ({ done, all }: { readonly done: number; readonly all: number }) => `${done} av ${all} sökningar är klara.`,
-  aboutLimit: "Vi söker högst ungefär 180 gånger per dag, så det kan ta några dagar.",
+  aboutLimit: "Sökningen fortsätter av sig själv varje natt tills allt är sökt. Det kan ta några dagar. Du kan också söka nu.",
   search: "Sök varor",
   goOn: "Fortsätt söka",
   searching: "Söker. Håll sidan öppen. Du kan granska under tiden.",

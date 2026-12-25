@@ -46,7 +46,7 @@ export function useStores() {
 /** Those that have something saved first. The others from an earlier place go away. */
 function withNearby(all: readonly Store[], nearby: readonly NearbyStore[]): Store[] {
   const known = new Map(all.map((store) => [keyOf(store), store]));
-  const near = new Map(nearby.map((store) => [keyOf(store), { isChosen: false, hasCard: false, ...known.get(keyOf(store)), ...store }]));
+  const near = new Map(nearby.map((store) => [keyOf(store), { isChosen: false, hasCard: false, pricesFetchedAt: null, ...known.get(keyOf(store)), ...store }]));
   const isOurs = ({ isChosen, hasCard }: Store) => isChosen || hasCard;
   const ours = all.filter(isOurs).map((store) => near.get(keyOf(store)) ?? store);
   return [...ours, ...[...near.values()].filter((store) => !isOurs(store))];

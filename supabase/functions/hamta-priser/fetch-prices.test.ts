@@ -1,0 +1,156 @@
+import { expect, test } from "vitest";
+import { type Database, fetchPrices, type StoreToPrice } from "./fetch-prices.ts";
+
+const key = "hemlig-nyckel";
+const shelf = "Mejeri > Smör";
+const product = (id: string, more = {}) => ({ id, gtin: `0${id}`, name: "Smör", brand: null, amount: 500, unit: "g", isForSale: true, ...more });
+const ica: StoreToPrice = { chain: "ica", store_id: "1", links: [{ ware: "smör", product: product("7") }] };
+const lidl: StoreToPrice = { chain: "lidl", store_id: "3", links: [{ ware: "smör", product: product("5", { gtin: null, category: "Kyla" }) }] };
+
+/** Made up, with the same fields as https://primat.nu/api/v3/openapi.json. */
+const found = (id: string, category: string, more = {}) => ({ product_id: id, gtin: `0${id}`, name: "Smör", brand: null, category, amount: 500, unit: "g", prices: { regular: 55, effective: 55 }, ...more });
+const campaign = (more: { product_id: string; name: string; category?: string }) => ({ gtin: null, brand: null, category: shelf, amount: 500, unit: "g", price: 40, effective_price: 40, offer_price: 40, ...more });
+
+interface Question {
+  readonly path: string;
+  /** Such as "ica:1". */
+  readonly store: string;
+  readonly limit: number;
+  readonly cursor: string | null;
+  /** The lookups. */
+  readonly body: { readonly lookups: readonly object[] } | undefined;
+}
+type AnswerTo = (question: Question, call: number) => Response;
+const working: AnswerTo = ({ path, store }) => {
+  if (path === "batch") return Response.json({ data: [{ results: store === "ica:1" ? [found("7", shelf)] : [] }] });
+  return Response.json({ data: store === "ica:1" ? [campaign({ product_id: "8", name: "Smör Osaltat" }), campaign({ product_id: "9", name: "Kakor Smör", category: "Kakor" })] : [campaign({ product_id: "6", name: "Smör Rullat", category: "Kyla" })], next_cursor: null });
+};
+
+interface Run {
+  claim?: Awaited<ReturnType<Database["claim"]>>;
+  stores?: readonly StoreToPrice[];
+  isKeyMissing?: boolean;
+  isSavingBroken?: boolean;
+  answerTo?: AnswerTo;
+}
+
+/** steps has everything that was done, in order. */
+async function run({ claim = { status: "free", rows: 1900 }, stores = [ica, lidl], isKeyMissing = false, isSavingBroken = false, answerTo = working }: Run = {}) {
+  const steps: string[] = [];
+  const saved: Record<string, unknown> = {};
+  let calls = 0;
+  const response = await fetchPrices({
+    key: isKeyMissing ? undefined : key,
+    fetch: async (request) => {
+      const { pathname, searchParams } = new URL(request.url);
+      const body = request.method === "POST" ? await request.json() : undefined;
+      const question = { path: pathname.replace("/api/v3/", ""), store: body ? String(body.stores) : (searchParams.get("stores") ?? ""), limit: Number(searchParams.get("limit")), cursor: searchParams.get("cursor"), body };
+      steps.push(`${question.path} ${question.store}`);
+      return answerTo(question, (calls += 1));
+    },
+    pause: async () => void steps.push("pause"),
+    database: {
+      claim: async () => claim,
+      release: async (rowsLeft, refusedStatus) => void steps.push(`release ${rowsLeft}${refusedStatus ? ` refused ${refusedStatus}` : ""}`),
+      storesToPrice: async () => stores,
+      save: async ({ chain, store_id }, prices) => {
+        steps.push(`save ${chain}:${store_id}`);
+        if (isSavingBroken && chain === "ica") throw new Error("the database answered 503");
+        saved[chain] = prices.map(({ id, wares }) => [id, wares]);
+      },
+    },
+  });
+  return { status: response.status, answer: await response.json(), steps, saved };
+}
+
+test("BR-6-B varje butik hämtas för sig med paus: först det som är kopplat i alla butiker, sedan kampanjerna", async () => {
+  const { status, answer, steps, saved } = await run();
+  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "pause", "prices ica:1", "save ica:1", "pause", "prices lidl:3", "save lidl:3", "release 1896"]);
+  // Only the campaigns that are certain for a ware are saved.
+  expect(saved).toEqual({ ica: [["8", ["smör"]], ["7", []]], lidl: [["6", ["smör"]]] });
+  // The answer ends up in a public log, so it has no prices, stores or wares.
+  expect({ status, answer }).toEqual({ status: 200, answer: { saved: 2, failed: 0, rows: 4 } });
+});
+
+test("BR-6-B en kopplad vara som har kampanj sparas en gång", async () => {
+  const { saved } = await run({ stores: [ica], answerTo: ({ path }) => Response.json(path === "batch" ? { data: [{ results: [found("7", shelf, { prices: { regular: 55, effective: 40, offer: { price: 40 } } })] }] } : { data: [campaign({ product_id: "7", name: "Smör" })] }) });
+  expect(saved).toEqual({ ica: [["7", ["smör"]]] });
+});
+
+test("BR-6-B hyllan från en butik gäller i kedjans andra butiker, även när varan inte finns där", async () => {
+  const other: StoreToPrice = { chain: "ica", store_id: "2", links: [] };
+  const { steps, saved } = await run({ stores: [ica, other], answerTo: ({ path, store }) => (path === "batch" ? working({ path, store, limit: 0, cursor: null, body: undefined }, 0) : Response.json({ data: [campaign({ product_id: "8", name: "Smör Osaltat" })] })) });
+  expect(steps).not.toContain("batch ica:2");
+  expect(saved).toEqual({ ica: [["8", ["smör"]]] });
+});
+
+test("BR-6 en butik utan godkända varor kostar inget anrop", async () => {
+  expect(await run({ stores: [{ ...ica, links: [] }], isKeyMissing: true })).toEqual({ status: 200, answer: { saved: 0, failed: 0, rows: 0 }, steps: ["release 1900"], saved: {} });
+});
+
+test("BR-6 många varor delas upp, och samma vara slås bara upp en gång", async () => {
+  const links = Array.from({ length: 101 }, (_, index) => ({ ware: `vara ${index}`, product: product(String(index)) }));
+  const lookups: number[] = [];
+  await run({ stores: [{ ...ica, links: [...links, { ware: "annat namn", product: product("0") }] }], answerTo: ({ body }) => (lookups.push(body?.lookups.length ?? 0), Response.json({ data: [] })) });
+  expect(lookups).toEqual([100, 1]);
+});
+
+test("BR-6 kampanjerna hämtas sida för sida, och aldrig fler rader än det som är kvar", async () => {
+  const asked: unknown[] = [];
+  const answerTo: AnswerTo = (question, call) => {
+    if (question.path === "batch") return working(question, call);
+    asked.push([question.limit, question.cursor]);
+    return Response.json({ data: Array.from({ length: question.limit }, () => campaign({ product_id: "8", name: "Smör Osaltat" })), next_cursor: "mer" });
+  };
+  const { status, answer, steps, saved } = await run({ claim: { status: "free", rows: 251 }, answerTo });
+  expect(asked).toEqual([[200, null], [50, "mer"]]);
+  // What is already paid for is saved, and the job turns red.
+  expect(saved).toEqual({ ica: [["8", ["smör"]], ["7", []]], lidl: [] });
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 2, failed: 0, rows: 251, problem: "usedUp" } });
+  expect(steps.at(-1)).toBe("release 0");
+});
+
+test("BR-6 en uppslagning som inte ryms i dagens rader görs inte", async () => {
+  const { answer, steps } = await run({ claim: { status: "free", rows: 0 } });
+  expect(answer).toEqual({ saved: 0, failed: 0, rows: 0, problem: "usedUp" });
+  expect(steps).toEqual(["release 0"]);
+});
+
+test.each([
+  ["svarar 503", () => new Response(null, { status: 503 })],
+  ["svarar med en webbsida", () => new Response("<html>")],
+  ["inte finns längre", () => Response.json({ data: [], unknown_stores: ["ica:1"] })],
+  ["bryter nätet", () => { throw new TypeError(key); }],
+])("V4 BR-10-B en butik som %s stoppar inte de andra, och jobbet blir rött", async (_, broken) => {
+  const { status, answer, saved } = await run({ answerTo: (question, call) => (question.store === "ica:1" ? broken() : working(question, call)) });
+  expect(saved).toEqual({ lidl: [["6", ["smör"]]] });
+  // The key is never in the answer.
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 1, rows: 1, problem: "failed" } });
+});
+
+test("BR-10-B går bara kampanjerna inte att hämta sparas butikens andra priser", async () => {
+  const { answer, saved } = await run({ answerTo: (question, call) => (question.path === "prices" && question.store === "ica:1" ? new Response(null, { status: 503 }) : working(question, call)) });
+  expect(saved).toEqual({ ica: [["7", []]], lidl: [["6", ["smör"]]] });
+  expect(answer).toEqual({ saved: 2, failed: 1, rows: 2, problem: "failed" });
+});
+
+test("BR-10-B går en butik inte att spara sparas de andra", async () => {
+  const { status, answer, saved } = await run({ isSavingBroken: true });
+  expect(Object.keys(saved)).toEqual(["lidl"]);
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 1, rows: 4, problem: "failed" } });
+});
+
+test("BR-10-B nekas vi görs inget nytt försök, men det som hann hämtas sparas", async () => {
+  const { status, answer, steps, saved } = await run({ answerTo: (question, call) => (call === 2 ? new Response(null, { status: 429 }) : working(question, call)) });
+  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "save ica:1", "release 1899 refused 429"]);
+  expect(saved).toEqual({ ica: [["7", []]] });
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 0, rows: 1, problem: "refused" } });
+});
+
+test.each(["refused", "busy", "usedUp"] as const)("BR-10-B säger databasen %s görs inget anrop, och jobbet blir rött", async (status) => {
+  expect(await run({ claim: { status } })).toEqual({ status: 502, answer: { problem: status }, steps: [], saved: {} });
+});
+
+test("BR-6 utan nyckel görs inget anrop, och jobbet blir rött", async () => {
+  expect(await run({ isKeyMissing: true })).toEqual({ status: 502, answer: { problem: "noKey" }, steps: ["release 1900"], saved: {} });
+});
