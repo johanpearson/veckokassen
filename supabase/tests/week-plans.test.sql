@@ -61,6 +61,11 @@ select is(public.change_week_plan('2027-W04', '{"snabb": false}'),
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W04', change), '23514', null, 'BR-1-C går inte att spara: ' || change)
   from unnest(array['{"snabb": 1}', '{"enkel": "true"}', '{"långkok": null}', '{"matlåda": [true]}', '{"billig": true}']) as change;
 
+select is(public.change_week_plan('2027-W05', '{"lunchboxes": 12}') -> 'lunchboxes', '12', 'BR-3-A antalet matlådor sparas');
+select is(public.change_week_plan('2027-W06', '{"adults": 2}') -> 'lunchboxes', '12', 'BR-3-A matlådorna finns kvar nästa vecka');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W06', change), '23514', null, 'BR-3-A går inte att spara: ' || change)
+  from unnest(array['{"lunchboxes": 13}', '{"lunchboxes": -1}', '{"lunchboxes": 1.5}', '{"lunchboxes": "2"}', '{"lunchboxes": null}']) as change;
+
 -- An account without a household.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.week_plans', 'BR-8-C ett konto utan hushåll ser inga val');

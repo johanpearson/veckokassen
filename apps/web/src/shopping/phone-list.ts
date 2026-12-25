@@ -10,6 +10,8 @@ const storageKey = "veckokassen-list";
 export interface FetchedList extends Marks {
   readonly fetchedAt: number;
   readonly items: readonly ShoppingItem[];
+  /** Not in the items. Phones can have lists from before it existed. */
+  readonly lunchboxesWithoutDish?: number;
 }
 
 interface Saved {

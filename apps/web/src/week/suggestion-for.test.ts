@@ -3,7 +3,7 @@ import type { AnyRecipe } from "../recipes/saved-recipes";
 import { limitsFor, suggestionFor } from "./suggestion-for";
 import type { WeekPlan } from "./week-plan";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   id: `vego ${index}`,
   title: `Vego ${index}`,

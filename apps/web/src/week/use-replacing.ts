@@ -1,6 +1,7 @@
 import { type RefObject, useRef } from "react";
-import type { WeekState } from "./use-week";
+import type { ShowAfterFailure, ShowWeek, WeekState } from "./use-week";
 import { type LoadedWeek, saveWeek, type WeekChange } from "./week-recipes";
+import { withoutDishes } from "./without-dishes";
 
 /** From the recipes that are in the week to the given ones. */
 function replacing(before: readonly string[], recipeIds: readonly string[]): { readonly change: Omit<WeekChange, "week">; readonly after: readonly string[] } {
@@ -20,8 +21,8 @@ interface Replacing {
   readonly recipeIds: readonly string[] | undefined;
   /** The recipes that cannot be changed again yet. */
   readonly saving: RefObject<Set<string>>;
-  readonly show: (change: () => { readonly recipeIds: readonly string[]; readonly problem?: "failed" }) => void;
-  readonly showAfterFailure: (next: (current: WeekState, loaded: LoadedWeek | "unreachable") => WeekState) => Promise<void>;
+  readonly show: ShowWeek;
+  readonly showAfterFailure: ShowAfterFailure;
 }
 
 /** Changes the whole week. Shows it at once, and takes it back if it was not saved. */
@@ -31,7 +32,7 @@ export function useReplacing({ name, recipeIds: before, saving, show, showAfterF
     isReplacing.current = true;
     const changing = [...after, ...change.removed];
     for (const id of changing) saving.current.add(id);
-    show(() => ({ recipeIds: after }));
+    show(({ dishes }) => ({ recipeIds: after, dishes: withoutDishes(dishes, change.added) }));
     const isSaved = await saveWeek(change);
     for (const id of changing) saving.current.delete(id);
     isReplacing.current = false;

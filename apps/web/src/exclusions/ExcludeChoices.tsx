@@ -11,7 +11,7 @@ export function ExcludeChoices({ exclusions, problem, change, ...weeks }: Exclus
   return (
     <>
       {exclusions ? (
-        <details className="exclusions">
+        <details className="folded">
           <summary>
             {exclusionsTexts.title}
             <span className="support">{exclusionsTexts.summary(exclusions)}</span>

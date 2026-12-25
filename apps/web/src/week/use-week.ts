@@ -2,15 +2,17 @@ import type { EasedChoice } from "@veckokassen/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { useChoosingLunchboxes } from "./use-choosing-lunchboxes";
 import { easingChoices } from "./ease-choices";
-import { type Choice, type LoadedWeek, loadWeek, saveChoice } from "./week-recipes";
+import { type Choice, type LoadedWeek, loadWeek, type LunchboxChoice, saveChoice } from "./week-recipes";
 import { useReplacing } from "./use-replacing";
 import type { weekTexts } from "./week.texts";
+import { withoutDishes } from "./without-dishes";
 
 export type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly lastWeekIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly problem?: "unreachable" }
-  | (Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
+  | { readonly recipeIds?: undefined; readonly dishes?: undefined; readonly lastWeekIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly problem?: "unreachable" }
+  | (Omit<LoadedWeek, "problem"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
 
 export type Week = WeekState & {
   /** "2026-W53" */
@@ -20,6 +22,7 @@ export type Week = WeekState & {
   readonly replaceWith: (recipeIds: readonly string[], onFailure?: () => void) => boolean;
   /** false when they were not all saved. */
   readonly ease: (eased: readonly EasedChoice[]) => Promise<boolean>;
+  readonly chooseLunchboxes: (choice: Omit<LunchboxChoice, "week">) => void;
 };
 
 /** A chosen recipe gets the given place, or the last one. */
@@ -35,13 +38,17 @@ const afterLoading = (state: WeekState, loaded: LoadedWeek | "unreachable"): Wee
 const afterFailure = (state: WeekState, loaded: LoadedWeek | "unreachable", { recipeId, isChosen }: Choice): WeekState =>
   loaded !== "unreachable" && loaded.recipeIds.includes(recipeId) === isChosen ? loaded : state;
 
+type Loaded = Omit<LoadedWeek, "problem">;
+export type ShowWeek = (change: (current: Loaded) => Pick<WeekState, "problem"> & Partial<Loaded>) => void;
+export type ShowAfterFailure = (next: (current: WeekState, loaded: LoadedWeek | "unreachable") => WeekState) => Promise<void>;
+
 function useWeekState() {
   const [state, setState] = useState<WeekState>({});
   const changes = useRef(0);
 
-  const show = (change: (ids: readonly string[], exclusions: LoadedWeek["exclusions"]) => Pick<WeekState, "problem"> & Partial<Omit<LoadedWeek, "problem">>) => {
+  const show: ShowWeek = (change) => {
     changes.current += 1;
-    setState((current) => (current.recipeIds ? { ...current, problem: undefined, ...change(current.recipeIds, current.exclusions) } : current));
+    setState((current) => (current.recipeIds ? { ...current, problem: undefined, ...change(current) } : current));
   };
   /** For an answer that takes a while. It is already old when something has changed since the question. */
   const unlessChanged = useCallback(() => {
@@ -72,7 +79,7 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
     };
   }, [name, shownScreen, unlessChanged]);
 
-  const showAfterFailure = async (next: (current: WeekState, loaded: LoadedWeek | "unreachable") => WeekState) => {
+  const showAfterFailure: ShowAfterFailure = async (next) => {
     const showLoaded = unlessChanged();
     const loaded = await loadWeek(name);
     showLoaded((current) => next(current, loaded));
@@ -80,9 +87,9 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
 
   /** Shows the choice at once, and takes it back if it was not saved. */
   const make = async (choice: Choice, place: number) => {
-    show((ids) => ({ recipeIds: withChoice(ids, choice) }));
+    show(({ recipeIds, dishes }) => ({ recipeIds: withChoice(recipeIds, choice), dishes: choice.isChosen ? withoutDishes(dishes, [choice.recipeId]) : dishes }));
     if (await saveChoice(choice)) return;
-    show((ids) => ({ recipeIds: withChoice(ids, { ...choice, isChosen: !choice.isChosen }, place), problem: "failed" }));
+    show(({ recipeIds }) => ({ recipeIds: withChoice(recipeIds, { ...choice, isChosen: !choice.isChosen }, place), problem: "failed" }));
     await showAfterFailure((current, loaded) => afterFailure(current, loaded, choice));
   };
 
@@ -91,12 +98,13 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
     if (!recipeIds || saving.current.has(id)) return;
     const place = recipeIds.indexOf(id);
     // Two people who choose the last one at the same time get one too many. The count says so, and the list lets them remove one.
-    if (place < 0 && recipeIds.length >= plan.dinners) return show((ids) => ({ recipeIds: ids, problem: "full" }));
+    if (place < 0 && recipeIds.length >= plan.dinners) return show(() => ({ problem: "full" }));
     saving.current.add(id);
     void make({ week: name, recipeId: id, isChosen: place < 0 }, place).finally(() => saving.current.delete(id));
   };
 
   const replaceWith = useReplacing({ name, recipeIds: state.recipeIds, saving, show, showAfterFailure });
   const ease = easingChoices({ name, show });
-  return { ...state, name, toggle, replaceWith, ease };
+  const chooseLunchboxes = useChoosingLunchboxes({ name, dishes: state.dishes, show, showAfterFailure });
+  return { ...state, name, toggle, replaceWith, ease, chooseLunchboxes };
 }

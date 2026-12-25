@@ -12,6 +12,10 @@ test.each([
   expect(portionsFor(eaters)).toBe(portions);
 });
 
+test("BR-3-A en matlåda är en vuxenportion utöver dem som äter middagen", () => {
+  expect(portionsFor({ adults: 2, children: ["child_1_3"] }, 4)).toBe(6.4);
+});
+
 const recipe = {
   servings: 4,
   ingredients: [

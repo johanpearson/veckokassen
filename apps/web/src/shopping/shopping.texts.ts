@@ -2,6 +2,7 @@ import { type Cost, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem
 import { priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
+import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";
 import type { FetchedList } from "./phone-list";
 
@@ -44,6 +45,7 @@ export const shoppingTexts = {
   week: (week: Week) => `Vecka ${weekNumber(week)}`,
   loading: "Hämtar listan.",
   empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Gå till Recepten och välj, så fylls listan.`,
+  withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Gå till Recepten och välj en.`,
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
   shared: "Delas med familjen",
   groups,

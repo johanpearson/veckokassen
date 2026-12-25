@@ -38,6 +38,8 @@ select public.save_own_recipe('cccccccc-0000-0000-0000-000000000000', 'Soppa', 2
 select is_empty('select * from pg_temp.told()', 'BR-8 ett nytt recept ändrar ingen lista');
 insert into public.week_recipes (week, recipe_id) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000000');
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_recipes'), ('a2', 'week_recipes')$$, 'BR-8 ett valt recept ändrar listan');
+update public.week_recipes set lunchboxes = 2;
+select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_recipes'), ('a2', 'week_recipes')$$, 'BR-3-A valda matlådor ändrar listan');
 select public.save_own_recipe('cccccccc-0000-0000-0000-000000000000', 'Soppa', 20, 2, null, '[{"original": "peppar", "status": "clear", "item": "peppar", "amount": null, "unit": null}]');
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'recipes'), ('a2', 'recipes')$$, 'BR-8 nya ingredienser ändrar listan');
 select public.change_week_plan('2026-W53', '{"adults": 3}');

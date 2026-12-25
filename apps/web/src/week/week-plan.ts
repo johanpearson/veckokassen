@@ -6,6 +6,7 @@ import { timeLimit } from "../account/time-limit";
 /** What the household has chosen for a week. */
 export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
   readonly dinners: number;
+  readonly lunchboxes: number;
 }
 
 export interface LoadedPlan extends WeekPlan {
@@ -21,7 +22,7 @@ interface PlanChange {
 }
 
 /** For what the household has never chosen. */
-const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
+const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false };
 
 const inTurn = oneAtATime();
 

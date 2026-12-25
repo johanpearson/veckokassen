@@ -1,10 +1,10 @@
 import { costOf } from "@veckokassen/domain";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
+import { AboutList } from "./AboutList";
 import { AboutPrices } from "./AboutPrices";
 import { byPlace } from "./by-place";
 import { NoListYet } from "./NoListYet";
-import { shoppingTexts } from "./shopping.texts";
 import { ShoppingItems } from "./ShoppingItems";
 import { ShoppingTop } from "./ShoppingTop";
 import { useShoppingList } from "./use-shopping-list";
@@ -27,9 +27,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
         )}
         {list ? (
           <ShoppingItems toBuy={toBuy} atHome={atHome} onChange={change}>
-            {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, hasNetwork)}</p>}
-            {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
-            {list.items.length === 0 && <p>{shoppingTexts.empty(week)}</p>}
+            <AboutList week={week} list={list} outcome={outcome} hasNetwork={hasNetwork} />
           </ShoppingItems>
         ) : (
           <NoListYet isUnreachable={outcome === "unreachable"} />

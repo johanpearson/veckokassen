@@ -7,6 +7,7 @@ import { rememberWeek } from "./last-shown-week";
 import { useNewWeek } from "./use-new-week";
 import { TypeCounts } from "./TypeCounts";
 import type { Week } from "./use-week";
+import { WeekLunchboxes } from "./WeekLunchboxes";
 import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
 import { type Weeks, WeekSwitch } from "./WeekSwitch";
@@ -33,6 +34,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
                 <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
                 {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
               </div>
+              <WeekLunchboxes week={week} recipes={recipes} />
               <ChoosableRecipes recipes={recipes} status={status} week={week} />
             </>
           )}

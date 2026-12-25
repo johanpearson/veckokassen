@@ -8,6 +8,6 @@ export interface Eaters {
   readonly children: readonly ChildAge[];
 }
 
-/** How many portions a dinner needs, with one decimal. */
-export const portionsFor = ({ adults, children }: Eaters): number =>
-  Number(children.reduce((portions, age) => portions + childPortions[age], adults).toFixed(1));
+/** How many portions a dinner needs, with one decimal. A lunch box is one portion too. */
+export const portionsFor = ({ adults, children }: Eaters, lunchboxes = 0): number =>
+  Number(children.reduce((portions, age) => portions + childPortions[age], adults + lunchboxes).toFixed(1));

@@ -1389,11 +1389,11 @@ dialog .text-button {
   color: var(--color-bg);
 }
 
-.exclusions {
+.folded {
   margin-bottom: 8px;
   border-bottom: 1px solid var(--color-line);
 }
-.exclusions summary {
+.folded summary {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -1405,10 +1405,10 @@ dialog .text-button {
   overflow-wrap: anywhere;
   cursor: pointer;
 }
-.exclusions summary::-webkit-details-marker {
+.folded summary::-webkit-details-marker {
   display: none;
 }
-.exclusions summary::after {
+.folded summary::after {
   position: absolute;
   top: calc(50% - 8px);
   right: 18px;
@@ -1419,11 +1419,33 @@ dialog .text-button {
   transform: rotate(45deg);
   content: "";
 }
-.exclusions[open] summary::after {
+.folded[open] summary::after {
   top: calc(50% - 3px);
   transform: rotate(225deg);
 }
-.exclusions .tags {
+.lunchboxes {
+  padding: 4px 20px 0;
+}
+.lunchboxes .choice-row {
+  height: auto;
+  min-height: 53px;
+  padding: 4px 0;
+}
+.lunchboxes .choice-row:last-child {
+  border-bottom: 0;
+}
+.lunchboxes .choice-row > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lunchboxes details + output:not(:empty) {
+  display: block;
+  margin: 12px 0 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--color-field);
+}
+.folded .tags {
   margin: 12px 0 24px;
 }
 .dislikes {
