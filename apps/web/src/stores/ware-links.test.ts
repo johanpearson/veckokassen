@@ -1,6 +1,7 @@
 import type { StoreProduct } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import { tabOf } from "./tab-of";
+import { toSave } from "./to-save";
 import { type Link, linksIn, type StoreWithWares, withChoice } from "./ware-links";
 
 const hit = (id: string, gtin: string | null, name = "Smör"): StoreProduct => ({ id, gtin, name, brand: null, amount: 500, unit: "g", isForSale: true });
@@ -52,4 +53,18 @@ test("BR-6 varan ligger under Att granska så länge ett förslag väntar", () =
   // Nothing to choose from in the first store.
   expect(tabOf(linksOf(store("1", []), store("2", [known], known)))).toBe("done");
   expect(tabOf(linksOf(store("1", [known], null)))).toBe("done");
+});
+
+test("BR-6 samma streckkod föreslås inte där varan saknar pris eller mängd", () => {
+  const without = { ...hit("b", "0123", "Normalsaltat"), isForSale: false };
+  expect(chosen(linksOf(store("1", [hit("a", "0123")]), store("2", [without]), store("3", [{ ...without, isForSale: true, amount: null }])))).toEqual(["a", undefined, undefined]);
+});
+
+test("BR-6 bara det som är beslutat sparas, så att någon annans koppling inte skrivs över", () => {
+  const [known, other] = [hit("a", null), hit("b", null, "Bregott")];
+  const links = linksOf(store("1", [known, other], known), store("2", [hit("c", null, "Smörgås")]), store("3", [known]));
+  const ids = (saved: readonly Link[]) => saved.map(({ store: { storeId } }) => storeId);
+  expect(ids(toSave(links, links))).toEqual(["3"]);
+  expect(ids(toSave(links, withChoice(links, 0, other)))).toEqual(["1", "3"]);
+  expect(ids(toSave(links, withChoice(links, 1, null)))).toEqual(["2", "3"]);
 });

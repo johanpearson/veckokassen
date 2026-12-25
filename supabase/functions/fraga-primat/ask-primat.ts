@@ -1,7 +1,7 @@
 import { estimatedWares } from "@veckokassen/domain";
 import { type Connection, primat, Refused, rowsPerSearch } from "@veckokassen/price-sources";
 import type { Access } from "../_shared/access.ts";
-import type { Database } from "./database.ts";
+import type { Database, WareToSearch } from "./database.ts";
 
 export type { Database } from "./database.ts";
 
@@ -49,23 +49,42 @@ async function findStores({ source, database }: Visit, place: string) {
 }
 
 /** Some of what is left. The app asks again until nothing is. */
-async function searchWares({ source, database, pause }: Visit) {
+async function searchWares(visit: Visit) {
+  const { database } = visit;
   const todo = await database.waresToSearch(estimatedWares);
   let left = todo[0]?.left_to_search ?? 0;
   if (left === 0) return { left };
+  const before = left;
   const problem = await visitPrimat(database, todo.length * rowsPerSearch, async () => {
-    for (const next of todo) {
-      await pause();
-      const hits = await source.search({ ware: next.ware, chain: next.chain, storeId: next.store_id });
-      // One at a time, since the rows are already paid for if the next one fails.
-      await database.saveSearch(next, hits);
-      left -= 1;
-    }
+    for await (const _ of savedSearches(visit, todo)) left -= 1;
+    // Asking again would only give the same.
+    if (left === before) throw new Error("no store answered");
   });
   return { left, ...(problem && { problem }) };
 }
 
-/** The first failure ends the visit, so that we never try to get past a refusal. Returns why it ended early. */
+/** Gives each search when it is saved. */
+async function* savedSearches({ source, database, pause }: Visit, todo: readonly WareToSearch[]) {
+  const broken = new Set<string>();
+  for (const next of todo) {
+    const { ware, chain, store_id: storeId } = next;
+    if (broken.has(`${chain}:${storeId}`)) continue;
+    await pause();
+    const hits = await source.search({ ware, chain, storeId }).catch(unlessRefused);
+    if (hits) {
+      // One at a time, since the rows are already paid for if the next one fails.
+      await database.saveSearch(next, hits);
+      yield next;
+    } else broken.add(`${chain}:${storeId}`);
+  }
+}
+
+/** A store that does not answer must not stop the others. A refusal is for all of them. */
+function unlessRefused(error: unknown): undefined {
+  if (error instanceof Refused) throw error;
+}
+
+/** Returns why the visit ended early. A refusal is saved, so that nobody tries to get past it. */
 async function visitPrimat(database: Database, rows: number, visit: () => Promise<void>) {
   const claim = await database.claim(rows);
   if (claim !== "free") return claim;

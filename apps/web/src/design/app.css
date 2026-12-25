@@ -387,7 +387,8 @@ a.text-button {
   white-space: nowrap;
 }
 
-.wares:focus {
+.wares:focus,
+.ware h2:focus {
   outline: none;
 }
 

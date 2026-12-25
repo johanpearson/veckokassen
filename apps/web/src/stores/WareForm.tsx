@@ -13,7 +13,7 @@ interface WareFormProps {
 const missing = "missing";
 /** What the menu has chosen: the place of the hit, that the store does not have the ware, or nothing yet. */
 const valueOf = ({ product, hits }: Link) => (product ? String(hits.findIndex(({ id }) => id === product.id)) : product === null ? missing : "");
-const productAt = (value: string, { hits }: Link) => (value === missing ? null : value === "" ? undefined : hits[Number(value)]);
+const productAt = (value: string, { hits }: Link) => (value === missing ? null : hits[Number(value)]);
 
 /** One menu for each store. */
 export function WareForm({ ware, isBusy, onSave, onCancel }: WareFormProps) {
@@ -29,7 +29,7 @@ export function WareForm({ ware, isBusy, onSave, onCancel }: WareFormProps) {
         <div key={keyOf(link.store)}>
           <label htmlFor={`${id}-${index}`}>{link.store.name}</label>
           <select id={`${id}-${index}`} value={valueOf(link)} onChange={({ target }) => setLinks(withChoice(links, index, productAt(target.value, link)))}>
-            <option value="">{waresTexts.notLinked}</option>
+            {link.product === undefined && <option value="">{waresTexts.notLinked}</option>}
             {link.hits.map((hit, place) => (
               <option key={hit.id} value={place}>
                 {waresTexts.hit(hit)}

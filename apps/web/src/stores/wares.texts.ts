@@ -4,7 +4,7 @@ import type { Link, WareLinks } from "./ware-links";
 
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 const productText = ({ name, brand, amount, unit }: StoreProduct) => [name, brand, amount !== null && unit !== null && `${decimal.format(amount)} ${unit}`].filter(Boolean).join(", ");
-const notLinked = (count: number) => (count === 0 ? "Inga träffar" : `Inte kopplad, ${count} ${count === 1 ? "träff" : "träffar"}`);
+const notLinked = (count: number) => (count === 0 ? "Inte kopplad, inga träffar" : `Inte kopplad, ${count} ${count === 1 ? "träff" : "träffar"}`);
 
 export const waresTexts = {
   title: "Koppla varorna",

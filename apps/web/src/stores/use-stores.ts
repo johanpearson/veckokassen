@@ -29,25 +29,25 @@ export function useStores() {
     if (!problem) setStores((all = []) => withNearby(all, nearby));
   };
 
-  const show = (store: Store) => setStores((all) => all?.map((other) => (keyOf(other) === keyOf(store) ? store : other)));
+  const show = (store: Store, part: Partial<Store>) => setStores((all) => all?.map((other) => (keyOf(other) === keyOf(store) ? { ...other, ...part } : other)));
   const change = (store: Store, part: Partial<Store>) => {
-    const changed = { ...store, ...part };
-    show(changed);
+    show(store, part);
     // In turn, or an older change could arrive after a newer one.
     last.current = last.current.then(async () => {
-      const saved = await orAfter(15, undefined, saveStore(changed));
+      const saved = await orAfter(15, undefined, saveStore(store, part));
       if (saved?.error === null) return;
       setStatus("notSaved");
-      show(store);
+      show(store, "hasCard" in part ? { hasCard: store.hasCard } : { isChosen: store.isChosen });
     });
   };
   return { stores, status, find, change };
 }
 
-/** Those that are chosen first. The others from an earlier place go away. */
+/** Those that have something saved first. The others from an earlier place go away. */
 function withNearby(all: readonly Store[], nearby: readonly NearbyStore[]): Store[] {
   const known = new Map(all.map((store) => [keyOf(store), store]));
   const near = new Map(nearby.map((store) => [keyOf(store), { isChosen: false, hasCard: false, ...known.get(keyOf(store)), ...store }]));
-  const ours = all.filter(({ isChosen }) => isChosen).map((store) => near.get(keyOf(store)) ?? store);
-  return [...ours, ...[...near.values()].filter(({ isChosen }) => !isChosen)];
+  const isOurs = ({ isChosen, hasCard }: Store) => isChosen || hasCard;
+  const ours = all.filter(isOurs).map((store) => near.get(keyOf(store)) ?? store);
+  return [...ours, ...[...near.values()].filter((store) => !isOurs(store))];
 }

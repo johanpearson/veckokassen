@@ -14,10 +14,13 @@ export interface StoreProduct {
 
 const wordsIn = (text: string): readonly string[] => text.toLowerCase().replaceAll(/[éè]/g, "e").match(/\p{L}+/gu) ?? [];
 
-/** Certain when every word of ours stands by itself in the shop's name, and both the size and a price are known. */
-function isCertain(ware: string, { name, amount, unit, isForSale }: StoreProduct): boolean {
-  const words = wordsIn(name);
-  return isForSale && amount !== null && unit !== null && wordsIn(ware).every((word) => words.includes(word));
+/** Without a price and a size it says nothing about what our list costs. */
+export const canBePriced = ({ amount, unit, isForSale }: StoreProduct) => isForSale && amount !== null && unit !== null;
+
+/** Certain when every word of ours stands by itself in the shop's name. */
+function isCertain(ware: string, product: StoreProduct): boolean {
+  const words = wordsIn(product.name);
+  return canBePriced(product) && wordsIn(ware).every((word) => words.includes(word));
 }
 
 /** The best match first in products. undefined when none is certain, since a wrong product gives a wrong price. */

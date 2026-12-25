@@ -3,7 +3,7 @@ import { chains, type NearbyStore } from "./stores.ts";
 
 // Each function throws when an answer looks different from what https://primat.nu/api/v3/openapi.json says.
 
-export const readStores = (answer: unknown): NearbyStore[] => list(record(answer).stores).flatMap(readStore);
+export const readStores = (answer: unknown): NearbyStore[] => list(record(answer).stores).flatMap(readable(readStore)).flat();
 
 /** Nothing for a chain that we do not use. */
 function readStore(value: unknown): NearbyStore[] {
@@ -12,7 +12,7 @@ function readStore(value: unknown): NearbyStore[] {
   return chain ? [{ chain, storeId: text(store_id), name: text(storeName), isWhole: tier === "full", km: number(km) }] : [];
 }
 
-export const readProducts = (answer: unknown): StoreProduct[] => list(record(answer).data).map(readProduct);
+export const readProducts = (answer: unknown): StoreProduct[] => list(record(answer).data).flatMap(readable(readProduct));
 
 function readProduct(value: unknown): StoreProduct {
   const { product_id, gtin, name, brand, amount, unit, available, prices } = record(value);
@@ -26,6 +26,17 @@ function readProduct(value: unknown): StoreProduct {
     isForSale: available !== false && orNull(number, record(prices).effective) !== null,
   };
 }
+
+/** Leaves out what looks different, so that one odd product does not hide the others. */
+const readable =
+  <T>(read: (value: unknown) => T) =>
+  (value: unknown): T[] => {
+    try {
+      return [read(value)];
+    } catch {
+      return [];
+    }
+  };
 
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value !== null;
 

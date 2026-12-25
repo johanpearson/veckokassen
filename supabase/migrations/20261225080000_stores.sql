@@ -52,7 +52,7 @@ create policy "Members add wares for their household" on public.store_wares
 create policy "Members review their household's wares" on public.store_wares
   for update to authenticated using (household_id = (select private.my_household_id()));
 
--- One ware in all stores before the next, so that it can be reviewed in all of them at once.
+-- The first ware that is left in each store, then the second. So a ware is searched in all stores at once, and a store that never answers does not hold up the others.
 create function public.wares_to_search(wares text[]) returns table (ware text, chain text, store_id text, left_to_search bigint)
 language sql stable security invoker set search_path = '' as $$
   select wanted.ware, store.chain, store.store_id, count(*) over ()
@@ -62,7 +62,7 @@ language sql stable security invoker set search_path = '' as $$
       select from public.store_wares as searched
       where searched.ware = wanted.ware and searched.chain = store.chain and searched.store_id = store.store_id
     )
-    order by wanted.place, store.chain, store.store_id
+    order by row_number() over (partition by store.chain, store.store_id order by wanted.place), wanted.place, store.chain, store.store_id
 $$;
 
 -- A barcode that the household has already chosen for the ware in another store is the same product here.
@@ -71,6 +71,8 @@ language sql security invoker set search_path = '' as $$
   with known as (
     select hit from jsonb_path_query(save_ware_search.hits, '$[*]') as hit
       where hit ->> 'gtin' in (select reviewed.product ->> 'gtin' from public.store_wares as reviewed where reviewed.ware = save_ware_search.ware)
+        -- The same as canBePriced in packages/domain.
+        and (hit ->> 'isForSale')::boolean and hit ->> 'amount' is not null and hit ->> 'unit' is not null
       limit 1
   )
   insert into public.store_wares (ware, chain, store_id, hits, is_reviewed, product)
@@ -94,7 +96,7 @@ alter table private.primat enable row level security;
 revoke all on private.primat from public, anon, authenticated, service_role;
 
 -- Ask this before every visit to Primat. Security definer, because nobody may change the count themselves.
--- A member who calls it without visiting Primat can only make the others wait.
+-- A member who calls these without visiting Primat can stop the searches for everyone, but never get more rows or undo a refusal.
 create function public.claim_primat(rows integer) returns text
 language plpgsql security definer set search_path = '' as $$
 declare

@@ -52,13 +52,18 @@ select throws_ok($$update public.store_wares set product = '{"id": "8", "gtin": 
 select throws_ok($$select public.save_ware_search('ost', 'ica', '1', '{}')$$, '23514', null, 'BR-6 träffarna är en lista');
 select throws_ok($$select public.save_ware_search('ost', 'ica', '99', '[]')$$, '23503', null, 'BR-6 en sökning gäller en butik som hushållet har');
 
+-- A store that never answers must not fill the queue. Here ica 2, citygross and coop have not answered for smör.
+select lives_ok($$select public.save_ware_search('ägg', 'ica', '1', '[]')$$, 'BR-10-B en butik hinner före de andra');
+select results_eq($$select ware, chain, store_id from public.wares_to_search(array['smör', 'ägg', 'ost']) limit 4$$,
+  $$values ('smör', 'citygross', '1'), ('smör', 'coop', '1'), ('smör', 'ica', '2'), ('ost', 'ica', '1')$$, 'BR-10-B varje butik får sin del av sökningarna');
+
 -- The same barcode is only reviewed once, also when it is found in another store later on.
-select lives_ok($$update public.store_wares set is_reviewed = true, product = '{"id": "7", "gtin": "0123"}'$$, 'BR-6 en vara godkänns');
-select lives_ok($$select public.save_ware_search('smör', 'citygross', '1', '[{"id": "x", "gtin": "0999"}, {"id": "y", "gtin": "0123"}]'), public.save_ware_search('ost', 'citygross', '1', '[{"id": "y", "gtin": "0123"}]')$$, 'BR-6 en godkänd streckkod hittas i nästa butik');
+select lives_ok($$update public.store_wares set is_reviewed = true, product = '{"id": "7", "gtin": "0123"}' where ware = 'smör'$$, 'BR-6 en vara godkänns');
+select lives_ok($$select public.save_ware_search('smör', 'citygross', '1', '[{"id": "x", "gtin": "0999"}, {"id": "z", "gtin": "0123", "amount": 500, "unit": "g", "isForSale": false}, {"id": "y", "gtin": "0123", "amount": 500, "unit": "g", "isForSale": true}]'), public.save_ware_search('ost', 'citygross', '1', '[{"id": "y", "gtin": "0123"}]')$$, 'BR-6 en godkänd streckkod hittas i nästa butik');
 select results_eq($$select ware, is_reviewed, product ->> 'id' from public.store_wares where chain = 'citygross' order by ware collate "C"$$,
   $$values ('ost', false, null), ('smör', true, 'y')$$, 'BR-6 samma streckkod kopplas av sig själv, men bara för samma vara');
 -- Without a barcode nothing says that it is the same.
-select lives_ok($$update public.store_wares set product = '{"id": "8", "gtin": null}' where chain = 'ica'$$, 'BR-6 kopplingen går att ändra');
+select lives_ok($$update public.store_wares set product = '{"id": "8", "gtin": null}' where chain = 'ica' and ware = 'smör'$$, 'BR-6 kopplingen går att ändra');
 select lives_ok($$select public.save_ware_search('smör', 'coop', '1', '[{"id": "x", "gtin": null}]')$$, 'BR-6 en vara utan streckkod sparas');
 select results_eq($$select is_reviewed from public.store_wares where chain = 'coop'$$, $$values (false)$$, 'BR-6 en vara utan streckkod granskas för sig');
 

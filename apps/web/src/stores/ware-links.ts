@@ -1,4 +1,4 @@
-import { estimatedWares, type StoreProduct, suggestedProduct } from "@veckokassen/domain";
+import { canBePriced, estimatedWares, type StoreProduct, suggestedProduct } from "@veckokassen/domain";
 import type { StoreKey } from "@veckokassen/price-sources";
 
 /** What the search for a ware gave in one store. */
@@ -41,7 +41,7 @@ function linksFor(ware: string, stores: readonly StoreWithWares[]): Link[] {
 
 /** The barcode is the same in every store, whatever they call the product. */
 const isSame = (one: StoreProduct | null | undefined, other: StoreProduct) => typeof one?.gtin === "string" && one.gtin === other.gtin;
-const sameIn = (hits: readonly StoreProduct[], known: readonly StoreProduct[]) => known.flatMap((product) => hits.find((hit) => isSame(hit, product)) ?? [])[0];
+const sameIn = (hits: readonly StoreProduct[], known: readonly StoreProduct[]) => known.flatMap((product) => hits.find((hit) => canBePriced(hit) && isSame(hit, product)) ?? [])[0];
 
 /** Chooses in one store, and in the others that had the same product or nothing, if they have the new one too. */
 export function withChoice(links: readonly Link[], index: number, product: StoreProduct | null | undefined): Link[] {

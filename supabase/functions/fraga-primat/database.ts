@@ -28,6 +28,7 @@ export function databaseFor({ headers }: Request, supabaseUrl: string | undefine
       method: "POST",
       headers: { authorization: headers.get("authorization") ?? "", apikey: headers.get("apikey") ?? "", "content-type": "application/json" },
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(5000),
     });
     if (!response.ok) throw new Error(`the database answered ${response.status}`);
     return response.status === 204 ? undefined : response.json();

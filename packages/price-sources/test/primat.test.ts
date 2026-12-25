@@ -54,19 +54,26 @@ test("BR-6 en vara söks i en butik med högst åtta rader, och bara med det som
   expect(request?.redirect).toBe("error");
 });
 
-test.each([401, 403, 404, 429])("BR-10-B svar %i är ett nekande", async (status) => {
+test.each([401, 402, 403, 429, 451])("BR-10-B svar %i är ett nekande", async (status) => {
   const search = ask(() => new Response(null, { status }), (source) => source.search({ ware: "smör", chain: "ica", storeId: "2" }));
   await expect(search).rejects.toEqual(new Refused(status));
 });
 
 test.each([
+  ["en fråga som Primat inte förstår", () => new Response(null, { status: 400 })],
+  ["en butik som inte finns längre", () => new Response(null, { status: 404 })],
   ["ett fel hos Primat", () => new Response(null, { status: 503 })],
   ["en webbsida", () => new Response("<html>")],
   ["fel form", () => Response.json({ data: "inte en lista" })],
-  ["fel slags mängd", () => Response.json({ data: [{ ...butter, amount: "1" }] })],
-  ["priser som saknas", () => Response.json({ data: [{ ...butter, prices: null }] })],
 ])("BR-10-B %s är ett fel men inget nekande", async (_, answer) => {
   const failure = await ask(answer, (source) => source.search({ ware: "smör", chain: "ica", storeId: "2" })).catch((error: unknown) => error);
   expect(failure).toBeInstanceOf(Error);
   expect(failure).not.toBeInstanceOf(Refused);
+});
+
+test("BR-10-B en vara eller butik som inte går att läsa hoppas över", async () => {
+  const products = await ask(() => Response.json({ data: [{ ...butter, amount: "1" }, { ...butter, prices: null }, butter] }), (source) => source.search({ ware: "smör", chain: "ica", storeId: "2" }));
+  expect(products.result).toHaveLength(1);
+  const [, near, ...others] = place.stores;
+  expect((await ask(() => Response.json({ stores: [{ ...near, km: null }, ...others] }), (source) => source.storesNear("Exempelstad"))).result).toHaveLength(4);
 });

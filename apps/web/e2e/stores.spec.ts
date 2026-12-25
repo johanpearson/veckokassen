@@ -96,7 +96,10 @@ test("BR-6-D butiker på orten väljs, även två från samma kedja, och valen g
   await expect(box(other, "Vi har medlemskort i ICA Exempel")).toBeChecked();
   await expect(box(other, "Vi har medlemskort i Lidl Exempel")).not.toBeChecked();
   await tick(other, "Vi har medlemskort i ICA Exempel");
+  // This phone has not heard about it, and changes something else in the same store.
+  await tick(page, /^ICA Exempel/);
   await page.reload();
+  await tick(page, /^ICA Exempel/);
   await expect(box(page, "Vi har medlemskort i ICA Exempel")).not.toBeChecked();
 });
 
@@ -136,6 +139,10 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   await tab(page, "Ej kopplade").click();
   await expect(tab(page, "Ej kopplade")).toHaveText("Ej kopplade 2");
   await press(page, "Ändra: smör");
+  await expect(page.getByRole("heading", { name: "smör" })).toBeFocused();
+  await press(page, "Avbryt");
+  await expect(page.getByRole("heading", { name: "smör" })).toBeFocused();
+  await press(page, "Ändra: smör");
   await expect(page.getByLabel("ICA Exempel")).toHaveValue("0");
   await page.getByLabel("Lidl Exempel").selectOption("Finns inte i butiken");
   await expectAccessible(page);
@@ -150,6 +157,21 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   await page.getByLabel("ICA Exempel").selectOption("Smör Osaltat, Exempel, 500 g");
   await press(page, "Spara");
   await expect(ware(page, "smör")).toContainText("Smör Osaltat");
+});
+
+test("BR-6-D kortet finns kvar när en urkryssad butik söks igen från en annan ort", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseStores(account, "1");
+  await answerWith(page, { stores: [] }, { stores: nearby });
+  await openStores(page, account);
+  await tick(page, "Vi har medlemskort i ICA Exempel");
+  await tick(page, /^ICA Exempel/);
+  for (const text of ["Vi hittar ingen", "5 butiker hittades."]) {
+    await press(page, "Hitta butiker");
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  await tick(page, /^ICA Exempel/);
+  await expect(box(page, "Vi har medlemskort i ICA Exempel")).toBeChecked();
 });
 
 test("BR-6 går det inte att spara säger appen det, och varan ligger kvar", async ({ page }) => {

@@ -95,10 +95,15 @@ test("BR-10-B nekas vi görs inget nytt försök, och det som hann hämtas är s
   expect(steps.slice(-3)).toEqual(["pause", "fetch", "refused 429"]);
 });
 
-test("BR-10-B ett svar som inte går att läsa stoppar sökningen men är inget nekande", async () => {
-  const { answer, steps } = await search({ answerTo: () => new Response("<html>") });
-  expect(answer).toEqual({ left: 12, problem: "failed" });
-  expect(steps).toEqual(["claim 16", "pause", "fetch", "release"]);
+test("BR-10-B ett svar som inte går att läsa stoppar bara den butiken, och är inget nekande", async () => {
+  const [ica, lidl] = todo;
+  const { answer, steps } = await search({ left: [ica, lidl, { ...ica, ware: "ägg" }, { ...lidl, ware: "ägg" }], answerTo: (url, call) => (call === 1 ? new Response("<html>") : working(url, call)) });
+  expect(answer).toEqual({ left: 10 });
+  expect(steps).toEqual(["claim 32", "pause", "fetch", "pause", "fetch", "save smör lidl:3 1", "pause", "fetch", "save ägg lidl:3 1", "release"]);
+});
+
+test("BR-10-B går inget svar att läsa säger appen till i stället för att fråga igen", async () => {
+  expect((await search({ answerTo: () => new Response("<html>") })).answer).toEqual({ left: 12, problem: "failed" });
 });
 
 test("BR-6 nyckeln finns aldrig i svaret till appen", async () => {

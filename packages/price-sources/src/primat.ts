@@ -1,4 +1,4 @@
-import { ask, type Connection, Refused } from "./connection.ts";
+import { ask, type Connection, Failed } from "./connection.ts";
 import { readProducts, readStores } from "./read-answer.ts";
 import type { NearbyStore, StoreKey } from "./stores.ts";
 
@@ -14,7 +14,7 @@ export const primat = (connection: Connection) => ({
   /** The nearest first. undefined when Primat does not know the place. Costs no rows. */
   storesNear: (place: string): Promise<readonly NearbyStore[] | undefined> =>
     ask(connection, { path: "stores/resolve", search: { place }, read: readStores }).catch((error: unknown) => {
-      if (error instanceof Refused && error.status === 404) return undefined;
+      if (error instanceof Failed && error.status === 404) return undefined;
       throw error;
     }),
   /** The best match first. */

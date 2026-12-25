@@ -11,7 +11,7 @@ const problems: Record<Problem, string> = {
   noPlace: "Skriv en ort eller ett postnummer.",
   unknownPlace: "Vi hittar inte orten. Kontrollera stavningen eller skriv postnumret.",
   noKey: "Nyckeln till Primat saknas. Se docs/SETUP.md.",
-  refused: "Primat har sagt nej till våra frågor, så vi frågar inte mer. Johan kan se varför och öppna igen, se docs/SETUP.md.",
+  refused: "Primat har sagt nej till våra frågor, så vi frågar inte mer. Den som sköter appen kan öppna igen, se docs/SETUP.md.",
   busy: "Någon söker redan. Vänta en minut och försök igen.",
   usedUp: "Dagens sökningar är slut. Fortsätt i morgon, så tar vi vid där vi slutade.",
   failed: "Primat svarade inte som väntat. Det som hann bli klart är sparat. Försök igen om en stund.",

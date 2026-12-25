@@ -29,7 +29,9 @@ export function useWares() {
     changes.current += 1;
     const isSaved = await saveLinks(reviewed);
     changes.current += 1;
-    if (isSaved) setStores((all) => all?.map((store) => withLinks(store, reviewed)));
+    // Some of it can have been saved.
+    if (!isSaved) void load();
+    else setStores((all) => all?.map((store) => withLinks(store, reviewed)));
     return isSaved;
   };
   return { stores, wares: linksIn(stores ?? []), isUnreachable, load, save };
@@ -38,6 +40,6 @@ export function useWares() {
 function withLinks(store: StoreWithWares, { ware, links }: WareLinks): StoreWithWares {
   const link = links.find((other) => keyOf(other.store) === keyOf(store));
   if (!link) return store;
-  const reviewed = { isReviewed: link.product !== undefined, product: link.product ?? null };
+  const reviewed = { isReviewed: true, product: link.product ?? null };
   return { ...store, wares: store.wares.map((other) => (other.ware === ware ? { ...other, ...reviewed } : other)) };
 }

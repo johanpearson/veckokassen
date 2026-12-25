@@ -9,14 +9,19 @@ interface Question<T> {
   readonly read: (answer: unknown) => T;
 }
 
-/** Primat said no. Then nobody may ask again until Johan has looked at why, see docs/SETUP.md. */
-export class Refused extends Error {
+/** Primat answered, but not with what we asked for. */
+export class Failed extends Error {
   constructor(readonly status: number) {
-    super(`refused with ${status}`);
+    super(`answered ${status}`);
   }
 }
 
-const isRefusal = (status: number) => status >= 400 && status < 500;
+/** Primat said no. Then nobody may ask again until Johan has looked at why, see docs/SETUP.md. */
+export class Refused extends Failed {}
+
+/** The question was wrong. The next one can still get an answer. */
+const wrongQuestion: readonly number[] = [400, 404, 422];
+const isRefusal = (status: number) => status >= 400 && status < 500 && !wrongQuestion.includes(status);
 
 /** Throws when the answer is not what we asked for. */
 export async function ask<T>({ key, fetch }: Connection, { path, search, read }: Question<T>): Promise<T> {
@@ -24,6 +29,6 @@ export async function ask<T>({ key, fetch }: Connection, { path, search, read }:
   // The key must not follow along to another address.
   const answer = await fetch(new Request(`https://primat.nu/api/v3/${path}?${new URLSearchParams(search)}`, { headers, redirect: "error" }));
   if (isRefusal(answer.status)) throw new Refused(answer.status);
-  if (!answer.ok) throw new Error(`answered ${answer.status}`);
+  if (!answer.ok) throw new Failed(answer.status);
   return read(await answer.json());
 }
