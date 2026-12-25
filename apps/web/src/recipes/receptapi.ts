@@ -1,7 +1,7 @@
 import type { SavedRecipe } from "./saved-recipes";
 
 /** Why there are no new recipes, or not as many as there could be. */
-export type ReceptApiProblem = "noKey" | "refused" | "busy" | "usedUp" | "failed";
+export type ReceptApiProblem = "noKey" | "refused" | "busy" | "usedUp" | "nothing" | "failed";
 
 type Origin = Pick<SavedRecipe, "receptapiSlug">;
 export const isFromReceptApi = ({ receptapiSlug }: Origin) => receptapiSlug !== null;

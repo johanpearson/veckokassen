@@ -6,7 +6,7 @@ const key = "hemlig-nyckel";
 /** Made up. */
 const whole = (slug: string, rows = ["2 dl ris", "1 st gul lök"]) => ({
   slug, title: `Rätt ${slug}`, total_minutes: 30, servings: 4, tags: [], allergens: ["mjolk"], source: { url: `https://www.exempel.se/${slug}` },
-  ingredients: rows.map((raw_text, index) => ({ position: index + 1, raw_text })),
+  ingredients: rows.map((raw_text, index) => ({ position: index, raw_text })),
 });
 type AnswerTo = (url: URL, call: number) => Response;
 const slugOf = ({ pathname }: URL) => /\/recipes\/(.+)$/.exec(pathname)?.[1];
@@ -95,9 +95,16 @@ test("BR-11-D raderna sparas precis som de kom, med tolkningen bredvid, BR-11-C 
 
 test("BR-11-D recept med osäkra rader räknas inte, men efter 15 anrop är det slut", async () => {
   const { answer, made, saved } = await answerOf({ answerTo: answering(["obegripligt 5 x"]) });
-  expect(answer).toEqual({});
+  expect(answer).toEqual({ problem: "nothing" });
   expect(made).toHaveLength(1 + 15 + 1);
   expect(saved).toHaveLength(13);
+});
+
+test("BR-11-A går inget recept att läsa säger svaret det, i stället för att vara tyst", async () => {
+  const { answer, saved, made } = await answerOf({ answerTo: (url) => (slugOf(url) ? Response.json({ data: {} }) : found(url)) });
+  expect(answer).toEqual({ problem: "nothing" });
+  expect(saved).toEqual([]);
+  expect(made.at(-1)).toBe("release");
 });
 
 test("BR-11-A det som hushållet redan har hämtas inte igen, inte heller ett recept som två sökningar gav", async () => {

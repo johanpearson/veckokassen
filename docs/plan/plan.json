@@ -1644,7 +1644,7 @@
    },
    "responses": {
     "200": {
-     "description": "Tomt, eller problem om det tog slut i förtid: off, noKey, refused, busy, usedUp eller failed. Recepten läses ur databasen.",
+     "description": "Tomt, eller problem: off, noKey, refused, busy, usedUp, failed, eller nothing när inget av det hämtade gick att använda. Recepten läses ur databasen.",
      "body": {}
     },
     "400": {

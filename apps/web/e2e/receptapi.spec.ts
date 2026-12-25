@@ -18,7 +18,7 @@ function receptApi({ url }: Request): Response {
   const { pathname, searchParams } = new URL(url);
   const recipe = (slug: string) => ({
     slug, title: `Nätets ${slug}`, total_minutes: 35, servings: 4, tags: [], allergens: slug.endsWith("0") ? ["lupin"] : [], source: { url: `https://www.exempel.se/${slug}` },
-    ingredients: ["2\u00a0dl ris", "1 st rödlök"].map((raw_text, index) => ({ position: index + 1, raw_text })),
+    ingredients: ["2\u00a0dl ris", "1 st rödlök"].map((raw_text, index) => ({ position: index, raw_text })),
   });
   const [, slug] = /\/recipes\/(.+)$/.exec(decodeURIComponent(pathname)) ?? [];
   const words = [...searchParams.values()][1];
@@ -126,6 +126,13 @@ test("BR-11-A når appen inte ReceptAPI kommer förslagen från de andra recepte
   await expect(titles(page)).toHaveCount(12);
   await expect(page.getByRole("link", { name: attribution })).toHaveCount(0);
   await expectNoAxeErrors(page);
+});
+
+test("BR-11-A gick inget av det hämtade att använda säger appen det", async ({ page }) => {
+  await turnOn(page, async () => ({ problem: "nothing" }));
+  await openSuggestions(page, await createAccountWithHousehold());
+  await expect(page.getByText("Inget av recepten som vi hämtade från ReceptAPI gick att använda. Förslagen kommer från recepten som redan finns i appen.")).toBeVisible();
+  await expect(count(page)).toHaveText("7 av 7 valda");
 });
 
 test("BR-11-A är dagens gräns nådd frågar appen inte alls, men säger det", async ({ page }) => {
