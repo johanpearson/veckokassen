@@ -1,6 +1,7 @@
 import type { Allergy, RecipeTag } from "@veckokassen/domain";
 import { orAfter, supabase } from "../account/supabase";
 import type { SavedRow } from "./ingredient-draft";
+import { readAgain } from "./read-again";
 
 /** Only a shared recipe can have an unsure row. */
 export type RecipeRow = SavedRow | { status: "unsure"; original: string };
@@ -42,7 +43,7 @@ function recipeSource<T extends SavedRecipe>(columns: string) {
       const before = changes;
       const asked = supabase.from("recipes").select(columns).order("position", { referencedTable: "ingredients" });
       const result = await orAfter(15, undefined, asked.overrideTypes<T[], { merge: false }>());
-      const recipes = result?.data?.sort((a, b) => a.title.localeCompare(b.title, "sv"));
+      const recipes = result?.data?.map(readAgain).sort((a, b) => a.title.localeCompare(b.title, "sv"));
       // Counted from before the question, since an answer from before a change is already old.
       if (recipes) latest = { recipes, changes: before };
       return recipes ?? "unreachable";

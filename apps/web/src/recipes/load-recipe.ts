@@ -1,4 +1,5 @@
 import { orAfter, supabase } from "../account/supabase";
+import { readAgain } from "./read-again";
 import { recipeColumns, type SavedRecipe } from "./saved-recipes";
 
 export interface Recipe extends SavedRecipe {
@@ -23,5 +24,5 @@ export async function loadRecipe(id: string): Promise<Recipe | "missing" | "unre
   if (!result || result.error) return "unreachable";
   if (!result.data) return "missing";
   const { saved_recipes: hearts, recipe_notes: notes, ...recipe } = result.data;
-  return { ...recipe, isSaved: hearts.length > 0, notes: notes[0]?.text ?? "" };
+  return { ...readAgain(recipe), isSaved: hearts.length > 0, notes: notes[0]?.text ?? "" };
 }

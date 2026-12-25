@@ -11,17 +11,36 @@ function show(row: string): string {
 }
 
 function measure(file: string) {
-  const text = readFileSync(new URL(file, import.meta.url), "utf8");
-  const rows = text.trimEnd().split("\n").map((line) => {
+  return measureRows(readFileSync(new URL(file, import.meta.url), "utf8").trimEnd().split("\n"));
+}
+
+function measureRows(lines: readonly string[]) {
+  const rows = lines.map((line) => {
     const [row = "", answer = ""] = line.split(" => ");
     return { row, answer, got: show(row) };
   });
   const wrong = rows.filter(({ answer, got }) => got !== answer);
-  return { total: rows.length, right: rows.length - wrong.length, wrongUnmarked: wrong.filter(({ got }) => got !== "osäker"), unsure: wrong.length };
+  return { rows, total: rows.length, right: rows.length - wrong.length, wrongUnmarked: wrong.filter(({ got }) => got !== "osäker"), unsure: wrong.length };
 }
 
 const built = measure("ingredient-rows.txt");
 const heldOut = measure("ingredient-rows-held-out.txt");
+
+/** The files have whole recipes, with a heading for each one and a blank line between them. */
+function measureRecipes(file: string) {
+  const text = readFileSync(new URL(file, import.meta.url), "utf8");
+  const recipes = text.trimEnd().split("\n\n").map((recipe) => measureRows(recipe.split("\n").slice(1)));
+  return { total: recipes.length, clear: recipes.filter(({ rows }) => rows.every(({ got }) => got !== "osäker")).length, wrongUnmarked: recipes.flatMap(({ wrongUnmarked }) => wrongUnmarked) };
+}
+
+const builtRecipes = measureRecipes("recipe-rows.txt");
+const heldOutRecipes = measureRecipes("recipe-rows-held-out.txt");
+
+test("BR-11-D minst 80 procent av hela recept har ingen osäker rad", () => {
+  expect([builtRecipes.total, heldOutRecipes.total]).toEqual([20, 10]);
+  expect((builtRecipes.clear + heldOutRecipes.clear) / 30).toBeGreaterThanOrEqual(0.8);
+  expect(heldOutRecipes.clear / heldOutRecipes.total).toBeGreaterThanOrEqual(0.8);
+});
 
 test("BR-11-D minst 95 procent av alla rader är rätt", () => {
   expect([built.total, heldOut.total]).toEqual([400, 50]);
@@ -33,9 +52,9 @@ test("BR-11-D minst 95 procent av de undanhållna raderna är rätt", () => {
 });
 
 test("BR-11-D ingen rad är fel utan att vara märkt", () => {
-  expect(built.wrongUnmarked).toEqual([]);
+  expect([...built.wrongUnmarked, ...builtRecipes.wrongUnmarked]).toEqual([]);
   // Only the number: seeing the rows would turn them into rows to build against.
-  expect(heldOut.wrongUnmarked.length).toBe(0);
+  expect(heldOut.wrongUnmarked.length + heldOutRecipes.wrongUnmarked.length).toBe(0);
 });
 
 test.each([
@@ -45,7 +64,6 @@ test.each([
   ["okänt mått", "2 koppar ris"],
   ["två mängder", "1 msk smör + 1 msk olja"],
   ["två mängder", "2 x 400 g krossade tomater"],
-  ["två mängder", "1 dl grädde eller 2 dl mjölk"],
   ["mellanslag i talet", "1 000 g potatis"],
   ["punkt för tusental", "1.000 g kött"],
   ["okänd förkortning", "1 brk tomater"],
@@ -100,7 +118,19 @@ test.each([
   ["delat med noll", "1/0 dl mjölk"],
   ["mängd för två varor", "2 dl persilja och dill"],
   ["avhugget ord", "2 msk smör- eller rapsolja"],
-  ["avhugget ord", "1 msk Arla Köket® Smör- & rapsolja"],
+  ["okänt ord före eller", "1 rökt (eller 2 gravade)"],
+  ["oklart vad som hör ihop", "1 röd eller 2 gula paprikor"],
+  ["kanske en rubrik", "Topping (valfritt)"],
+  ["inte en vara", "2 mogna"],
+  ["inte en vara", "tillbehör (valfritt)"],
+  ["inte en vara", "servering (valfritt)"],
+  ["inte en vara", "något gott (valfritt)"],
+  ["inte en vara", "2 bitar av den rökta laxen"],
+  ["inte en vara", "1 bit av marinaden"],
+  ["kanske två varor till", "2 dl Arla Köket® Crème fraiche naturell, salt & peppar"],
+  ["kanske två varor", "2 msk smör- & rapsoljamargarin"],
+  ["två antal", "1 lök (3 st)"],
+  ["kanske två varor till", "2 dl crème fraiche dragon, citron & vitlök"],
   ["avhugget ord", "2 dl hassel- eller jordnötssmör"],
   ["avhugget ord", "2 dl kycklingbuljong eller -fond"],
   ["okänt ord före eller", "400 g gravad eller rökt lax"],
@@ -147,6 +177,13 @@ test.each([
   ["2 dl riven ost, t.ex. prästost", "t.ex. prästost"],
 ])("SYN-3-A en kommentar som kan nämna en allergen följer med: %s", (row, note) => {
   expect(parseIngredient(row)).toMatchObject({ confident: true, notes: [note] });
+});
+
+test("SYN-3-A ett alternativ med egen mängd följer med som kommentar, eftersom mängden gäller den första varan", () => {
+  expect(show("1 dl grädde eller 2 dl mjölk")).toBe("1 dl grädde");
+  expect(parseIngredient("1 dl grädde eller 2 dl mjölk")).toMatchObject({ confident: true, notes: ["eller 2 dl mjölk"] });
+  expect(parseIngredient("1 fänkål (eller 1 knippa dill för 4 port)")).toMatchObject({ items: ["fänkål"], notes: ["eller 1 knippa dill"] });
+  expect(show("1 gul lök (eller 1 rödlök)")).toBe("1 st gul lök | rödlök");
 });
 
 test("SYN-3-A tillagning och storlek är inga kommentarer att läsa", () => {
@@ -202,6 +239,13 @@ test.each([
   ["mild olja (till stekning)", "- mild olja"],
   ["ev färsk mynta (att strö över)", "- färsk mynta"],
   ["1 citron, saften av", "1 st citron"],
+  ["2 bitar av torsk", "2 bit torsk"],
+  ["3 dl ris (för 4 port)", "3 dl ris"],
+  ["400 g blandfärs (högst 12 % fett)", "400 g blandfärs"],
+  ["100 g mogen ost", "100 g mogen ost"],
+  ["2 mogna tomater", "2 st tomater"],
+  ["chili crisp", "- chili crisp"],
+  ["citronklyftor", "- citronklyftor"],
   ["2 apelsiner, juicen av", "2 st apelsiner"],
   ["4 stora lökar (4 stora lökar motsvarar ca 500 g)", "4 st lökar"],
   ["3 dl torkad pasta (3 dl motsvarar ca 120 g)", "3 dl torkad pasta"],

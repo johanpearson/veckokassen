@@ -33,7 +33,7 @@ function known(ware: Ware): Contents {
 
 /** Says nothing about what a ware is made of. A closed list, since "baconlindad" and "köttfri" look the same as "grillad" and "glutenfri". */
 const details = words(
-  "gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta hel hela kokt kokta nykokt nykokta hårdkokt hårdkokta stekt stekta rökt rökta varmrökt kallrökt gravad gravade " +
+  "gul gula röd röda vit vita grön gröna svart svarta färsk färskt färska torkad torkat torkade fryst frysta djupfryst djupfrysta mogen moget mogna hel hela kokt kokta nykokt nykokta hårdkokt hårdkokta stekt stekta rökt rökta varmrökt kallrökt gravad gravade " +
     "grillad grillade rostad rostat rostade panerad panerade strimlad strimlat strimlade tärnad tärnade skivad skivade hackad hackade skalad skalade handskalade riven rivet rivna krossad krossade passerade malen malet mald malda nymalen nymald " +
     "naturell naturella ekologisk ekologiska glutenfri glutenfria laktosfri saltad saltade osaltad osaltat kallpressad mörk mörkt torr torrt light ljus ljust flytande benfri benfritt benfria turkisk grekisk kinesisk japansk fransk fast fasta",
 );

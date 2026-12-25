@@ -75,6 +75,9 @@ test.each<[Allergy, string, Exclusion["reason"] | "chosen"]>([
   ["selleri", "persilja", "chosen"],
   ["jordnötter", "vetemjöl", "chosen"],
   ["jordnötter", "grytbitar av nöt", "chosen"],
+  ["nötter", "djupfryst torsk", "chosen"],
+  ["mjölk", "mogen avokado", "chosen"],
+  ["mjölk", "mogen ost", "allergy"],
 ])("SYN-3-A med allergi mot %s blir ett recept med %s: %s", (allergy, item, expected) => {
   expect(reasonFor(clear(`1 dl ${item}`, item), { allergies: [allergy] }) ?? "chosen").toBe(expected);
 });
