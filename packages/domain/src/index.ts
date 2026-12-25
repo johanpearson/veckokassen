@@ -34,3 +34,7 @@ export { allergies } from "./allergy-wares.ts";
 export type { Allergy } from "./allergy-wares.ts";
 export { exclusionOf } from "./exclusion.ts";
 export type { Exclusion, Exclusions } from "./exclusion.ts";
+export { countedTypes, frequencyChoices, typeCounts } from "./frequency.ts";
+export type { CountedType, Frequencies, Frequency, TypeCount } from "./frequency.ts";
+export { suggest } from "./suggest.ts";
+export type { PlannableRecipe, SuggestionRequest, Suggestions } from "./suggest.ts";

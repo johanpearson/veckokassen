@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { nextWeekAfter, weekOf } from "./iso-week";
+import { nextWeekAfter, weekBefore, weekOf } from "./iso-week";
 
 // Local time, as on the phone. The weeks are from a Swedish calendar.
 test.each([
@@ -23,4 +23,13 @@ test.each([
   [new Date(2027, 2, 27, 23, 30), "2027-W13"],
 ])("BR-2-B nästa vecka efter %s är %s", (date, week) => {
   expect(nextWeekAfter(date)).toBe(week);
+});
+
+test.each([
+  ["2027-W02", "2027-W01"],
+  ["2027-W01", "2026-W53"],
+  ["2026-W53", "2026-W52"],
+  ["2025-W01", "2024-W52"],
+])("BR-2-A veckan före %s är %s", (week, before) => {
+  expect(weekBefore(week)).toBe(before);
 });

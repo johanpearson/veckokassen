@@ -6,8 +6,9 @@ import { newYearsDay } from "./open-list";
 
 const sharedId = randomUUID();
 test.beforeAll(() => {
+  // Nobody knows what kind of food it is, so the app never suggests it to the households in the other tests.
   runSql(`with shared as (insert into public.recipes (id, title, minutes, servings) values ('${sharedId}', 'Gemensam pasta', 20, 4) returning id)
-    insert into public.recipe_ingredients (recipe_id, position, original, status, item, amount, unit) select id, 1, '400 g pasta', 'clear', 'pasta', 400, 'g' from shared`);
+    insert into public.recipe_ingredients (recipe_id, position, original, status, item, amount, unit) select id, 1, '400 g drakfrukt', 'clear', 'drakfrukt', 400, 'g' from shared`);
 });
 test.afterAll(() => void runSql(`delete from public.recipes where id = '${sharedId}'`));
 

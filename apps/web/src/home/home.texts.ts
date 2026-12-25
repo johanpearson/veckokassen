@@ -1,4 +1,4 @@
-import type { ChildAge } from "@veckokassen/domain";
+import type { ChildAge, Frequency } from "@veckokassen/domain";
 import type { WeekPlan } from "../week/week-plan";
 import { weekNumber } from "../week/week.texts";
 
@@ -20,7 +20,8 @@ export const homeTexts = {
   dinners: "Middagar",
   childAge: (index: number, children: readonly ChildAge[]) => (children.length === 1 ? "Barnets ålder" : `Ålder, barn ${index + 1}`),
   ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
-  notBuiltYet: "Hur ofta ni vill ha till exempel fisk går inte att ställa in än.",
+  howOften: "Hur ofta?",
+  frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
   loadingPlan: "Hämtar valen.",
   problems: {
     unreachable: "Vi når inte valen. Kontrollera nätet och försök igen.",

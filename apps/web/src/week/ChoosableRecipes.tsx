@@ -3,15 +3,21 @@ import { useMemo } from "react";
 import { excludedAmong } from "../exclusions/excluded";
 import { ExcludedRecipes } from "../exclusions/ExcludedRecipes";
 import { exclusionsTexts } from "../exclusions/exclusions.texts";
-import type { SavedRecipe } from "../recipes/saved-recipes";
-import { ChooseList } from "./ChooseList";
+import type { AnyRecipe } from "../recipes/saved-recipes";
+import { SuggestedRecipes } from "./SuggestedRecipes";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
 const nothingExcluded = { allergies: [], dislikes: [] };
 
+interface ChoosableRecipesProps {
+  recipes: readonly AnyRecipe[];
+  isFresh: boolean;
+  week: Week;
+}
+
 /** Without the recipes that have something the household leaves out. One that is already in the week gets a warning. */
-export function ChoosableRecipes({ recipes, week }: { recipes: readonly SavedRecipe[]; week: Week }) {
+export function ChoosableRecipes({ recipes, isFresh, week }: ChoosableRecipesProps) {
   const { exclusions = nothingExcluded, recipeIds = [], toggle } = week;
   // Reads every row of every recipe, so not again for each choice.
   const excluded = useMemo(() => excludedAmong(recipes, exclusions), [recipes, exclusions]);
@@ -34,7 +40,7 @@ export function ChoosableRecipes({ recipes, week }: { recipes: readonly SavedRec
           </p>
         )}
       </div>
-      <ChooseList recipes={recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe))} week={week} />
+      <SuggestedRecipes recipes={recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe))} isFresh={isFresh} week={week} />
     </>
   );
 }

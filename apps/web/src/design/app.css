@@ -648,6 +648,35 @@ dialog .text-button {
   font-variant-numeric: tabular-nums;
 }
 
+.how-often {
+  margin-bottom: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.how-often h2 {
+  margin: 18px 0 2px;
+}
+
+.how-often fieldset {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  height: 50px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.how-often span {
+  font-weight: 500;
+}
+
+.how-often .switch {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
 .choice-row {
   display: flex;
   align-items: center;
@@ -706,18 +735,74 @@ dialog .text-button {
 }
 
 /* Stays in sight, so that a chosen recipe shows here however far down in the list it is. */
-.week-row {
+.week-top {
   position: sticky;
   z-index: 1;
   top: 0;
+  padding: max(16px, env(safe-area-inset-top)) 20px 14px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.week-row {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin: 0;
-  padding: max(16px, env(safe-area-inset-top)) 20px 14px;
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-bg);
+  padding: 0;
   list-style: none;
+}
+
+.type-counts:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 10px;
+  color: var(--color-muted);
+  font: var(--font-support);
+  font-variant-numeric: tabular-nums;
+}
+
+.type-counts strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.suggestions-top {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px 0;
+}
+
+.suggestions-top .text-button {
+  padding: 0;
+}
+
+.few {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 6px 20px 0;
+}
+
+.few .text-button {
+  padding: 0;
+}
+
+.more-recipes {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 0;
+}
+
+.more-recipes:focus {
+  outline: none;
+}
+
+.more-recipes h2 {
+  padding: 16px 20px 0;
 }
 
 .week-row li {

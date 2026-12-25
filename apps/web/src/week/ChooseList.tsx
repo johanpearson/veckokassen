@@ -1,6 +1,4 @@
 import { portionsFor } from "@veckokassen/domain";
-import { useLayoutEffect } from "react";
-import { restoreScroll } from "../navigation/memory";
 import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
 import { recipePriceText } from "../recipes/price.texts";
@@ -10,7 +8,6 @@ import { weekTexts } from "./week.texts";
 import { weekUrl } from "./week-url";
 
 export function ChooseList({ recipes, week }: { recipes: readonly SavedRecipe[]; week: Week }) {
-  useLayoutEffect(restoreScroll, []);
   return (
     <ul className="choose-list">
       {recipes.map((recipe) => {

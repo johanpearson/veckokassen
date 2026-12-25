@@ -33,6 +33,11 @@ select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W01', ch
   from unnest(array['{"adults": 0}', '{"adults": 13}', '{"adults": 1.5}', '{"adults": "2"}', '{"adults": null}', '{"dinners": 0}', '{"dinners": 8}',
     '{"children": 1}', '{"children": ["adult"]}', '{"children": [["child_1_3"]]}', '{"children": null}', '{"weight": 80}', '[]',
     '{"children": ["child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3"]}']) as change;
+select is(public.change_week_plan('2027-W02', '{"fisk": 2, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}'),
+  '{"adults": 2, "children": ["child_1_3"], "dinners": 5, "fisk": 2, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}', 'BR-1-B hur ofta sparas för varje mattyp, även Fritt');
+select is(public.change_week_plan('2027-W02', '{"fisk": null}') -> 'fisk', 'null', 'BR-1-B Fritt ersätter ett tidigare antal');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W02', change), '23514', null, 'BR-1-B går inte att spara: ' || change)
+  from unnest(array['{"fisk": 4}', '{"fisk": -1}', '{"vego": "2"}', '{"kyckling": 1.5}', '{"nöt": [1]}', '{"fläsk": 7}', '{"annat": 1}']) as change;
 select throws_ok($$select public.change_week_plan('2026-W54', '{"adults": 2}')$$, '23514', null, 'BR-1-A veckan 2026-W54 finns inte');
 select throws_ok($$insert into public.week_plans (household_id, week, preferences) values ('bbbbbbbb-0000-0000-0000-000000000000', '2026-W53', '{}')$$,
   '42501', null, 'BR-8-C det går inte att välja åt det andra hushållet');
@@ -43,7 +48,8 @@ select throws_ok($$update public.week_plans set household_id = 'bbbbbbbb-0000-00
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
 select is(public.change_week_plan('2027-W01', '{"adults": 4}'), '{"adults": 4, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A den andra i hushållet ändrar ett val utan att skriva över de andra');
 select results_eq('select week, preferences from public.week_plans order by week',
-  $$values ('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'::jsonb), ('2026-W53', '{"adults": 3, "children": ["child_1_3"]}'), ('2027-W01', '{"adults": 4, "children": ["child_1_3"], "dinners": 5}')$$,
+  $$values ('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'::jsonb), ('2026-W53', '{"adults": 3, "children": ["child_1_3"]}'), ('2027-W01', '{"adults": 4, "children": ["child_1_3"], "dinners": 5}'),
+    ('2027-W02', '{"adults": 2, "children": ["child_1_3"], "dinners": 5, "fisk": null, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}')$$,
   'BR-1-A en ändring gäller bara sin vecka');
 -- Without "where" only the rule itself applies. The last test shows that household b was left alone.
 select lives_ok($$update public.week_plans set preferences = '{"adults": 1}'$$, 'BR-8-C ändra utan villkor är tillåtet');
