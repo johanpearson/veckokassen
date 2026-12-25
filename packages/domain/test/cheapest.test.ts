@@ -170,6 +170,7 @@ describe("BR-5-A byten som sänker mest", () => {
     const recipes = [
       beef("dyr"),
       recipe("annan mattyp", known),
+      beef("två mattyper", { tags: ["nöt", "fläsk"] }),
       beef("ogillat", { ingredients: [row("1 g kummin")] }),
       beef("förra", { wasLastWeek: true }),
       beef("okänt", { ingredients: [row("1 st drakfrukt")] }),
@@ -177,8 +178,17 @@ describe("BR-5-A byten som sänker mest", () => {
       beef("billig"),
     ];
     const kronorFor = (week: readonly string[]) => (week.includes("utan lådor") ? undefined : priced({ dyr: 100, billig: 50 })(week));
-    const request = requestOf({ recipes, isCheapest: false, exclusions: { allergies: [], dislikes: ["kummin"] } });
+    const request = requestOf({ recipes, isCheapest: false, frequencies: { ...free, nöt: 1, fläsk: 1 }, exclusions: { allergies: [], dislikes: ["kummin"] } });
     expect(cheaperSwaps(request, { week: ["dyr"], kronorFor })).toEqual([{ from: "dyr", to: "billig", kronor: 50 }]);
-    expect(cheaperSwaps({ ...request, frequencies: { ...free, nöt: 0 } }, { week: ["dyr"], kronorFor })).toEqual([]);
+  });
+
+  test("får byta mattyp när den är fri, och bort från en som hushållet inte vill ha", () => {
+    const recipes = [beef("högrevschili"), recipe("linschili", known)];
+    const week = { week: ["högrevschili"], kronorFor: priced({ högrevschili: 100, linschili: 20 }) };
+    const swaps = [{ from: "högrevschili", to: "linschili", kronor: 80 }];
+    expect(cheaperSwaps(requestOf({ recipes }), week)).toEqual(swaps);
+    expect(cheaperSwaps(requestOf({ recipes, frequencies: { ...free, nöt: 0 } }), week)).toEqual(swaps);
+    expect(cheaperSwaps(requestOf({ recipes, frequencies: { ...free, nöt: 1 } }), week)).toEqual([]);
+    expect(cheaperSwaps(requestOf({ recipes, frequencies: { ...free, vego: 1 } }), week)).toEqual([]);
   });
 });

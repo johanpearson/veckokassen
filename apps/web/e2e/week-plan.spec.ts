@@ -238,7 +238,7 @@ test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det",
   await page.route("**/rest/v1/week_plans*", (route) => route.fulfill({ status: 400 }));
   await goTo(page, "Våra recept");
   await goTo(page, "Aaa ett");
-  await expect(page.getByText("För receptets 4 portioner.")).toBeVisible();
+  await expect(page.getByText("För receptets 4 portioner, 1 vara utan pris.")).toBeVisible();
   await expect(items(page)).toHaveText(["600 gdrakfrukt"]);
 });
 

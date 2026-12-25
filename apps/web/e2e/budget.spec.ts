@@ -87,7 +87,7 @@ test("BR-13-A prisvalet ser ut som senast godkända skärmbild, utan axe-fel, oc
   await expectToWorkOnPhones(page);
 });
 
-test("BR-5-B en vecka över budget visar hur mycket och bytena som sänker mest, och ett byte sänker summan", async ({ page }) => {
+test("BR-5-A en vecka över budget visar hur mycket och bytena som sänker mest, och ett byte sänker summan", async ({ page }) => {
   const account = await createAccountWithHousehold();
   // Butter is 60 kr for 500 g and rice 28 kr for 1 kg, and the salt costs nothing.
   await saveRecipe(account, "Aac gratis", "salt");
@@ -95,7 +95,7 @@ test("BR-5-B en vecka över budget visar hur mycket och bytena som sänker mest,
   await saveRecipe(account, "Aae okänd", "drakfrukt");
   await chooseRecipe(account, "Aaa smör", ["500 g smör"]);
   await chooseRecipe(account, "Aab ris", ["2 dl ris"]);
-  await planWeek(account, { priceLevel: "budget", budget: 70, vego: 2, fisk: 0 });
+  await planWeek(account, { priceLevel: "budget", budget: 70, fisk: 0 });
   await openWeek(page, account);
   const budget = page.getByRole("main").locator(".budget");
   await expect(budget.getByRole("heading", { name: "Ca 18 kr över budget" })).toBeVisible();
@@ -116,7 +116,7 @@ test("BR-5-B en vecka över budget visar hur mycket och bytena som sänker mest,
   await expect(top(page)).toContainText("Ca 42 kr kvar av budgeten");
 });
 
-test("BR-5-B utan ett billigare byte säger appen det", async ({ page }) => {
+test("BR-5-A utan ett billigare byte säger appen det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa smör", ["500 g smör"]);
   // No week follows this, and no other recipe is of the same kind.
@@ -125,7 +125,7 @@ test("BR-5-B utan ett billigare byte säger appen det", async ({ page }) => {
   await expect(page.getByText("Vi hittar inga byten som sänker summan.")).toBeVisible();
 });
 
-test("BR-5-A så billigt som möjligt väljer den billigaste veckan, sorterar efter pris och märker det som saknar pris", async ({ page }) => {
+test("BR-5-B så billigt som möjligt väljer den billigaste veckan, sorterar efter pris och märker det som saknar pris", async ({ page }) => {
   const account = await createAccountWithHousehold();
   const free = ["Aaa 1", "Aaa 2", "Aaa 3", "Aaa 4", "Aaa 5", "Aaa 6"];
   for (const title of free) await saveRecipe(account, title, "salt");
@@ -145,7 +145,7 @@ test("BR-5-A så billigt som möjligt väljer den billigaste veckan, sorterar ef
   await expect(page.getByRole("link", { name: "Aab okänd" })).toContainText("20 min, 1 vara utan pris");
 });
 
-test("BR-5-B listan visar hur mycket som är kvar av budgeten, även utan nät och när något finns hemma", async ({ page, context }) => {
+test("BR-5-A listan visar hur mycket som är kvar av budgeten, även utan nät och när något finns hemma", async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g potatis", "2 dl ris", "1 st drakfrukt"]);
   await planWeek(account, { priceLevel: "budget", budget: 50 });

@@ -26,6 +26,9 @@ function scoring(recipes: Week, request: SuggestionRequest) {
 const choosing = (scoreOf: (week: Week) => number) => (weeks: readonly Week[]) =>
   weeks.map((week) => ({ week, score: scoreOf(week) })).reduce<{ week: Week; score: number } | undefined>((best, each) => (best && best.score <= each.score ? best : each), undefined)?.week;
 
+/** So that many recipes do not make the phone slow. */
+const mostStarts = 70;
+
 type Others = (week: Week) => Week;
 
 /** The weeks where one recipe is another with the same kinds of food, so that the week still has the chosen numbers. */
@@ -36,7 +39,7 @@ function oneChanged(recipes: Week, { frequencies }: SuggestionRequest, others: O
 
 /**
  * The week with the lowest sum for the whole shopping list. undefined when no week follows the choices.
- * shortcut: starts from each recipe and changes one at a time, since there are too many weeks to try them all. Try pairs too if somebody finds a cheaper week by hand.
+ * shortcut: starts from each of the best recipes and changes one at a time, since there are too many weeks to try them all. Try pairs too if somebody finds a cheaper week by hand, and do it in a worker if the phone stops for long with many hundred recipes.
  */
 export function cheapestWeek(recipes: Week, request: SuggestionRequest): Week | undefined {
   const bestOf = choosing(scoring(recipes, request));
@@ -56,5 +59,5 @@ export function cheapestWeek(recipes: Week, request: SuggestionRequest): Week | 
     const best = bestOf([week, ...withOneChanged(week)]);
     return best && best !== week ? improved(best) : week;
   };
-  return bestOf(possibleNext(recipes, [], request).map((first) => improved(filled([first]))));
+  return bestOf(possibleNext(recipes, [], request).slice(0, mostStarts).map((first) => improved(filled([first]))));
 }

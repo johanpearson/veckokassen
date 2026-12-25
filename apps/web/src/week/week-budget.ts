@@ -28,6 +28,7 @@ interface Asked {
   readonly week: Omit<LoadedWeek, "problem">;
   /** Also those that the household leaves out, since one can be in the week already. */
   readonly recipes: readonly AnyRecipe[];
+  /** One can have been chosen again. */
   readonly swappedOut: readonly string[];
 }
 
@@ -49,6 +50,6 @@ export function budgetOf({ week, recipes, swappedOut }: Asked): WeekBudget {
     const list = listFor(ids);
     return list.lunchboxesWithoutDish > lunchboxesWithoutDish ? undefined : list.toBuy;
   };
-  const swaps = left < 0 ? cheaperSwaps(requestWithout({ week, recipes, swappedOut, seed: 0 }), { week: recipeIds, kronorFor }) : [];
+  const swaps = left < 0 ? cheaperSwaps(requestWithout({ week, recipes, swappedOut: swappedOut.filter((id) => !recipeIds.includes(id)), seed: 0 }), { week: recipeIds, kronorFor }) : [];
   return { kronor: toBuy, left, withoutPrice, swaps: swaps.flatMap((swap) => withRecipes(swap, recipes)) };
 }

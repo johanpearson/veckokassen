@@ -1,6 +1,6 @@
 import { candidatesFor, type SuggestionRequest } from "./candidates.ts";
+import { limitedTypes, type Tagged } from "./frequency.ts";
 import { recipeCost } from "./recipe-cost.ts";
-import { withSameTypes } from "./same-types.ts";
 
 /** The ids of the recipes. */
 export interface CheaperSwap {
@@ -18,12 +18,15 @@ interface WeekToLower {
 
 const most = 3;
 
-/** The swaps that lower the sum the most, each counted alone. They follow the same choices as other swaps. */
+/** The swaps that lower the sum the most, each counted alone. They follow the choices, and the week still has the chosen number of each kind of food. */
 export function cheaperSwaps(request: SuggestionRequest, { week, kronorFor }: WeekToLower): readonly CheaperSwap[] {
   const now = kronorFor(week) ?? 0;
   const candidates = candidatesFor(request).filter((recipe) => !recipe.wasLastWeek && !week.includes(recipe.id) && recipeCost(recipe, request.portions).withoutPrice === 0);
+  // A kind that the household wants none of can go.
+  const typesOf = (recipe: Tagged) => String(limitedTypes(recipe, request.frequencies).filter((type) => request.frequencies[type] !== 0));
+  const fitting = (before: Tagged) => candidates.filter((recipe) => typesOf(recipe) === typesOf(before));
   const swapsFrom = (from: string) =>
-    withSameTypes(candidates, request.recipes.find(({ id }) => id === from)).map(({ id: to }) => ({ from, to, kronor: now - (kronorFor([...week.filter((id) => id !== from), to]) ?? now) }));
+    request.recipes.filter(({ id }) => id === from).flatMap(fitting).map(({ id: to }) => ({ from, to, kronor: now - (kronorFor([...week.filter((id) => id !== from), to]) ?? now) }));
   const found = week
     .flatMap(swapsFrom)
     .filter(({ kronor }) => kronor > 0)
