@@ -77,7 +77,7 @@ select lives_ok($$update public.store_wares set is_reviewed = false, product = n
 
 -- The rows of a day, and one at a time.
 reset role;
-update private.primat set day = (now() at time zone 'utc')::date, rows = 1420, busy_until = null, refused_status = null;
+update private.primat set day = (now() at time zone 'utc')::date, rows = 1420, busy_until = null, refused_status = null, prices_on = (now() at time zone 'utc')::date;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select is(public.claim_primat(80), 'free', 'BR-6 rad 1 421 till 1 500 får hämtas');
 select is(public.claim_primat(0), 'busy', 'BR-6 bara en fråga i taget');
@@ -86,7 +86,7 @@ select is(public.claim_primat(1), 'usedUp', 'BR-6 rad 1 501 får inte hämtas');
 select is(public.claim_primat(0), 'free', 'BR-6 att leta butiker kostar inga rader');
 select throws_ok('select public.claim_primat(-80)', '23514', null, 'BR-6 ingen kan ge tillbaka rader');
 reset role;
-update private.primat set day = day - 1, busy_until = now();
+update private.primat set day = day - 1, busy_until = now(), prices_on = day;
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select is(public.claim_primat(80), 'free', 'BR-6 nästa dag börjar räkningen om, och en avbruten sökning spärrar inte för alltid');
 select lives_ok('select public.release_primat(429)', 'BR-10-B ett nekande sparas');

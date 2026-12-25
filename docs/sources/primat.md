@@ -27,7 +27,7 @@ Provet sökte 20 varor hos ICA, City Gross och Lidl. Inget sparades.
 | Får appen hämta priser automatiskt? | Ja, via API:t. "Appar och skript som hämtar data gör det genom API:t, inte genom att läsa sidorna." |
 | Får vi spara priserna? | Ja, för eget bruk. "Dit räknas en app som visar priserna för sina användare, så länge den inte lämnar dem vidare som dataset, spegel eller API." |
 | Vad kostar det? | 0 kr för 60 anrop i minuten och 2 000 rader om dagen. En rad är en vara i en butik. Nästa nivå kostar 249 kr i månaden plus moms och är inte aktuell. |
-| Räcker det? | Ja, om varorna slås upp på streckkod: högst en rad per vara och butik, alltså omkring 850 rader för 170 varor i fem butiker. Hur många rader butikernas kampanjer kräver är inte mätt. |
+| Räcker det? | Ja, om varorna slås upp på streckkod: högst en rad per vara och butik, alltså omkring 850 rader för 170 varor i fem butiker. Butikernas kampanjer kommer till, se [Hämtning av priser](#hämtning-av-priser). |
 | Vilka butiker finns? | De butiker som Johan handlar i finns med. ICA och City Gross har hela sortimentet. Lidl och Coop har främst erbjudanden. |
 | Finns kampanjer? | Ja: ordinarie pris, kampanjpris, medlemspris och flerköp, med giltighetstid. |
 
@@ -38,8 +38,18 @@ Provet sökte 20 varor hos ICA, City Gross och Lidl. Inget sparades.
 3. Nyckeln ligger bara i Supabase eller GitHub Secrets. Johan skapar den själv på primat.nu, eftersom den hör till en mejladress.
 4. Vi läser aldrig sidorna på primat.nu med ett program.
 5. Saknas ett pris används det uppskattade (BR-6-C).
-6. Sökningen efter varor använder högst 1 500 av dagens 2 000 rader. Databasen räknar 8 rader per sökning innan de hämtas, så i verkligheten blir det färre. Resten är till för att hämta priserna.
+6. Sökningen efter varor använder högst 1 500 av dagens 2 000 rader. Databasen räknar 8 rader per sökning innan de hämtas, så i verkligheten blir det färre. Priserna räknas i samma summa och går först måndag och torsdag. De får använda högst 1 900 rader, eftersom Primat svarar 429 över 2 000.
 7. Svarar Primat med 401, 403, 429 eller något annat mellan 400 och 499 räknas det som ett nej. Då stoppas alla frågor tills Johan öppnar igen, se [SETUP.md](../SETUP.md). Undantagen är 400, 404 och 422, som betyder att just den frågan var fel.
+
+## Hämtning av priser
+
+Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet](https://primat.nu/api/v3/openapi.json), lästa 25 december 2026.
+
+- **Tider.** Dagens priser finns 05.30 för City Gross och Lidl, och 07.30 för ICA och Coop. På måndagar kommer Coop först 11.00. Svensk tid.
+- **Rader.** Kopplade varor slås upp med `/batch`, och en vara som butiken inte har kostar inget. Kampanjerna hämtas med `/prices?offers=1` och kostar en rad var. Primat skriver att de flesta butiker med hela sortimentet har 200 till 1 500 kampanjer. Jobbet svarar med hur många rader det använde. Tar raderna slut blir jobbet rött, och den butik som väntat längst går först nästa gång.
+- **Andra märken.** `category` är kedjans egen hylla och samma i kedjans alla butiker. En kampanj används bara om den ligger på samma hylla som det kopplade och har varans alla ord i namnet. Har kedjan inget kopplat för en vara hittas inga kampanjer på den.
+- **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken. En sådan kampanj används inte för ett annat märke, men texten sparas om varan är kopplad.
+- **Slutdatum.** Primat kallar det kampanjens sista dag men säger inte vilken tidszon det har. Vi använder dagen som den är skriven, och kampanjen gäller hela den dagen.
 
 ## Risker
 

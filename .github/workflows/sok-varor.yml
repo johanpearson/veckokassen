@@ -1,0 +1,26 @@
+name: Sök varor
+# Never on a pull request, since the key gives full access to the database.
+on:
+  schedule:
+    # Late in the evening, in the same day of Primat (UTC) as the prices, so that they have already taken their rows.
+    - cron: "17 21 * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: primat
+jobs:
+  search:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # Ten searches at a time, until nothing is left or the rows of the day are used up. The answers only say how many are left, or why it stopped. See docs/SETUP.md.
+      - run: |
+          for _ in $(seq 25); do
+            answer=$(curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/sok-varor") || { echo "$answer"; exit 1; }
+            echo "$answer"
+            jq --exit-status '.left > 0 and (has("problem") | not)' <<< "$answer" > /dev/null || exit 0
+          done
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

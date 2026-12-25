@@ -1,8 +1,11 @@
+import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import type { StoreProduct } from "@veckokassen/domain";
 import { askPrimat } from "../../../supabase/functions/fraga-primat/ask-primat";
-import { databaseFor } from "../../../supabase/functions/fraga-primat/database";
+import { databaseFor as jobDatabaseFor } from "../../../supabase/functions/hamta-priser/database";
+import { fetchPrices } from "../../../supabase/functions/hamta-priser/fetch-prices";
+import { databaseFor } from "../../../supabase/functions/_shared/primat-database";
 import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
 import { goTo, title } from "./open-list";
 
@@ -194,8 +197,9 @@ test("BR-6 sökningen fortsätter tills dagens rader är slut, och tar vid där 
   };
   const asked = await answerWith(page, find("smör", 167), find("mjölk", 166, { problem: "usedUp" }), find("ost", 165, { problem: "refused" }));
   await openWares(page, account);
+  await expect(page.getByText("Sökningen fortsätter av sig själv varje natt tills allt är sökt.")).toBeVisible();
   await press(page, "Sök varor");
-  await expect(page.getByText("Dagens sökningar är slut. Fortsätt i morgon, så tar vi vid där vi slutade.")).toBeVisible();
+  await expect(page.getByText("Dagens sökningar är slut. Sökningen fortsätter av sig själv en annan kväll.")).toBeVisible();
   expect(asked).toEqual([{ wares: true }, { wares: true }]);
   await expect(tab(page, "Att granska")).toHaveText("Att granska 2");
   await press(page, "Fortsätt söka");
@@ -206,7 +210,7 @@ test("BR-6 sökningen fortsätter tills dagens rader är slut, och tar vid där 
 test("BR-6 funktionen sparar det som Primat svarar i hushållets lista, och ett nekande stoppar nästa sökning", async () => {
   const account = await createAccountWithHousehold();
   await chooseStores(account, "1", "3");
-  runSql("update private.primat set rows = 0, busy_until = null, refused_status = null");
+  runSql("update private.primat set rows = 0, busy_until = null, refused_status = null, prices_on = (now() at time zone 'utc')::date");
   const { VITE_SUPABASE_URL: supabaseUrl, VITE_SUPABASE_KEY: apikey = "" } = process.env;
   let calls = 0;
   const product = { product_id: "7", gtin: "0123", name: "Lök", brand: null, amount: 1, unit: "kg", available: true, prices: { effective: 15 } };
@@ -227,8 +231,54 @@ test("BR-6 funktionen sparar det som Primat svarar i hushållets lista, och ett 
     expect(await ask()).toEqual({ left: 325, problem: "refused" });
     expect(calls).toBe(12);
     const saved = await (await callSupabase("/rest/v1/store_wares?select=ware,hits&ware=eq.auberginer&limit=1", {}, account.token)).json();
-    expect(saved).toEqual([{ ware: "auberginer", hits: [{ id: "7", gtin: "0123", name: "Lök", brand: null, amount: 1, unit: "kg", isForSale: true }] }]);
+    expect(saved).toEqual([{ ware: "auberginer", hits: [{ id: "7", gtin: "0123", name: "Lök", brand: null, amount: 1, unit: "kg", category: null, isForSale: true }] }]);
   } finally {
     runSql("update private.primat set rows = 0, busy_until = null, refused_status = null");
   }
+});
+
+test("BR-6-B jobbet sparar priserna i hushållets butik, och appen visar när de hämtades", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  // No other test has this store, since the job fetches for all households.
+  const store = { chain: "ica", store_id: randomUUID() };
+  const butter = hit("7", "0123", "Smör Normalsaltat");
+  expect((await callSupabase("/rest/v1/stores", { method: "POST", body: JSON.stringify({ ...store, name: "ICA Exempel", is_whole: true }) }, account.token)).ok).toBe(true);
+  await rpc(account, "save_ware_search", { ware: "smör", ...store, hits: [butter] });
+  await openStores(page, account);
+  await expect(page.getByText("Inga priser hämtade än")).toBeVisible();
+  await goTo(page, "Koppla varorna");
+  await press(page, "Rätt: smör");
+  await expect(tab(page, "Klara")).toHaveText("Klara 1");
+
+  const { VITE_SUPABASE_URL: supabaseUrl, SUPABASE_SECRET_KEY: apikey = "" } = process.env;
+  const database = jobDatabaseFor(new Request("https://projekt.example", { headers: { apikey } }), supabaseUrl);
+  const facts = { brand: null, category: "Mejeri > Smör", amount: 500, unit: "g" };
+  const answer = await fetchPrices({
+    key: "hemlig-nyckel",
+    fetch: async ({ method }) =>
+      Response.json(
+        method === "POST"
+          ? { data: [{ results: [{ ...facts, product_id: "7", gtin: "0123", name: "Smör Normalsaltat", prices: { regular: 55, effective: 55 } }] }] }
+          : { data: [{ ...facts, product_id: "8", gtin: "0999", name: "Smör Osaltat", price: 60, effective_price: 40, offer_price: 40, offer_normal_price: 60, offer_label: "Veckans vara", offer_valid_until: "2099-12-27T00:00:00Z" }] },
+      ),
+    pause: async () => {},
+    database: {
+      ...database,
+      claim: async () => ({ status: "free", rows: 1900 }),
+      release: async () => {},
+      storesToPrice: async () => (await database.storesToPrice()).filter(({ store_id }) => store_id === store.store_id),
+    },
+  });
+  expect(await answer.json()).toEqual({ saved: 1, failed: 0, rows: 2 });
+  const prices = await callSupabase(`/rest/v1/store_prices?select=name,price,offer_price,normal_price,offer_label,offer_ends_on,wares&store_id=eq.${store.store_id}&order=product_id`, {}, account.token);
+  expect(await prices.json()).toEqual([
+    { name: "Smör Normalsaltat", price: 55, offer_price: null, normal_price: null, offer_label: null, offer_ends_on: null, wares: [] },
+    { name: "Smör Osaltat", price: 60, offer_price: 40, normal_price: 60, offer_label: "Veckans vara", offer_ends_on: "2099-12-27", wares: ["smör"] },
+  ]);
+
+  runSql(`update public.stores set prices_fetched_at = '2026-12-28 10:41Z' where store_id = '${store.store_id}'`);
+  await page.goto("");
+  await goTo(page, "Våra butiker");
+  await expect(page.getByText("Priser hämtade 28 december")).toBeVisible();
+  await expectAccessible(page);
 });

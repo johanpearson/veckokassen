@@ -1,13 +1,14 @@
 import { estimatedWares } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import type { Access } from "../_shared/access.ts";
-import { askPrimat, type Database } from "./ask-primat.ts";
+import type { Database } from "../_shared/primat-database.ts";
+import { askPrimat } from "./ask-primat.ts";
 
 const key = "hemlig-nyckel";
 const butter = { product_id: "77", gtin: "0123", name: "Smör", brand: null, amount: 500, unit: "g", available: true, prices: { effective: 50 } };
 const todo = [
-  { ware: "smör", chain: "ica", store_id: "2", left_to_search: 12 },
-  { ware: "smör", chain: "lidl", store_id: "3", left_to_search: 12 },
+  { household_id: "a", ware: "smör", chain: "ica", store_id: "2", left_to_search: 12 },
+  { household_id: "a", ware: "smör", chain: "lidl", store_id: "3", left_to_search: 12 },
 ] as const;
 type AnswerTo = (url: URL, call: number) => Response;
 const working: AnswerTo = ({ pathname }) =>

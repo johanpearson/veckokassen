@@ -3,6 +3,8 @@ import type { Problem } from "./ask-primat";
 import type { Store } from "./store";
 
 const chainNames: Record<Chain, string> = { ica: "ICA", citygross: "City Gross", lidl: "Lidl", coop: "Coop" };
+/** "28 december" */
+const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 
 const problems: Record<Problem, string> = {
@@ -13,7 +15,7 @@ const problems: Record<Problem, string> = {
   noKey: "Nyckeln till Primat saknas. Se docs/SETUP.md.",
   refused: "Primat har sagt nej till våra frågor, så vi frågar inte mer. Den som sköter appen kan öppna igen, se docs/SETUP.md.",
   busy: "Någon söker redan. Vänta en minut och försök igen.",
-  usedUp: "Dagens sökningar är slut. Fortsätt i morgon, så tar vi vid där vi slutade.",
+  usedUp: "Dagens sökningar är slut. Sökningen fortsätter av sig själv en annan kväll.",
   failed: "Primat svarade inte som väntat. Det som hann bli klart är sparat. Försök igen om en stund.",
   offline: "Mobilen har inget nät. Försök igen när det finns nät.",
 };
@@ -31,6 +33,7 @@ export const storesTexts = {
   unreachable: "Vi når inte butikerna. Kontrollera nätet och försök igen.",
   notSaved: "Valet sparades inte. Kontrollera nätet och försök igen.",
   about: ({ chain, km, isWhole }: Store) => [chainNames[chain], km !== undefined && `${decimal.format(km)} km`, isWhole ? "hela sortimentet" : "mest erbjudanden"].filter(Boolean).join(", "),
+  pricesFetched: ({ pricesFetchedAt }: Store) => (pricesFetchedAt ? `Priser hämtade ${day.format(new Date(pricesFetchedAt))}` : "Inga priser hämtade än"),
   card: "Vi har medlemskort",
   cardIn: (store: Store) => `Vi har medlemskort i ${store.name}`,
   toWares: "Koppla varorna",

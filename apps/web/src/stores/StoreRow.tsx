@@ -14,6 +14,7 @@ export function StoreRow({ store, onChange }: StoreRowProps) {
         <span>
           {store.name}
           <span className="support">{storesTexts.about(store)}</span>
+          {store.isChosen && <span className="support">{storesTexts.pricesFetched(store)}</span>}
         </span>
       </label>
       {store.isChosen && (

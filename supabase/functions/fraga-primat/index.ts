@@ -1,7 +1,7 @@
 import { accessOf } from "../_shared/access.ts";
+import { databaseFor } from "../_shared/primat-database.ts";
 import { serve } from "../_shared/serve.ts";
 import { askPrimat } from "./ask-primat.ts";
-import { databaseFor } from "./database.ts";
 
 // Shorter than the database keeps others away, see claim_primat.
 const maxSeconds = 45;

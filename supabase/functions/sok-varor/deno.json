@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "@veckokassen/domain": "../../../packages/domain/src/index.ts",
+    "@veckokassen/price-sources": "../../../packages/price-sources/src/index.ts"
+  }
+}
