@@ -79,7 +79,7 @@ test("BR-1-C recept med vald stil kommer först, och hur ofta gäller fortfarand
   await expect(typeCounts(page)).toHaveText("Fisk 2 av 2");
   // The starter pack has more than 10 quick ones.
   await expect(titles(page)).toHaveCount(10);
-  const minutes = (await rows(page).locator(".support").allInnerTexts()).map((text) => Number.parseInt(text, 10));
+  const minutes = (await rows(page).locator("span.support").allInnerTexts()).map((text) => Number.parseInt(text, 10));
   expect(Math.max(...minutes)).toBeLessThanOrEqual(30);
 });
 

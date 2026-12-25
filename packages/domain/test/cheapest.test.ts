@@ -28,11 +28,16 @@ function suggested(changes: Partial<SuggestionRequest>) {
   return answer;
 }
 
+/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
+const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
+
 /** What the shopping list says that the week costs. The first suitable dish by id has the lunch boxes. */
 function listSum(week: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): number {
   const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const { inDish } = lunchboxesIn(lunchboxes, dishes);
-  const rows = week.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
+  // The main wares without a price are not in the sum, and leaving them out makes the many weeks faster to count.
+  const priced = week.map((each) => ({ ...each, ingredients: each.ingredients.filter(({ original }) => !mainWares.some((ware) => original.endsWith(ware))) }));
+  const rows = priced.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
   return costOf(shoppingList(rows)).toBuy;
 }
 
@@ -126,7 +131,7 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
   for (let seed = 0; seed < 200; seed += 1) {
     const recipes = Array.from({ length: 12 }, (_, index) => {
       const tags: readonly RecipeTag[] = [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["matlåda"]] as const)];
-      return recipe(String.fromCodePoint(97 + index), [...new Set([oneOf(wares), oneOf(wares), oneOf(wares)])], { tags });
+      return recipe(String.fromCodePoint(97 + index), [`400 g ${mainWares[index % 6] ?? ""}`, ...new Set([oneOf(wares), oneOf(wares), oneOf(wares)])], { tags });
     });
     const request = requestOf({ recipes, dinners: 4, frequencies: { ...free, nöt: oneOf([null, 1, 2]), fläsk: oneOf([null, 1]) }, portions: oneOf([2, 3.4]), lunchboxes: oneOf([0, 3]), seed });
     const answer = suggest(request);
@@ -143,7 +148,8 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
     if (found > cheapest) dearer.push(found - cheapest);
   }
   expect(dearer.length).toBeLessThanOrEqual(4);
-});
+  // Counts about 100 000 weeks, which takes several seconds on a slow machine.
+}, 20_000);
 
 describe("BR-5-A byten som sänker mest", () => {
   const priced = (prices: Readonly<Record<string, number>>) => (week: readonly string[]) => week.reduce((sum, id) => sum + (prices[id] ?? 0), 0);

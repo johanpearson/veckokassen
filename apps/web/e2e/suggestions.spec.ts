@@ -151,6 +151,22 @@ test("BR-1-B nya val ändrar inte en vecka som redan är fylld, men avvikelsen s
   await expect(typeCounts(page)).toHaveText("Fisk 0 av 0Vego 3 av 3");
 });
 
+test("SYN-5-C ett förslag säger vilken vara det använder resten av, och texten ändras när veckan ändras", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { dinners: 2 });
+  // A package is 2 dl.
+  for (const name of ["Aaa ett", "Aaa två"]) await chooseRecipe(account, name, ["1 dl crème fraiche"]);
+  await openSuggestions(page, account);
+  const second = page.getByRole("main").getByRole("listitem").filter({ hasText: "Aaa två" });
+  await expect(second.getByText("Använder resten av crème fraichen")).toBeVisible();
+  await expectNoAxeErrors(page);
+  await expectToFit(page);
+  await press(page, "Ta bort Aaa ett");
+  await expect(count(page)).toHaveText("1 av 2 valda");
+  await expect(second.getByText(/Använder resten/)).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "Aaa ett" }).getByText("Använder resten av crème fraichen")).toBeVisible();
+});
+
 test("BR-2-A den som tömmer veckan får den inte ifylld igen förrän nästa gång", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planWeek(account, { dinners: 1 });

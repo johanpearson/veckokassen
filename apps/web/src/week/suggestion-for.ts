@@ -30,7 +30,7 @@ export interface Asked {
   readonly swappedOut: readonly string[];
 }
 
-const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
+const requestFor = ({ week: { plan, exclusions, lastWeekIds, recipeIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
   recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), wasLastWeek: lastWeekIds.includes(recipe.id) })),
   dinners: plan.dinners,
   frequencies: plan,
@@ -40,6 +40,7 @@ const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: 
   isCheapest: plan.priceLevel === "cheapest",
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
+  inWeek: recipeIds,
 });
 
 /** Without those that somebody has changed from. */
