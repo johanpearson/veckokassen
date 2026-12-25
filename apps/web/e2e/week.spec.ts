@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
+import { planWeek, suggestNothing } from "./choose-recipe";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
 
 type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
@@ -17,10 +18,13 @@ const saveRecipe = async ({ token }: Account, recipe: { title: string; source_ur
   expect(response.ok).toBe(true);
   return id;
 };
+/** Without suggestions, and with every recipe in the list. */
 const openWeek = async (page: Page, account: Account) => {
+  await suggestNothing(account);
   await signIn(page, account);
   await page.getByRole("link", { name: "Hitta recept" }).click();
   await expect(page.getByText("av 7 valda")).toBeVisible();
+  await press(page, "Visa alla recept");
 };
 const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
   const page = await browser.newPage();
@@ -171,7 +175,7 @@ test("BR-2-B när veckan inte går att nå säger appen det och går inte att ä
   await expectNoAxeErrors(page);
   await page.unroute("**/rest/v1/week_recipes*");
   await press(page, "Försök igen");
-  await expect(count(page)).toHaveText("0 av 7 valda");
+  await expect(count(page)).toHaveText("7 av 7 valda");
 });
 
 test("BR-2-B ett åttonde recept får inte plats", async ({ page }) => {
@@ -255,6 +259,7 @@ test("BR-2-B den här och nästa vecka har var sitt val, även runt nyår", asyn
   await press(page, "Nästa vecka");
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
   await expect(count(page)).toHaveText("0 av 7 valda");
+  await press(page, "Visa alla recept");
   await pressAndSave(page, "Välj Aaa ett");
   await page.reload();
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
@@ -289,17 +294,19 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
 });
 
 test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
-  await openWeek(page, await createAccountWithHousehold());
-  for (let chosen = 1; chosen <= 5; chosen += 1) {
-    await page.getByRole("button", { name: /^Välj / }).first().click();
-    await expect(count(page)).toHaveText(`${chosen} av 7 valda`);
-  }
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { fisk: 2, vego: 2, nöt: 1 });
+  await signIn(page, account);
+  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await page.getByRole("button", { name: /^Ta bort / }).nth(6).click();
+  await expect(count(page)).toHaveText("6 av 7 valda");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("week.png");
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  for (const target of await page.locator("button, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const target of await page.locator("button:visible, a:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   // The week stays in sight further down in the list.
   await page.evaluate(() => window.scrollTo(0, 2000));
   await expect(week(page)).toBeInViewport({ ratio: 1 });

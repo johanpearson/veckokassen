@@ -1,10 +1,10 @@
-import type { Eaters } from "@veckokassen/domain";
+import type { Eaters, Frequencies } from "@veckokassen/domain";
 import { oneAtATime } from "../account/in-turn";
 import { answerOf, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
 
 /** What the household has chosen for a week. */
-export interface WeekPlan extends Eaters {
+export interface WeekPlan extends Eaters, Frequencies {
   readonly dinners: number;
 }
 
@@ -21,7 +21,7 @@ interface PlanChange {
 }
 
 /** For what the household has never chosen. */
-const defaults: WeekPlan = { adults: 2, children: [], dinners: 7 };
+const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 
 const inTurn = oneAtATime();
 

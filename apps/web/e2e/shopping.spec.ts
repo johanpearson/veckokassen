@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { box, pressAndSave } from "./check-item";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
@@ -141,7 +141,9 @@ test("BR-7 när avbockningarna inte går att nå säger appen det, och inte att 
 });
 
 test("BR-7 utan valda recept säger listan vad man kan göra, och bakåt leder till recepten", async ({ page }) => {
-  await openList(page, await createAccountWithHousehold());
+  const account = await createAccountWithHousehold();
+  await suggestNothing(account);
+  await openList(page, account);
   await expect(page.getByText("Inga recept är valda för vecka 53. Gå till Recepten och välj, så fylls listan.")).toBeVisible();
   await expectNoAxeErrors(page);
   await page.evaluate(() => void setTimeout(() => history.back()));

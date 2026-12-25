@@ -27,7 +27,7 @@ for (const path of ["", "recept/42"]) {
 
 test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
   await page.goto("");
-  await expect(page.getByRole("heading")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Fisk Fritt" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -65,9 +65,10 @@ test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("");
   await expect(page.locator("summary")).toBeVisible();
+  const howOften = ["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].flatMap((type) => ["0", "1", "2", "3", "Fritt"].map((choice) => `${type} ${choice}`));
   const controls = [
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
-    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar"].map((name) => ({
+    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", ...howOften].map((name) => ({
       control: page.getByRole("button", { name }),
       outlineColor: "rgb(26, 23, 25)",
     })),

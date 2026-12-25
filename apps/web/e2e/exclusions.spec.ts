@@ -11,6 +11,7 @@ const button = (page: Page, name: string) => page.getByRole("button", { name, ex
 const recipe = (page: Page, name: string) => page.getByRole("main").getByRole("link", { name });
 const expectRecipes = async (page: Page, { shown, hidden = [] }: { shown: string[]; hidden?: string[] }) => {
   await goTo(page, "Hitta recept");
+  await button(page, "Visa alla recept").click();
   for (const name of shown) await expect(recipe(page, name)).toBeVisible();
   for (const name of hidden) await expect(recipe(page, name)).toHaveCount(0);
 };

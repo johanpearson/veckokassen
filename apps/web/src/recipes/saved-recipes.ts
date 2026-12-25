@@ -26,17 +26,17 @@ let changes = 0;
 /** After a change, and when the account is signed out: the next one may belong to another household. */
 export const forgetSavedRecipes = () => void (changes += 1);
 
-function recipeSource(columns: string) {
-  let latest: { recipes: SavedRecipe[]; changes: number } | undefined;
+function recipeSource<T extends SavedRecipe>(columns: string) {
+  let latest: { recipes: T[]; changes: number } | undefined;
   return {
     /** Shown at once when the person comes back to the list, while it is fetched again. */
     latest: () => (latest?.changes === changes ? latest.recipes : undefined),
     /** In alphabetical order. */
-    async load(): Promise<SavedRecipe[] | "unreachable"> {
+    async load(): Promise<T[] | "unreachable"> {
       if (!navigator.onLine) return "unreachable";
       const before = changes;
       const asked = supabase.from("recipes").select(columns).order("position", { referencedTable: "ingredients" });
-      const result = await orAfter(15, undefined, asked.overrideTypes<SavedRecipe[], { merge: false }>());
+      const result = await orAfter(15, undefined, asked.overrideTypes<T[], { merge: false }>());
       const recipes = result?.data?.sort((a, b) => a.title.localeCompare(b.title, "sv"));
       // Counted from before the question, since an answer from before a change is already old.
       if (recipes) latest = { recipes, changes: before };
@@ -44,9 +44,14 @@ function recipeSource(columns: string) {
     },
   };
 }
-export type RecipeSource = ReturnType<typeof recipeSource>;
+export type RecipeSource<T extends SavedRecipe> = ReturnType<typeof recipeSource<T>>;
+
+export interface AnyRecipe extends SavedRecipe {
+  /** One row when the household has given it a heart, or else none. */
+  hearts: readonly object[];
+}
 
 /** The recipes in Våra recept. */
-export const savedRecipes = recipeSource(`${recipeColumns}, saved_recipes!inner()`);
+export const savedRecipes = recipeSource<SavedRecipe>(`${recipeColumns}, saved_recipes!inner()`);
 /** Every recipe that the household may see. */
-export const allRecipes = recipeSource(recipeColumns);
+export const allRecipes = recipeSource<AnyRecipe>(`${recipeColumns}, hearts:saved_recipes(recipe_id)`);

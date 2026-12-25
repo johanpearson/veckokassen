@@ -1,4 +1,6 @@
 import { recipesTexts } from "../recipes/recipes.texts";
+import type { TypeCount } from "@veckokassen/domain";
+import { tagsTexts } from "../recipes/tags.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Week } from "./use-week";
 
@@ -19,6 +21,22 @@ export const weekTexts = {
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,
+  /** "Fisk 3 av 2" */
+  typeCount: ({ type, count, wanted }: TypeCount) => `${tagsTexts.names[type]} ${count} av ${wanted}`,
+  suggestions: "Förslag",
+  suggesting: "Letar recept till veckan.",
+  suggestAnother: "Föreslå en ny vecka",
+  another: {
+    question: "Byta ut hela veckan?",
+    explanation: "Recepten som ligger i veckan nu byts mot nya förslag. Det gäller för hela hushållet.",
+    confirm: "Föreslå en ny vecka",
+    cancel: "Behåll veckan",
+  },
+  noWeek: "Vi får inte ihop en vecka som följer era val. Antingen passar för få recept, eller så har ni valt fler gånger under Hur ofta än det finns middagar.",
+  few: (count: number) => `Bara ${count} recept följer era val.`,
+  changeChoices: "Ändra valen",
+  showAll: "Visa alla recept",
+  moreRecipes: "Fler recept",
   toShoppingList: "Till inköpslistan",
   add: "Lägg i veckan",
   takeAway: "Ta bort ur veckan",

@@ -13,3 +13,9 @@ export function weekOf(date: Date): string {
 }
 
 export const nextWeekAfter = (date: Date) => weekOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7));
+
+export function weekBefore(week: string): string {
+  const [year = 0, number = 0] = week.split("-W").map(Number);
+  // 4 January is always in the first week.
+  return weekOf(new Date(year, 0, 4 + (number - 2) * 7));
+}

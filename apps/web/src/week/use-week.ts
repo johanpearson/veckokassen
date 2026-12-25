@@ -2,17 +2,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { type Choice, type LoadedWeek, loadWeek, saveChoice } from "./week-recipes";
+import { useReplacing } from "./use-replacing";
 import type { weekTexts } from "./week.texts";
 
-type WeekState =
+export type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly problem?: "unreachable" }
-  | (Pick<LoadedWeek, "recipeIds" | "plan" | "exclusions"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
+  | { readonly recipeIds?: undefined; readonly lastWeekIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly problem?: "unreachable" }
+  | (Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
 
 export type Week = WeekState & {
   /** "2026-W53" */
   readonly name: string;
   readonly toggle: (recipe: SavedRecipe) => void;
+  /** Changes the whole week to these recipes. false when it cannot be changed now. */
+  readonly replaceWith: (recipeIds: readonly string[]) => boolean;
 };
 
 /** A chosen recipe gets the given place, or the last one. */
@@ -21,11 +24,11 @@ function withChoice(ids: readonly string[], { recipeId, isChosen }: Choice, plac
   return isChosen ? others.toSpliced(place, 0, recipeId) : others;
 }
 
-const afterLoading = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>): WeekState =>
+const afterLoading = (state: WeekState, loaded: LoadedWeek | "unreachable"): WeekState =>
   loaded === "unreachable" ? { ...state, problem: loaded } : loaded;
 
 /** Only the answer can have been lost. Then the choice is there after all. */
-const afterFailure = (state: WeekState, loaded: Awaited<ReturnType<typeof loadWeek>>, { recipeId, isChosen }: Choice): WeekState =>
+const afterFailure = (state: WeekState, loaded: LoadedWeek | "unreachable", { recipeId, isChosen }: Choice): WeekState =>
   loaded !== "unreachable" && loaded.recipeIds.includes(recipeId) === isChosen ? loaded : state;
 
 function useWeekState() {
@@ -65,14 +68,18 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
     };
   }, [name, shownScreen, unlessChanged]);
 
+  const showAfterFailure = async (next: (current: WeekState, loaded: LoadedWeek | "unreachable") => WeekState) => {
+    const showLoaded = unlessChanged();
+    const loaded = await loadWeek(name);
+    showLoaded((current) => next(current, loaded));
+  };
+
   /** Shows the choice at once, and takes it back if it was not saved. */
   const make = async (choice: Choice, place: number) => {
     show((ids) => ({ recipeIds: withChoice(ids, choice) }));
     if (await saveChoice(choice)) return;
     show((ids) => ({ recipeIds: withChoice(ids, { ...choice, isChosen: !choice.isChosen }, place), problem: "failed" }));
-    const showLoaded = unlessChanged();
-    const loaded = await loadWeek(name);
-    showLoaded((current) => afterFailure(current, loaded, choice));
+    await showAfterFailure((current, loaded) => afterFailure(current, loaded, choice));
   };
 
   const toggle = ({ id }: SavedRecipe) => {
@@ -85,5 +92,6 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
     void make({ week: name, recipeId: id, isChosen: place < 0 }, place).finally(() => saving.current.delete(id));
   };
 
-  return { ...state, name, toggle };
+  const replaceWith = useReplacing({ name, recipeIds: state.recipeIds, saving, show, showAfterFailure });
+  return { ...state, name, toggle, replaceWith };
 }

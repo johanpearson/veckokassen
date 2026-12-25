@@ -37,7 +37,6 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
       <WeekSwitch {...weeks} shown={week} onChange={showWeek} />
       <HomePlan {...choices} />
       <ExcludeChoices {...exclusions} {...weeks} />
-      <p className="support">{homeTexts.notBuiltYet}</p>
       <HouseholdStatus household={household} />
       <a className="source" href={familyUrl}>
         {homeTexts.family}

@@ -5,6 +5,7 @@ import { allRecipes } from "../recipes/saved-recipes";
 import { ChoosableRecipes } from "./ChoosableRecipes";
 import { rememberWeek } from "./last-shown-week";
 import { useNewWeek } from "./use-new-week";
+import { TypeCounts } from "./TypeCounts";
 import type { Week } from "./use-week";
 import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
@@ -26,10 +27,13 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
       </header>
       <main className="choose-main">
         <LoadedRecipes list={allRecipes}>
-          {(recipes) => (
+          {(recipes, status) => (
             <>
-              <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
-              <ChoosableRecipes recipes={recipes} week={week} />
+              <div className="week-top">
+                <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
+                {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
+              </div>
+              <ChoosableRecipes recipes={recipes} status={status} week={week} />
             </>
           )}
         </LoadedRecipes>

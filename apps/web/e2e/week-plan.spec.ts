@@ -114,7 +114,7 @@ test("BR-1-A snabba tryck räknas alla, även när svaren dröjer", async ({ pag
   for (let presses = 1; presses <= 3; presses += 1) await press(page, "Fler: Vuxna");
   await expect(value(page, "Vuxna")).toHaveText("5");
   await goTo(page, "Hitta recept");
-  await expect(page.getByText("0 av 7 valda")).toBeVisible();
+  await expect(page.getByText("7 av 7 valda")).toBeVisible();
   await goTo(page, "Veckan");
   await expect(value(page, "Vuxna")).toHaveText("5");
   expect(requests).toBe(3);
@@ -163,6 +163,8 @@ test("BR-1-A ett val som inte sparades innan man gick vidare sägs på nästa sk
   await press(page, "Fler: Vuxna");
   await goTo(page, "Hitta recept");
   await expect(page.getByRole("alert")).toHaveText("Ditt senaste val på Veckan sparades inte. Gå dit och försök igen.");
+  await expect(page.getByRole("button", { name: "Föreslå en ny vecka" })).toBeEnabled();
+  await expect(page.getByText("0 av 7 valda")).toBeVisible();
   await goTo(page, "Veckan");
   await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
   await expect(value(page, "Vuxna")).toHaveText("2");
