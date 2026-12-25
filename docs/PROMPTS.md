@@ -39,9 +39,7 @@ Börja med planeraren som ren funktion med seed. Testa den med 1 000 slumpade va
 ## Etapp 3: riktiga priser
 
 ```
-/to-tickets Dela upp etappen i issues med etiketten etapp-3. Läs CLAUDE.md och etapp M3 och BR-6 i planen. Bygg inget än. Räkna med en butik per leverans: ICA, City Gross, Lidl.
-
-För varje butik: granska villkor och robots.txt i docs/sources och vänta på mitt ja. Bygg sedan adaptern mot PriceSource med kontraktstest, tolkning av flerköp som "4 för 50" och matchning mot basvaror. Osäkra träffar används inte. Går en butik inte att hämta tillåtet, bygg snabb manuell inmatning av veckans kampanjer i stället.
+/to-tickets Dela upp etappen i issues med etiketten etapp-3. Läs CLAUDE.md, docs/sources/primat.md och etapp M3 och BR-6 i planen. Bygg inget än. Priserna kommer från Primat för alla butiker. Osäkra träffar används inte.
 ```
 
 ## Etapp 4: mål och näring

@@ -19,7 +19,7 @@ TypeScript (strict), React, Vite, PWA, npm workspaces. Vitest, Playwright, axe, 
 apps/web                  skärmar, offline-kö, Supabase-klient
 packages/domain           planerare, näring, pris, inköpslista, ingredienstolk
 packages/recipe-sources   läser schema.org/Recipe, en liten fil per sajt
-packages/price-sources    en mapp per butik, gemensamt kontrakt
+packages/price-sources    läser priser från Primat, en butik i taget
 supabase/                 migrationer, RLS, databastester, edge functions
 .github/workflows/        ci, deploy, indexera-recept, hamta-priser
 ```
