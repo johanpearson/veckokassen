@@ -17,15 +17,17 @@ export function countedSource({ connection, pause, rows }: Surroundings) {
   let rowsLeft = rows;
   let stopped: Refused | UsedUp | undefined;
 
-  async function call<T extends { readonly rows: number }>(needed: number, question: () => Promise<T>): Promise<T> {
-    if (rowsLeft < needed) stopped ??= new UsedUp();
+  async function call<T extends { readonly rows: number }>(mostRows: number, question: () => Promise<T>): Promise<T> {
+    if (mostRows > rowsLeft) stopped ??= new UsedUp();
     if (stopped) throw stopped;
     await pause();
+    // Before we know, since Primat can have counted them also when the answer never came.
+    rowsLeft -= mostRows;
     const answer = await question().catch((error: unknown) => {
       if (error instanceof Refused) stopped = error;
       throw error;
     });
-    rowsLeft = Math.max(rowsLeft - answer.rows, 0);
+    rowsLeft = Math.max(rowsLeft + mostRows - answer.rows, 0);
     return answer;
   }
 
@@ -46,7 +48,8 @@ export function countedSource({ connection, pause, rows }: Surroundings) {
     async *offers(store: StoreKey) {
       let cursor: string | undefined;
       do {
-        const page = await call(1, () => source.offers(store, { limit: Math.min(maxRows, rowsLeft), cursor }));
+        const limit = Math.max(Math.min(maxRows, rowsLeft), 1);
+        const page = await call(limit, () => source.offers(store, { limit, cursor }));
         yield page.prices;
         cursor = page.next;
       } while (cursor !== undefined);

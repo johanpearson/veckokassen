@@ -35,10 +35,10 @@ alter table public.store_prices enable row level security;
 revoke all on public.store_prices from anon, authenticated, service_role;
 grant select on public.store_prices to authenticated;
 
--- A price that nobody has fetched again stops here, so that nothing in the app can use an old one.
+-- A price that nobody has fetched again stops here, so that nothing in the app can use an old one. From Thursday to Monday is four days, and the job can be late.
 create policy "Members see the current prices in their household's stores" on public.store_prices
   for select to authenticated using (
-    case when offer_ends_on is null then fetched_at > now() - interval '4 days' else offer_ends_on >= (now() at time zone 'Europe/Stockholm')::date end
+    case when offer_ends_on is null then fetched_at > now() - case when offer_price is null then interval '5 days' else interval '4 days' end else offer_ends_on >= (now() at time zone 'Europe/Stockholm')::date end
     and exists (
       select from public.stores as store
       where store.household_id = (select private.my_household_id()) and store.chain = store_prices.chain and store.store_id = store_prices.store_id
@@ -48,7 +48,7 @@ create policy "Members see the current prices in their household's stores" on pu
 -- For the job only. A store that several households have is there once. The one that has waited longest goes first, in case the rows of the day run out.
 create function public.stores_to_price() returns table (chain text, store_id text, links jsonb)
 language sql stable security definer set search_path = '' as $$
-  select store.chain, store.store_id, coalesce(jsonb_agg(distinct jsonb_build_object('ware', linked.ware, 'product', linked.product)) filter (where linked.product is not null), '[]')
+  select store.chain, store.store_id, coalesce(jsonb_agg(distinct jsonb_build_object('ware', linked.ware, 'product', linked.product)) filter (where jsonb_typeof(linked.product) = 'object'), '[]')
     from public.stores as store
     left join public.store_wares as linked on linked.household_id = store.household_id and linked.chain = store.chain and linked.store_id = store.store_id
     where store.is_chosen
@@ -56,15 +56,16 @@ language sql stable security definer set search_path = '' as $$
     order by min(store.prices_fetched_at) nulls first, store.chain, store.store_id
 $$;
 
--- For the job only. Everything from the last time goes, so a campaign that is not there any longer has ended. The names in prices are those of StorePrice in packages/price-sources.
-create function public.save_store_prices(chain text, store_id text, prices jsonb) returns void
+-- For the job only. Everything from the last time goes, so a campaign that is not there any longer has ended. Without the campaigns the fetch is not complete, and then only what is fetched again goes. The names in prices are those of StorePrice in packages/price-sources.
+create function public.save_store_prices(chain text, store_id text, prices jsonb, is_complete boolean) returns void
 language sql security definer set search_path = '' as $$
-  delete from public.store_prices as old where old.chain = save_store_prices.chain and old.store_id = save_store_prices.store_id;
+  delete from public.store_prices as old where old.chain = save_store_prices.chain and old.store_id = save_store_prices.store_id
+    and (save_store_prices.is_complete or old.product_id in (select fetched ->> 'id' from jsonb_array_elements(save_store_prices.prices) as fetched));
   insert into public.store_prices (chain, store_id, product_id, gtin, name, brand, category, amount, unit, wares, price, member_price, multi_price, multi_count, member_multi_price, member_multi_count, offer_price, normal_price, offer_label, offer_ends_on)
     select save_store_prices.chain, save_store_prices.store_id, id, gtin, name, brand, category, amount, unit, wares, price, "memberPrice", "multiPrice", "multiCount", "memberMultiPrice", "memberMultiCount", "offerPrice", "normalPrice", "offerLabel", "offerEndsOn"
     from jsonb_to_recordset(save_store_prices.prices) as fetched (id text, gtin text, name text, brand text, category text, amount numeric, unit text, wares text[], price numeric, "memberPrice" numeric,
       "multiPrice" numeric, "multiCount" integer, "memberMultiPrice" numeric, "memberMultiCount" integer, "offerPrice" numeric, "normalPrice" numeric, "offerLabel" text, "offerEndsOn" date);
-  update public.stores as store set prices_fetched_at = now() where store.chain = save_store_prices.chain and store.store_id = save_store_prices.store_id;
+  update public.stores as store set prices_fetched_at = now() where save_store_prices.is_complete and store.chain = save_store_prices.chain and store.store_id = save_store_prices.store_id;
 $$;
 
 -- The two below are the same as in 20261225080000_stores.sql, but the nightly job can use them too, for every household.
@@ -106,7 +107,7 @@ grant insert (household_id, ware, chain, store_id, hits, is_reviewed, product) o
 -- The day of Primat when the job last started to fetch prices.
 alter table private.primat add column prices_on date;
 
--- Monday and Thursday, until the prices are fetched. Otherwise a search could use their rows.
+-- Monday and Thursday, until the job for the prices has started. Otherwise a search could use their rows.
 create function private.prices_go_first(day date, prices_on date) returns boolean
 language sql immutable set search_path = '' as $$
   select extract(isodow from prices_go_first.day) in (1, 4) and prices_go_first.prices_on is distinct from prices_go_first.day

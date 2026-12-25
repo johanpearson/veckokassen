@@ -1743,7 +1743,7 @@
    "group": "Supabase",
    "summary": "Hittar butiker på en ort, eller söker några varor i hushållets butiker",
    "auth": "Inloggad medlem i ett hushåll",
-   "description": "Med place hämtas butikerna, och det kostar inga rader. Med wares satt till true söks högst tio varor, och träffarna sparas i StoreWare. Appen frågar igen tills left är 0. Före varje besök frågar funktionen databasen (claim_primat): högst 1 500 rader per dag, måndag och torsdag inga sökningar förrän priserna är hämtade, ett besök i taget och inget efter ett nekande. Bara Johan kan öppna igen, se docs/SETUP.md. Funktionen har ingen egen nyckel till databasen.",
+   "description": "Med place hämtas butikerna, och det kostar inga rader. Med wares satt till true söks högst tio varor, och träffarna sparas i StoreWare. Appen frågar igen tills left är 0. Före varje besök frågar funktionen databasen (claim_primat): högst 1 500 rader per dag, måndag och torsdag inga sökningar förrän prisjobbet har startat, ett besök i taget och inget efter ett nekande. Bara Johan kan öppna igen, se docs/SETUP.md. Funktionen har ingen egen nyckel till databasen.",
    "request": {
     "wares": true
    },
@@ -1774,14 +1774,14 @@
    "kind": "job",
    "name": "hamta-priser",
    "summary": "Hämtar priser och kampanjer från Primat och skriver dem till Supabase",
-   "schedule": "Måndag 10.41 och torsdag 06.49 (UTC), efter att Primat har dagens priser",
+   "schedule": "Måndag och torsdag 10.41 (UTC), efter att Primat har dagens priser",
    "trigger": "GitHub Actions startar en edge function. Nyckeln till Primat finns bara i Supabase.",
    "steps": [
     "Fråga databasen (claim_primat_prices): ett besök i taget, inget efter ett nekande och högst 1 900 av dagens 2 000 rader. Oanvända rader lämnas tillbaka",
     "Slå upp de kopplade varorna, en butik i taget och den som väntat längst först. En butik som flera hushåll har hämtas en gång",
     "Hämta sedan varje butiks kampanjer, eftersom de kan gälla ett annat märke",
     "Använd en kampanj på ett annat märke bara om varans alla ord finns i namnet och den ligger på samma hylla som det kopplade i kedjan. Resten sparas inte",
-    "Ersätt butikens förra priser (StorePrice)",
+    "Ersätt butikens förra priser (StorePrice). Gick kampanjerna inte att hämta är de förra kvar, och butiken går först nästa gång",
     "Svara med antalet butiker (saved, failed) och rader (rows), aldrig med priser eller butiker, eftersom loggen är publik. Vid fel är svaret 502 med problem: noKey, refused, busy, usedUp eller failed"
    ],
    "on_failure": "Butiken hoppas över, gamla priser löper ut och schablonpris används. Nekar Primat oss görs inget nytt försök, men det som hann hämtas sparas. Jobbet blir rött i GitHub.",
@@ -1800,7 +1800,7 @@
    "trigger": "GitHub Actions startar en edge function, tio sökningar i taget tills left är 0 eller något tar slut. Nyckeln till Primat finns bara i Supabase.",
    "steps": [
     "Fråga databasen vad som är kvar. Är inget kvar görs inget anrop",
-    "Sök som knappen i appen: samma gräns på 1 500 rader per dag, räknad tillsammans med priserna. Måndag och torsdag söks inget förrän priserna är hämtade",
+    "Sök som knappen i appen: samma gräns på 1 500 rader per dag, räknad tillsammans med priserna. Måndag och torsdag söks inget förrän prisjobbet har startat",
     "Spara träffarna i StoreWare. Hushållet godkänner dem i appen",
     "Svara med hur många sökningar som är kvar (left). usedUp och busy är inga fel. Annars är svaret 502 med problem: noKey, refused eller failed"
    ],
@@ -2533,7 +2533,7 @@
   {
    "id": "StorePrice",
    "name": "StorePrice",
-   "description": "Vad en vara kostar i en butik enligt Primat, med eller utan kampanj. Delas av de hushåll som har butiken och läses bara av dem. wares är de basvaror som en kampanj säkert gäller utan att någon har kopplat produkten. Raden går inte att läsa efter offer_ends_on, eller fyra dagar efter hämtningen när slutdatum saknas. I butiker med mest erbjudanden säger bara offer_label om priset kräver flera köp eller kort.",
+   "description": "Vad en vara kostar i en butik enligt Primat, med eller utan kampanj. Delas av de hushåll som har butiken och läses bara av dem. wares är de basvaror som en kampanj säkert gäller utan att någon har kopplat produkten. Raden går inte att läsa efter offer_ends_on, eller när slutdatum saknas fyra dagar efter hämtningen för en kampanj och fem för ett vanligt pris. I butiker med mest erbjudanden säger bara offer_label om priset kräver flera köp eller kort.",
    "satisfies": [
     "BR-6-B",
     "BR-6-C",

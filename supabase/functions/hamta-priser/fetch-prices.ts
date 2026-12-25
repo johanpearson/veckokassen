@@ -30,7 +30,7 @@ export async function fetchPrices({ key, fetch, database, pause }: Surroundings)
     return answerWith({ ...counts, rows: claim.rows - source.rowsLeft(), ...(problem && { problem }) });
   } finally {
     const stopped = source.whyStopped();
-    await database.release(source.rowsLeft(), stopped instanceof Refused ? stopped.status : undefined);
+    await database.release({ rowsLeft: source.rowsLeft(), refusedStatus: stopped instanceof Refused ? stopped.status : undefined });
   }
 }
 
@@ -53,8 +53,8 @@ async function fetchStores({ source, database }: Visit, stores: readonly StoreTo
   for (const prices of withShelves(fetched)) {
     const { store } = prices;
     const offers: StorePrice[] = [];
-    await isDone(store, () => addOffers(source, prices, offers));
-    if (await isDone(store, () => database.save(store, toSave(prices, offers)))) saved += 1;
+    const isComplete = await isDone(store, () => addOffers(source, prices, offers));
+    if (await isDone(store, () => database.save(store, { prices: toSave(prices, offers), isComplete }))) saved += 1;
   }
   return { saved, failed: broken.size };
 }
@@ -86,7 +86,8 @@ const keyOf = ({ chain, store_id: storeId }: StoreToPrice) => ({ chain, storeId 
 /** What is linked, and the campaigns on other products that are certain for a ware. */
 function toSave({ linked, shelves }: StorePrices, offers: readonly StorePrice[]): PriceToSave[] {
   const withWares = (price: StorePrice): PriceToSave => ({ ...price, wares: price.offerPrice === null ? [] : [...new Set(waresOf({ ...price, isForSale: true }, shelves))] });
-  const certain = offers.map(withWares).filter(({ wares }) => wares.length > 0);
+  const inStore = offers.filter(({ offerLabel }) => !/endast online/iu.test(offerLabel ?? ""));
+  const certain = inStore.map(withWares).filter(({ wares }) => wares.length > 0);
   // The linked last, so that a product that is in both is there once.
   return [...new Map([...certain, ...linked.map(withWares)].map((price) => [price.id, price])).values()];
 }

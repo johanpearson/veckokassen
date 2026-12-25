@@ -199,7 +199,7 @@ test("BR-6 sökningen fortsätter tills dagens rader är slut, och tar vid där 
   await openWares(page, account);
   await expect(page.getByText("Sökningen fortsätter av sig själv varje natt tills allt är sökt.")).toBeVisible();
   await press(page, "Sök varor");
-  await expect(page.getByText("Dagens sökningar är slut. Vi fortsätter av oss själva i natt.")).toBeVisible();
+  await expect(page.getByText("Dagens sökningar är slut. Sökningen fortsätter av sig själv en annan kväll.")).toBeVisible();
   expect(asked).toEqual([{ wares: true }, { wares: true }]);
   await expect(tab(page, "Att granska")).toHaveText("Att granska 2");
   await press(page, "Fortsätt söka");

@@ -19,15 +19,27 @@ export interface PriceToSave extends StorePrice {
   readonly wares: readonly string[];
 }
 
+export interface Fetch {
+  readonly prices: readonly PriceToSave[];
+  /** false when the campaigns could not be fetched. Then the last ones stay, and the store goes first the next time. */
+  readonly isComplete: boolean;
+}
+
+interface End {
+  readonly rowsLeft: number;
+  /** After this nobody can start another visit. */
+  readonly refusedStatus: number | undefined;
+}
+
 export interface Database {
   /** Only "free" allows a visit to Primat, and at most that many rows. */
   claim(): Promise<{ readonly status: "free"; readonly rows: number } | { readonly status: "refused" | "busy" | "usedUp" }>;
-  /** Ends the visit. With a status, nobody can start another. */
-  release(rowsLeft: number, refusedStatus: number | undefined): Promise<unknown>;
+  /** Ends the visit. */
+  release(end: End): Promise<unknown>;
   /** The one that has waited longest first. */
   storesToPrice(): Promise<readonly StoreToPrice[]>;
   /** Replaces what the store had. */
-  save(store: StoreToPrice, prices: readonly PriceToSave[]): Promise<unknown>;
+  save(store: StoreToPrice, fetched: Fetch): Promise<unknown>;
 }
 
 /** The database refuses everyone but the job, which sends the key with full access. */
@@ -35,8 +47,8 @@ export function databaseFor(request: Request, supabaseUrl: string | undefined): 
   const call = (name: string, body: object) => callDatabase({ request, supabaseUrl }, `rpc/${name}`, body);
   return {
     claim: () => call("claim_primat_prices", {}),
-    release: (rowsLeft, refusedStatus) => call("release_primat_prices", { rows_left: rowsLeft, refused_status: refusedStatus ?? null }),
+    release: ({ rowsLeft, refusedStatus }) => call("release_primat_prices", { rows_left: rowsLeft, refused_status: refusedStatus ?? null }),
     storesToPrice: () => call("stores_to_price", {}),
-    save: ({ chain, store_id }, prices) => call("save_store_prices", { chain, store_id, prices }),
+    save: ({ chain, store_id }, { prices, isComplete }) => call("save_store_prices", { chain, store_id, prices, is_complete: isComplete }),
   };
 }

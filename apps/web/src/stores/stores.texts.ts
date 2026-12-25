@@ -15,7 +15,7 @@ const problems: Record<Problem, string> = {
   noKey: "Nyckeln till Primat saknas. Se docs/SETUP.md.",
   refused: "Primat har sagt nej till våra frågor, så vi frågar inte mer. Den som sköter appen kan öppna igen, se docs/SETUP.md.",
   busy: "Någon söker redan. Vänta en minut och försök igen.",
-  usedUp: "Dagens sökningar är slut. Vi fortsätter av oss själva i natt.",
+  usedUp: "Dagens sökningar är slut. Sökningen fortsätter av sig själv en annan kväll.",
   failed: "Primat svarade inte som väntat. Det som hann bli klart är sparat. Försök igen om en stund.",
   offline: "Mobilen har inget nät. Försök igen när det finns nät.",
 };

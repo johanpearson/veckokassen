@@ -48,8 +48,8 @@ Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet
 - **Tider.** Dagens priser finns 05.30 för City Gross och Lidl, och 07.30 för ICA och Coop. På måndagar kommer Coop först 11.00. Svensk tid.
 - **Rader.** Kopplade varor slås upp med `/batch`, och en vara som butiken inte har kostar inget. Kampanjerna hämtas med `/prices?offers=1` och kostar en rad var. Primat skriver att de flesta butiker med hela sortimentet har 200 till 1 500 kampanjer. Jobbet svarar med hur många rader det använde. Tar raderna slut blir jobbet rött, och den butik som väntat längst går först nästa gång.
 - **Andra märken.** `category` är kedjans egen hylla och samma i kedjans alla butiker. En kampanj används bara om den ligger på samma hylla som det kopplade och har varans alla ord i namnet. Har kedjan inget kopplat för en vara hittas inga kampanjer på den.
-- **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken.
-- **Slutdatum.** Primat säger inte vilken tidszon slutdatumet har. Vi använder dagen som den är skriven, så en kampanj kan sluta en dag för tidigt men inte för sent.
+- **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken. En sådan kampanj används inte för ett annat märke, men texten sparas om varan är kopplad.
+- **Slutdatum.** Primat kallar det kampanjens sista dag men säger inte vilken tidszon det har. Vi använder dagen som den är skriven, och kampanjen gäller hela den dagen.
 
 ## Risker
 

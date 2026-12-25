@@ -49,7 +49,9 @@ select lives_ok($$update public.stores set is_chosen = true where chain = 'coop'
 select pg_temp.be_the_job();
 select results_eq($$select chain from public.wares_to_search(array['smör'])$$, $$values ('coop')$$, 'BR-6 väljs en ny butik börjar det igen');
 
--- What to look up.
+-- What to look up. A member can write anything here, and it must not stop the job for the others.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+insert into public.store_wares (ware, chain, store_id, hits, is_reviewed, product) values ('trasig', 'coop', '4', '[null]', true, 'null');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 update public.store_wares set is_reviewed = true, product = '{"id": "7", "gtin": "0123", "amount": 500, "unit": "g", "isForSale": true}' where chain = 'ica';
 select throws_ok($$select public.save_ware_search('ost', 'ica', '1', '[]', 'bbbbbbbb-0000-0000-0000-000000000000')$$, '42501', null, 'BR-8-C en medlem kan inte spara en sökning åt ett annat hushåll');
@@ -60,7 +62,7 @@ select results_eq($$select chain, store_id, jsonb_path_query_array(links, '$[*].
 -- Saving.
 select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(
   pg_temp.price('7', '{"gtin": "0123", "memberPrice": 45, "multiPrice": 40, "multiCount": 2, "memberMultiPrice": 35, "memberMultiCount": 3}'),
-  pg_temp.price('9', '{"wares": ["smör"], "offerPrice": 39.5, "normalPrice": 60, "offerLabel": "Veckans vara"}')))$$, 'BR-6-B jobbet sparar en butiks priser');
+  pg_temp.price('9', '{"wares": ["smör"], "offerPrice": 39.5, "normalPrice": 60, "offerLabel": "Veckans vara"}')), true)$$, 'BR-6-B jobbet sparar en butiks priser');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select results_eq($$select product_id, gtin, price, member_price, multi_price, multi_count, member_multi_price, member_multi_count, offer_price, normal_price, offer_label, offer_ends_on, wares from public.store_prices order by product_id$$,
   $$values ('7', '0123', 55::numeric, 45::numeric, 40::numeric, 2, 35::numeric, 3, null::numeric, null::numeric, null, null::date, '{}'::text[]), ('9', null, 55, null, null, null, null, null, 39.5, 60, 'Veckans vara', null, '{smör}')$$,
@@ -68,13 +70,13 @@ select results_eq($$select product_id, gtin, price, member_price, multi_price, m
 select results_eq($$select chain, prices_fetched_at is not null from public.stores order by chain$$, $$values ('ica', true), ('lidl', false)$$, 'BR-6-B appen kan visa när varje butiks priser hämtades');
 select throws_ok(query, '42501', null, 'BR-8-C en medlem kan inte: ' || query) from unnest(array[
   $$update public.stores set prices_fetched_at = now()$$, $$insert into public.store_prices (chain, store_id, product_id, name) values ('ica', '1', 'x', 'x')$$,
-  $$update public.store_prices set price = 1$$, 'delete from public.store_prices', $$select public.save_store_prices('ica', '1', '[]')$$,
+  $$update public.store_prices set price = 1$$, 'delete from public.store_prices', $$select public.save_store_prices('ica', '1', '[]', true)$$,
   'select * from public.stores_to_price()', 'select public.claim_primat_prices()', 'select public.release_primat_prices(0)']) as query;
 select throws_ok('select * from public.recipe_ingredients, private.primat', '42501', null, 'BR-6 räkningen går inte att läsa');
 
 -- Two households. Both have ica 1, only Bo has coop 4.
 select pg_temp.be_the_job();
-select lives_ok($$select public.save_store_prices('coop', '4', jsonb_build_array(pg_temp.price('5')))$$, 'BR-6-B nästa butik');
+select lives_ok($$select public.save_store_prices('coop', '4', jsonb_build_array(pg_temp.price('5')), true)$$, 'BR-6-B nästa butik');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select results_eq('select distinct chain from public.store_prices', $$values ('ica')$$, 'BR-8-C ett hushåll läser inga priser från en butik som bara det andra har');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
@@ -82,10 +84,10 @@ select results_eq('select chain, count(*) from public.store_prices group by chai
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.store_prices', 'BR-8-C ett konto utan hushåll ser inga priser');
 select throws_ok(query, '42501', null, 'BR-8-C ett konto utan hushåll kan inte: ' || query) from unnest(array[
-  $$select public.save_store_prices('ica', '1', '[]')$$, 'select * from public.stores_to_price()', 'select public.claim_primat_prices()', 'select public.release_primat_prices(0)']) as query;
+  $$select public.save_store_prices('ica', '1', '[]', true)$$, 'select * from public.stores_to_price()', 'select public.claim_primat_prices()', 'select public.release_primat_prices(0)']) as query;
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok(query, '42501', null, 'BR-8-C en utloggad kan inte: ' || query) from unnest(array[
-  'select * from public.store_prices', $$select public.save_store_prices('ica', '1', '[]')$$, 'select * from public.stores_to_price()', 'select public.claim_primat_prices()', 'select public.release_primat_prices(0)']) as query;
+  'select * from public.store_prices', $$select public.save_store_prices('ica', '1', '[]', true)$$, 'select * from public.stores_to_price()', 'select public.claim_primat_prices()', 'select public.release_primat_prices(0)']) as query;
 
 -- How long a price is used.
 reset role;
@@ -94,17 +96,34 @@ update public.store_prices set offer_ends_on = (now() at time zone 'Europe/Stock
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select set_eq('select product_id from public.store_prices', array['5', '7', '9'], 'BR-6-B priserna gäller i fyra dagar, och en kampanj gäller hela sin sista dag');
 reset role;
-update public.store_prices set fetched_at = now() - interval '4 days 1 hour';
+update public.store_prices set fetched_at = now() - interval '4 days 4 hours';
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
-select results_eq('select product_id from public.store_prices', $$values ('7')$$, 'BR-6-B utan slutdatum slutar priset gälla efter fyra dagar');
+select results_eq('select product_id from public.store_prices order by product_id', $$values ('5'), ('7')$$, 'BR-6-B utan slutdatum slutar en kampanj gälla efter fyra dagar, men ett vanligt pris räcker till måndagens hämtning');
+reset role;
+update public.store_prices set fetched_at = now() - interval '5 days 1 hour';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select results_eq('select product_id from public.store_prices', $$values ('7')$$, 'BR-6-C ett vanligt pris slutar gälla efter fem dagar');
 reset role;
 update public.store_prices set fetched_at = now(), offer_ends_on = (now() at time zone 'Europe/Stockholm')::date - 1 where product_id = '7';
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is_empty('select product_id from public.store_prices', 'BR-6-B en kampanj som har tagit slut gäller inte, även om den är nyss hämtad');
 select pg_temp.be_the_job();
-select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('7')))$$, 'nästa hämtning');
+select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('7')), true)$$, 'nästa hämtning');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select results_eq('select product_id from public.store_prices', $$values ('7')$$, 'BR-6-B en kampanj som inte är kvar vid nästa hämtning slutar gälla');
+
+-- When the campaigns could not be fetched.
+reset role;
+delete from public.store_prices;
+select pg_temp.be_the_job();
+select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('7'), pg_temp.price('9', '{"offerPrice": 40, "wares": ["smör"]}')), true)$$, 'en hel hämtning');
+reset role;
+update public.stores set prices_fetched_at = '2026-12-01';
+select pg_temp.be_the_job();
+select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('7', '{"price": 50}')), false)$$, 'och en utan kampanjer');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select results_eq('select product_id, price from public.store_prices order by product_id', $$values ('7', 50::numeric), ('9', 55)$$, 'BR-10-B går kampanjerna inte att hämta är de förra kvar');
+select results_eq($$select prices_fetched_at from public.stores where chain = 'ica'$$, array['2026-12-01'::timestamptz], 'BR-10-B då är butiken inte färdig, och går först nästa gång');
 
 -- The store that was fetched longest ago goes first, so that the same store is not always left without rows.
 reset role;

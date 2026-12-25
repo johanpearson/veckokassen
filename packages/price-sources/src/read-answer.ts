@@ -89,7 +89,7 @@ function readOffer(value: unknown): StorePrice {
   });
 }
 
-/** The day as it is written. Primat does not say in which time zone, and a day too early is better than a campaign that has ended. */
+/** The day as it is written. Primat calls it the last day, and does not say in which time zone. */
 function day(value: unknown): string {
   const [written] = /^\d{4}-\d{2}-\d{2}/u.exec(text(value)) ?? [];
   if (!written) throw new TypeError("not a day");

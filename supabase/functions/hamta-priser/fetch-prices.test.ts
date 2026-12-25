@@ -51,10 +51,10 @@ async function run({ claim = { status: "free", rows: 1900 }, stores = [ica, lidl
     pause: async () => void steps.push("pause"),
     database: {
       claim: async () => claim,
-      release: async (rowsLeft, refusedStatus) => void steps.push(`release ${rowsLeft}${refusedStatus ? ` refused ${refusedStatus}` : ""}`),
+      release: async ({ rowsLeft, refusedStatus }) => void steps.push(`release ${rowsLeft}${refusedStatus ? ` refused ${refusedStatus}` : ""}`),
       storesToPrice: async () => stores,
-      save: async ({ chain, store_id }, prices) => {
-        steps.push(`save ${chain}:${store_id}`);
+      save: async ({ chain, store_id }, { prices, isComplete }) => {
+        steps.push(`save ${chain}:${store_id} complete: ${isComplete}`);
         if (isSavingBroken && chain === "ica") throw new Error("the database answered 503");
         saved[chain] = prices.map(({ id, wares }) => [id, wares]);
       },
@@ -65,7 +65,7 @@ async function run({ claim = { status: "free", rows: 1900 }, stores = [ica, lidl
 
 test("BR-6-B varje butik hämtas för sig med paus: först det som är kopplat i alla butiker, sedan kampanjerna", async () => {
   const { status, answer, steps, saved } = await run();
-  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "pause", "prices ica:1", "save ica:1", "pause", "prices lidl:3", "save lidl:3", "release 1896"]);
+  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "pause", "prices ica:1", "save ica:1 complete: true", "pause", "prices lidl:3", "save lidl:3 complete: true", "release 1896"]);
   // Only the campaigns that are certain for a ware are saved.
   expect(saved).toEqual({ ica: [["8", ["smör"]], ["7", []]], lidl: [["6", ["smör"]]] });
   // The answer ends up in a public log, so it has no prices, stores or wares.
@@ -107,7 +107,7 @@ test("BR-6 kampanjerna hämtas sida för sida, och aldrig fler rader än det som
   // What is already paid for is saved, and the job turns red.
   expect(saved).toEqual({ ica: [["8", ["smör"]], ["7", []]], lidl: [] });
   expect({ status, answer }).toEqual({ status: 502, answer: { saved: 2, failed: 0, rows: 251, problem: "usedUp" } });
-  expect(steps.at(-1)).toBe("release 0");
+  expect(steps.slice(-3)).toEqual(["save ica:1 complete: false", "save lidl:3 complete: false", "release 0"]);
 });
 
 test("BR-6 en uppslagning som inte ryms i dagens rader görs inte", async () => {
@@ -125,13 +125,14 @@ test.each([
   const { status, answer, saved } = await run({ answerTo: (question, call) => (question.store === "ica:1" ? broken() : working(question, call)) });
   expect(saved).toEqual({ lidl: [["6", ["smör"]]] });
   // The key is never in the answer.
-  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 1, rows: 1, problem: "failed" } });
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 1, rows: 2, problem: "failed" } });
 });
 
 test("BR-10-B går bara kampanjerna inte att hämta sparas butikens andra priser", async () => {
   const { answer, saved } = await run({ answerTo: (question, call) => (question.path === "prices" && question.store === "ica:1" ? new Response(null, { status: 503 }) : working(question, call)) });
   expect(saved).toEqual({ ica: [["7", []]], lidl: [["6", ["smör"]]] });
-  expect(answer).toEqual({ saved: 2, failed: 1, rows: 2, problem: "failed" });
+  // Primat can have counted all the rows that we asked for.
+  expect(answer).toEqual({ saved: 2, failed: 1, rows: 202, problem: "failed" });
 });
 
 test("BR-10-B går en butik inte att spara sparas de andra", async () => {
@@ -142,9 +143,9 @@ test("BR-10-B går en butik inte att spara sparas de andra", async () => {
 
 test("BR-10-B nekas vi görs inget nytt försök, men det som hann hämtas sparas", async () => {
   const { status, answer, steps, saved } = await run({ answerTo: (question, call) => (call === 2 ? new Response(null, { status: 429 }) : working(question, call)) });
-  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "save ica:1", "release 1899 refused 429"]);
+  expect(steps).toEqual(["pause", "batch ica:1", "pause", "batch lidl:3", "save ica:1 complete: false", "release 1898 refused 429"]);
   expect(saved).toEqual({ ica: [["7", []]] });
-  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 0, rows: 1, problem: "refused" } });
+  expect({ status, answer }).toEqual({ status: 502, answer: { saved: 1, failed: 0, rows: 2, problem: "refused" } });
 });
 
 test.each(["refused", "busy", "usedUp"] as const)("BR-10-B säger databasen %s görs inget anrop, och jobbet blir rött", async (status) => {
@@ -153,4 +154,10 @@ test.each(["refused", "busy", "usedUp"] as const)("BR-10-B säger databasen %s g
 
 test("BR-6 utan nyckel görs inget anrop, och jobbet blir rött", async () => {
   expect(await run({ isKeyMissing: true })).toEqual({ status: 502, answer: { problem: "noKey" }, steps: ["release 1900"], saved: {} });
+});
+
+test("BR-6-B en kampanj som bara gäller online används inte för ett annat märke", async () => {
+  const online = { ...campaign({ product_id: "8", name: "Smör Osaltat" }), offer_label: "2 för 30. Gäller endast online" };
+  const { saved } = await run({ stores: [ica], answerTo: (question, call) => (question.path === "batch" ? working(question, call) : Response.json({ data: [online] })) });
+  expect(saved).toEqual({ ica: [["7", []]] });
 });

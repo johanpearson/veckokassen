@@ -2,9 +2,9 @@ name: Hämta priser
 # Never on a pull request, since the key gives full access to the database.
 on:
   schedule:
-    # After Primat has the prices of the day: 11:00 Swedish time on Mondays, when Coop is late, and 07:30 on Thursdays. See https://primat.nu/api. These are UTC, so an hour later in summer.
-    - cron: "41 10 * * 1"
-    - cron: "49 6 * * 4"
+    # After Primat has the prices of the day: 11:00 Swedish time on Mondays, when Coop is late, and 07:30 on Thursdays. See https://primat.nu/api. UTC, so an hour later in summer.
+    # The same time both days, since a campaign without an end is only used for four days.
+    - cron: "41 10 * * 1,4"
   workflow_dispatch:
 permissions: {}
 concurrency:
