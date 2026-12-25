@@ -22,6 +22,8 @@ export const homeTexts = {
   ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
   howOften: "Hur ofta?",
   frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
+  gladly: "Gärna",
+  styles: { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" },
   loadingPlan: "Hämtar valen.",
   problems: {
     unreachable: "Vi når inte valen. Kontrollera nätet och försök igen.",

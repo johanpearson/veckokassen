@@ -1,29 +1,6 @@
-import { canBeSuggested } from "./can-be-suggested.ts";
-import { exclusionOf, type Exclusions } from "./exclusion.ts";
-import type { TagRow } from "./food-types.ts";
-import { type Frequencies, limitedTypes } from "./frequency.ts";
+import { candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { possibleNext } from "./possible-next.ts";
-import { rankIn } from "./rank-in.ts";
-import type { RecipeTag } from "./recipe-tags.ts";
-import { hasFoodType } from "./tag-choice.ts";
-
-export interface PlannableRecipe {
-  readonly id: string;
-  readonly tags: readonly RecipeTag[];
-  readonly ingredients: readonly TagRow[];
-  /** Has a heart. */
-  readonly isSaved: boolean;
-  readonly wasLastWeek: boolean;
-}
-
-export interface SuggestionRequest {
-  readonly recipes: readonly PlannableRecipe[];
-  readonly dinners: number;
-  readonly frequencies: Frequencies;
-  readonly exclusions: Exclusions;
-  /** The same number gives the same suggestions. */
-  readonly seed: number;
-}
+import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 
 /** The ids of the recipes. */
 export interface Suggestions {
@@ -36,29 +13,27 @@ export interface Suggestions {
 /** The week and the others together. */
 const wanted = 12;
 
-/** Without a kind of food nobody knows what to count the recipe as. */
-const follows = ({ frequencies, exclusions }: SuggestionRequest) => (recipe: PlannableRecipe) =>
-  canBeSuggested(recipe.ingredients) && hasFoodType(recipe.tags) && limitedTypes(recipe, frequencies).every((type) => frequencies[type] !== 0) && !exclusionOf(recipe.ingredients, exclusions);
-
-/** Every other place is for a recipe with a heart. Each imported recipe gets one, so with more places the same recipes would come every week. */
-const nextOf = (candidates: readonly PlannableRecipe[], place: number): PlannableRecipe | undefined =>
-  (place % 2 === 1 ? candidates.find(({ isSaved, wasLastWeek }) => isSaved && !wasLastWeek) : undefined) ?? candidates[0];
-
-/** Adds recipes one at a time, until there are enough or none that can come next. */
-function filled(chosen: readonly PlannableRecipe[], count: number, candidatesAfter: (chosen: readonly PlannableRecipe[]) => readonly PlannableRecipe[]): readonly PlannableRecipe[] {
-  const next = chosen.length < count ? nextOf(candidatesAfter(chosen), chosen.length) : undefined;
-  return next ? filled([...chosen, next], count, candidatesAfter) : chosen;
-}
+/** Every other place is for a recipe with a heart. Each imported recipe gets one, so with more places the same recipes would come every week. A chosen style goes first, also here. */
+const nextWith = (styles: StyleWishes) => (candidates: readonly PlannableRecipe[], place: number): PlannableRecipe | undefined => {
+  const [best] = candidates;
+  if (!best || place % 2 === 0) return best;
+  const isStyled = hasWishedStyle(best, styles);
+  return candidates.find((recipe) => recipe.isSaved && !recipe.wasLastWeek && hasWishedStyle(recipe, styles) === isStyled) ?? best;
+};
 
 const without = (recipes: readonly PlannableRecipe[], chosen: readonly PlannableRecipe[]) => recipes.filter((recipe) => !chosen.includes(recipe));
 
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
-  const { dinners, seed } = request;
-  const rank = rankIn(seed);
-  const mixed = request.recipes.filter(follows(request)).sort((a, b) => rank(a.id) - rank(b.id));
-  const fresh = mixed.filter(({ wasLastWeek }) => !wasLastWeek);
-  const all = [...fresh, ...mixed.filter(({ wasLastWeek }) => wasLastWeek)];
+  const { dinners, styles } = request;
+  const nextOf = nextWith(styles);
+  /** Adds recipes one at a time, until there are enough or none that can come next. */
+  const filled = (chosen: readonly PlannableRecipe[], count: number, candidatesAfter: (chosen: readonly PlannableRecipe[]) => readonly PlannableRecipe[]): readonly PlannableRecipe[] => {
+    const next = chosen.length < count ? nextOf(candidatesAfter(chosen), chosen.length) : undefined;
+    return next ? filled([...chosen, next], count, candidatesAfter) : chosen;
+  };
+  const all = candidatesFor(request);
+  const fresh = all.filter(({ wasLastWeek }) => !wasLastWeek);
   const weekFrom = (recipes: readonly PlannableRecipe[]) => filled([], dinners, (chosen) => possibleNext(without(recipes, chosen), chosen, request));
   // Last week's recipes are only for a week that is not possible without them.
   const week = [fresh, all].map(weekFrom).find(({ length }) => length === dinners);

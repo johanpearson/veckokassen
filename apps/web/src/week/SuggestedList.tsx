@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { recall, remember, restoreScroll } from "../navigation/memory";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
+import type { Swapping } from "./swap-in";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
@@ -9,10 +10,11 @@ interface SuggestedListProps {
   recipes: readonly SavedRecipe[];
   suggestedIds: readonly string[];
   week: Week;
+  swapping: Swapping;
 }
 
 /** The suggestions, and below them every other recipe if the person asks for it. */
-export function SuggestedList({ recipes, suggestedIds, week }: SuggestedListProps) {
+export function SuggestedList({ recipes, suggestedIds, week, swapping }: SuggestedListProps) {
   const [showsAll, setShowsAll] = useState(() => recall<{ showsAll: boolean }>().showsAll);
   const more = useRef<HTMLDivElement>(null);
   useLayoutEffect(restoreScroll, []);
@@ -28,7 +30,7 @@ export function SuggestedList({ recipes, suggestedIds, week }: SuggestedListProp
   const shown = ids.flatMap((id) => recipes.find((recipe) => recipe.id === id) ?? []);
   return (
     <>
-      <ChooseList recipes={shown} week={week} />
+      <ChooseList recipes={shown} week={week} swapping={swapping} />
       <div ref={more} className="more-recipes" tabIndex={-1}>
         {showsAll ? (
           <>

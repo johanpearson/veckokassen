@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { recall, remember } from "../navigation/memory";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { choicesOf, type Suggestion, suggestionFor } from "./suggestion-for";
+import { type LatestSwap, swapIn, type Swapping, withSwap } from "./swap-in";
+import { swappedOut } from "./swapped-out";
 import type { Week } from "./use-week";
 
 interface Memory {
@@ -19,11 +21,20 @@ export function rememberedFor(week: Week): Suggestion | undefined {
   return !week.plan || suggestion.choices === choicesOf(week) ? suggestion : undefined;
 }
 
-function firstFor(week: Week, recipes: readonly AnyRecipe[]): { readonly suggestion?: Suggestion | undefined; readonly weekIds: readonly string[] } {
+interface Shown {
+  readonly suggestion?: Suggestion | undefined;
+  readonly weekIds: readonly string[];
+  readonly latestSwap?: LatestSwap;
+}
+
+function firstFor(week: Week, recipes: readonly AnyRecipe[]): Shown {
   const suggestion = rememberedFor(week);
   if (suggestion || !week.recipeIds) return { suggestion, weekIds: [] };
-  return suggestionFor({ name: week.name, week, recipes, seed: seedOf(week.name) });
+  return suggestionFor({ name: week.name, week, recipes, seed: seedOf(week.name), swappedOut: swappedOut(week) });
 }
+
+const anotherFor = (week: Week, recipes: readonly AnyRecipe[]): Shown | undefined =>
+  week.recipeIds && suggestionFor({ name: week.name, week: { ...week, recipeIds: [] }, recipes, seed: anySeed(), swappedOut: swappedOut(week) });
 
 /** Remembers the suggestion. True only once, when nothing has been suggested for the week since the screen was opened. */
 function isFirstShown(week: Week, suggestion: Suggestion): boolean {
@@ -36,9 +47,41 @@ function isFirstShown(week: Week, suggestion: Suggestion): boolean {
 /** Not after a choice that was not saved. The person must read about it, and the week would not follow it. */
 const canBeFilled = ({ recipeIds, problem }: Week) => recipeIds?.length === 0 && !problem;
 
+/** From what is remembered, since more can have changed while the week was saved. undefined when the person has left the screen. */
+function rememberSwap(week: Week, change: LatestSwap): Suggestion | undefined {
+  const shown = rememberedFor(week);
+  if (!shown) return undefined;
+  const suggestion = { ...shown, recipeIds: withSwap(shown.recipeIds, change) };
+  remember({ suggestion } satisfies Memory);
+  return suggestion;
+}
+
+/** Without a new week the old one stays, and the screen says why. */
+const isPutIn = (week: Week, { weekIds }: Shown) => weekIds.length === 0 || week.replaceWith(weekIds);
+
+interface Asked extends Pick<Shown, "suggestion"> {
+  readonly week: Week;
+  readonly recipes: readonly AnyRecipe[];
+  readonly setLatest: (shown: Shown) => void;
+}
+
+function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["swap"] {
+  const show = (change: LatestSwap, latest?: Pick<Shown, "latestSwap">) => {
+    const next = rememberSwap(week, change);
+    if (next) setLatest({ suggestion: next, weekIds: [], ...latest });
+  };
+  return (from) => {
+    // Another number on each phone, or two who swap at the same time would always get the same recipe.
+    const swapped = swapIn({ suggestion, week, recipes, from, seed: anySeed(), onFailure: ({ from: before, to }) => show({ from: to, to: before }) });
+    if (typeof swapped === "string") return swapped;
+    show(swapped, { latestSwap: swapped });
+    return "swapped";
+  };
+}
+
 /** The suggestions stay while the person opens recipes and changes the week. An empty week is filled the first time they are shown. */
 export function useSuggestion({ recipes, week }: { readonly recipes: readonly AnyRecipe[]; readonly week: Week }) {
-  const [{ suggestion, weekIds }, setLatest] = useState(() => firstFor(week, recipes));
+  const [{ suggestion, weekIds, latestSwap }, setLatest] = useState<Shown>(() => firstFor(week, recipes));
 
   useEffect(() => {
     const isFirst = suggestion !== undefined && isFirstShown(week, suggestion);
@@ -46,9 +89,9 @@ export function useSuggestion({ recipes, week }: { readonly recipes: readonly An
   });
 
   const suggestAnother = () => {
-    if (!week.recipeIds) return;
-    const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [] }, recipes, seed: anySeed() });
-    if (another.weekIds.length > 0 && week.replaceWith(another.weekIds)) setLatest(another);
+    const another = anotherFor(week, recipes);
+    if (another && isPutIn(week, another)) setLatest(another);
   };
-  return { suggestion, suggestAnother };
+  const swap = swapping({ suggestion, week, recipes, setLatest });
+  return { suggestion, suggestAnother, latestSwap, swap };
 }

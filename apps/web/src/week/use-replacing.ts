@@ -27,7 +27,7 @@ interface Replacing {
 /** Changes the whole week. Shows it at once, and takes it back if it was not saved. */
 export function useReplacing({ name, recipeIds: before, saving, show, showAfterFailure }: Replacing) {
   const isReplacing = useRef(false);
-  const replace = async (change: WeekChange, after: readonly string[]) => {
+  const replace = async (change: WeekChange, after: readonly string[], onFailure: () => void) => {
     isReplacing.current = true;
     const changing = [...after, ...change.removed];
     for (const id of changing) saving.current.add(id);
@@ -37,13 +37,14 @@ export function useReplacing({ name, recipeIds: before, saving, show, showAfterF
     isReplacing.current = false;
     if (isSaved) return;
     show(() => ({ recipeIds: before ?? [], problem: "failed" }));
+    onFailure();
     await showAfterFailure((current, loaded) => (loaded === "unreachable" ? current : afterFailedReplacing(loaded, after)));
   };
   /** false when the week is not loaded, or is being changed already. */
-  return (recipeIds: readonly string[]): boolean => {
+  return (recipeIds: readonly string[], onFailure = () => {}): boolean => {
     if (!before || isReplacing.current) return false;
     const { change, after } = replacing(before, recipeIds);
-    if (change.added.length + change.removed.length > 0) void replace({ week: name, ...change }, after);
+    if (change.added.length + change.removed.length > 0) void replace({ week: name, ...change }, after, onFailure);
     return true;
   };
 }

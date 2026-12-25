@@ -1,4 +1,4 @@
-import { countedTypes, suggest } from "@veckokassen/domain";
+import { countedTypes, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { LoadedWeek } from "./week-recipes";
@@ -16,7 +16,7 @@ export interface Suggestion {
 }
 
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), allergies, dislikes]);
+  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), allergies, dislikes]);
 
 interface Asked {
   /** "2026-W53" */
@@ -24,20 +24,32 @@ interface Asked {
   readonly week: Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly seed: number;
+  /** Those that somebody has changed from. */
+  readonly swappedOut: readonly string[];
 }
 
+const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, ingredients: recipe.ingredients, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, wasLastWeek: lastWeekIds.includes(recipe.id) })),
+  dinners: plan.dinners,
+  frequencies: plan,
+  styles: plan,
+  exclusions,
+  seed,
+});
+
 /** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
-export function suggestionFor({ name, week, recipes, seed }: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
-  const { plan, exclusions, recipeIds, lastWeekIds } = week;
-  const found = suggest({
-    recipes: recipes.map((recipe) => ({ id: recipe.id, ingredients: recipe.ingredients, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, wasLastWeek: lastWeekIds.includes(recipe.id) })),
-    dinners: plan.dinners,
-    frequencies: plan,
-    exclusions,
-    seed,
-  });
+export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
+  const { name, week, seed, swappedOut } = asked;
+  const request = requestFor(asked);
+  const found = suggest({ ...request, recipes: request.recipes.filter(({ id }) => !swappedOut.includes(id)) });
   const { week: weekIds, others } = found === "tooFew" ? { week: [], others: [] } : found;
   const count = weekIds.length + others.length;
-  const shown = [...new Set([...recipeIds, ...weekIds, ...others])].slice(0, Math.max(count, recipeIds.length));
+  const shown = [...new Set([...week.recipeIds, ...weekIds, ...others])].slice(0, Math.max(count, week.recipeIds.length));
   return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: shown, count }, weekIds };
+}
+
+/** The id of the recipe to change to. undefined when there is none. */
+export function replacementIn({ recipeId, suggestedIds, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestedIds: readonly string[] }): string | undefined {
+  const { recipeIds } = asked.week;
+  return replacementFor(requestFor(asked), { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestedIds, ...recipeIds, ...asked.swappedOut] });
 }

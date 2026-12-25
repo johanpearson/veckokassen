@@ -265,8 +265,7 @@ test("BR-1-A antalet middagar styr hur många recept veckan rymmer och veckans r
 
 test("BR-13-A startsidan med barn ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   await openHome(page, await createAccountWithHousehold());
-  await pressAndSave(page, "Fler: Barn");
-  await pressAndSave(page, "Fler: Barn");
+  for (const name of ["Fler: Barn", "Fler: Barn", "Snabbt", "Bra matlåda"]) await pressAndSave(page, name);
   await press(page, "Nästa vecka");
   await expect(page.getByText("Förra veckans val är ifyllda.")).toBeVisible();
   await expect(page.getByText("Inget uteslutet")).toBeVisible();

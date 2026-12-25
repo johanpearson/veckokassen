@@ -650,8 +650,17 @@ dialog .text-button {
 
 .how-often {
   margin-bottom: 8px;
-  padding-bottom: 12px;
+}
+
+.tags.style-wishes {
+  margin: 20px 0 8px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--color-line);
+}
+
+/* Whole pixels, or what is below lands between two and the screenshots differ from time to time. */
+.style-wishes legend {
+  line-height: 25px;
 }
 
 .how-often h2 {
@@ -858,6 +867,43 @@ dialog .text-button {
   margin-bottom: 4px;
   font-size: 18px;
   line-height: 1.15;
+}
+
+/* Byt is under the name, away from the button that chooses: beside the plate of 84 px and its gap of 14 px, in the room that the link leaves at the bottom. */
+.choose-list .swappable {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 0 14px;
+}
+
+.swappable > :is(a, .swap) {
+  grid-area: 1 / 1;
+}
+
+.swappable > a > div {
+  padding-bottom: 40px;
+}
+
+.swappable > .choose {
+  grid-area: 1 / 2;
+}
+
+.swap {
+  align-self: end;
+  justify-self: start;
+  min-width: 44px;
+  margin-left: 98px;
+  padding: 0;
+  text-align: left;
+}
+
+.swap:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.swappable > p {
+  grid-column: 1 / -1;
 }
 
 .choose {
