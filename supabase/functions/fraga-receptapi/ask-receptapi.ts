@@ -52,15 +52,17 @@ async function visitReceptApi(visit: Visit, types: readonly CountedType[]) {
   const { database } = visit;
   const claim = await database.claim(maxCalls);
   if (claim !== "free") return claim;
+  let isAnyUseful: boolean;
   try {
-    await fetchRecipes(visit, types);
+    isAnyUseful = await fetchRecipes(visit, types);
   } catch (error) {
     return endFailedVisit(error, database.release);
   }
   await database.release({});
-  return undefined;
+  return isAnyUseful ? undefined : "nothing";
 }
 
+/** Returns whether any of them can be suggested. */
 async function fetchRecipes({ source, database, pause, random }: Visit, types: readonly CountedType[]) {
   const taken = new Set(await database.knownSlugs());
   const found: string[][] = [];
@@ -71,7 +73,7 @@ async function fetchRecipes({ source, database, pause, random }: Visit, types: r
   let left = wanted;
   for (let call = types.length; call < maxCalls && left > 0; call += 1) {
     const slug = takeOne(found, taken, random);
-    if (slug === undefined) return;
+    if (slug === undefined) break;
     await pause();
     const recipe = await source.recipe(slug);
     if (!recipe) continue;
@@ -80,6 +82,7 @@ async function fetchRecipes({ source, database, pause, random }: Visit, types: r
     const isAdded = await database.save(toSave);
     if (isAdded && isUseful(toSave)) left -= 1;
   }
+  return left < wanted;
 }
 
 /** Any of those that are left in the first list, which then goes last. */

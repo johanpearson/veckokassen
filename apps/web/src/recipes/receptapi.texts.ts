@@ -6,6 +6,7 @@ const problems: Record<ReceptApiProblem, string> = {
   refused: `ReceptAPI har sagt nej till våra frågor, så vi frågar inte mer. Den som sköter appen kan öppna igen, se docs/SETUP.md. ${others}`,
   busy: `Någon annan hämtar recept från ReceptAPI just nu. ${others}`,
   usedUp: `Dagens hämtningar från ReceptAPI är slut. ${others}`,
+  nothing: `Inget av recepten som vi hämtade från ReceptAPI gick att använda. ${others}`,
   failed: `Det går inte att hämta från ReceptAPI just nu. ${others}`,
 };
 

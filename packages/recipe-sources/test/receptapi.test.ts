@@ -10,8 +10,8 @@ const whole = {
   allergens: ["mjolk", "kraftdjur", "blotdjur"],
   source: { name: "Exempel", url: "https://www.exempel.se/gryta" },
   ingredients: [
-    { position: 2, raw_text: "Salt" },
-    { position: 1, raw_text: "2\u00a0dl ris – kokt" },
+    { position: 1, raw_text: "Salt" },
+    { position: 0, raw_text: "2\u00a0dl ris – kokt" },
   ],
 };
 
@@ -50,7 +50,7 @@ test("BR-11-A en middag tas inte för något sött", async () => {
   expect((await search(...dinners)).result).toHaveLength(4);
 });
 
-test("BR-11-D raderna kommer precis som de skrevs och i receptets ordning, BR-11-C med receptets egen källa", async () => {
+test("BR-11-D raderna kommer precis som de skrevs och i receptets ordning, där den första har plats 0, BR-11-C med receptets egen källa", async () => {
   const { result, asked } = await recipe();
   expect(result).toEqual({ slug: "exempelgryta", title: "Exempelgryta", url: "https://www.exempel.se/gryta", minutes: 30, servings: 4, allergens: ["mjölk", "skaldjur"], rows: ["2\u00a0dl ris – kokt", "Salt"] });
   expect(asked.map(({ url }) => url)).toEqual(["https://receptapi.se/api/v1/recipes/exempelgryta"]);
@@ -61,7 +61,8 @@ test.each([
   ["ingen källa", { source: null }],
   ["en allergen som appen inte känner till", { allergens: ["ny"] }],
   ["inga uppgifter om allergener", { allergens: undefined }],
-  ["en rad utan text", { ingredients: [{ position: 1 }] }],
+  ["en rad utan text", { ingredients: [{ position: 0 }] }],
+  ["en rad utan plats", { ingredients: [{ position: null, raw_text: "Salt" }, { position: 1, raw_text: "Peppar" }] }],
   ["en tid som inte är ett helt antal minuter", { total_minutes: 0 }],
   ["fler minuter än databasen tar emot", { total_minutes: 100_000 }],
   ["fler portioner än databasen tar emot", { servings: 1000 }],

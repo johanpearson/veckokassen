@@ -27,7 +27,6 @@ const sweet = /godis|konfekt|kola|cupcake|muffin|tårta|\btart|dessert|efterr|sm
 // The same limits as in the table recipes.
 const maxMinutes = 99_999;
 const maxServings = 999;
-const maxRows = 999;
 
 /** The slugs of those that can be a dinner and say how long they take. */
 export const readList = (answer: unknown): readonly string[] => list(record(answer).data).flatMap((found) => unlessOdd(() => readDinner(found)) ?? []);
@@ -58,7 +57,7 @@ export const readOnlineRecipe = (answer: unknown): OnlineRecipe | undefined => u
 
 function readWhole(answer: unknown): OnlineRecipe {
   const { slug, title, source, total_minutes, servings, allergens, ingredients } = record(record(answer).data);
-  const rows = list(ingredients).map(record).toSorted((a, b) => count(a.position, maxRows) - count(b.position, maxRows));
+  const rows = list(ingredients).map(record).toSorted((a, b) => place(a) - place(b));
   return {
     slug: text(slug),
     title: text(title),
@@ -68,6 +67,12 @@ function readWhole(answer: unknown): OnlineRecipe {
     allergens: [...new Set(list(allergens).map(allergy))],
     rows: rows.map((row) => text(row.raw_text)),
   };
+}
+
+/** The first row has 0. */
+function place({ position }: Readonly<Record<string, unknown>>): number {
+  if (!isWhole(position)) throw new TypeError("not a place");
+  return position;
 }
 
 function allergy(name: unknown): Allergy {
