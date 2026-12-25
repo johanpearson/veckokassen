@@ -83,7 +83,7 @@ test("SYN-3-A ett recept med en osäker rad räknas som dolt vid allergi", async
   await signIn(page, account);
   await goTo(page, "Hitta recept");
   const before = Number.parseInt(await hidden.innerText(), 10);
-  runSql(`update public.recipe_ingredients set status = 'unsure', item = null, amount = null, unit = null where recipe_id = (select r.id from public.recipes r join public.members m using (household_id) where m.user_id = '${account.id}')`);
+  runSql(`update public.recipe_ingredients set original = 'obegripligt 5 x', status = 'unsure', item = null, amount = null, unit = null where recipe_id = (select r.id from public.recipes r join public.members m using (household_id) where m.user_id = '${account.id}')`);
   await page.reload();
   await expect(hidden).toContainText(new RegExp(`^${before + 1} recept`));
 });

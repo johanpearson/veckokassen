@@ -50,7 +50,7 @@ test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med 
   await saveRecipe(account, { title: "Aaa eget" });
   await saveRecipe(account, { title: "Aaa importerat", source_url: "https://www.exempel.se/a" });
   const unsure = await saveRecipe(account, { title: "Aaa osäkert" });
-  runSql(`update public.recipe_ingredients set status = 'unsure', item = null, amount = null, unit = null where recipe_id = '${unsure}'`);
+  runSql(`update public.recipe_ingredients set original = 'obegripligt 5 x', status = 'unsure', item = null, amount = null, unit = null where recipe_id = '${unsure}'`);
   await openWeek(page, account);
   await expect(link(page, "Aaa eget")).toBeVisible();
   await expect(link(page, "Aaa importerat")).toBeVisible();
