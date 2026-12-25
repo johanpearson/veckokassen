@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn } from "./accounts";
 import { box, pressAndSave } from "./check-item";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
@@ -200,7 +200,8 @@ test("BR-7 på ett nät som hänger sig väntar inte varje avbockning på sitt e
 });
 
 test("BR-7 utan nät och utan sparad lista säger appen det", async ({ page, context }) => {
-  await openListWithRecipe(page);
+  // Or the app could start to fill next week before the network is gone.
+  await suggestNothing(await openListWithRecipe(page));
   await goTo(page, "Recepten");
   await page.getByRole("button", { name: "Nästa vecka" }).click();
   await context.setOffline(true);
