@@ -1,3 +1,4 @@
+import type { RecipeTag } from "@veckokassen/domain";
 import { orAfter, supabase } from "../account/supabase";
 import type { SavedRow } from "./ingredient-draft";
 
@@ -14,10 +15,12 @@ export interface SavedRecipe {
   /** null when the recipe is shared by all households. */
   householdId: string | null;
   ingredients: RecipeRow[];
+  /** null when nobody has chosen, see tagsOf. */
+  tags: readonly RecipeTag[] | null;
 }
 
 export const recipeColumns =
-  "id, title, minutes, servings, url:source_url, householdId:household_id, ingredients:recipe_ingredients(original, status, item, amount, unit)";
+  "id, title, minutes, servings, tags, url:source_url, householdId:household_id, ingredients:recipe_ingredients(original, status, item, amount, unit)";
 
 let changes = 0;
 /** After a change, and when the account is signed out: the next one may belong to another household. */

@@ -33,7 +33,7 @@ export const importedTexts = {
   remove: "Ta bort",
   include: "Ta med",
   left: (left: Left) => {
-    const parts = [left.title && "titel", left.minutes && "tid", left.servings && "portioner", left.rows > 0 && rowsLeft(left), left.everyRowSkipped && "minst en ingrediens"];
+    const parts = [left.title && "titel", left.minutes && "tid", left.servings && "portioner", left.rows > 0 && rowsLeft(left), left.everyRowSkipped && "minst en ingrediens", left.foodType && "mattyp"];
     return `Kvar innan du kan spara: ${parts.filter(Boolean).join(", ")}.`;
   },
   save: "Spara i Våra recept",

@@ -10,6 +10,7 @@ export const draftOf = ({ title, minutes, servings, ingredients }: ImportedRecip
   ingredients: draftRows(ingredients),
   steps: "",
   newRow: "",
+  tags: null,
 });
 
 /** A heading is nothing to buy, so it starts as skipped. */

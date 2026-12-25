@@ -1176,6 +1176,82 @@ dialog .text-button {
   font-weight: 600;
 }
 
+.recipe-tags > div {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.recipe-tags p {
+  font: var(--font-label);
+}
+
+.recipe-tags > div .text-button {
+  flex: none;
+  padding: 0;
+}
+
+.tag-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+}
+
+.tag-form .tags {
+  margin: 0;
+}
+
+.tags legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font: var(--font-section);
+}
+
+.tags p:empty {
+  display: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chips button {
+  height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--color-control);
+  border-radius: 22px;
+  background: var(--color-bg);
+  color: inherit;
+  font: var(--font-support);
+  font-weight: 600;
+}
+
+.chips [aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.tag-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
 .notes {
   display: flex;
   flex-direction: column;

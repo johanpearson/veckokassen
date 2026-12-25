@@ -250,6 +250,8 @@ test("BR-13-A Våra recept och granskningen håller i 360 px och har tryckytor p
   };
   await expectToFit();
   for (const row of ["en rejäl näve bladpersilja", long]) await page.getByRole("button", { name: `Hoppa över: ${row}` }).click();
+  // The long row could be anything.
+  await page.getByRole("button", { name: "Vego" }).click();
   await save(page);
   await expect(savedRecipes(page)).toHaveCount(1);
   await expectToFit();

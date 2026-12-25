@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { Page } from "../design/Page";
 import { LeaveGuard } from "../navigation/LeaveGuard";
+import { DraftTags } from "./DraftTags";
 import { importedTexts } from "./imported.texts";
 import { withNewRow } from "./own-row";
 import { type Left, type RecipeDraft, whatIsLeft } from "./recipe-draft";
@@ -40,7 +41,7 @@ export function RecipeForm({ title, back, start, save, onSaved, backTo, children
     event.preventDefault();
     const form = event.currentTarget;
     flushSync(() => setDraft(complete));
-    if (left) return form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+    if (left) return form.querySelector<HTMLElement>("[aria-invalid=true], .tags-missing button")?.focus();
     setStatus("saving");
     if (await save(complete)) onSaved();
     else setStatus("notSaved");
@@ -51,6 +52,7 @@ export function RecipeForm({ title, back, start, save, onSaved, backTo, children
       <form className="form" noValidate inert={isSaving} onSubmit={submit}>
         <RecipeFields draft={draft} left={left} onChange={setDraft} />
         {children({ draft, left, onChange: setDraft })}
+        <DraftTags draft={draft} left={left} onChange={setDraft} />
         <output className="left">{left ? importedTexts.left(left) : status && importedTexts[status]}</output>
         <button type="submit" className="main-button">
           {importedTexts.save}

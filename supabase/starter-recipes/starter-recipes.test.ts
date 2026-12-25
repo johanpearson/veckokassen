@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { purchaseOf, shoppingList } from "@veckokassen/domain";
+import { foodTypes, hasFoodType, isQuick, purchaseOf, shoppingList, suggestedTags } from "@veckokassen/domain";
 import { describe, expect, test } from "vitest";
 import { migrationFor } from "./migration-for.ts";
 import { readRecipe } from "./read-recipe.ts";
@@ -44,7 +44,6 @@ test.each([
 
 describe("BR-11-A startpaketet", () => {
   const withTag = (tag: string) => starterRecipes.filter(({ tags }) => tags.some((each) => each === tag));
-  const isQuick = ({ minutes }: { minutes: number }) => minutes <= 30;
 
   test("har de 71 godkända middagarna, var och en med eget nummer och namn", () => {
     expect(starterRecipes).toHaveLength(71);
@@ -60,7 +59,13 @@ describe("BR-11-A startpaketet", () => {
   });
 
   test("har minst en sorts mat på varje recept", () => {
-    expect(starterRecipes.filter(({ tags }) => !/fisk|vego|kyckling|nöt|fläsk/u.test(tags.join())).map(({ title }) => title)).toEqual([]);
+    expect(starterRecipes.filter(({ tags }) => !hasFoodType(tags)).map(({ title }) => title)).toEqual([]);
+  });
+
+  test("BR-1-B får samma mattyper av förslaget som de som är satta för hand", () => {
+    const typesIn = (tags: readonly string[]) => foodTypes.filter((type) => tags.includes(type));
+    const suggested = starterRecipes.map((recipe) => [recipe.title, typesIn(suggestedTags(recipe))]);
+    expect(suggested).toEqual(starterRecipes.map(({ title, tags }) => [title, typesIn(tags)]));
   });
 
   test("har inget kött och ingen fisk i vego", () => {

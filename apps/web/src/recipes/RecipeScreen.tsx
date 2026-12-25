@@ -8,6 +8,7 @@ import { OwnRecipeScreen } from "./OwnRecipeScreen";
 import { RecipeField } from "./RecipeField";
 import { RecipeIngredients } from "./RecipeIngredients";
 import { RecipeNotes } from "./RecipeNotes";
+import { RecipeTags } from "./RecipeTags";
 import { recipeTexts } from "./recipe.texts";
 import { useRecipe } from "./use-recipe";
 
@@ -46,6 +47,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
         <div>
           <h1 className="recipe-title">{recipe.title}</h1>
           <p className="support">{recipeTexts.facts(recipe)}</p>
+          <RecipeTags recipe={recipe} onSaved={(tags) => setRecipe({ ...recipe, tags })} />
         </div>
         <RecipeIngredients recipe={recipe} week={week} />
         <p className="support">{recipeTexts.allergy(recipe)}</p>
