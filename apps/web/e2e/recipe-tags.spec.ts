@@ -42,8 +42,8 @@ test("BR-1-B ett recept som redan är sparat får ett förslag, som går att än
   await expectTags(family, "Nöt, enkelt, bra matlåda");
 });
 
-test("BR-1-B en okänd vara gör mattypen osäker, och appen ber om ett val i stället för att gissa", async ({ page }) => {
-  await openRecipe(page, await createRecipe(["lövbiff", "drakfrukt"]));
+test("BR-1-B en okänd vara utan kött och fisk gör mattypen osäker, och appen ber om ett val i stället för att gissa", async ({ page }) => {
+  await openRecipe(page, await createRecipe(["ris", "drakfrukt"]));
   await expectTags(page, "Osäker mattyp, enkelt");
   await press(page, "Välj mattyp");
   await expect(page.getByRole("group", { name: "Mattyp" })).toHaveAccessibleDescription("Mattypen är osäker. Välj minst en.");
@@ -82,8 +82,8 @@ test("BR-1-B ett eget recept får ett förslag medan det skrivs, och en okänd v
     await page.getByLabel("Lägg till en ingrediens").fill(text);
     await page.getByLabel("Lägg till en ingrediens").press("Enter");
   };
-  await write("500 g lövbiff");
-  await expect(pressed(page)).toHaveText(["Nöt", "Enkelt"]);
+  await write("2 dl ris");
+  await expect(pressed(page)).toHaveText(["Vego", "Enkelt"]);
   await write("2 drakfrukter");
   await expect(page.locator(".left")).toHaveText("Kvar innan du kan spara: mattyp.");
   await press(page, "Spara i Våra recept");
@@ -111,7 +111,7 @@ test("BR-1-B mattypen på ett importerat recept går att ändra innan det sparas
 
 test("BR-13-A valet av mattyp ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {
   await page.clock.setFixedTime(newYearsDay);
-  await openRecipe(page, await createRecipe(["laxfilé", "drakfrukt"]));
+  await openRecipe(page, await createRecipe(["ris", "drakfrukt"]));
   await press(page, "Välj mattyp");
   await press(page, "Bra matlåda");
   await expect(page).toHaveScreenshot("recipe-tags.png", { fullPage: true });
