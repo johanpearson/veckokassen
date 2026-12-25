@@ -3,7 +3,7 @@ import { matching } from "./recipe-filter";
 import type { SavedRecipe } from "./saved-recipes";
 
 const recipe = (title: string, origin: Partial<SavedRecipe>, original = "2 dl ris"): SavedRecipe => ({
-  id: title, title, minutes: 30, servings: 4, url: null, householdId: "a", ingredients: [{ status: "skipped", original }], ...origin,
+  id: title, title, minutes: 30, servings: 4, url: null, householdId: "a", tags: null, ingredients: [{ status: "skipped", original }], ...origin,
 });
 const recipes = [
   recipe("Mormors köttbullar", {}, "500 g blandfärs"),

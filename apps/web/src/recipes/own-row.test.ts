@@ -23,7 +23,7 @@ test("BR-12-B en annan vara än den som skrevs efter smak behöver en mängd", (
 
 test("BR-12-B ett sparat recept behöver fortfarande mängder när det ändras", () => {
   const recipe = {
-    id: "1", title: "Kaka", minutes: 30, servings: 4, url: null, householdId: "a", isSaved: true, notes: "", steps: null,
+    id: "1", title: "Kaka", minutes: 30, servings: 4, url: null, householdId: "a", isSaved: true, notes: "", steps: null, tags: null,
     ingredients: [{ status: "clear", original: "25 g smör", item: "smör", amount: 25, unit: "g" } as const],
   };
   const [butter] = ownDraft(recipe).ingredients;

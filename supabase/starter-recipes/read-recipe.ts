@@ -1,7 +1,4 @@
-import { amountIsUpToTheCook, nameOf, parseIngredient, type Unit } from "@veckokassen/domain";
-
-const allTags = ["fisk", "vego", "kyckling", "nöt", "fläsk", "enkel", "matlåda", "långkok"] as const;
-type Tag = (typeof allTags)[number];
+import { amountIsUpToTheCook, nameOf, parseIngredient, type RecipeTag, recipeTags, type Unit } from "@veckokassen/domain";
 
 interface Ingredient {
   readonly original: string;
@@ -17,8 +14,7 @@ export interface StarterRecipe {
   readonly title: string;
   readonly minutes: number;
   readonly servings: number;
-  /** Not in the database yet. The suggestions for the week will need them. */
-  readonly tags: readonly Tag[];
+  readonly tags: readonly RecipeTag[];
   readonly own_steps: string;
   readonly ingredients: readonly Ingredient[];
 }
@@ -43,8 +39,8 @@ export function readRecipe(text: string): StarterRecipe {
   };
 }
 
-function readTag(word: string): Tag {
-  const tag = allTags.find((each) => each === word);
+function readTag(word: string): RecipeTag {
+  const tag = recipeTags.find((each) => each === word);
   if (!tag) throw new Error(`Unknown tag: ${word}`);
   return tag;
 }

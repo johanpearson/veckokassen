@@ -8,13 +8,13 @@ declare
   recipe record;
 begin
   for recipe in select * from jsonb_to_recordset($pack$[
-${recipes.map((recipe) => JSON.stringify(recipe, (key, value) => (key === "tags" ? undefined : value))).join(",\n")}
-]$pack$) as pack (id uuid, title text, minutes integer, servings integer, own_steps text, ingredients jsonb)
+${recipes.map((recipe) => JSON.stringify(recipe)).join(",\n")}
+]$pack$) as pack (id uuid, title text, minutes integer, servings integer, tags text[], own_steps text, ingredients jsonb)
   loop
-    insert into public.recipes as shared (id, title, minutes, servings, own_steps)
-      values (recipe.id, recipe.title, recipe.minutes, recipe.servings, recipe.own_steps)
+    insert into public.recipes as shared (id, title, minutes, servings, tags, own_steps)
+      values (recipe.id, recipe.title, recipe.minutes, recipe.servings, recipe.tags, recipe.own_steps)
       on conflict (id)
-        do update set title = excluded.title, minutes = excluded.minutes, servings = excluded.servings, own_steps = excluded.own_steps
+        do update set title = excluded.title, minutes = excluded.minutes, servings = excluded.servings, tags = excluded.tags, own_steps = excluded.own_steps
         where shared.household_id is null;
     if not found then
       raise 'A household has a recipe with the id %', recipe.id;
