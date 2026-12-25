@@ -31,8 +31,8 @@ const choicesIn = ({ frequencies, exclusions }: SuggestionRequest): readonly Eas
   ...exclusions.dislikes.map((name) => ({ kind: "dislike" as const, name })),
 ];
 
-const dislikedIn = ({ ingredients }: PlannableRecipe, { exclusions }: SuggestionRequest): readonly string[] =>
-  exclusions.dislikes.filter((name) => exclusionOf(ingredients, { allergies: [], dislikes: [name] }));
+const dislikedIn = (recipe: PlannableRecipe, { exclusions }: SuggestionRequest): readonly string[] =>
+  exclusions.dislikes.filter((name) => exclusionOf(recipe, { allergies: [], dislikes: [name] }));
 
 export interface Limits {
   /** The recipes that fit in some week that follows every choice. */

@@ -849,6 +849,15 @@ dialog .text-button {
   grid-column: 1 / -1;
 }
 
+.receptapi {
+  display: block;
+  padding: 12px 20px 0;
+}
+
+.content .receptapi {
+  padding: 0;
+}
+
 .few {
   display: flex;
   flex-direction: column;

@@ -4,6 +4,8 @@ import { excludedAmong } from "../exclusions/excluded";
 import { ExcludedRecipes } from "../exclusions/ExcludedRecipes";
 import { exclusionsTexts } from "../exclusions/exclusions.texts";
 import type { ListStatus } from "../recipes/LoadedRecipes";
+import { isFromReceptApi } from "../recipes/receptapi";
+import { ReceptApiLinkFor } from "../recipes/ReceptApiLinkFor";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { SuggestedRecipes } from "./SuggestedRecipes";
 import type { Week } from "./use-week";
@@ -15,14 +17,16 @@ interface ChoosableRecipesProps {
   recipes: readonly AnyRecipe[];
   status: ListStatus;
   week: Week;
+  reload: () => Promise<void>;
 }
 
 /** Without the recipes that have something the household leaves out. One that is already in the week gets a warning. */
-export function ChoosableRecipes({ recipes, status, week }: ChoosableRecipesProps) {
+export function ChoosableRecipes({ recipes, status, week, reload }: ChoosableRecipesProps) {
   const { exclusions = nothingExcluded, recipeIds = [], toggle } = week;
-  // Reads every row of every recipe, so not again for each choice.
-  const excluded = useMemo(() => excludedAmong(recipes, exclusions), [recipes, exclusions]);
+  // Reads every row of every recipe, so not again for each choice. Nobody has seen an unsure one from ReceptAPI, so it does not count as hidden.
+  const excluded = useMemo(() => excludedAmong(recipes.filter((recipe) => !isFromReceptApi(recipe) || canBeSuggested(recipe.ingredients)), exclusions), [recipes, exclusions]);
   const hidden = new Set(excluded.map(({ recipe }) => recipe));
+  const suggestable = recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe));
   const unsure = excluded.filter(({ exclusion }) => exclusion.reason === "unsure").length;
   return (
     <>
@@ -41,7 +45,8 @@ export function ChoosableRecipes({ recipes, status, week }: ChoosableRecipesProp
           </p>
         )}
       </div>
-      <SuggestedRecipes everyRecipe={recipes} recipes={recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe))} status={status} week={week} />
+      <SuggestedRecipes everyRecipe={recipes} recipes={suggestable} status={status} week={week} reload={reload} />
+      <ReceptApiLinkFor recipes={recipes.filter((recipe) => recipeIds.includes(recipe.id) || suggestable.includes(recipe))} />
     </>
   );
 }

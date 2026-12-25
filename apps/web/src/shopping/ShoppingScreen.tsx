@@ -1,4 +1,5 @@
 import { costOf } from "@veckokassen/domain";
+import { ReceptApiLink } from "../recipes/ReceptApiLink";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
 import { AboutList } from "./AboutList";
@@ -32,6 +33,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
         ) : (
           <NoListYet isUnreachable={outcome === "unreachable"} />
         )}
+        {list?.hasReceptApi && <ReceptApiLink />}
       </main>
       <AboutPrices cost={cost} atHome={atHome} />
     </div>

@@ -34,6 +34,13 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
    Nyckeln ska inte ligga i GitHub. Appen behöver den aldrig.
 
+   Källan är avstängd från början. Slå inte på den för familjen förrän #64 är klar. Kör i SQL Editor:
+   - Slå på: `update private.receptapi set is_on = true where is_only_row;`
+   - Stäng av: `update private.receptapi set is_on = false where is_only_row;`
+   - Ta bort hämtade recept som ingen har valt: `select private.remove_unchosen_recipes(interval '0 days');` Annars ligger de kvar bland förslagen i upp till 30 dagar.
+
+   Säger appen att ReceptAPI har sagt nej? Då görs inga fler försök. Se svarskoden: `select refused_status from private.receptapi;`. 401 betyder att nyckeln är fel, 429 att robotspärren stoppade oss. Vid 429 frågar du ReceptAPI innan du öppnar igen: `update private.receptapi set refused_status = null where is_only_row;`.
+
 9. **Primat, bara om riktiga priser ska användas:**
    1. Logga in på [primat.nu/data](https://primat.nu/data) och tryck på Skapa nyckel. Stanna på gratisnivån. En nyckel som skapas utan inloggning slutar gälla efter sju dagar om den inte bekräftas.
    2. Lägg till `PRIMAT_API_KEY` på samma ställe som `RECEPTAPI_KEY`.

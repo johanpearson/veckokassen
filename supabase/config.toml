@@ -41,5 +41,8 @@ verify_jwt = false
 [functions.fraga-primat]
 verify_jwt = false
 
+[functions.fraga-receptapi]
+verify_jwt = false
+
 [local_smtp]
 enabled = false

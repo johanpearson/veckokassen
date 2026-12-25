@@ -14,6 +14,8 @@ export interface FetchedList extends Marks {
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */
   readonly budget?: number;
+  /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
+  readonly hasReceptApi?: boolean;
 }
 
 interface Saved {

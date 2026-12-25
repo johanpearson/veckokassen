@@ -18,6 +18,8 @@ export type Week = WeekState & {
   /** "2026-W53" */
   readonly name: string;
   readonly toggle: (recipe: SavedRecipe) => void;
+  /** Shows what others have changed. */
+  readonly reload: () => Promise<void>;
   /** Changes the whole week to these recipes. false when it cannot be changed now. */
   readonly replaceWith: (recipeIds: readonly string[], onFailure?: () => void) => boolean;
   /** false when they were not all saved. */
@@ -106,5 +108,5 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
   const replaceWith = useReplacing({ name, recipeIds: state.recipeIds, saving, show, showAfterFailure });
   const ease = easingChoices({ name, show });
   const chooseLunchboxes = useChoosingLunchboxes({ name, dishes: state.dishes, show, showAfterFailure });
-  return { ...state, name, toggle, replaceWith, ease, chooseLunchboxes };
+  return { ...state, name, reload: () => showAfterFailure(afterLoading), toggle, replaceWith, ease, chooseLunchboxes };
 }

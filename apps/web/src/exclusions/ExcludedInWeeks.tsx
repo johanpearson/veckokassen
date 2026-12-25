@@ -2,6 +2,7 @@ import type { Exclusions } from "@veckokassen/domain";
 import { useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { whenShown } from "../navigation/when-shown";
+import { ReceptApiLinkFor } from "../recipes/ReceptApiLinkFor";
 import { allRecipes, type SavedRecipe } from "../recipes/saved-recipes";
 import { loadRecipeIds } from "../week/week-recipes";
 import { weekUrl } from "../week/week-url";
@@ -33,16 +34,22 @@ export function ExcludedInWeeks({ exclusions, thisWeek, nextWeek }: { exclusions
       </>
     );
   }
-  return planned.map((week) => (
-    <ExcludedRecipes
-      key={week.name}
-      excluded={excludedAmong(week.recipes, exclusions)}
-      place={exclusionsTexts.week(week)}
-      action={({ recipe }) => (
-        <a className="text-button" href={weekUrl(week.name)} aria-label={exclusionsTexts.changeLabel(recipe)}>
-          {exclusionsTexts.change}
-        </a>
-      )}
-    />
-  ));
+  const excludedIn = planned.map((week) => ({ week, excluded: excludedAmong(week.recipes, exclusions) }));
+  return (
+    <>
+      {excludedIn.map(({ week, excluded }) => (
+        <ExcludedRecipes
+          key={week.name}
+          excluded={excluded}
+          place={exclusionsTexts.week(week)}
+          action={({ recipe }) => (
+            <a className="text-button" href={weekUrl(week.name)} aria-label={exclusionsTexts.changeLabel(recipe)}>
+              {exclusionsTexts.change}
+            </a>
+          )}
+        />
+      ))}
+      <ReceptApiLinkFor recipes={excludedIn.flatMap(({ excluded }) => excluded.map(({ recipe }) => recipe))} />
+    </>
+  );
 }

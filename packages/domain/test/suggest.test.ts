@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, typeCounts, wishedStyles } from "../src/index.ts";
 
 const row = (item: string): PlannableRecipe["ingredients"][number] => ({ status: "clear", original: item, item, amount: null, unit: null });
-const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], isSaved: false, wasLastWeek: false, ...changes });
+const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], statedAllergies: [], isSaved: false, isNew: false, wasLastWeek: false, ...changes });
 /** "fisk 1", "fisk 2" and so on. */
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${tag} ${index + 1}`, [tag], changes));
 
@@ -68,6 +68,7 @@ test("SYN-3-A det som är uteslutet föreslås aldrig, BR-11-D inte heller det s
     recipe("ogillat", ["vego"], { ingredients: [row("koriander")] }),
     recipe("osäker rad", ["vego"], { ingredients: [row("ris"), { status: "unsure", original: "en näve ris" }] }),
     recipe("osäker mattyp", ["enkel"]),
+    recipe("källan anger allergin", ["vego"], { statedAllergies: ["jordnötter"] }),
   ];
   const { all } = suggested({ recipes: [...left, ...many(8, "vego")], exclusions: { allergies: ["jordnötter"], dislikes: ["koriander"] } });
   expect(all.toSorted()).toEqual(many(8, "vego").map(({ id }) => id));

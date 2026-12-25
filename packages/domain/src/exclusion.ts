@@ -17,8 +17,14 @@ export interface Exclusion {
   readonly reason: "allergy" | "unsure" | "dislike";
   /** The allergy, or the ware that somebody dislikes. */
   readonly name: string;
-  /** The row, as written in the recipe. */
-  readonly original: string;
+  /** The row, as written in the recipe. undefined when it is the source that says so. */
+  readonly original: string | undefined;
+}
+
+export interface RecipeContents {
+  readonly ingredients: readonly TagRow[];
+  /** What the source itself says. It can be wrong, so nothing is safe because it is missing here. */
+  readonly statedAllergies: readonly Allergy[];
 }
 
 /** What the household reads about, and what the app has understood. They can differ, since a row can be changed by hand. */
@@ -42,10 +48,11 @@ function exclusionsIn(row: TagRow, { allergies, dislikes }: Exclusions): readonl
 }
 
 /** Why the recipe is left out, with an allergy that is certain first. undefined when it can be chosen. */
-export function exclusionOf(rows: readonly TagRow[], exclusions: Exclusions): Exclusion | undefined {
+export function exclusionOf({ ingredients: rows, statedAllergies }: RecipeContents, exclusions: Exclusions): Exclusion | undefined {
   const areHeadings = headingsIn(rows.map(({ original }) => original));
   // "Sås:" is made of the rows below it, so it says nothing more. "Jordnötssås:" does.
   const isOnlyHeading = (row: TagRow, index: number, { reason }: Exclusion) => reason === "unsure" && row.status === "skipped" && areHeadings[index];
-  const found = rows.flatMap((row, index) => exclusionsIn(row, exclusions).filter((each) => !isOnlyHeading(row, index, each)));
+  const stated = exclusions.allergies.filter((name) => statedAllergies.includes(name)).map((name) => ({ reason: "allergy" as const, name, original: undefined }));
+  const found = [...rows.flatMap((row, index) => exclusionsIn(row, exclusions).filter((each) => !isOnlyHeading(row, index, each))), ...stated];
   return (["allergy", "unsure", "dislike"] as const).map((reason) => found.find((each) => each.reason === reason)).find(Boolean);
 }

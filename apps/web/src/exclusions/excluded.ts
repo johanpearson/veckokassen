@@ -8,6 +8,6 @@ export interface ExcludedRecipe {
 
 export const excludedAmong = (recipes: readonly SavedRecipe[], exclusions: Exclusions): readonly ExcludedRecipe[] =>
   recipes.flatMap((recipe) => {
-    const exclusion = exclusionOf(recipe.ingredients, exclusions);
+    const exclusion = exclusionOf(recipe, exclusions);
     return exclusion ? [{ recipe, exclusion }] : [];
   });

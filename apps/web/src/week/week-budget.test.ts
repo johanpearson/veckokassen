@@ -10,7 +10,7 @@ const recipe = (id: string, rows: [item: string, amount: number, unit: "g" | "dl
   minutes: 45,
   servings: 2,
   url: null,
-  householdId: null,
+  householdId: null, receptapiSlug: null, statedAllergies: [], addedAt: "2026-12-01T00:00:00Z",
   ingredients: rows.map(([item, amount, unit]) => ({ status: "clear", original: item, item, amount, unit })),
   tags: ["vego"],
   hearts: [],

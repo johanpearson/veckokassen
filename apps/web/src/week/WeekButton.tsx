@@ -10,7 +10,7 @@ import { weekTexts } from "./week.texts";
 export function WeekButton({ week, recipe }: { week: Week; recipe: SavedRecipe }) {
   if (!canBeSuggested(recipe.ingredients)) return null;
   const isChosen = week.recipeIds?.includes(recipe.id) ?? false;
-  const exclusion = week.exclusions && exclusionOf(recipe.ingredients, week.exclusions);
+  const exclusion = week.exclusions && exclusionOf(recipe, week.exclusions);
   return (
     <div className="week-button">
       <output>{isChosen && weekTexts.isIn(week)}</output>
