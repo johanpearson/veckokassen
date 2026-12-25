@@ -1780,8 +1780,8 @@
    "kind": "rpc",
    "group": "Modulgränser",
    "summary": "Ren funktion som väljer recept",
-   "signature": "suggest(preferences, recipes, prices, seed): Suggestion[] | Conflict",
-   "note": "Hur ofta, allergier och ogillat går alltid först. Med budget eller så billigt som möjligt sorteras resten efter pris per portion. Är skillnaden högst 10 procent går hjärtmärkta recept först, sedan recept med extrapris. Med spelar ingen roll får hjärtmärkta recept förtur. Mellan recept som passar lika bra väljs det som använder upp öppnade färskvaror. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
+   "signature": "suggest(preferences, recipes, prices, seed): Suggestion[] | Conflict; replacementFor(request, swap): id | undefined",
+   "note": "Hur ofta, allergier och ogillat går alltid först. Sedan kommer recept med någon av de valda stilarna, även före hjärtmärkta. Byt ger ett recept i veckan samma mattyper. Med budget eller så billigt som möjligt sorteras resten efter pris per portion. Är skillnaden högst 10 procent går hjärtmärkta recept först, sedan recept med extrapris. Med spelar ingen roll får hjärtmärkta recept förtur. Mellan recept som passar lika bra väljs det som använder upp öppnade färskvaror. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
    "satisfies": [
     "BR-2-A",
     "BR-1-B",
@@ -2553,7 +2553,7 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar och antal middagar. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, hur ofta och stil. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
     "BR-2-B"

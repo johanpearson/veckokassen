@@ -54,6 +54,13 @@ select results_eq('select week, preferences from public.week_plans order by week
 -- Without "where" only the rule itself applies. The last test shows that household b was left alone.
 select lives_ok($$update public.week_plans set preferences = '{"adults": 1}'$$, 'BR-8-C ändra utan villkor är tillåtet');
 
+select is(public.change_week_plan('2027-W03', '{"snabb": true, "enkel": true, "långkok": false, "matlåda": true}'),
+  '{"adults": 1, "snabb": true, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C flera stilar sparas samtidigt');
+select is(public.change_week_plan('2027-W04', '{"snabb": false}'),
+  '{"adults": 1, "snabb": false, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C stilarna finns kvar nästa vecka, och en ändras utan de andra');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W04', change), '23514', null, 'BR-1-C går inte att spara: ' || change)
+  from unnest(array['{"snabb": 1}', '{"enkel": "true"}', '{"långkok": null}', '{"matlåda": [true]}', '{"billig": true}']) as change;
+
 -- An account without a household.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.week_plans', 'BR-8-C ett konto utan hushåll ser inga val');

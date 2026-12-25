@@ -3,18 +3,27 @@ import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
 import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { SwapButton } from "./SwapButton";
+import type { Swapping } from "./swap-in";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 import { weekUrl } from "./week-url";
 
-export function ChooseList({ recipes, week }: { recipes: readonly SavedRecipe[]; week: Week }) {
+interface ChooseListProps {
+  recipes: readonly SavedRecipe[];
+  week: Week;
+  /** Only for suggestions. */
+  swapping?: Swapping;
+}
+
+export function ChooseList({ recipes, week, swapping }: ChooseListProps) {
   return (
     <ul className="choose-list">
       {recipes.map((recipe) => {
         const { id, title, minutes } = recipe;
-        const isChosen = week.recipeIds?.includes(id);
+        const isChosen = week.recipeIds?.includes(id) ?? false;
         return (
-          <li key={id}>
+          <li key={id} className={swapping && "swappable"}>
             <a href={`${weekUrl(week.name)}/${id}`}>
               <Plate {...plateOf(recipe)} />
               <div>
@@ -27,6 +36,7 @@ export function ChooseList({ recipes, week }: { recipes: readonly SavedRecipe[];
                 <path d={isChosen ? "M4 10.5L8.5 15L16 6" : "M10 3.5V16.5M3.5 10H16.5"} />
               </svg>
             </button>
+            {swapping && <SwapButton recipe={recipe} isInWeek={isChosen} swapping={swapping} />}
           </li>
         );
       })}

@@ -68,7 +68,7 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   const howOften = ["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].flatMap((type) => ["0", "1", "2", "3", "Fritt"].map((choice) => `${type} ${choice}`));
   const controls = [
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
-    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", ...howOften].map((name) => ({
+    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", ...howOften, "Snabbt", "Enkelt", "Långkok", "Bra matlåda"].map((name) => ({
       control: page.getByRole("button", { name }),
       outlineColor: "rgb(26, 23, 25)",
     })),

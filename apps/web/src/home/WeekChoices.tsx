@@ -4,6 +4,7 @@ import type { WeekPlan } from "../week/week-plan";
 import { ChildAges } from "./ChildAges";
 import { homeTexts } from "./home.texts";
 import { HowOften } from "./HowOften";
+import { StyleWishes } from "./StyleWishes";
 
 interface WeekChoicesProps {
   plan: WeekPlan;
@@ -23,6 +24,7 @@ export function WeekChoices({ plan, onChange }: WeekChoicesProps) {
       <ChildAges ages={children} onChange={(ages) => onChange({ children: ages })} />
       <Stepper label={homeTexts.dinners} value={dinners} min={1} max={7} onChange={(count) => onChange({ dinners: count })} />
       <HowOften frequencies={plan} onChange={onChange} />
+      <StyleWishes wishes={plan} onChange={onChange} />
     </div>
   );
 }
