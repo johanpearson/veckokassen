@@ -1,6 +1,5 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
-import { limitedTypes } from "./frequency.ts";
-import { possibleNext } from "./possible-next.ts";
+import { kindsOf, possibleNext, type WeekToFill } from "./possible-next.ts";
 import { recipeCost } from "./recipe-cost.ts";
 import { hasWishedStyle } from "./style-wish.ts";
 import { weekKronor } from "./week-kronor.ts";
@@ -32,8 +31,8 @@ const mostStarts = 70;
 type Others = (week: Week) => Week;
 
 /** The weeks where one recipe is another with the same kinds of food, so that the week still has the chosen numbers. */
-function oneChanged(recipes: Week, { frequencies }: SuggestionRequest, others: Others) {
-  const typesOf = new Map(recipes.map((recipe) => [recipe, String(limitedTypes(recipe, frequencies))]));
+function oneChanged(recipes: Week, toFill: WeekToFill, others: Others) {
+  const typesOf = new Map(recipes.map((recipe) => [recipe, String(kindsOf(recipe, toFill))]));
   return (week: Week) => week.flatMap((before, place) => others(week).filter((recipe) => typesOf.get(recipe) === typesOf.get(before)).map((recipe) => week.with(place, recipe)));
 }
 
@@ -41,7 +40,7 @@ function oneChanged(recipes: Week, { frequencies }: SuggestionRequest, others: O
  * The week with the lowest sum for the whole shopping list. undefined when no week follows the choices.
  * shortcut: starts from each of the best recipes and changes one at a time, since there are too many weeks to try them all. Try pairs too if somebody finds a cheaper week by hand, and do it in a worker if the phone stops for long with many hundred recipes.
  */
-export function cheapestWeek(recipes: Week, request: SuggestionRequest): Week | undefined {
+export function cheapestWeek(recipes: Week, request: SuggestionRequest & WeekToFill): Week | undefined {
   const bestOf = choosing(scoring(recipes, request));
   const others: Others = (week) => recipes.filter((recipe) => !week.includes(recipe));
   const filled = (week: Week): Week => {

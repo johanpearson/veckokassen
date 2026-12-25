@@ -61,9 +61,9 @@ test("BR-1-B, BR-2-A fisk 2 gånger och Hitta recept ger en markerad vecka med 2
   await goTo(page, "Hitta recept");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(typeCounts(page)).toHaveText("Fisk 2 av 2");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await expect(page.getByRole("button", { name: /^Ta bort / })).toHaveCount(7);
-  await expect(page.getByRole("button", { name: /^Välj / })).toHaveCount(5);
+  await expect(page.getByRole("button", { name: /^Välj / })).toHaveCount(3);
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
 
   // The days are the same after a reload and for the family, and nothing more is added.
@@ -117,7 +117,7 @@ test("BR-2-A ett recept som redan ligger i veckan rörs inte, och går att byta 
   await openSuggestions(page, account);
   await expect(count(page)).toHaveText("1 av 7 valda");
   await expect(titles(page).first()).toHaveText("Aaa eget");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await expect(typeCounts(page).locator("strong")).toHaveText("Fisk 0 av 2");
 
   await press(page, "Föreslå en ny vecka");
@@ -127,7 +127,7 @@ test("BR-2-A ett recept som redan ligger i veckan rörs inte, och går att byta 
   await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(typeCounts(page)).toHaveText("Fisk 2 av 2");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
   const days = await chosen(page).allInnerTexts();
   await page.reload();
@@ -222,7 +222,7 @@ test("BR-2-D när ingen vecka följer valen säger appen vad som begränsar mest
 
   await page.getByRole("button", { name: /^Låt .+ vara fritt$/ }).click();
   await expect(count(page)).toHaveText("7 av 7 valda");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await expect(typeCounts(page)).toHaveText(/^\S+ 3 av 3\S+ 3 av 3$/);
   await expect(explanation).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Förslag" })).toBeFocused();

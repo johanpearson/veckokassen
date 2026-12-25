@@ -1,11 +1,10 @@
-import type { CountedType } from "@veckokassen/domain";
 import { useEffect, useRef, useState } from "react";
 import type { ReceptApiProblem } from "../recipes/receptapi";
 import { receptApiTexts } from "../recipes/receptapi.texts";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { askReceptApi } from "./ask-receptapi";
+import { type Question, questionFor } from "./question-for";
 import { swappedOut } from "./swapped-out";
-import { typesToAsk } from "./types-to-ask";
 import { rememberedFor } from "./use-suggestion";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
@@ -19,11 +18,11 @@ interface NewRecipes {
 }
 
 /** Only for somebody who plans an empty week, since ReceptAPI does not let us fetch in advance. */
-function typesFor({ recipes, week, isReady }: NewRecipes): readonly CountedType[] {
-  if (!isReady || week.problem) return [];
-  if (!week.recipeIds || rememberedFor(week)) return [];
-  if (week.recipeIds.length > 0) return [];
-  return typesToAsk({ week, recipes, swappedOut: swappedOut(week), now: Date.now() });
+function questionAbout({ recipes, week, isReady }: NewRecipes): Question | undefined {
+  if (!isReady || week.problem) return undefined;
+  if (!week.recipeIds || rememberedFor(week)) return undefined;
+  if (week.recipeIds.length > 0) return undefined;
+  return questionFor({ week, recipes, swappedOut: swappedOut(week), now: Date.now() });
 }
 
 interface Asking {
@@ -32,20 +31,19 @@ interface Asking {
   readonly problem: ReceptApiProblem | undefined;
 }
 
-/** Fetches a few recipes from the web before the week is suggested, at most once each time the screen is opened. */
+/** Fetches the recipes that are missing from the web before the week is suggested, at most once each time the screen is opened. */
 export function useNewRecipes(asked: NewRecipes): Asking {
   const [waiting, setWaiting] = useState(weekTexts.suggesting);
   const [answer, setAnswer] = useState<{ readonly problem: ReceptApiProblem | undefined }>();
   const hasAsked = useRef(false);
-  const types = answer ? [] : typesFor(asked);
-  const isAsking = types.length > 0;
+  const question = answer ? undefined : questionAbout(asked);
 
   useEffect(() => {
-    if (!isAsking || hasAsked.current) return;
+    if (!question || hasAsked.current) return;
     hasAsked.current = true;
     const ask = async () => {
       let isFetching = false;
-      const problem = await askReceptApi(types, () => {
+      const problem = await askReceptApi(question, () => {
         isFetching = true;
         setWaiting(receptApiTexts.asking);
       });
@@ -57,5 +55,5 @@ export function useNewRecipes(asked: NewRecipes): Asking {
     };
     void ask();
   });
-  return { waiting: isAsking ? waiting : undefined, problem: answer?.problem };
+  return { waiting: question ? waiting : undefined, problem: answer?.problem };
 }

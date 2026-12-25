@@ -1,4 +1,5 @@
-import { bestFirst, countedTypes, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
@@ -16,9 +17,6 @@ export interface Suggestion {
   readonly count: number;
 }
 
-/** Fewer than this is less to choose from than the app promises. */
-export const fewestPromised = 10;
-
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
   JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel === "cheapest", allergies, dislikes]);
 
@@ -33,7 +31,7 @@ export interface Asked {
 }
 
 const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), wasLastWeek: lastWeekIds.includes(recipe.id) })),
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), wasLastWeek: lastWeekIds.includes(recipe.id) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
@@ -66,7 +64,10 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
   const found = suggest(request);
   const { week: weekIds, others } = found === "tooFew" ? { week: [], others: [] } : found;
   const count = weekIds.length + others.length;
-  const all = [...new Set([...week.recipeIds, ...weekIds, ...others])];
+  const reserve = new Set(request.recipes.filter((recipe) => recipe.isReserve).map(({ id }) => id));
+  // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
+  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => Number(reserve.has(a)) - Number(reserve.has(b)));
+  const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.isCheapest ? cheapestFirst(shown, request) : shown, count }, weekIds };
 }

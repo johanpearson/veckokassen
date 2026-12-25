@@ -15,6 +15,8 @@ export interface PlannableRecipe extends RecipeToBuy, Pick<RecipeContents, "stat
   readonly isSaved: boolean;
   /** Fetched from the web lately, so nobody has had time to choose it. */
   readonly isNew: boolean;
+  /** Only for when the others are too few: from the starter pack, and nobody in the household has given it a heart. */
+  readonly isReserve: boolean;
   readonly wasLastWeek: boolean;
 }
 
@@ -43,10 +45,10 @@ function portionPrice(recipe: PlannableRecipe): number {
   return withoutPrice > 0 ? Number.MAX_VALUE : used / recipe.servings;
 }
 
-/** To sort with: those with a chosen style, then the others, and last week's after them all. When the week should be cheap, the lowest price for each portion goes first among those. */
+/** To sort with: those with a chosen style, then the others, then the reserve, and last week's after them all. When the week should be cheap, the lowest price for each portion goes first among those. */
 export function bestFirst({ recipes, seed, styles, isCheapest }: SuggestionRequest): (a: PlannableRecipe, b: PlannableRecipe) => number {
   const rank = rankIn(seed);
-  const place = (recipe: PlannableRecipe) => (recipe.wasLastWeek ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
+  const place = (recipe: PlannableRecipe) => (recipe.wasLastWeek ? 4 : 0) + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
   const prices = new Map(isCheapest ? recipes.map((recipe) => [recipe.id, portionPrice(recipe)]) : []);
   const price = ({ id }: PlannableRecipe) => prices.get(id) ?? 0;
   return (a, b) => place(a) - place(b) || price(a) - price(b) || rank(a.id) - rank(b.id);

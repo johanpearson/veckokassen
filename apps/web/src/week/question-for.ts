@@ -1,0 +1,74 @@
+import { candidatesFor, type CountedType, countedTypes, limitedTypes, mostSuggested, typeCounts } from "@veckokassen/domain";
+import { isReserve } from "../recipes/is-reserve";
+import { isNew } from "../recipes/receptapi";
+import type { AnyRecipe } from "../recipes/saved-recipes";
+import { requestWithout } from "./suggestion-for";
+import type { Week } from "./use-week";
+import type { LoadedWeek } from "./week-recipes";
+
+/** As many as there are places for among the suggestions, see hasPlace in packages/domain. */
+const enoughNew = 3;
+/** Each one is a call of the day's 100. */
+const maxTypes = 3;
+
+interface Asked {
+  readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions">;
+  readonly recipes: readonly AnyRecipe[];
+  readonly swappedOut: readonly string[];
+  readonly now: number;
+}
+
+/** What to fetch from ReceptAPI. */
+export interface Question {
+  /** Those that the week lacks first. */
+  readonly types: readonly CountedType[];
+  /** How many recipes that can be suggested. */
+  readonly count: number;
+}
+
+/** What is missing for the week and those to change to. */
+interface Missing {
+  readonly ofType: ReadonlyMap<CountedType, number>;
+  /** For the dinners without a chosen type. */
+  readonly ofFree: number;
+  /** Of any type that can be in the week. */
+  readonly inAll: number;
+}
+
+function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
+  const { plan, lastWeekIds } = week;
+  const others = recipes.filter((recipe) => !isReserve(recipe) && !lastWeekIds.includes(recipe.id));
+  const candidates = candidatesFor(requestWithout({ week, recipes: others, seed: 0, swappedOut }));
+  const free = candidates.filter((recipe) => limitedTypes(recipe, plan).length === 0);
+  const usable = freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => !free.includes(recipe));
+  const newIds = new Set(others.filter((recipe) => isNew(recipe, now)).map(({ id }) => id));
+  return {
+    ofType: new Map(typeCounts(usable, plan).filter(({ count, wanted }) => count < wanted).map(({ type, count, wanted }) => [type, wanted - count])),
+    ofFree: Math.max(0, freeDinners(plan) - free.length),
+    inAll: Math.max(0, mostSuggested - usable.length, enoughNew - usable.filter(({ id }) => newIds.has(id)).length),
+  };
+}
+
+const freeDinners = (plan: Asked["week"]["plan"]) => plan.dinners - countedTypes.reduce((sum, type) => sum + (plan[type] ?? 0), 0);
+
+/** Those that can be in the week. Another first one each week, so that all of them get their turn. */
+function typesInTurn({ name, plan }: Asked["week"]): readonly CountedType[] {
+  const possible = countedTypes.filter((type) => (freeDinners(plan) > 0 ? plan[type] !== 0 : plan[type]));
+  const first = Number(name.slice(-2)) % possible.length || 0;
+  return [...possible.slice(first), ...possible.slice(0, first)];
+}
+
+/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and last week's do not count. */
+export function questionFor(asked: Asked): Question | undefined {
+  const { ofType, ofFree, inAll } = missingFor(asked);
+  const most = Math.max(0, ...ofType.values());
+  if (inAll + most + ofFree === 0) return undefined;
+  // The function takes one of each type in turn, so with too many types there are too few of the one that is lacking.
+  const freeTypes = Math.min(ofFree, maxTypes);
+  const typesWithRoom = Math.max(ofType.size + freeTypes, Math.floor(inAll / most) || 0);
+  const isFree = (type: CountedType) => ofFree > 0 && asked.week.plan[type] === null;
+  const rank = (type: CountedType) => ofType.get(type) ?? (isFree(type) ? 0.5 : 0);
+  const types = typesInTurn(asked.week).toSorted((a, b) => rank(b) - rank(a)).slice(0, Math.min(maxTypes, typesWithRoom));
+  const share = Math.max(most, Math.ceil(ofFree / Math.max(1, types.filter(isFree).length)));
+  return types.length === 0 ? undefined : { types, count: Math.min(mostSuggested, Math.max(inAll, share * types.length)) };
+}

@@ -7,7 +7,7 @@ function row(original: string) {
   return { status: "clear" as const, original, item, amount: amount ? Number(amount) : null, unit: unitNames.find((unit) => unit === word) ?? null };
 }
 /** For two portions. */
-const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, wasLastWeek: false, ...changes });
+const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
 
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest => ({
