@@ -134,6 +134,23 @@ test("BR-2-A ett recept som redan ligger i veckan rörs inte, och går att byta 
   await expect(chosen(page)).toHaveText(days);
 });
 
+test("BR-1-B nya val ändrar inte en vecka som redan är fylld, men avvikelsen syns och en ny vecka följer dem", async ({ page }) => {
+  await openSuggestions(page, await createAccountWithHousehold());
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  const days = await chosen(page).allInnerTexts();
+  await goTo(page, "Veckan");
+  await pressAndSave(page, "Vego 3");
+  await pressAndSave(page, "Fisk 0");
+  await goTo(page, "Hitta recept");
+  await expect(chosen(page)).toHaveText(days);
+  await expect(typeCounts(page).locator("strong").first()).toBeVisible();
+  await press(page, "Föreslå en ny vecka");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expectNoAxeErrors(page);
+  await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
+  await expect(typeCounts(page)).toHaveText("Fisk 0 av 0Vego 3 av 3");
+});
+
 test("BR-2-A den som tömmer veckan får den inte ifylld igen förrän nästa gång", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planWeek(account, { dinners: 1 });
@@ -213,4 +230,5 @@ test("BR-2-A räcker recepten till veckan men inte till 10 förslag säger appen
   await expect(page.getByText(/^Bara [789] recept följer era val\.$/)).toBeVisible();
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(page.getByRole("link", { name: "Ändra valen" })).toBeVisible();
+  await expectNoAxeErrors(page);
 });

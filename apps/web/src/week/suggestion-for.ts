@@ -1,4 +1,4 @@
-import { suggest } from "@veckokassen/domain";
+import { countedTypes, suggest } from "@veckokassen/domain";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { LoadedWeek } from "./week-recipes";
@@ -15,8 +15,8 @@ export interface Suggestion {
   readonly count: number;
 }
 
-export const choicesOf = ({ plan: { dinners, fisk, vego, kyckling, nöt, fläsk }, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
-  JSON.stringify([dinners, fisk, vego, kyckling, nöt, fläsk, allergies, dislikes]);
+export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
+  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), allergies, dislikes]);
 
 interface Asked {
   /** "2026-W53" */

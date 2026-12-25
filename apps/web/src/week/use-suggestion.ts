@@ -48,9 +48,7 @@ export function useSuggestion({ recipes, week }: { readonly recipes: readonly An
   const suggestAnother = () => {
     if (!week.recipeIds) return;
     const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [] }, recipes, seed: anySeed() });
-    if (another.weekIds.length === 0) return;
-    setLatest(another);
-    week.replaceWith(another.weekIds);
+    if (another.weekIds.length > 0 && week.replaceWith(another.weekIds)) setLatest(another);
   };
   return { suggestion, suggestAnother };
 }

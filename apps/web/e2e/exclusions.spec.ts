@@ -206,7 +206,7 @@ test("SYN-3-A när uteslutningarna inte går att nå går det inte att välja re
   await expect(page.getByRole("alert")).toHaveText("Vi når inte det ni har uteslutit. Kontrollera nätet och försök igen.");
   await goTo(page, "Hitta recept");
   await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.");
-  await expect(page.getByRole("button", { name: /^(Välj|Ta bort) / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
 });
 
 test("SYN-3-A startsidan säger när den inte kan kontrollera recepten i veckan", async ({ page }) => {

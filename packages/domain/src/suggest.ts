@@ -63,6 +63,8 @@ export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
   // Last week's recipes are only for a week that is not possible without them.
   const week = [fresh, all].map(weekFrom).find(({ length }) => length === dinners);
   if (!week) return "tooFew";
-  const ids = filled(week, wanted, (chosen) => without(all, chosen)).map(({ id }) => id);
+  // Only those that fit in some week that follows the choices.
+  const possible = possibleNext(all, [], request);
+  const ids = filled(week, wanted, (chosen) => without(possible, chosen)).map(({ id }) => id);
   return { week: ids.slice(0, dinners), others: ids.slice(dinners) };
 }

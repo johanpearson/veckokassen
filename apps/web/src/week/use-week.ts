@@ -14,8 +14,8 @@ export type Week = WeekState & {
   /** "2026-W53" */
   readonly name: string;
   readonly toggle: (recipe: SavedRecipe) => void;
-  /** Changes the whole week to these recipes. */
-  readonly replaceWith: (recipeIds: readonly string[]) => void;
+  /** Changes the whole week to these recipes. false when it cannot be changed now. */
+  readonly replaceWith: (recipeIds: readonly string[]) => boolean;
 };
 
 /** A chosen recipe gets the given place, or the last one. */

@@ -27,13 +27,13 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
       </header>
       <main className="choose-main">
         <LoadedRecipes list={allRecipes}>
-          {(recipes, isFresh) => (
+          {(recipes, status) => (
             <>
               <div className="week-top">
                 <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
                 {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
               </div>
-              <ChoosableRecipes recipes={recipes} isFresh={isFresh} week={week} />
+              <ChoosableRecipes recipes={recipes} status={status} week={week} />
             </>
           )}
         </LoadedRecipes>

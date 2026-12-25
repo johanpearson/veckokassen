@@ -3,22 +3,24 @@ import { RetryButton } from "../account/RetryButton";
 import { recipesTexts } from "./recipes.texts";
 import type { RecipeSource, SavedRecipe } from "./saved-recipes";
 
+/** "old": from the last time, while they are fetched again. */
+export type ListStatus = "old" | "fresh" | "unreachable";
+
 interface LoadedRecipesProps<T extends SavedRecipe> {
   list: RecipeSource<T>;
-  /** isFresh: they are from the server, and not from the last time. */
-  children: (recipes: readonly T[], isFresh: boolean) => ReactNode;
+  children: (recipes: readonly T[], status: ListStatus) => ReactNode;
 }
 
 /** Shows the latest list at once, while it is fetched again. */
 export function LoadedRecipes<T extends SavedRecipe>({ list, children }: LoadedRecipesProps<T>) {
   const [recipes, setRecipes] = useState(list.latest);
-  const [isFresh, setIsFresh] = useState(false);
-  const [isUnreachable, setIsUnreachable] = useState(false);
+  const [status, setStatus] = useState<ListStatus>("old");
+  const isUnreachable = status === "unreachable";
   useEffect(() => {
     void list.load().then((loaded) => {
-      if (loaded === "unreachable") return setIsUnreachable(true);
+      if (loaded === "unreachable") return setStatus(loaded);
       setRecipes(loaded);
-      setIsFresh(true);
+      setStatus("fresh");
     });
   }, [list]);
 
@@ -30,7 +32,7 @@ export function LoadedRecipes<T extends SavedRecipe>({ list, children }: LoadedR
           <RetryButton className="text-button" />
         </div>
       )}
-      {recipes ? children(recipes, isFresh) : !isUnreachable && <p className="content">{recipesTexts.loading}</p>}
+      {recipes ? children(recipes, status) : !isUnreachable && <p className="content">{recipesTexts.loading}</p>}
     </>
   );
 }

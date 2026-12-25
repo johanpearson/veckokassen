@@ -1,5 +1,6 @@
 import { pendingSaves } from "../account/pending-saves";
 import { orAfter, supabase } from "../account/supabase";
+import { timeLimit } from "../account/time-limit";
 import { type LoadedExclusions, loadExclusions } from "../exclusions/exclusions";
 import { weekBefore } from "./iso-week";
 import { loadPlan, type WeekPlan } from "./week-plan";
@@ -63,9 +64,10 @@ export interface WeekChange {
 
 /** Waits for earlier choices, or one of them could arrive after this. Adds before it removes, so that a change that stops halfway loses nothing. */
 async function askToChange({ week, added, removed }: WeekChange): Promise<{ error: unknown }> {
+  const limit = timeLimit();
   await saves.finished();
-  const answer = await weekRecipes().upsert(added.map((id) => ({ week, recipe_id: id })), { ignoreDuplicates: true });
-  return answer.error || removed.length === 0 ? answer : weekRecipes().delete().eq("week", week).in("recipe_id", removed);
+  const answer = await weekRecipes().upsert(added.map((id) => ({ week, recipe_id: id })), { ignoreDuplicates: true }).abortSignal(limit);
+  return answer.error || removed.length === 0 ? answer : weekRecipes().delete().eq("week", week).in("recipe_id", removed).abortSignal(limit);
 }
 
 export const saveWeek = (change: WeekChange): Promise<boolean> => saves.save(askToChange(change));

@@ -200,7 +200,7 @@ test("BR-1-A när valen inte går att nå säger appen det i stället för att g
   await expect(value(page, "Vuxna")).toHaveCount(0);
   await goTo(page, "Hitta recept");
   await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(page.getByRole("button", { name: /^Välj / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
 });
 
 test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som äter", async ({ page }) => {

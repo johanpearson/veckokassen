@@ -171,7 +171,7 @@ test("BR-2-B när veckan inte går att nå säger appen det och går inte att ä
   await signIn(page, account);
   await page.getByRole("link", { name: "Hitta recept" }).click();
   await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(page.getByRole("button", { name: /^(Välj|Ta bort) / })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
   await expectNoAxeErrors(page);
   await page.unroute("**/rest/v1/week_recipes*");
   await press(page, "Försök igen");

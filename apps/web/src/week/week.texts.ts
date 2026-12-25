@@ -32,7 +32,7 @@ export const weekTexts = {
     confirm: "Föreslå en ny vecka",
     cancel: "Behåll veckan",
   },
-  noWeek: "Vi får inte ihop en vecka som följer era val. Antingen passar för få recept, eller så har ni valt fler rätter än middagar.",
+  noWeek: "Vi får inte ihop en vecka som följer era val. Antingen passar för få recept, eller så har ni valt fler gånger under Hur ofta än det finns middagar.",
   few: (count: number) => `Bara ${count} recept följer era val.`,
   changeChoices: "Ändra valen",
   showAll: "Visa alla recept",

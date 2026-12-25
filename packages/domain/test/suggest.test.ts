@@ -38,6 +38,12 @@ test("BR-2-A med 7 middagar föreslås 12 olika recept, och inget av en mattyp s
   expect(countOf(all, "fisk")).toBe(0);
 });
 
+test("BR-2-A de andra förslagen är bara sådana som får plats i en vecka som följer valen", () => {
+  const { others } = suggested({ frequencies: { fisk: 3, vego: 2, kyckling: 2 } });
+  expect(others).toHaveLength(5);
+  expect(countOf(others, "nöt") + countOf(others, "fläsk")).toBe(0);
+});
+
 test("BR-2-A räcker recepten till veckan men inte till 12 förslag kommer de som finns", () => {
   expect(suggested({ recipes: many(8, "vego") }).all).toHaveLength(8);
 });
