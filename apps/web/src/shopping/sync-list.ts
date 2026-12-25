@@ -1,3 +1,4 @@
+import { isFromReceptApi } from "../recipes/receptapi";
 import { allRecipes } from "../recipes/saved-recipes";
 import { itemsFor } from "../week/week-items";
 import { loadPlan } from "../week/week-plan";
@@ -41,7 +42,7 @@ async function loadItems(week: string) {
   const [dishes, plan, recipes] = await Promise.all([loadDishes(week), loadPlan(week), allRecipes.load()]);
   if (recipes === "unreachable") return recipes;
   if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
-  return { ...itemsFor({ recipes, dishes, plan }), ...(plan.priceLevel === "budget" && { budget: plan.budget }) };
+  return { ...itemsFor({ recipes, dishes, plan }), ...(plan.priceLevel === "budget" && { budget: plan.budget }), hasReceptApi: recipes.some((recipe) => isFromReceptApi(recipe) && dishes.some(({ id }) => id === recipe.id)) };
 }
 
 async function fetchList(week: string): Promise<Outcome> {

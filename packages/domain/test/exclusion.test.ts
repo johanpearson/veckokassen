@@ -2,8 +2,10 @@ import { describe, expect, test } from "vitest";
 import { allergies, type Allergy, canBeSuggested, type Exclusion, type Exclusions, exclusionOf, type TagRow } from "../src/index.ts";
 
 const clear = (original: string, item = original): TagRow => ({ status: "clear", original, item });
+/** Without anything stated by the source. */
+const only = (...ingredients: readonly TagRow[]) => ({ ingredients, statedAllergies: [] });
 /** Why a recipe with only this row is left out. */
-const reasonFor = (row: TagRow, exclusions: Partial<Exclusions>) => exclusionOf([row], { allergies: [], dislikes: [], ...exclusions })?.reason;
+const reasonFor = (row: TagRow, exclusions: Partial<Exclusions>) => exclusionOf(only(row), { allergies: [], dislikes: [], ...exclusions })?.reason;
 const peanuts = { allergies: ["jordnötter"] } as const;
 
 test.each<[Allergy, string, Exclusion["reason"] | "chosen"]>([
@@ -133,7 +135,7 @@ describe("SYN-3-A kontrollen läser", () => {
   });
 
   test("rubriker, som bara döljer receptet när de nämner allergenet", () => {
-    const reasons = ["Sås:", "Jordnötssås:"].map((original) => exclusionOf([{ status: "skipped", original }, clear("2 dl ris", "ris")], { ...peanuts, dislikes: [] })?.reason);
+    const reasons = ["Sås:", "Jordnötssås:"].map((original) => exclusionOf(only({ status: "skipped", original }, clear("2 dl ris", "ris")), { ...peanuts, dislikes: [] })?.reason);
     expect(reasons).toEqual([undefined, "allergy"]);
   });
 
@@ -146,8 +148,16 @@ describe("SYN-3-A kontrollen läser", () => {
 test("SYN-3-A svaret säger vilken allergi och vilken rad det gäller, det säkra före det osäkra och allergi före ogillat", () => {
   const rows = [clear("1 drakfrukt", "drakfrukt"), clear("2 msk jordnötssmör", "jordnötssmör")];
   const exclusions = { allergies: ["nötter", "jordnötter"], dislikes: ["drakfrukt"] } as const;
-  expect(exclusionOf(rows, exclusions)).toEqual({ reason: "allergy", name: "jordnötter", original: "2 msk jordnötssmör" });
-  expect(exclusionOf(rows.slice(0, 1), exclusions)).toEqual({ reason: "unsure", name: "nötter", original: "1 drakfrukt" });
+  expect(exclusionOf(only(...rows), exclusions)).toEqual({ reason: "allergy", name: "jordnötter", original: "2 msk jordnötssmör" });
+  expect(exclusionOf(only(...rows.slice(0, 1)), exclusions)).toEqual({ reason: "unsure", name: "nötter", original: "1 drakfrukt" });
+});
+
+test("SYN-3-A det som källan själv anger utesluter fler recept, men gör aldrig ett recept säkert", () => {
+  const reasonWith = (item: string, statedAllergies: readonly Allergy[]) => exclusionOf({ ingredients: [clear(item)], statedAllergies }, { ...peanuts, dislikes: [] });
+  expect(reasonWith("ris", ["mjölk", "jordnötter"])).toEqual({ reason: "allergy", name: "jordnötter", original: undefined });
+  expect(reasonWith("ris", ["mjölk"])).toBeUndefined();
+  expect(reasonWith("jordnötssmör", ["mjölk"])).toMatchObject({ reason: "allergy", original: "jordnötssmör" });
+  expect(reasonWith("drakfrukt", [])).toMatchObject({ reason: "unsure" });
 });
 
 /** What is in each row, written by hand and not taken from the app's own list. */
@@ -194,7 +204,7 @@ test("SYN-3-A, V1 med 1 000 slumpade val går inget utelämnat recept att välja
     const recipe = [...someOf(pool, { most: 5 }), ...pool.slice(0, 1)];
     const rows = recipe.map(({ row }) => row);
     const isLeftOut = recipe.some((each) => each.has.some((one) => exclusions.allergies.includes(one)) || each.wares.some((one) => exclusions.dislikes.includes(one)));
-    const canBeChosen = canBeSuggested(rows) && !exclusionOf(rows, exclusions);
+    const canBeChosen = canBeSuggested(rows) && !exclusionOf(only(...rows), exclusions);
     const hasUnsureRow = rows.some(({ status }) => status === "unsure");
     expect(canBeChosen, JSON.stringify({ exclusions, rows })).toBe(!isLeftOut && !hasUnsureRow);
     counts[canBeChosen ? "chosen" : "left"] += 1;

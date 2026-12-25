@@ -1,0 +1,130 @@
+import { expect, test } from "vitest";
+import type { Access } from "../_shared/access.ts";
+import { askReceptApi, type Database } from "./ask-receptapi.ts";
+
+const key = "hemlig-nyckel";
+/** Made up. */
+const whole = (slug: string, rows = ["2 dl ris", "1 st gul lök"]) => ({
+  slug, title: `Rätt ${slug}`, total_minutes: 30, servings: 4, tags: [], allergens: ["mjolk"], source: { url: `https://www.exempel.se/${slug}` },
+  ingredients: rows.map((raw_text, index) => ({ position: index + 1, raw_text })),
+});
+type AnswerTo = (url: URL, call: number) => Response;
+const slugOf = ({ pathname }: URL) => /\/recipes\/(.+)$/.exec(pathname)?.[1];
+/** Every search finds ten: "lax-0", "lax-1" and so on. */
+const found = (url: URL) => Response.json({ data: Array.from({ length: 10 }, (_, index) => whole(`${[...url.searchParams.values()][1]}-${index}`)) });
+const answering = (rows?: string[]): AnswerTo => (url) => {
+  const slug = slugOf(url);
+  return slug ? Response.json({ data: whole(slug, rows) }) : found(url);
+};
+
+interface Run {
+  access?: Access;
+  isKeyMissing?: boolean;
+  body?: unknown;
+  claim?: Awaited<ReturnType<Database["claim"]>>;
+  known?: readonly string[];
+  /** Slugs of recipes that the household has from a link. */
+  fromLinks?: readonly string[];
+  answerTo?: AnswerTo;
+}
+
+/** steps has everything that was done, in order. */
+async function run({ answerTo = answering(), access = "member", isKeyMissing = false, claim = "free", known = [], fromLinks = [], body = { types: ["fisk", "kyckling"] } }: Run = {}) {
+  const steps: string[] = [];
+  const saved: Parameters<Database["save"]>[0][] = [];
+  let calls = 0;
+  const response = await askReceptApi(new Request("https://projekt.example", { method: "POST", body: JSON.stringify(body) }), {
+    accessOf: async () => access,
+    key: isKeyMissing ? undefined : key,
+    fetch: async (request) => {
+      const url = new URL(request.url);
+      steps.push(slugOf(url) ?? "search");
+      return answerTo(url, (calls += 1));
+    },
+    pause: async () => void steps.push("pause"),
+    // The first one that is left.
+    random: () => 0,
+    databaseFor: () => ({
+      claim: async (wanted) => (steps.push(`claim ${wanted}`), claim),
+      release: async ({ refusedStatus, isUsedUp }) => void steps.push(refusedStatus ? `refused ${refusedStatus}` : isUsedUp ? "used up" : "release"),
+      knownSlugs: async () => known,
+      save: async (recipe) => (saved.push(recipe), !fromLinks.includes(recipe.slug)),
+    }),
+  });
+  return { response, steps, saved, made: steps.filter((step) => step !== "pause") };
+}
+const answerOf = async (options: Run) => {
+  const { response, ...others } = await run(options);
+  return { answer: await response.json(), ...others };
+};
+
+test.each([["signed-out", 401], ["no-household", 403]] as const)("BR-11-A den som är %s får svar %i och inget görs", async (access, status) => {
+  const { response, steps } = await run({ access });
+  expect(response.status).toBe(status);
+  expect(steps).toEqual([]);
+});
+
+test.each([[null], [{}], [{ types: [] }], [{ types: "fisk" }], [{ types: ["annat"] }], [{ types: ["fisk", "vego", "kyckling", "nöt"] }]])("BR-11-A frågan %j går inte att använda", async (body) => {
+  const { response, steps } = await run({ body });
+  expect(response.status).toBe(400);
+  expect(steps).toEqual([]);
+});
+
+test("BR-11-A utan nyckel görs inget anrop", async () => {
+  expect(await answerOf({ isKeyMissing: true })).toMatchObject({ answer: { problem: "noKey" }, steps: [] });
+});
+
+test.each(["off", "refused", "busy", "usedUp"] as const)("BR-11-A säger databasen %s görs inget anrop", async (claim) => {
+  expect(await answerOf({ claim })).toMatchObject({ answer: { problem: claim }, steps: ["claim 15"] });
+});
+
+test("BR-11-A ett anrop i taget med paus, turvis från varje mattyp, tills fyra recept går att föreslå", async () => {
+  const { answer, steps, saved } = await answerOf({});
+  expect(answer).toEqual({});
+  expect(steps).toEqual(["claim 15", ...["search", "search", "lax-0", "kyckling-0", "lax-1", "kyckling-1"].flatMap((step) => ["pause", step]), "release"]);
+  expect(saved).toHaveLength(4);
+});
+
+test("BR-11-D raderna sparas precis som de kom, med tolkningen bredvid, BR-11-C och med källan", async () => {
+  const { saved } = await answerOf({ answerTo: answering(["2\u00a0dl ris", "en näve något – gott"]) });
+  expect(saved[0]).toEqual({
+    slug: "lax-0", title: "Rätt lax-0", source_url: "https://www.exempel.se/lax-0", minutes: 30, servings: 4, allergens: ["mjölk"],
+    ingredients: [{ original: "2\u00a0dl ris", status: "clear", item: "ris", amount: 2, unit: "dl" }, { original: "en näve något – gott", status: "unsure" }],
+  });
+});
+
+test("BR-11-D recept med osäkra rader räknas inte, men efter 15 anrop är det slut", async () => {
+  const { answer, made, saved } = await answerOf({ answerTo: answering(["obegripligt 5 x"]) });
+  expect(answer).toEqual({});
+  expect(made).toHaveLength(1 + 15 + 1);
+  expect(saved).toHaveLength(13);
+});
+
+test("BR-11-A det som hushållet redan har hämtas inte igen, inte heller ett recept som två sökningar gav", async () => {
+  const same: AnswerTo = (url) => (slugOf(url) ? answering()(url, 0) : Response.json({ data: [whole("a"), whole("b"), whole("c")] }));
+  expect((await answerOf({ known: ["a"], answerTo: same })).made).toEqual(["claim 15", "search", "search", "b", "c", "release"]);
+});
+
+test("BR-11-A ett recept som hushållet redan har från en länk räknas inte som nytt", async () => {
+  const { saved } = await answerOf({ fromLinks: ["lax-0"] });
+  expect(saved.map(({ slug }) => slug)).toEqual(["lax-0", "kyckling-0", "lax-1", "kyckling-1", "lax-2"]);
+});
+
+test("BR-11-A ett recept som är borttaget eller inte går att läsa hoppas över", async () => {
+  const { answer, saved } = await answerOf({ answerTo: (url, call) => (call === 3 ? new Response(null, { status: 410 }) : call === 4 ? Response.json({ data: {} }) : answering()(url, call)) });
+  expect(answer).toEqual({});
+  expect(saved.map(({ slug }) => slug)).toEqual(["lax-1", "kyckling-1", "lax-2", "kyckling-2"]);
+});
+
+test.each([
+  ["nekas vi", () => new Response(null, { status: 429 }), "refused", "refused 429"],
+  ["är dagens gräns nådd", () => new Response(null, { status: 429, headers: { "x-ratelimit-remaining": "0" } }), "usedUp", "used up"],
+  ["svarar inte ReceptAPI", () => new Response(null, { status: 503 }), "failed", "release"],
+  ["bryts nätet", () => { throw new TypeError(key); }, "failed", "release"],
+] as const)("BR-11-A %s görs inget nytt försök, och det som hann hämtas är sparat", async (_, stop, problem, last) => {
+  const { answer, steps, saved } = await answerOf({ answerTo: (url, call) => (call === 4 ? stop() : answering()(url, call)) });
+  // The key is never in the answer.
+  expect(answer).toEqual({ problem });
+  expect(steps.slice(-2)).toEqual(["kyckling-0", last]);
+  expect(saved).toHaveLength(1);
+});

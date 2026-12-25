@@ -20,7 +20,7 @@ Granskad 24 december 2026. Johan läste [villkoren](https://receptapi.se/villkor
 | Fråga | Svar |
 |---|---|
 | Får appen hämta recept automatiskt? | Ja, via API:t och inom nivåns gräns (punkt 3). |
-| Får vi spara recept? | Ja, dem som någon har valt, "till exempel i en veckoplan, bland favoriter, i en inköpslista". Det gäller så länge vi har en aktiv nyckel, och gratisnyckeln räknas (punkt 5). |
+| Får vi spara recept? | Ja, dem som någon har valt, "till exempel i en veckoplan, bland favoriter, i en inköpslista". Appen räknar ett recept som valt när det ligger i en vecka, även om appen fyllde veckan, eller har ett hjärta eller en anteckning. Det gäller så länge vi har en aktiv nyckel, och gratisnyckeln räknas (punkt 5). |
 | Får vi spara recept som ingen har valt? | Bara som cache i högst 30 dagar. Att hämta och lagra dem i förväg är förbjudet (punkt 5). |
 | Vad kostar det? | 0 kr för 100 anrop per dag. Nästa nivå kostar 490 kr per månad plus moms och är inte aktuell. |
 | Varifrån kommer recepten? | Från "publika receptkällor". Källan anges per recept (punkt 6). Villkoren säger inte att källorna har gett tillstånd. |
@@ -47,7 +47,7 @@ Enligt `openapi.json`. Sökning på kategori, tagg, ingrediens och fritext är p
 | Hur söker man på ingrediens? | `ingredient` med ingrediensens korta namn, som finns i `GET /ingredients`. `q` söker fritt i titel, beskrivning, taggar och ingredienser. |
 | Hur söker man på tid? | Det går inte. `total_minutes` ska stå i träffarna, så appen får sålla själv. En del recept saknar tid. |
 | Vad har ett recept? | Titel, portioner, tid, svårighet, kategori, kök, taggar, allergener, näring, källa med namn och länk, steg och ingredienser. Varje ingrediens har originalraden (`raw_text`) och deras egen tolkning. |
-| Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Fyra sökningar och sex recept blir tio anrop, alltså tio planeringar om dagen för alla hushåll tillsammans. Det blir fler anrop när recept faller bort för osäkra rader. |
+| Hur många anrop kräver en planering? | Ett per sökning, med högst 100 träffar, och ett per recept, eftersom träffarna saknar ingredienser. Appen gör högst 15 anrop per gång: upp till tre sökningar, och sedan recept tills fyra går att föreslå. Med högst 90 anrop per dag räcker det till sex planeringar om dagen för alla hushåll tillsammans. Resten är till för listan över borttagna recept. |
 | Hur märks borttagna recept? | `GET /recipes/removed?since=` ger listan. Ett borttaget recept svarar 410. |
 | Hur märks gränsen? | Svar 429. `x-ratelimit-remaining` säger hur många anrop som är kvar. Saknas den är det troligen robotspärren. |
 
@@ -62,4 +62,4 @@ Allergenerna räknas ut automatiskt, är inte kontrollerade och kan vara fel (pu
 - **Källorna.** Villkoren har en rutin för rättighetsinnehavare som vill få bort recept. Det kan betyda att källorna inte har tillfrågats, och 11 av 20 recept i provet kom från sajter som Johan har sagt nej till att hämta från direkt. Johan känner till det och har sagt ja ändå. Vill en källa inte vara med stänger vi av den.
 - **Beroendet.** En person driver tjänsten, utan garanti på gratisnivån. Villkor och gränser kan ändras med 30 dagars varsel. Startpaketet, länkar och egna recept ska därför alltid räcka för en vecka.
 - **Robotspärren.** Den släppte igenom provets anrop från Supabase. Stoppas anropen senare frågar vi ReceptAPI och går inte runt spärren.
-- **Gränsen.** 100 anrop per dag delas av alla hushåll. En planering beräknas kräva omkring tio anrop, se tabellen ovan.
+- **Gränsen.** 100 anrop per dag delas av alla hushåll. En planering kräver högst 15, se tabellen ovan. Databasen räknar 15 varje gång, även när färre behövs.

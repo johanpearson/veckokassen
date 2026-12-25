@@ -5,6 +5,7 @@ import { WeekButton } from "../week/WeekButton";
 import { isOwn } from "./is-own";
 import { OwnRecipeActions } from "./OwnRecipeActions";
 import { OwnRecipeScreen } from "./OwnRecipeScreen";
+import { ReceptApiLinkFor } from "./ReceptApiLinkFor";
 import { RecipeField } from "./RecipeField";
 import { RecipeIngredients } from "./RecipeIngredients";
 import { RecipeNotes } from "./RecipeNotes";
@@ -64,6 +65,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
             {recipeTexts.stepsAt(recipe.url)}
           </a>
         )}
+        <ReceptApiLinkFor recipes={[recipe]} />
         {isOwn(recipe) && <OwnRecipeActions id={id} listUrl={listUrl} />}
       </main>
     </div>

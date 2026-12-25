@@ -1629,10 +1629,34 @@
  "interfaces": [
   {
    "id": "receptapi",
-   "kind": "rpc",
+   "kind": "http",
+   "method": "POST",
+   "path": "/functions/v1/fraga-receptapi",
    "group": "Receptkällor",
    "summary": "Hämtar recept från ReceptAPI när någon planerar",
-   "description": "Går via en edge function, så att nyckeln aldrig når appen. Svar som ingen har valt sparas som cache i högst 30 dagar. Ett recept som någon väljer sparas i hushållet med originalraderna orörda och tolkningen bredvid. Når vi inte tjänsten, eller är gränsen på 100 anrop per dag nådd, kommer förslagen från startpaketet och hushållets egna recept.",
+   "auth": "Inloggad medlem i ett hushåll",
+   "description": "Appen frågar när någon öppnar en tom vecka och har färre än tre nya recept som följer valen. types är en till tre mattyper, och inget annat om hushållet skickas. Funktionen gör högst 15 anrop, ett i taget, och slutar när fyra recept går att föreslå. Recepten sparas i hushållet med originalraderna orörda och tolkningen bredvid, även de med en osäker rad, så att de inte hämtas igen. De som ingen har valt raderas inom 30 dagar. Före varje besök frågar funktionen databasen (claim_receptapi): högst 90 anrop per dag för alla hushåll, ett besök i taget, inget efter ett nekande och inget när källan är avstängd. Appen frågar först receptapi_status, så att funktionen inte startas i onödan. Bara Johan kan slå på källan och öppna igen, se docs/SETUP.md. Når vi inte tjänsten kommer förslagen från startpaketet och hushållets egna recept.",
+   "request": {
+    "types": [
+     "fisk",
+     "vego"
+    ]
+   },
+   "responses": {
+    "200": {
+     "description": "Tomt, eller problem om det tog slut i förtid: off, noKey, refused, busy, usedUp eller failed. Recepten läses ur databasen.",
+     "body": {}
+    },
+    "400": {
+     "description": "Inte en till tre kända mattyper."
+    },
+    "401": {
+     "description": "Inte inloggad."
+    },
+    "403": {
+     "description": "Kontot hör inte till något hushåll."
+    }
+   },
    "satisfies": [
     "BR-11-A",
     "BR-11-C",
@@ -1647,8 +1671,7 @@
    "schedule": "En gång i veckan",
    "steps": [
     "Hämta listan över borttagna recept",
-    "Radera sparat innehåll för dem i alla hushåll, men behåll namnet",
-    "Radera cache som är äldre än 30 dagar"
+    "Radera sparat innehåll för dem i alla hushåll, men behåll namnet"
    ],
    "on_failure": "Körs igen nästa dag. Appen visar när jobbet senast lyckades, eftersom innehållet måste vara borta inom 30 dagar.",
    "satisfies": [
@@ -2148,7 +2171,7 @@
   {
    "id": "Recipe",
    "name": "Recipe",
-   "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps finns bara utan source_url, eftersom sajternas steg aldrig sparas. tags är mattyp och stil. Tomt betyder att ingen har valt, och då föreslår appen utifrån ingredienserna. annat är till exempel lamm. Snabbt räknas från tiden och sparas inte. Samma länk i ett hushåll ger ett recept.",
+   "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps finns bara utan source_url, eftersom sajternas steg aldrig sparas. tags är mattyp och stil. Tomt betyder att ingen har valt, och då föreslår appen utifrån ingredienserna. annat är till exempel lamm. Snabbt räknas från tiden och sparas inte. Samma länk i ett hushåll ger ett recept, men samma sida kan finnas en gång till från ReceptAPI, eftersom bara det receptet ska raderas när de tar bort det. receptapi_slug finns bara på recept från ReceptAPI, och stated_allergies är deras egen uppgift, som bara får utesluta fler recept.",
    "satisfies": [
     "BR-12"
    ],
@@ -2192,6 +2215,21 @@
      "name": "own_steps",
      "type": "text?",
      "required": false
+    },
+    {
+     "name": "receptapi_slug",
+     "type": "text?",
+     "required": false
+    },
+    {
+     "name": "stated_allergies",
+     "type": "text[]",
+     "required": true
+    },
+    {
+     "name": "added_at",
+     "type": "timestamptz",
+     "required": true
     }
    ],
    "relations": [

@@ -10,7 +10,7 @@ const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   minutes: 45,
   servings: 4,
   url: null,
-  householdId: null,
+  householdId: null, receptapiSlug: null, statedAllergies: [], addedAt: "2026-12-01T00:00:00Z",
   ingredients: [{ status: "clear", original: "2 dl ris", item: "ris", amount: 2, unit: "dl" }],
   tags: ["vego"],
   hearts: [],

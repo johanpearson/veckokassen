@@ -27,7 +27,7 @@ export const exclusionsTexts = {
   notChecked: "Vi kunde inte kontrollera recepten i veckan mot det ni har uteslutit. Kontrollera nätet och försök igen.",
   week: (week: { readonly name: string }) => `Vecka ${weekNumber(week)}: `,
   reason: ({ title }: Pick<SavedRecipe, "title">, { reason, name }: Exclusion) => `${title} ${reason === "unsure" ? "kan innehålla" : "innehåller"} ${name}.`,
-  row: ({ original }: Exclusion) => `I receptet: ${original}`,
+  row: ({ original }: Exclusion) => (original === undefined ? "Enligt ReceptAPI, vars uppgift är automatisk och kan vara fel." : `I receptet: ${original}`),
   /** On the recipe's own page. */
   why: (recipe: Pick<SavedRecipe, "title">, exclusion: Exclusion, isChosen: boolean) =>
     `${isChosen ? "" : "Går inte att lägga i veckan. "}${exclusionsTexts.reason(recipe, exclusion)} ${exclusionsTexts.row(exclusion)}`,

@@ -14,12 +14,18 @@ export interface Suggestions {
 /** The week and the others together. */
 const wanted = 12;
 
-/** Every other place is for a recipe with a heart. Each imported recipe gets one, so with more places the same recipes would come every week. A chosen style goes first, also here. */
+/** Every other place is for a recipe with a heart. Each imported recipe gets one, so with more places the same recipes would come every week.
+ * Every fourth is for a new recipe from the web, or they would rarely be seen among all the others. */
+function hasPlace({ isSaved, isNew }: PlannableRecipe, place: number): boolean {
+  return place % 2 === 1 ? isSaved : place % 4 === 2 && isNew;
+}
+
+/** A chosen style goes first, also in the places above. */
 const nextWith = (styles: StyleWishes) => (candidates: readonly PlannableRecipe[], place: number): PlannableRecipe | undefined => {
   const [best] = candidates;
-  if (!best || place % 2 === 0) return best;
+  if (!best) return best;
   const isStyled = hasWishedStyle(best, styles);
-  return candidates.find((recipe) => recipe.isSaved && !recipe.wasLastWeek && hasWishedStyle(recipe, styles) === isStyled) ?? best;
+  return candidates.find((recipe) => hasPlace(recipe, place) && !recipe.wasLastWeek && hasWishedStyle(recipe, styles) === isStyled) ?? best;
 };
 
 const without = (recipes: readonly PlannableRecipe[], chosen: readonly PlannableRecipe[]) => recipes.filter((recipe) => !chosen.includes(recipe));

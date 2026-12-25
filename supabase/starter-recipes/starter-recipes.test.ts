@@ -86,7 +86,7 @@ describe("BR-11-A startpaketet", () => {
     ["selleri", /selleri|fond/iu],
     ["senap", /senap|majonnäs/iu],
   ])("SYN-3-A har inget kvar med %s när det utesluts, sökt på ett annat sätt än i appen", (allergy, pattern) => {
-    const left = starterRecipes.filter(({ ingredients }) => !exclusionOf(ingredients, { allergies: [allergy], dislikes: [] }));
+    const left = starterRecipes.filter(({ ingredients }) => !exclusionOf({ ingredients, statedAllergies: [] }, { allergies: [allergy], dislikes: [] }));
     expect(left.length).toBeGreaterThan(0);
     expect(left.flatMap(({ ingredients }) => ingredients.map(({ original }) => original)).filter((row) => pattern.test(row))).toEqual([]);
   });

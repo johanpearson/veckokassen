@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from "react";
 import { recall, remember, restoreScroll } from "../navigation/memory";
 import { matching, type RecipeFilter } from "./recipe-filter";
+import { ReceptApiLinkFor } from "./ReceptApiLinkFor";
 import { RecipeCard } from "./RecipeCard";
 import { recipesTexts } from "./recipes.texts";
 import type { SavedRecipe } from "./saved-recipes";
@@ -37,6 +38,7 @@ export function RecipeList({ recipes }: { recipes: readonly SavedRecipe[] }) {
             <RecipeCard key={recipe.id} recipe={recipe} />
           ))}
         </ul>
+        <ReceptApiLinkFor recipes={shown} />
       </div>
     </>
   );

@@ -1,5 +1,5 @@
 import { canBeSuggested } from "./can-be-suggested.ts";
-import { exclusionOf, type Exclusions } from "./exclusion.ts";
+import { exclusionOf, type Exclusions, type RecipeContents } from "./exclusion.ts";
 import { type Frequencies, limitedTypes } from "./frequency.ts";
 import { rankIn } from "./rank-in.ts";
 import { type RecipeToBuy, recipeCost } from "./recipe-cost.ts";
@@ -7,12 +7,14 @@ import type { RecipeTag } from "./recipe-tags.ts";
 import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 import { hasFoodType } from "./tag-choice.ts";
 
-export interface PlannableRecipe extends RecipeToBuy {
+export interface PlannableRecipe extends RecipeToBuy, Pick<RecipeContents, "statedAllergies"> {
   readonly id: string;
   readonly tags: readonly RecipeTag[];
   readonly minutes: number;
   /** Has a heart. */
   readonly isSaved: boolean;
+  /** Fetched from the web lately, so nobody has had time to choose it. */
+  readonly isNew: boolean;
   readonly wasLastWeek: boolean;
 }
 
@@ -33,7 +35,7 @@ export interface SuggestionRequest {
 
 /** Without a kind of food nobody knows what to count the recipe as. */
 const follows = ({ frequencies, exclusions }: SuggestionRequest) => (recipe: PlannableRecipe) =>
-  canBeSuggested(recipe.ingredients) && hasFoodType(recipe.tags) && limitedTypes(recipe, frequencies).every((type) => frequencies[type] !== 0) && !exclusionOf(recipe.ingredients, exclusions);
+  canBeSuggested(recipe.ingredients) && hasFoodType(recipe.tags) && limitedTypes(recipe, frequencies).every((type) => frequencies[type] !== 0) && !exclusionOf(recipe, exclusions);
 
 /** For one portion. A recipe where a price is missing would look too cheap, so it comes after the others. */
 function portionPrice(recipe: PlannableRecipe): number {

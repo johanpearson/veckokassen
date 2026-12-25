@@ -1,4 +1,5 @@
 import { bestFirst, countedTypes, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { LoadedWeek } from "./week-recipes";
@@ -32,7 +33,7 @@ export interface Asked {
 }
 
 const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, wasLastWeek: lastWeekIds.includes(recipe.id) })),
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), wasLastWeek: lastWeekIds.includes(recipe.id) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
