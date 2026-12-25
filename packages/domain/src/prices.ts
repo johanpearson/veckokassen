@@ -178,3 +178,6 @@ export const estimatedPrices = readPrices(`
   äggnudlar | 250 g | 18 kr
   äppelcidervinäger | 500 ml | 25 kr
 `);
+
+/** The names of everything that has a price. */
+export const estimatedWares: readonly string[] = [...estimatedPrices.keys()];

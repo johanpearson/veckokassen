@@ -7,6 +7,7 @@ const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
 export const homeTexts = {
   ourRecipes: "Våra recept",
   family: "Vårt hushåll",
+  stores: "Våra butiker",
   check: "Stickprov",
   /** On two lines, as in the design. */
   title: (week: { readonly name: string }, plan?: WeekPlan) => {

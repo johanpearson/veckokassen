@@ -326,6 +326,112 @@ a.text-button {
   font: var(--font-label);
 }
 
+.find-stores {
+  flex: none;
+}
+
+.find-stores .mark {
+  align-self: auto;
+  padding: 0 14px;
+}
+
+.tick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.tick input {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--color-beet);
+}
+
+.tick > span {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.tick .support {
+  display: block;
+}
+
+.card-tick {
+  margin-left: 38px;
+}
+
+.search-wares {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.search-wares .mark {
+  align-self: auto;
+  padding: 0 14px;
+}
+
+.ware-tabs {
+  gap: 16px;
+  margin: 8px -20px 0;
+}
+
+.ware-tabs button {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wares:focus,
+.ware h2:focus {
+  outline: none;
+}
+
+.ware h2 {
+  font-size: 19px;
+}
+
+/* The names of our wares are in lower case. */
+.ware h2::first-letter {
+  text-transform: uppercase;
+}
+
+.ware dl {
+  margin: 4px 0;
+}
+
+.ware dl > div {
+  padding: 4px 0;
+}
+
+.ware dt {
+  color: var(--color-muted);
+  font: var(--font-support);
+}
+
+.ware dd {
+  margin: 0;
+}
+
+.ware .form {
+  margin-top: 8px;
+}
+
+.ware-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+}
+
+.ware-buttons .mark {
+  min-width: 96px;
+}
+
 .left {
   margin-top: auto;
   font: var(--font-label);

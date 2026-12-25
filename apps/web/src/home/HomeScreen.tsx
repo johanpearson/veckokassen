@@ -5,6 +5,7 @@ import { Page } from "../design/Page";
 import { checkUrl } from "../check/check-url";
 import { familyUrl } from "../family/family-url";
 import { recipesUrl } from "../recipes/recipes-url";
+import { storesUrl } from "../stores/stores-url";
 import { nextWeekAfter, weekOf } from "../week/iso-week";
 import { lastShownWeek, rememberWeek } from "../week/last-shown-week";
 import { useNewWeek } from "../week/use-new-week";
@@ -36,6 +37,9 @@ export function HomeScreen({ household }: { household: ShownHousehold }) {
       <HouseholdStatus household={household} />
       <a className="source" href={familyUrl}>
         {homeTexts.family}
+      </a>
+      <a className="source" href={storesUrl}>
+        {homeTexts.stores}
       </a>
       {isUnreachable && <RetryButton className="text-button" />}
       <a className="source" href={checkUrl}>
