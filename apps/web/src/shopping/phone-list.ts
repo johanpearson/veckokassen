@@ -1,9 +1,9 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
-import type { Check, Marks, Quantities } from "./checked-items";
+import type { Mark, Marks, Quantities } from "./checked-items";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
-// Change the name when the shape of Saved changes, because phones have the old shape.
+// Phones have the old shape when the shape of Saved changes. Make a new field optional, or change the name and lose what waits to be sent.
 const storageKey = "veckokassen-list";
 
 /** A week's list as it was when it was fetched. */
@@ -16,7 +16,7 @@ interface Saved {
   readonly account: string;
   readonly lists: Readonly<Record<string, FetchedList>>;
   /** Changes that the database does not have yet, at most one for each item. */
-  readonly waiting: readonly Check[];
+  readonly waiting: readonly Mark[];
 }
 
 const nothing: Saved = { account: "", lists: {}, waiting: [] };
@@ -73,28 +73,28 @@ function without(item: string, quantities: Quantities = {}): Quantities {
   return others;
 }
 
-function withCheck(marks: Marks, { item, quantity, isAtHome }: Check): Required<Marks> {
+function withMark(marks: Marks, { item, quantity, isAtHome }: Mark): Required<Marks> {
   const others = { checked: without(item, marks.checked), atHome: without(item, marks.atHome) };
   if (quantity === undefined) return others;
   const place = isAtHome ? "atHome" : "checked";
   return { ...others, [place]: { ...others[place], [item]: quantity } };
 }
 
-const isSameItem = (a: Check, b: Check) => a.week === b.week && a.item === b.item;
-const isSameMark = (a: Check, b: Check) => a.quantity === b.quantity && a.isAtHome === b.isAtHome;
+const isSameItem = (a: Mark, b: Mark) => a.week === b.week && a.item === b.item;
+const isSameMark = (a: Mark, b: Mark) => a.quantity === b.quantity && a.isAtHome === b.isAtHome;
 
-export const addWaiting = (check: Check) => save({ waiting: [...phoneList().waiting.filter((other) => !isSameItem(other, check)), check] });
+export const addWaiting = (mark: Mark) => save({ waiting: [...phoneList().waiting.filter((other) => !isSameItem(other, mark)), mark] });
 
 /** The database has answered. The same item can have been changed again while we waited. */
-export function settle(check: Check, isSaved: boolean) {
+export function settle(mark: Mark, isSaved: boolean) {
   const { lists, waiting } = phoneList();
-  const list = lists[check.week];
+  const list = lists[mark.week];
   save({
-    waiting: waiting.filter((other) => !isSameItem(other, check) || !isSameMark(other, check)),
-    ...(isSaved && list && { lists: { ...lists, [check.week]: { ...list, ...withCheck(list, check) } } }),
+    waiting: waiting.filter((other) => !isSameItem(other, mark) || !isSameMark(other, mark)),
+    ...(isSaved && list && { lists: { ...lists, [mark.week]: { ...list, ...withMark(list, mark) } } }),
   });
 }
 
 /** With the changes that wait to be sent. */
 export const marksNow = ({ lists, waiting }: Saved, week: string): Marks =>
-  waiting.filter((check) => check.week === week).reduce<Marks>(withCheck, lists[week] ?? { checked: {} });
+  waiting.filter((mark) => mark.week === week).reduce<Marks>(withMark, lists[week] ?? { checked: {} });

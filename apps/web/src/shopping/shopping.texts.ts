@@ -28,6 +28,7 @@ function packsText({ packs, pack }: Purchase, hasUnmeasured: boolean): string {
 }
 const withMore = (quantity: string, hasUnmeasured: boolean) => (hasUnmeasured ? `${quantity} och lite till` : quantity);
 
+/** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". Also saved with a marked item, to see if the amount has changed since. */
 function quantityOf(item: ShoppingItem): string {
   const { quantities, hasUnmeasured } = item;
   const purchase = purchaseOf(item);
@@ -65,7 +66,6 @@ export const shoppingTexts = {
     const purchase = purchaseOf(item);
     return purchase && priceText(purchase.kronor);
   },
-  /** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". Also saved with a checked item, to see if the amount has changed since. */
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {

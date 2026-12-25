@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { whenShown } from "../navigation/when-shown";
-import type { Check } from "./checked-items";
+import type { Mark } from "./checked-items";
 import { listenToHousehold } from "./household-changes";
-import { addWaiting, marksNow, listenToPhoneList, phoneList } from "./phone-list";
+import { addWaiting, listenToPhoneList, marksNow, phoneList } from "./phone-list";
 import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
 
 /** A refused change is still not saved, so the person needs to know until the next try. */
@@ -39,7 +39,7 @@ export function useShoppingList(week: string) {
   }, [refresh, refreshChecked]);
   useEffect(() => (isUnreachable ? tryRegularly(refresh) : undefined), [isUnreachable, refresh]);
 
-  const change = (mark: Omit<Check, "week">) => {
+  const change = (mark: Omit<Mark, "week">) => {
     addWaiting({ week, ...mark });
     // An old list stays marked as old until it has been fetched.
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));

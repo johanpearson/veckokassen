@@ -1,15 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
-import { box, pressAndSave } from "./check-item";
+import { box, clickAndSave, pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
+import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
 
 const basket = (page: Page) => page.getByRole("status");
 const total = (page: Page) => page.getByRole("banner");
 const atHome = (page: Page) => page.getByRole("region", { name: "Har hemma, räknas inte in" }).getByRole("listitem");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
-const saved = (page: Page) => page.waitForResponse((response) => response.url().includes("/rest/v1/checked_items") && response.request().method() !== "GET" && response.ok());
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
@@ -27,9 +27,7 @@ test("SYN-4-A en vara som finns hemma flyttas till en egen grupp, räknas inte i
   // Something in the basket can turn out to be at home too.
   await pressAndSave(page, "ris 1 kg");
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
-  const isSaved = saved(page);
-  await button(page, "Hemma: ris 1 kg").click();
-  await isSaved;
+  await clickAndSave(page, button(page, "Hemma: ris 1 kg"));
   await expect(atHome(page)).toHaveText([/^ris 1 kg/u]);
   await expect(box(page, "ris 1 kg")).toHaveCount(0);
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
@@ -70,9 +68,7 @@ test("SYN-4-A markeringen syns direkt för hela hushållet och gäller bara den 
 
 test("SYN-4-A när recepten behöver en annan mängd kommer varan tillbaka på listan", async ({ page }) => {
   const account = await openListWithRecipe(page);
-  const isSaved = saved(page);
-  await button(page, "Hemma: ris 1 kg").click();
-  await isSaved;
+  await clickAndSave(page, button(page, "Hemma: ris 1 kg"));
   await chooseRecipe(account, "Aaa två", ["900 g ris"]);
   await expect(atHome(page)).toHaveCount(0);
   await expect(button(page, "Hemma: ris 2 × 1 kg")).toBeVisible();
@@ -80,9 +76,7 @@ test("SYN-4-A när recepten behöver en annan mängd kommer varan tillbaka på l
 
 test("SYN-4-A utan nät går det att markera och flytta tillbaka, och ändringarna skickas när nätet är tillbaka", async ({ page, context, browser }) => {
   const account = await openListWithRecipe(page);
-  const isSaved = saved(page);
-  await button(page, "Hemma: salt").click();
-  await isSaved;
+  await clickAndSave(page, button(page, "Hemma: salt"));
   await context.setOffline(true);
   await button(page, "Hemma: ris 1 kg").click();
   await button(page, "Lägg tillbaka salt").click();
@@ -97,7 +91,10 @@ test("SYN-4-A utan nät går det att markera och flytta tillbaka, och ändringar
 });
 
 test("BR-7 en lista som sparades i mobilen före Har hemma fungerar utan nät, och dess väntande avbockning skickas", async ({ page, context }) => {
+  // A fetch on its way would replace the old list.
+  const isListening = listening(page);
   await openListWithRecipe(page);
+  await isListening;
   await context.setOffline(true);
   await page.evaluate(() => {
     const key = "veckokassen-list";
@@ -125,9 +122,7 @@ test("SYN-4-A, BR-13-A gruppen Har hemma ser ut som senast godkända skärmbild,
   await openList(page, account);
   await pressAndSave(page, "potatis 2 kg");
   for (const name of [/^Hemma: ris/u, /^Hemma: spiskummin/u]) {
-    const isSaved = saved(page);
-    await page.getByRole("button", { name }).click();
-    await isSaved;
+    await clickAndSave(page, page.getByRole("button", { name }));
   }
   await expect(page.getByRole("contentinfo")).toContainText("Ris och spiskummin har ni hemma.");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());

@@ -2,14 +2,14 @@ import { shopGroups, type ShoppingItem } from "@veckokassen/domain";
 import { type ReactNode, useRef } from "react";
 import { AtHomeItems } from "./AtHomeItems";
 import type { ItemToBuy } from "./by-place";
-import type { Check } from "./checked-items";
+import type { Mark } from "./checked-items";
 import { shoppingTexts } from "./shopping.texts";
 import { ShoppingRow } from "./ShoppingRow";
 
 interface ShoppingItemsProps {
   toBuy: readonly ItemToBuy[];
   atHome: readonly ShoppingItem[];
-  onChange: (mark: Omit<Check, "week">) => void;
+  onChange: (mark: Omit<Mark, "week">) => void;
   /** What the person needs to know about the list. */
   children: ReactNode;
 }
@@ -24,7 +24,7 @@ export function ShoppingItems({ toBuy, atHome, onChange, children }: ShoppingIte
   };
   const move = (item: ShoppingItem, isAtHome: boolean) => {
     moved.current = item.name;
-    onChange({ item: item.name, quantity: isAtHome ? shoppingTexts.quantity(item) : undefined, isAtHome });
+    onChange(isAtHome ? { item: item.name, quantity: shoppingTexts.quantity(item), isAtHome } : { item: item.name });
   };
   return (
     <>

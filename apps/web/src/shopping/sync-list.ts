@@ -1,7 +1,7 @@
 import { forPortions, portionsFor, shoppingList } from "@veckokassen/domain";
 import { allRecipes } from "../recipes/saved-recipes";
 import { loadWeek } from "../week/week-recipes";
-import { loadMarks, saveCheck } from "./checked-items";
+import { loadMarks, saveMark } from "./checked-items";
 import { keepList, phoneList, settle } from "./phone-list";
 
 export type Outcome = "done" | "refused" | "unreachable";
@@ -26,11 +26,11 @@ function shared(work: () => Promise<Outcome>) {
 
 async function sendAll(): Promise<Outcome> {
   let outcome: Outcome = "done";
-  for (let check = phoneList().waiting[0]; check; check = phoneList().waiting[0]) {
-    const answer = await saveCheck(check);
+  for (let mark = phoneList().waiting[0]; mark; mark = phoneList().waiting[0]) {
+    const answer = await saveMark(mark);
     if (answer === "unreachable") return answer;
     if (answer === "refused") outcome = answer;
-    settle(check, answer === "saved");
+    settle(mark, answer === "saved");
   }
   return outcome;
 }

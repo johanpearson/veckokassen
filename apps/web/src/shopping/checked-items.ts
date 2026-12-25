@@ -12,7 +12,7 @@ export interface Marks {
   readonly atHome?: Quantities;
 }
 
-export interface Check {
+export interface Mark {
   readonly week: string;
   readonly item: string;
   /** undefined takes the mark away. */
@@ -39,7 +39,7 @@ export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
 /** What the database answers when it understood the change and said no. Sending the same change again by ourselves would get the same answer. */
 const refusals = new Set([400, 403, 409]);
 
-export async function saveCheck({ week, item, quantity, isAtHome = false }: Check): Promise<"saved" | "refused" | "unreachable"> {
+export async function saveMark({ week, item, quantity, isAtHome = false }: Mark): Promise<"saved" | "refused" | "unreachable"> {
   if (!navigator.onLine) return "unreachable";
   const change = quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome });
   // Stopped when we give up, or it could arrive after a later change of the same item.
