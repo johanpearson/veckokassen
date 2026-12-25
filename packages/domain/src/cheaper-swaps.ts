@@ -18,7 +18,7 @@ interface WeekToLower {
 
 const most = 3;
 
-/** The swaps that lower the sum the most, each counted alone. They follow the choices, and the week still has the chosen number of each kind of food. */
+/** The swaps that lower the sum the most, those to the reserve last, each counted alone. They follow the choices, and the week still has the chosen number of each kind of food. */
 export function cheaperSwaps(request: SuggestionRequest, { week, kronorFor }: WeekToLower): readonly CheaperSwap[] {
   const now = kronorFor(week) ?? 0;
   const candidates = candidatesFor(request).filter((recipe) => !recipe.wasLastWeek && !week.includes(recipe.id) && recipeCost(recipe, request.portions).withoutPrice === 0);
@@ -27,10 +27,11 @@ export function cheaperSwaps(request: SuggestionRequest, { week, kronorFor }: We
   const fitting = (before: Tagged) => candidates.filter((recipe) => typesOf(recipe) === typesOf(before));
   const swapsFrom = (from: string) =>
     request.recipes.filter(({ id }) => id === from).flatMap(fitting).map(({ id: to }) => ({ from, to, kronor: now - (kronorFor([...week.filter((id) => id !== from), to]) ?? now) }));
+  const reserves = new Set(candidates.filter(({ isReserve }) => isReserve).map(({ id }) => id));
   const found = week
     .flatMap(swapsFrom)
     .filter(({ kronor }) => kronor > 0)
-    .sort((a, b) => b.kronor - a.kronor);
+    .sort((a, b) => Number(reserves.has(a.to)) - Number(reserves.has(b.to)) || b.kronor - a.kronor);
   const chosen: CheaperSwap[] = [];
   for (const swap of found) if (!chosen.some(({ from, to }) => from === swap.from || to === swap.to)) chosen.push(swap);
   return chosen.slice(0, most);

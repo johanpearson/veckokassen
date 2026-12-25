@@ -1,0 +1,64 @@
+import type { RecipeTag } from "@veckokassen/domain";
+import { expect, test } from "vitest";
+import type { AnyRecipe } from "../recipes/saved-recipes";
+import { questionFor } from "./question-for";
+import type { WeekPlan } from "./week-plan";
+
+const now = Date.parse("2026-12-26T12:00:00Z");
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
+const fetched = (id: string, change: Partial<AnyRecipe> = {}): AnyRecipe => ({
+  id, title: id, minutes: 45, servings: 4, url: "https://www.exempel.se", householdId: "a", receptapiSlug: id, statedAllergies: [], addedAt: "2026-12-25T12:00:00Z",
+  ingredients: [{ status: "clear", original: "2 dl ris", item: "ris", amount: 2, unit: "dl" }], tags: ["vego"] satisfies RecipeTag[], hearts: [], ...change,
+});
+const asked = (recipes: readonly AnyRecipe[], change: Partial<WeekPlan> = {}, lastWeekIds: readonly string[] = []) =>
+  questionFor({ week: { name: "2026-W53", plan: { ...plan, ...change }, recipeIds: [], lastWeekIds, exclusions: { allergies: ["mjölk"], dislikes: [], isChangeLost: false } }, recipes, swappedOut: [], now });
+const typesOf = (...given: Parameters<typeof asked>) => asked(...given)?.types;
+const some = (count: number, change: Partial<AnyRecipe> = {}) => Array.from({ length: count }, (_, index) => fetched(`${change.addedAt ?? ""} ${String(change.tags)} ${index}`, change));
+const old = { addedAt: "2026-12-10T12:00:00Z" };
+
+test("BR-11-A högst tre mattyper söks, och bara sådana som får vara med", () => {
+  expect(typesOf([], { fisk: 0, vego: 0 })?.toSorted()).toEqual(["fläsk", "kyckling", "nöt"]);
+  expect(typesOf([])).toHaveLength(3);
+});
+
+test("BR-11-A mattyperna turas om från vecka till vecka", () => {
+  const typesIn = (name: string) => questionFor({ week: { name, plan, recipeIds: [], lastWeekIds: [], exclusions: { allergies: [], dislikes: [], isChangeLost: false } }, recipes: [], swappedOut: [], now })?.types ?? [];
+  expect(new Set(["2026-W50", "2026-W51", "2026-W52"].flatMap(typesIn)).size).toBe(5);
+});
+
+test("BR-11-A är veckans alla middagar bestämda söks bara de mattyperna", () => {
+  expect(typesOf([], { dinners: 4, fisk: 2, vego: 2 })?.toSorted()).toEqual(["fisk", "vego"]);
+  expect(typesOf([], { dinners: 5, fisk: 2, vego: 2 })).toHaveLength(3);
+});
+
+test("BR-11-A så många som fattas till veckan och bytena hämtas, och inget när de räcker", () => {
+  expect(asked([])?.count).toBe(12);
+  expect(asked(some(5))?.count).toBe(7);
+  expect(asked(some(12))).toBeUndefined();
+});
+
+test("BR-11-A räcker recepten men för få av dem är nya hämtas de som fattas till tre", () => {
+  expect(asked([...some(20, old), ...some(1)])?.count).toBe(2);
+  expect(asked([...some(20, old), ...some(3)])).toBeUndefined();
+});
+
+test("BR-11-A fattas en mattyp som ni har valt söks den först", () => {
+  const recipes = [...some(12), ...some(1, { tags: ["fläsk"] })];
+  expect(asked(recipes, { nöt: 2, fläsk: 1 })).toMatchObject({ count: 2, types: ["nöt", expect.anything(), expect.anything()] });
+  expect(asked(recipes, { fläsk: 1 })).toBeUndefined();
+});
+
+test.each<[string, Partial<AnyRecipe>, boolean]>([
+  ["kommer från startpaketet", { householdId: null, receptapiSlug: null }, false],
+  ["kommer från startpaketet och har ett hjärta", { householdId: null, receptapiSlug: null, hearts: [{}] }, true],
+  ["kommer från en länk", { receptapiSlug: null }, true],
+  ["är äldre än en vecka", old, true],
+  ["har en osäker rad", { ingredients: [{ status: "unsure", original: "obegripligt 5 x" }] }, false],
+  ["innehåller något uteslutet", { statedAllergies: ["mjölk"] }, false],
+])("BR-11-A ett recept som %s räknas till dem som räcker: %j", (_, change, isCounted) => {
+  expect(asked([...some(11), fetched("c", change)])?.count).toBe(isCounted ? undefined : 1);
+});
+
+test("BR-11-A förra veckans recept räknas inte till dem som räcker", () => {
+  expect(asked([...some(11), fetched("c")], {}, ["c"])?.count).toBe(1);
+});

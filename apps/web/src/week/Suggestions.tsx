@@ -1,9 +1,9 @@
+import { fewestPromised } from "@veckokassen/domain";
 import { type RefObject, useEffect, useRef } from "react";
 import { BudgetNotice } from "./BudgetNotice";
 import { SuggestAnother } from "./SuggestAnother";
 import { SuggestedList } from "./SuggestedList";
 import type { SuggestedRecipesProps } from "./SuggestedRecipes";
-import { fewestPromised } from "./suggestion-for";
 import { TooFew } from "./TooFew";
 import { useSuggestion } from "./use-suggestion";
 import type { Week } from "./use-week";

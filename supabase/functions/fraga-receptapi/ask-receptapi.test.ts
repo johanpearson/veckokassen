@@ -29,7 +29,7 @@ interface Run {
 }
 
 /** steps has everything that was done, in order. */
-async function run({ answerTo = answering(), access = "member", isKeyMissing = false, claim = "free", known = [], fromLinks = [], body = { types: ["fisk", "kyckling"] } }: Run = {}) {
+async function run({ answerTo = answering(), access = "member", isKeyMissing = false, claim = "free", known = [], fromLinks = [], body = { types: ["fisk", "kyckling"], count: 4 } }: Run = {}) {
   const steps: string[] = [];
   const saved: Parameters<Database["save"]>[0][] = [];
   let calls = 0;
@@ -64,7 +64,7 @@ test.each([["signed-out", 401], ["no-household", 403]] as const)("BR-11-A den so
   expect(steps).toEqual([]);
 });
 
-test.each([[null], [{}], [{ types: [] }], [{ types: "fisk" }], [{ types: ["annat"] }], [{ types: ["fisk", "vego", "kyckling", "nöt"] }]])("BR-11-A frågan %j går inte att använda", async (body) => {
+test.each([[null], [{}], [{ types: [] }], [{ types: "fisk" }], [{ types: ["annat"] }], [{ types: ["fisk", "vego", "kyckling", "nöt"] }], [{ types: ["fisk"], count: 0 }], [{ types: ["fisk"], count: 13 }], [{ types: ["fisk"], count: "4" }]])("BR-11-A frågan %j går inte att använda", async (body) => {
   const { response, steps } = await run({ body });
   expect(response.status).toBe(400);
   expect(steps).toEqual([]);
@@ -78,11 +78,17 @@ test.each(["off", "refused", "busy", "usedUp"] as const)("BR-11-A säger databas
   expect(await answerOf({ claim })).toMatchObject({ answer: { problem: claim }, steps: ["claim 15"] });
 });
 
-test("BR-11-A ett anrop i taget med paus, turvis från varje mattyp, tills fyra recept går att föreslå", async () => {
+test("BR-11-A ett anrop i taget med paus, turvis från varje mattyp, tills så många som appen bad om går att föreslå", async () => {
   const { answer, steps, saved } = await answerOf({});
   expect(answer).toEqual({});
   expect(steps).toEqual(["claim 15", ...["search", "search", "lax-0", "kyckling-0", "lax-1", "kyckling-1"].flatMap((step) => ["pause", step]), "release"]);
   expect(saved).toHaveLength(4);
+});
+
+test("BR-11-A säger appen inte hur många hämtas en hel vecka och recept att byta till, inom 15 anrop", async () => {
+  const { made, saved } = await answerOf({ body: { types: ["fisk", "vego", "kyckling"] } });
+  expect(saved).toHaveLength(12);
+  expect(made).toHaveLength(1 + 15 + 1);
 });
 
 test("BR-11-D raderna sparas precis som de kom, med tolkningen bredvid, BR-11-C och med källan", async () => {

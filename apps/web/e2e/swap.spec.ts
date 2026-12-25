@@ -77,8 +77,8 @@ test("BR-1-C recept med vald stil kommer först, och hur ofta gäller fortfarand
   await goTo(page, "Hitta recept");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(typeCounts(page)).toHaveText("Fisk 2 av 2");
-  // The starter pack has more than 12 quick ones.
-  await expect(titles(page)).toHaveCount(12);
+  // The starter pack has more than 10 quick ones.
+  await expect(titles(page)).toHaveCount(10);
   const minutes = (await rows(page).locator(".support").allInnerTexts()).map((text) => Number.parseInt(text, 10));
   expect(Math.max(...minutes)).toBeLessThanOrEqual(30);
 });
@@ -93,7 +93,7 @@ test("BR-2-C Byt ersätter ett omarkerat förslag på samma plats, och det bortb
   const { before, after } = await swap(page, place);
   await expect(page.getByText(`${before} byttes mot ${after}.`)).toBeAttached();
   await expect(page.getByRole("button", { name: `Byt ${after}` })).toBeFocused();
-  await expect(unmarked(page)).toHaveCount(5);
+  await expect(unmarked(page)).toHaveCount(3);
   expect(await savedWeek(account)).toEqual(week);
   const again = await swap(page, place);
   expect([before, after]).not.toContain(again.after);
@@ -103,7 +103,7 @@ test("BR-2-C Byt ersätter ett omarkerat förslag på samma plats, och det bortb
   await expect(titles(page)).toHaveText(shown);
   await goTo(page, "Veckan");
   await goTo(page, "Hitta recept");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await press(page, "Föreslå en ny vecka");
   await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
   await expect(count(page)).toHaveText("7 av 7 valda");

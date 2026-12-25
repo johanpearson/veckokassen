@@ -58,15 +58,13 @@ const openSuggestions = async (page: Page, account: Account) => {
 };
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-test("BR-11-A, BR-2-A förslagen blandar recept från nätet med de andra, och de fungerar i veckan, på receptsidan och på listan utan nät", async ({ page, context }) => {
+test("BR-11-A, BR-2-A räcker recepten från nätet kommer inget förslag ur startpaketet, och de fungerar i veckan, på receptsidan och på listan utan nät", async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   const asked = await turnOn(page, answerFor(account));
   await openSuggestions(page, account);
   await expect(titles(page)).toHaveCount(12);
   await expect(count(page)).toHaveText("7 av 7 valda");
-  // Three have a place, and the fourth can get one of the others.
-  expect(await titles(page).filter({ hasText: "Nätets" }).count()).toBeGreaterThanOrEqual(3);
-  expect(await page.getByRole("button", { name: /^Ta bort Nätets/ }).count()).toBeGreaterThanOrEqual(2);
+  await expect(titles(page).filter({ hasText: "Nätets" })).toHaveCount(12);
   await expect(page.getByRole("link", { name: attribution })).toHaveAttribute("href", "https://receptapi.se");
   expect(asked).toHaveLength(1);
   await expectNoAxeErrors(page);
@@ -112,7 +110,7 @@ test("BR-11-A en vecka som redan har recept hämtar inget, och samma recept häm
 
   const slugs = async (): Promise<string[]> => (await (await callSupabase("/rest/v1/recipes?select=receptapi_slug&receptapi_slug=not.is.null", {}, account.token)).json()).map((row: { receptapi_slug: string }) => row.receptapi_slug);
   for (const total of [4, 8]) {
-    expect(await answerFor(account)('{"types":["fisk"]}')).toEqual({});
+    expect(await answerFor(account)('{"types":["fisk"],"count":4}')).toEqual({});
     expect(new Set(await slugs()).size).toBe(Math.min(total, 6));
   }
 });
@@ -123,7 +121,7 @@ test("BR-11-A når appen inte ReceptAPI kommer förslagen från de andra recepte
   await openSuggestions(page, account);
   await expect(page.getByText("Det går inte att hämta från ReceptAPI just nu. Förslagen kommer från recepten som redan finns i appen.")).toBeVisible();
   await expect(count(page)).toHaveText("7 av 7 valda");
-  await expect(titles(page)).toHaveCount(12);
+  await expect(titles(page)).toHaveCount(10);
   await expect(page.getByRole("link", { name: attribution })).toHaveCount(0);
   await expectNoAxeErrors(page);
 });
@@ -202,7 +200,7 @@ test("SYN-3-A en allergen som bara ReceptAPI anger utesluter receptet", async ({
   await callSupabase("/rest/v1/exclusions", { method: "POST", body: JSON.stringify({ kind: "allergy", name: "lupin" }) }, account.token);
   await turnOn(page, async (body) => {
     const { types } = JSON.parse(body);
-    return (await askAs(account, JSON.stringify({ types: types.slice(0, 1) }))).json();
+    return (await askAs(account, JSON.stringify({ types: types.slice(0, 1), count: 4 }))).json();
   });
   await openSuggestions(page, account);
   await page.getByRole("button", { name: "Visa alla recept" }).click();

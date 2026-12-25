@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, typeCounts, wishedStyles } from "../src/index.ts";
 
 const row = (item: string): PlannableRecipe["ingredients"][number] => ({ status: "clear", original: item, item, amount: null, unit: null });
-const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], statedAllergies: [], isSaved: false, isNew: false, wasLastWeek: false, ...changes });
+const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
 /** "fisk 1", "fisk 2" and so on. */
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${tag} ${index + 1}`, [tag], changes));
 
@@ -287,7 +287,7 @@ test("BR-1-B, BR-1-C, SYN-3-A, V1 med 1 000 slumpade val följs varje frekvens o
   for (let seed = 0; seed < 1000; seed += 1) {
     const pool = Array.from({ length: 5 + below(14) }, (_, index) => {
       const ware = oneOf(wares);
-      return { has: ware.has as readonly string[], recipe: recipe(`${index}`, [...oneOf(kinds), ...oneOf([[], ["enkel"], ["långkok", "matlåda"]] as const)], { minutes: oneOf([20, 45]), ingredients: [row(ware.item)], isSaved: below(3) === 0, wasLastWeek: below(4) === 0 }) };
+      return { has: ware.has as readonly string[], recipe: recipe(`${index}`, [...oneOf(kinds), ...oneOf([[], ["enkel"], ["långkok", "matlåda"]] as const)], { minutes: oneOf([20, 45]), ingredients: [row(ware.item)], isSaved: below(3) === 0, isReserve: below(3) === 0, wasLastWeek: below(4) === 0 }) };
     });
     const frequencies = randomFrequencies(oneOf);
     const exclusions = { allergies: oneOf([[], [], ["mjölk"], ["jordnötter", "ägg"]] as const), dislikes: oneOf([[], [], ["morot"]]) };

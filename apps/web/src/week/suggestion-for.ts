@@ -1,4 +1,5 @@
-import { bestFirst, countedTypes, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
@@ -16,9 +17,6 @@ export interface Suggestion {
   readonly count: number;
 }
 
-/** Fewer than this is less to choose from than the app promises. */
-export const fewestPromised = 10;
-
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
   JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel === "cheapest", allergies, dislikes]);
 
@@ -33,7 +31,7 @@ export interface Asked {
 }
 
 const requestFor = ({ week: { plan, exclusions, lastWeekIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), wasLastWeek: lastWeekIds.includes(recipe.id) })),
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), wasLastWeek: lastWeekIds.includes(recipe.id) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,

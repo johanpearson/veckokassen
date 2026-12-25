@@ -39,7 +39,7 @@ export { exclusionOf } from "./exclusion.ts";
 export type { Exclusion, Exclusions, RecipeContents } from "./exclusion.ts";
 export { countedTypes, frequencyChoices, typeCounts } from "./frequency.ts";
 export type { CountedType, Frequencies, Frequency, TypeCount } from "./frequency.ts";
-export { suggest } from "./suggest.ts";
+export { fewestPromised, suggest } from "./suggest.ts";
 export type { Suggestions } from "./suggest.ts";
 export { bestFirst, candidatesFor } from "./candidates.ts";
 export { cheaperSwaps } from "./cheaper-swaps.ts";

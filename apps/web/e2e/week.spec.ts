@@ -56,6 +56,9 @@ test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med 
   await expect(link(page, "Aaa importerat")).toBeVisible();
   await expect(link(page, "Köttbullar med potatismos och lingon")).toHaveCount(1);
   await expect(link(page, "Aaa osäkert")).toHaveCount(0);
+  // The household's own come first, and the starter pack last.
+  const names = await page.getByRole("main").locator("li h2").allInnerTexts();
+  expect(names.slice(0, 2)).toEqual(["Aaa eget", "Aaa importerat"]);
   // The starter pack has 71. Another test adds a shared recipe for a while.
   expect(await page.getByRole("main").getByRole("link").count()).toBeGreaterThanOrEqual(73);
 });
@@ -195,7 +198,8 @@ test("BR-2-B ett åttonde recept får inte plats", async ({ page }) => {
 
 test("BR-2-B receptet öppnas, läggs i veckan där och bakåt leder till samma plats i listan", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await saveRecipe(account, { title: "Pppaj" });
+  // The starter pack comes after it, so these are what make the list long above it.
+  for (const title of [...Array.from({ length: 8 }, (_, index) => `Aaa ${index}`), "Pppaj"]) await saveRecipe(account, { title });
   await openWeek(page, account);
   await link(page, "Pppaj").scrollIntoViewIfNeeded();
   const place = await page.evaluate(() => window.scrollY);

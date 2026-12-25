@@ -4,6 +4,7 @@ import { excludedAmong } from "../exclusions/excluded";
 import { ExcludedRecipes } from "../exclusions/ExcludedRecipes";
 import { exclusionsTexts } from "../exclusions/exclusions.texts";
 import type { ListStatus } from "../recipes/LoadedRecipes";
+import { isReserve } from "../recipes/is-reserve";
 import { isFromReceptApi } from "../recipes/receptapi";
 import { ReceptApiLinkFor } from "../recipes/ReceptApiLinkFor";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -26,7 +27,8 @@ export function ChoosableRecipes({ recipes, status, week, reload }: ChoosableRec
   // Reads every row of every recipe, so not again for each choice. Nobody has seen an unsure one from ReceptAPI, so it does not count as hidden.
   const excluded = useMemo(() => excludedAmong(recipes.filter((recipe) => !isFromReceptApi(recipe) || canBeSuggested(recipe.ingredients)), exclusions), [recipes, exclusions]);
   const hidden = new Set(excluded.map(({ recipe }) => recipe));
-  const suggestable = recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe));
+  const allowed = recipes.filter((recipe) => canBeSuggested(recipe.ingredients) && !hidden.has(recipe));
+  const suggestable = [...allowed.filter((recipe) => !isReserve(recipe)), ...allowed.filter(isReserve)];
   const unsure = excluded.filter(({ exclusion }) => exclusion.reason === "unsure").length;
   return (
     <>
