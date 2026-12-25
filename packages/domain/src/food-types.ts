@@ -19,7 +19,7 @@ function oneOf(names: readonly string[]): Contents {
 
 const contentsOfItem = ({ item }: { readonly item: string }): readonly Contents[] => item.toLowerCase().split(" och ").map((part) => oneOf(part.split(" eller ")));
 
-const usage = new Set(["servering", "garnering", "dekoration", "stekning", "smak", "topping", "tillbehör"]);
+const usage = new Set(["servering", "garnering", "dekoration", "stekning", "smak", "topping", "tillbehör", "från", "kvarn"]);
 
 /** A skipped row was never read as a ware, so every word that could be one must be known. */
 function contentsOfSkipped({ original }: TagRow): readonly Contents[] {
@@ -37,11 +37,10 @@ function contentsOfRow(row: TagRow): readonly Contents[] {
   return row.status === "clear" ? contentsOfItem(row) : ["unknown"];
 }
 
-/** Empty when it is unsure, which it is as soon as one row may contain anything. */
+/** The kinds that are certainly in it. Empty when it is unsure: an unknown ware may be meat too, so it stops vego, but it does not hide the meat we know. */
 export function typesIn(rows: readonly TagRow[]): readonly FoodType[] {
   const contents = rows.flatMap(contentsOfRow);
-  if (contents.includes("unknown")) return [];
   const found = new Set<FoodType>(contents.flatMap((each) => (typeof each === "string" ? [] : each)));
   if (found.size > 0) return foodTypes.filter((type) => found.has(type));
-  return contents.includes("stock") ? [] : ["vego"];
+  return contents.every((each) => each === "plain") ? ["vego"] : [];
 }
