@@ -37,6 +37,7 @@ test("BR-13-A startsidan ser likadan ut som senast godkända skärmbild", async 
   await page.goto("");
   await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
   await expect(page.getByRole("group", { name: "Vuxna" })).toBeVisible();
+  await expect(page.getByText("Inget uteslutet")).toBeVisible();
   await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
 });
 
@@ -63,19 +64,21 @@ test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad
 
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("");
+  await expect(page.locator("summary")).toBeVisible();
   const controls = [
     { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
     ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar"].map((name) => ({
       control: page.getByRole("button", { name }),
       outlineColor: "rgb(26, 23, 25)",
     })),
+    { control: page.locator("summary"), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Vårt hushåll" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Våra butiker" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Stickprov" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
   ];
-  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
+  await expect(page.getByRole("link").or(page.getByRole("button")).or(page.locator("summary"))).toHaveCount(controls.length);
   for (const { control, outlineColor } of controls) {
     const box = await control.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);

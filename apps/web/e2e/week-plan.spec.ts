@@ -267,6 +267,7 @@ test("BR-13-A startsidan med barn ser ut som senast godkända skärmbild, utan a
   await pressAndSave(page, "Fler: Barn");
   await press(page, "Nästa vecka");
   await expect(page.getByText("Förra veckans val är ifyllda.")).toBeVisible();
+  await expect(page.getByText("Inget uteslutet")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(page).toHaveScreenshot("week-plan.png", { fullPage: true, mask: [page.getByText(/^Version/)] });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

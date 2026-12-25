@@ -2624,6 +2624,38 @@
    ]
   },
   {
+   "id": "Exclusion",
+   "name": "Exclusion",
+   "description": "Något som hushållet utesluter i alla veckor. kind är allergy eller dislike. En allergi är ett av 13 val och döljer även recept där det är osäkert. En ogillad vara är hushållets egna ord. Gäller inte en vecka, eftersom en allergi annars kan saknas i en annan vecka.",
+   "satisfies": [
+    "SYN-3-A",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "kind",
+     "type": "enum",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "text",
+     "required": true
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
    "id": "CheckedItem",
    "name": "CheckedItem",
    "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",

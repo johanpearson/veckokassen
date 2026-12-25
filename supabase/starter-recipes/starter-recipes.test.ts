@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { foodTypes, hasFoodType, isQuick, purchaseOf, shoppingList, suggestedTags } from "@veckokassen/domain";
+import { type Allergy, exclusionOf, foodTypes, hasFoodType, isQuick, purchaseOf, shoppingList, suggestedTags } from "@veckokassen/domain";
 import { describe, expect, test } from "vitest";
 import { migrationFor } from "./migration-for.ts";
 import { readRecipe } from "./read-recipe.ts";
@@ -71,6 +71,24 @@ describe("BR-11-A startpaketet", () => {
   test("har inget kött och ingen fisk i vego", () => {
     const animal = /kyckling|kött|färs(?!k)|fläsk|bacon|korv|skinka|högrev|biff|lax|torsk|räk|tonfisk|fisk|kalvfond/iu;
     expect(withTag("vego").flatMap(({ ingredients }) => ingredients.map(({ original }) => original)).filter((row) => animal.test(row))).toEqual([]);
+  });
+
+  test.each<[Allergy, RegExp]>([
+    ["jordnötter", /jordnöt|satay/iu],
+    ["nötter", /(?<!jord)nötter|mandel|pesto/iu],
+    ["mjölk", /(?<!kokos)mjölk|(?<!jordnöts)smör|ost(?!ron)|grädd|fraiche|yoghurt|halloumi|mozzarella|parmesan|keso|tzatziki/iu],
+    ["ägg", /ägg(?!plant)|majonnäs/iu],
+    ["gluten", /vete|(?<!majs)mjöl(?!k|ig)|bröd|pasta(?!.*curry)|spagh?etti|nudlar|bulgur|soja|lasagne/iu],
+    ["fisk", /lax|fisk|torsk/iu],
+    ["skaldjur", /räk|mussl/iu],
+    ["soja", /soja|tofu/iu],
+    ["sesam", /sesam/iu],
+    ["selleri", /selleri|fond/iu],
+    ["senap", /senap|majonnäs/iu],
+  ])("SYN-3-A har inget kvar med %s när det utesluts, sökt på ett annat sätt än i appen", (allergy, pattern) => {
+    const left = starterRecipes.filter(({ ingredients }) => !exclusionOf(ingredients, { allergies: [allergy], dislikes: [] }));
+    expect(left.length).toBeGreaterThan(0);
+    expect(left.flatMap(({ ingredients }) => ingredients.map(({ original }) => original)).filter((row) => pattern.test(row))).toEqual([]);
   });
 
   test("säger när kyckling och färs är klara", () => {

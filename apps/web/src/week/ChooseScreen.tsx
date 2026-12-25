@@ -1,9 +1,8 @@
-import { canBeSuggested } from "@veckokassen/domain";
 import { useEffect } from "react";
 import { goTo } from "../navigation/navigation";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
-import { ChooseList } from "./ChooseList";
+import { ChoosableRecipes } from "./ChoosableRecipes";
 import { rememberWeek } from "./last-shown-week";
 import { useNewWeek } from "./use-new-week";
 import type { Week } from "./use-week";
@@ -30,7 +29,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
           {(recipes) => (
             <>
               <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
-              <ChooseList recipes={recipes.filter(({ ingredients }) => canBeSuggested(ingredients))} week={week} />
+              <ChoosableRecipes recipes={recipes} week={week} />
             </>
           )}
         </LoadedRecipes>

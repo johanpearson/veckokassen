@@ -1,5 +1,7 @@
 import type { Eaters } from "@veckokassen/domain";
+import { oneAtATime } from "../account/in-turn";
 import { answerOf, supabase } from "../account/supabase";
+import { timeLimit } from "../account/time-limit";
 
 /** What the household has chosen for a week. */
 export interface WeekPlan extends Eaters {
@@ -21,16 +23,7 @@ interface PlanChange {
 /** For what the household has never chosen. */
 const defaults: WeekPlan = { adults: 2, children: [], dinners: 7 };
 
-let last: Promise<unknown> = Promise.resolve();
-/** One thing at a time, or an older answer or change could arrive after a newer one. */
-function inTurn<T>(work: () => Promise<T>): Promise<T> {
-  const result = last.then(work);
-  last = result.catch(() => {});
-  return result;
-}
-
-// Stopped when we give up, or it could arrive after a later change.
-const timeLimit = () => AbortSignal.timeout(15_000);
+const inTurn = oneAtATime();
 
 /** The weeks whose latest change was not saved. */
 const lost = new Set<string>();

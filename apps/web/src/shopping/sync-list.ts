@@ -1,6 +1,7 @@
 import { forPortions, portionsFor, shoppingList } from "@veckokassen/domain";
 import { allRecipes } from "../recipes/saved-recipes";
-import { loadWeek } from "../week/week-recipes";
+import { loadPlan } from "../week/week-plan";
+import { loadRecipeIds } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
 import { keepList, phoneList, settle } from "./phone-list";
 
@@ -35,11 +36,13 @@ async function sendAll(): Promise<Outcome> {
   return outcome;
 }
 
+/** Without what the household leaves out, since the list is for what is already chosen. */
 async function loadItems(week: string) {
-  const [loaded, recipes] = await Promise.all([loadWeek(week), allRecipes.load()]);
-  if (loaded === "unreachable" || recipes === "unreachable") return "unreachable";
-  const chosen = recipes.filter(({ id }) => loaded.recipeIds.includes(id));
-  const portions = portionsFor(loaded.plan);
+  const [recipeIds, plan, recipes] = await Promise.all([loadRecipeIds(week), loadPlan(week), allRecipes.load()]);
+  if (recipes === "unreachable") return recipes;
+  if (recipeIds === "unreachable" || plan === "unreachable") return "unreachable";
+  const chosen = recipes.filter(({ id }) => recipeIds.includes(id));
+  const portions = portionsFor(plan);
   return shoppingList(chosen.flatMap((recipe) => forPortions(recipe, portions).filter((row) => row.status === "clear")));
 }
 
