@@ -70,6 +70,24 @@ describe("SYN-5-A öppnade färskvaror", () => {
     }
   });
 
+  test("är något valt till veckan räknas bara det, och bara en gång", () => {
+    const recipes = [first("400 g laxfilé"), recipe("vald", ["1 dl crème fraiche"]), recipe("till det valda", ["1 dl crème fraiche"]), recipe("till det föreslagna", ["100 g laxfilé"]), recipe("annat", ["2 dl ris"])];
+    for (const seed of seeds) {
+      const { others } = suggested({ recipes, seed, inWeek: ["vald"], dinners: 1 });
+      expect(others[0]).toBe("till det valda");
+      expect(suggested({ recipes: recipes.slice(1), seed, inWeek: ["vald"], dinners: 1 }).week).toEqual(["till det valda"]);
+    }
+  });
+
+  test("av två som använder upp lika mycket väljs den som lämnar minst av samma vara", () => {
+    expect(second([first("1 dl crème fraiche"), recipe("öppnar en till", ["2 dl crème fraiche"]), recipe("jämnt", ["1 dl crème fraiche"])])).toEqual(["jämnt"]);
+  });
+
+  test("så billigt som möjligt: en mängd som bara delvis är känd räknas inte", () => {
+    const recipes = [recipe("först", ["1 dl crème fraiche"], { tags: ["fisk"] }), recipe("delvis", ["1 dl crème fraiche", "crème fraiche"]), recipe("säkert", ["0.5 dl crème fraiche"])];
+    for (const seed of seeds) expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, isCheapest: true, seed }).week).toContain("säkert");
+  });
+
   test("vald stil och hjärtats plats går före", () => {
     const recipes = [first("1 dl crème fraiche"), recipe("samma", ["1 dl crème fraiche"]), recipe("annat", ["2 dl ris"])];
     expect(second([...recipes, recipe("stil", ["2 dl ris"], { tags: ["vego", "enkel"] })]).filter((id) => id === "samma")).toEqual([]);
@@ -208,6 +226,10 @@ test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar,
     const least = Math.min(...possible.map(badness));
     expect(possible, JSON.stringify({ request, answer })).toContainEqual(week);
     expect(badness(week), JSON.stringify({ request, answer })).toBe(least);
+    // Nothing with the chosen style is left that could take the place of one without it.
+    const sameNumbers = (each: PlannableRecipe) => String([mainOf(each), each.tags.filter((tag) => tag !== "enkel"), each.isReserve, each.wasLastWeek]);
+    const plain = new Set(week.filter(({ tags }) => !tags.includes("enkel")).map(sameNumbers));
+    expect(allowed.filter((each) => each.tags.includes("enkel") && !week.includes(each) && plain.has(sameNumbers(each))), JSON.stringify({ request, answer })).toEqual([]);
     required += Number(least >= 10_000);
   }
   expect(required).toBeGreaterThan(30);

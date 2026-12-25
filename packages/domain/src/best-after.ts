@@ -22,7 +22,7 @@ function reuseIn({ portions, lunchboxes }: SuggestionRequest) {
   };
 }
 
-/** To sort recipes with that are in the order of bestFirst already. Between those that are as good, the one that uses the most of what the week opens goes first. */
+/** Compares recipes that are sorted by bestFirst already. Between those that are as good, the one that uses the most of what the week opens goes first. */
 export function bestAfter(request: SuggestionRequest) {
   const [kind, price, reuse] = [byKind(request), byPrice(request), reuseIn(request)];
   return (week: Recipes, isPreferred: (recipe: PlannableRecipe) => boolean = () => false) => {

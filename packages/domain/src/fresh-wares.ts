@@ -73,4 +73,9 @@ const list = `
   tortillabröd: tortillabröden`;
 
 /** From the name to its definite form. */
-export const freshWares: ReadonlyMap<string, string> = new Map(list.trim().split("\n").map((line) => line.trim().split(": ") as [string, string]));
+export const freshWares: ReadonlyMap<string, string> = new Map(
+  list.trim().split("\n").map((line) => {
+    const [name = "", definite = name] = line.trim().split(": ");
+    return [name, definite];
+  }),
+);

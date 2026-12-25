@@ -4,7 +4,7 @@ import { type CountedType, countedTypes, type Frequencies, limitedTypes, type Ta
 type Kind = CountedType | LastResort;
 
 /** Recipes that a week should have as few of as possible. */
-export type LastResort = "isReserve" | "wasLastWeek";
+type LastResort = "isReserve" | "wasLastWeek";
 const lastResorts: readonly LastResort[] = ["isReserve", "wasLastWeek"];
 
 interface Plannable extends Tagged, Partial<Readonly<Record<LastResort, boolean>>> {}

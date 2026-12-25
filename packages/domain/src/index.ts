@@ -54,4 +54,3 @@ export type { Swap } from "./replacement-for.ts";
 export { wishedStyles } from "./style-wish.ts";
 export type { StyleWishes, WishedStyle } from "./style-wish.ts";
 export { usedUp } from "./opened-wares.ts";
-export type { DishToBuy } from "./opened-wares.ts";

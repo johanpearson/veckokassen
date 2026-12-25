@@ -33,16 +33,22 @@ function othersAfter(possible: Recipes, chosen: Recipes): Recipes {
   return left[0]?.isReserve && chosen.length >= fewestPromised ? [] : left;
 }
 
+/** The recipes that decide which packages are open: what the household has chosen, or for an empty week the suggested ones. */
+function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
+  const already = recipes.filter(({ id }) => inWeek.includes(id));
+  return (suggested: Recipes) => (already.length > 0 ? already : suggested);
+}
+
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
-  const { recipes, dinners, isCheapest, inWeek = [] } = request;
+  const { dinners, isCheapest } = request;
   // Only those that fit in some week that follows the choices.
   const possible = possibleNext(candidatesFor(request), [], request);
   if (possible.length === 0) return "tooFew";
-  const already = recipes.filter(({ id }) => inWeek.includes(id));
+  const opening = openingIn(request);
   const bestAfterWeek = bestAfter(request);
   /** Best first. A heart does not make a recipe cheaper. */
-  const sorted = (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek([...already, ...week], isCheapest ? undefined : (recipe) => hasPlace(recipe, place)));
+  const sorted = (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek(opening(week), isCheapest ? undefined : (recipe) => hasPlace(recipe, place)));
 
   const canFollow = inBestWeek(possible, request);
   const fill = (chosen: Recipes): Recipes => {

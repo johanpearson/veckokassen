@@ -12,7 +12,7 @@ export function restsIn(week: Pick<Week, "recipeIds" | "dishes" | "plan">, recip
   if (!plan) return new Map();
   const { inDish } = weekLunchboxes(week, recipes);
   const dishOf = (recipe: SavedRecipe) => ({ recipe, portions: portionsFor(plan, inDish.get(recipe.id)) });
-  const dishes = recipeIds.map((id) => recipes.filter((recipe) => recipe.id === id).map(dishOf));
-  const before = ({ id }: SavedRecipe) => (recipeIds.includes(id) ? dishes.slice(0, recipeIds.indexOf(id)) : dishes).flat();
+  const byDay = recipeIds.map((id) => recipes.filter((recipe) => recipe.id === id).map(dishOf));
+  const before = ({ id }: SavedRecipe) => (recipeIds.includes(id) ? byDay.slice(0, recipeIds.indexOf(id)) : byDay).flat();
   return new Map(recipes.map((recipe) => [recipe.id, usedUp(dishOf(recipe), before(recipe))] as const).filter(([, wares]) => wares.length > 0));
 }

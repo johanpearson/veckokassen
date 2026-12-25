@@ -15,6 +15,7 @@ interface Group {
   readonly count: number;
 }
 
+// possibleNext answers a simpler question for the many weeks that cheapestWeek tries. This one also compares how good the weeks are, which takes longer.
 /** What is left of the week to fill, as a number with three bits for the dinners and three for each kind of food. None is ever more than 7. */
 type Left = number;
 const unitOf = (type: CountedType) => 8 ** (countedTypes.indexOf(type) + 1);
