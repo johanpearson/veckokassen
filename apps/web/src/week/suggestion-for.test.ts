@@ -54,3 +54,14 @@ test("BR-2-D det bortbytta räknas inte bland dem som passar, varken nu eller om
   expect(limitsWithout([])).toEqual({ count: 0, easing: { eased: [{ kind: "frequency", type: "fisk", from: 1 }], count: 9 } });
   expect(limitsWithout(["vego 3"]).easing?.count).toBe(8);
 });
+
+test("BR-11-A ett recept ur startpaketet är kvar i veckan, men inget annat ur det tränger undan hushållets egna", () => {
+  const fish = ["fisk 1", "fisk 2"].map((id): AnyRecipe => ({ ...recipes[0]!, id, tags: ["fisk"] }));
+  const own = Array.from({ length: 11 }, (_, index): AnyRecipe => ({ ...recipes[0]!, id: `eget ${index}`, householdId: "a" }));
+  const chosen = { ...week, recipeIds: ["fisk 1"], plan: { ...plan, fisk: 1 as const } };
+  for (let seed = 0; seed < 10; seed += 1) {
+    const { recipeIds } = suggestionFor({ name: "2026-W53", week: chosen, recipes: [...fish, ...own], seed, swappedOut: [] }).suggestion;
+    expect(recipeIds[0]).toBe("fisk 1");
+    expect(recipeIds.slice(1).toSorted()).toEqual(own.map(({ id }) => id).toSorted());
+  }
+});

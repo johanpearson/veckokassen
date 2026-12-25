@@ -47,7 +47,7 @@ const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ p
 
 test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med en osäker rad", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await saveRecipe(account, { title: "Aaa eget" });
+  for (const title of ["Aaa eget", "Ööö eget"]) await saveRecipe(account, { title });
   await saveRecipe(account, { title: "Aaa importerat", source_url: "https://www.exempel.se/a" });
   const unsure = await saveRecipe(account, { title: "Aaa osäkert" });
   runSql(`update public.recipe_ingredients set original = 'obegripligt 5 x', status = 'unsure', item = null, amount = null, unit = null where recipe_id = '${unsure}'`);
@@ -56,9 +56,8 @@ test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med 
   await expect(link(page, "Aaa importerat")).toBeVisible();
   await expect(link(page, "Köttbullar med potatismos och lingon")).toHaveCount(1);
   await expect(link(page, "Aaa osäkert")).toHaveCount(0);
-  // The household's own come first, and the starter pack last.
-  const names = await page.getByRole("main").locator("li h2").allInnerTexts();
-  expect(names.slice(0, 2)).toEqual(["Aaa eget", "Aaa importerat"]);
+  // By title it would be last, but the starter pack comes after the household's own.
+  await expect(page.getByRole("main").locator("li h2").nth(2)).toHaveText("Ööö eget");
   // The starter pack has 71. Another test adds a shared recipe for a while.
   expect(await page.getByRole("main").getByRole("link").count()).toBeGreaterThanOrEqual(73);
 });

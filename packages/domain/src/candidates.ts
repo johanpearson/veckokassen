@@ -15,7 +15,7 @@ export interface PlannableRecipe extends RecipeToBuy, Pick<RecipeContents, "stat
   readonly isSaved: boolean;
   /** Fetched from the web lately, so nobody has had time to choose it. */
   readonly isNew: boolean;
-  /** From the starter pack, so only for when the others are too few. */
+  /** Only for when the others are too few: from the starter pack, and nobody in the household has given it a heart. */
   readonly isReserve: boolean;
   readonly wasLastWeek: boolean;
 }

@@ -64,7 +64,10 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
   const found = suggest(request);
   const { week: weekIds, others } = found === "tooFew" ? { week: [], others: [] } : found;
   const count = weekIds.length + others.length;
-  const all = [...new Set([...week.recipeIds, ...weekIds, ...others])];
+  const reserve = new Set(request.recipes.filter((recipe) => recipe.isReserve).map(({ id }) => id));
+  // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
+  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => Number(reserve.has(a)) - Number(reserve.has(b)));
+  const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.isCheapest ? cheapestFirst(shown, request) : shown, count }, weekIds };
 }

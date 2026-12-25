@@ -1,6 +1,6 @@
 import { bestFirst, candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { cheapestWeek } from "./cheapest-week.ts";
-import { possibleNext, type WeekToFill } from "./possible-next.ts";
+import { type LastResort, possibleNext, type WeekToFill } from "./possible-next.ts";
 import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 
 /** The ids of the recipes. */
@@ -12,7 +12,7 @@ export interface Suggestions {
 }
 
 /** The week and the others together. */
-const wanted = 12;
+export const mostSuggested = 12;
 /** Fewer than this is less to choose from than the app promises, so the reserve fills up to it. */
 export const fewestPromised = 10;
 
@@ -32,11 +32,10 @@ const nextWith = (styles: StyleWishes) => (candidates: readonly PlannableRecipe[
 
 const without = (recipes: readonly PlannableRecipe[], chosen: readonly PlannableRecipe[]) => recipes.filter((recipe) => !chosen.includes(recipe));
 
-/** The fewest recipes from the reserve that a week can have. undefined when no week follows the choices. */
-function fewestReserves(recipes: readonly PlannableRecipe[], request: SuggestionRequest): number | undefined {
-  // Trying each number is slow when no week is possible at all.
-  if (possibleNext(recipes, [], request).length === 0) return undefined;
-  return Array.from({ length: request.dinners + 1 }, (_, count) => count).find((reserves) => possibleNext(recipes, [], { ...request, reserves }).length > 0);
+/** A week with as few as possible of one kind, for a request where some week is possible. */
+function withFewest(kind: LastResort, recipes: readonly PlannableRecipe[], request: SuggestionRequest & WeekToFill): SuggestionRequest & WeekToFill {
+  const requests = Array.from({ length: request.dinners }, (_, count) => ({ ...request, exactly: { ...request.exactly, [kind]: count } }));
+  return requests.find((each) => possibleNext(recipes, [], each).length > 0) ?? request;
 }
 
 /** The recipes that can come after the chosen ones among the suggestions. */
@@ -56,15 +55,14 @@ export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
     return next ? filled([...chosen, next], count, candidatesAfter) : chosen;
   };
   const all = candidatesFor(request);
-  const fresh = all.filter(({ wasLastWeek }) => !wasLastWeek);
-  const weekFrom = (recipes: readonly PlannableRecipe[], toFill: SuggestionRequest & WeekToFill) =>
-    isCheapest ? (cheapestWeek(recipes, toFill)?.toSorted(bestFirst(request)) ?? []) : filled([], dinners, (chosen) => possibleNext(without(recipes, chosen), chosen, toFill));
-  const reserves = fewestReserves(fresh, request);
-  // Last week's recipes are only for a week that is not possible without them.
-  const week = reserves === undefined ? weekFrom(all, request) : weekFrom(fresh, { ...request, reserves });
-  if (week.length < dinners) return "tooFew";
   // Only those that fit in some week that follows the choices.
   const possible = possibleNext(all, [], request);
-  const ids = filled(week, wanted, (chosen) => othersAfter(possible, chosen)).map(({ id }) => id);
+  if (possible.length === 0) return "tooFew";
+  // Rather one from the reserve than one from last week.
+  const toFill = withFewest("isReserve", possible, withFewest("wasLastWeek", possible, request));
+  const week = isCheapest
+    ? (cheapestWeek(possible, toFill)?.toSorted(bestFirst(request)) ?? [])
+    : filled([], dinners, (chosen) => possibleNext(without(possible, chosen), chosen, toFill));
+  const ids = filled(week, mostSuggested, (chosen) => othersAfter(possible, chosen)).map(({ id }) => id);
   return { week: ids.slice(0, dinners), others: ids.slice(dinners) };
 }

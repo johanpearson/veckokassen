@@ -70,7 +70,8 @@ function weeksOf(recipes: readonly PlannableRecipe[], count: number): PlannableR
   return recipes.flatMap((first, index) => weeksOf(recipes.slice(index + 1), count - 1).map((others) => [first, ...others]));
 }
 const followsAll = (week: readonly PlannableRecipe[], frequencies: Frequencies) => typeCounts(week, frequencies).every(({ count, wanted }) => count === wanted);
-const reserveCount = (week: readonly PlannableRecipe[]) => week.filter(({ isReserve }) => isReserve).length;
+/** From last week, and then from the reserve. The first number matters the most. */
+const lastResorts = (week: readonly PlannableRecipe[]) => week.filter(({ wasLastWeek }) => wasLastWeek).length * 100 + week.filter(({ isReserve }) => isReserve).length;
 
 function randomFrom(start: number) {
   let state = start;
@@ -78,21 +79,21 @@ function randomFrom(start: number) {
   return { below, oneOf: <T>(all: readonly T[]) => all[below(all.length)] as T };
 }
 
-test("BR-11-A med 1 000 slumpade val har veckan så få recept ur reserven som det går, BR-1-B och följer hur ofta", () => {
+test("BR-11-A med 1 000 slumpade val har veckan så få recept från förra veckan som det går, och sedan ur reserven, BR-1-B och följer hur ofta", () => {
   const { below, oneOf } = randomFrom(103);
   let mixed = 0;
   for (let seed = 0; seed < 1000; seed += 1) {
-    const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, wasLastWeek: below(6) === 0 }));
+    const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, wasLastWeek: below(4) === 0 }));
     const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 1, 2, null, null, null])])) as unknown as Frequencies;
     const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, isCheapest: below(2) === 0 });
-    const possible = weeksOf(recipes.filter(({ wasLastWeek }) => !wasLastWeek), request.dinners).filter((week) => followsAll(week, frequencies));
+    const possible = weeksOf(recipes, request.dinners).filter((week) => followsAll(week, frequencies));
     if (possible.length === 0) continue;
     const { week: ids } = suggested(request);
     const week = recipes.filter(({ id }) => ids.includes(id));
-    const fewest = Math.min(...possible.map(reserveCount));
+    const fewest = Math.min(...possible.map(lastResorts));
     expect(possible, JSON.stringify({ request, ids })).toContainEqual(week);
-    expect(reserveCount(week), JSON.stringify({ request, ids })).toBe(fewest);
-    mixed += Number(fewest > 0 && fewest < request.dinners);
+    expect(lastResorts(week), JSON.stringify({ request, ids })).toBe(fewest);
+    mixed += Number(fewest > 0);
   }
   expect(mixed).toBeGreaterThan(100);
 });

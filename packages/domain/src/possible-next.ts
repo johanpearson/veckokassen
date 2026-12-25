@@ -1,11 +1,13 @@
 import { type CountedType, countedTypes, type Frequencies, limitedTypes, type Tagged } from "./frequency.ts";
 
 /** What a week has a number of. */
-type Kind = CountedType | "reserve";
+type Kind = CountedType | LastResort;
 
-interface Plannable extends Tagged {
-  readonly isReserve?: boolean;
-}
+/** Recipes that a week should have as few of as possible. */
+export type LastResort = "isReserve" | "wasLastWeek";
+const lastResorts: readonly LastResort[] = ["isReserve", "wasLastWeek"];
+
+interface Plannable extends Tagged, Partial<Readonly<Record<LastResort, boolean>>> {}
 
 /** What is left of the week to fill. */
 interface Left {
@@ -13,7 +15,7 @@ interface Left {
   readonly needs: ReadonlyMap<Kind, number>;
 }
 
-/** Recipes that count for the same kinds of food, so it does not matter which of them is chosen. */
+/** Recipes that count for the same kinds, so it does not matter which of them is chosen. */
 interface Group {
   readonly types: readonly Kind[];
   readonly count: number;
@@ -45,21 +47,21 @@ function groupsOf(recipes: readonly Plannable[], week: WeekToFill): ReadonlyMap<
   return groups;
 }
 
-function needsOf({ frequencies, reserves }: WeekToFill): ReadonlyMap<Kind, number> {
-  const needs = new Map<Kind, number>(reserves === undefined ? [] : [["reserve", reserves]]);
-  for (const type of countedTypes) if (frequencies[type] !== null) needs.set(type, frequencies[type]);
-  return needs;
+function needsOf({ frequencies, exactly = {} }: WeekToFill): ReadonlyMap<Kind, number> {
+  const numbers: Readonly<Partial<Record<Kind, number | null>>> = { ...frequencies, ...exactly };
+  return new Map([...countedTypes, ...lastResorts].flatMap((kind) => (typeof numbers[kind] === "number" ? [[kind, numbers[kind]] as const] : [])));
 }
 
 export interface WeekToFill {
   readonly dinners: number;
   readonly frequencies: Frequencies;
-  /** Exactly this many recipes from the reserve. Without it, any number. */
-  readonly reserves?: number;
+  /** Exactly this many of them. Any number of one that is left out. */
+  readonly exactly?: Readonly<Partial<Record<LastResort, number>>>;
 }
 
 /** What the recipe counts for among all that the week has a chosen number of. */
-export const kindsOf = (recipe: Plannable, { frequencies, reserves }: WeekToFill): readonly Kind[] => [...limitedTypes(recipe, frequencies), ...(reserves !== undefined && recipe.isReserve ? ["reserve" as const] : [])];
+export const kindsOf = (recipe: Plannable, { frequencies, exactly = {} }: WeekToFill): readonly Kind[] =>
+  [...limitedTypes(recipe, frequencies), ...lastResorts.filter((kind) => exactly[kind] !== undefined && recipe[kind])];
 
 /** The recipes that can be chosen next, so that the others can still fill the week with exactly the chosen numbers. */
 export function possibleNext<T extends Plannable>(recipes: readonly T[], chosen: readonly T[], week: WeekToFill): readonly T[] {

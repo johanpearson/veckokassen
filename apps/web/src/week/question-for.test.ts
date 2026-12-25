@@ -42,10 +42,26 @@ test("BR-11-A räcker recepten men för få av dem är nya hämtas de som fattas
   expect(asked([...some(20, old), ...some(3)])).toBeUndefined();
 });
 
-test("BR-11-A fattas en mattyp som ni har valt söks den först", () => {
+/** The function takes one of each type in turn, so every type gets its share of the count. */
+test("BR-11-A fattas en mattyp som ni har valt hämtas så många av den att veckan går ihop", () => {
   const recipes = [...some(12), ...some(1, { tags: ["fläsk"] })];
-  expect(asked(recipes, { nöt: 2, fläsk: 1 })).toMatchObject({ count: 2, types: ["nöt", expect.anything(), expect.anything()] });
   expect(asked(recipes, { fläsk: 1 })).toBeUndefined();
+  expect(asked(recipes, { nöt: 2, fläsk: 1 })).toEqual({ types: ["nöt"], count: 2 });
+  const both = asked(recipes, { nöt: 2, fisk: 2 });
+  expect([both?.types.toSorted(), both?.count]).toEqual([["fisk", "nöt"], 4]);
+  expect(asked(some(9), { nöt: 2 })).toEqual({ types: ["nöt"], count: 3 });
+  expect(asked([], { nöt: 2 })).toMatchObject({ types: ["nöt", expect.anything(), expect.anything()], count: 12 });
+});
+
+test("BR-11-A recept som inte får plats i en vecka som följer valen räknas inte till dem som räcker", () => {
+  const fish = some(12, { tags: ["fisk"] });
+  const free = asked(fish, { fisk: 2 });
+  expect(free?.types).not.toContain("fisk");
+  expect(free?.count).toBeGreaterThanOrEqual(5);
+  const beef = some(12, { tags: ["nöt"] });
+  expect(asked(beef, { fisk: 3, vego: 2, kyckling: 2 })?.count).toBe(12);
+  const exact = [...some(2, { tags: ["fisk"] }), ...some(2), ...some(3, { tags: ["kyckling"] })];
+  expect(asked([...exact, ...beef], { fisk: 2, vego: 2, kyckling: 3 })?.count).toBe(5);
 });
 
 test.each<[string, Partial<AnyRecipe>, boolean]>([
@@ -61,4 +77,8 @@ test.each<[string, Partial<AnyRecipe>, boolean]>([
 
 test("BR-11-A förra veckans recept räknas inte till dem som räcker", () => {
   expect(asked([...some(11), fetched("c")], {}, ["c"])?.count).toBe(1);
+});
+
+test("BR-11-A har ni valt bort alla mattyper finns inget att hämta", () => {
+  expect(asked([], { fisk: 0, vego: 0, kyckling: 0, nöt: 0, fläsk: 0 })).toBeUndefined();
 });

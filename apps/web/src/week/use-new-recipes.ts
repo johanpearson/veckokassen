@@ -31,7 +31,7 @@ interface Asking {
   readonly problem: ReceptApiProblem | undefined;
 }
 
-/** Fetches a few recipes from the web before the week is suggested, at most once each time the screen is opened. */
+/** Fetches the recipes that are missing from the web before the week is suggested, at most once each time the screen is opened. */
 export function useNewRecipes(asked: NewRecipes): Asking {
   const [waiting, setWaiting] = useState(weekTexts.suggesting);
   const [answer, setAnswer] = useState<{ readonly problem: ReceptApiProblem | undefined }>();

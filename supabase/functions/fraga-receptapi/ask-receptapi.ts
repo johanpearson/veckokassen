@@ -1,4 +1,4 @@
-import { canBeSuggested, type CountedType, countedTypes, hasFoodType, suggestedTags } from "@veckokassen/domain";
+import { canBeSuggested, type CountedType, countedTypes, hasFoodType, mostSuggested, suggestedTags } from "@veckokassen/domain";
 import { type Connection, type OnlineRecipe, receptApi } from "@veckokassen/recipe-sources";
 import type { Access } from "../_shared/access.ts";
 import { endFailedVisit } from "../_shared/end-visit.ts";
@@ -25,8 +25,6 @@ interface Visit extends Pick<Surroundings, "pause" | "random"> {
 /** The whole visit takes about 10 seconds. See maxSeconds in index.ts. */
 const maxCalls = 15;
 const maxTypes = 3;
-/** A whole week and those to change to. An older app does not say how many. */
-const maxWanted = 12;
 
 /** The answers are described in docs/plan/plan.json, interface receptapi. Nothing is logged. */
 export async function askReceptApi(request: Request, { accessOf, key, databaseFor, fetch, ...others }: Surroundings): Promise<Response> {
@@ -46,10 +44,11 @@ interface Question {
 }
 
 function readQuestion(body: unknown): Question | undefined {
-  const { types, count = maxWanted } = Object(body);
+  // An older app does not say how many.
+  const { types, count = mostSuggested } = Object(body);
   if (!Array.isArray(types) || !Number.isInteger(count)) return undefined;
   const known = countedTypes.filter((type) => types.includes(type));
-  const isUsable = [known.length <= maxTypes, known.length === types.length, count >= 1, count <= maxWanted].every(Boolean);
+  const isUsable = [known.length <= maxTypes, known.length === types.length, count >= 1, count <= mostSuggested].every(Boolean);
   return known.length > 0 && isUsable ? { types: known, count } : undefined;
 }
 
