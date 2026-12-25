@@ -1,4 +1,5 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
+import { tooManyOfSame } from "./main-ware.ts";
 import { kindsOf, possibleNext, type WeekToFill } from "./possible-next.ts";
 import { recipeCost } from "./recipe-cost.ts";
 import { hasWishedStyle } from "./style-wish.ts";
@@ -6,18 +7,19 @@ import { weekKronor } from "./week-kronor.ts";
 
 type Week = readonly PlannableRecipe[];
 
-/** Each is more than all that comes after it, and the last is more than any week costs. */
-const [withoutStyle, withoutLunchboxDish, withoutPrice] = [1e8, 1e7, 1e6];
+/** Each is more than all that comes after it, and the last but one is more than any week costs. What is left over only decides between weeks with the same sum. */
+const [sameMainWare, withoutStyle, withoutLunchboxDish, withoutPrice, leftOver] = [1e9, 1e8, 1e7, 1e6, 1e-4];
 
-/** The lower the better: the chosen style first, then a sum that has everything in it, and then the lowest sum. */
+/** The lower the better: different main wares first, then the chosen style, a sum that has everything in it, the lowest sum, and the least left over. */
 function scoring(recipes: Week, request: SuggestionRequest) {
   const kronorOf = weekKronor(recipes, request);
   const penalties = new Map(
     recipes.map((recipe) => [recipe, (hasWishedStyle(recipe, request.styles) ? 0 : withoutStyle) + (recipeCost(recipe, request.portions).withoutPrice > 0 ? withoutPrice : 0)]),
   );
   return (week: Week): number => {
-    const { kronor, lacksLunchboxDish } = kronorOf(week);
-    return week.reduce((sum, recipe) => sum + (penalties.get(recipe) ?? 0), kronor + (lacksLunchboxDish ? withoutLunchboxDish : 0));
+    const { kronor, freshLeft, lacksLunchboxDish } = kronorOf(week);
+    const start = tooManyOfSame(week) * sameMainWare + kronor + freshLeft * leftOver + (lacksLunchboxDish ? withoutLunchboxDish : 0);
+    return week.reduce((sum, recipe) => sum + (penalties.get(recipe) ?? 0), start);
   };
 }
 
@@ -37,10 +39,10 @@ function oneChanged(recipes: Week, toFill: WeekToFill, others: Others) {
 }
 
 /**
- * The week with the lowest sum for the whole shopping list. undefined when no week follows the choices.
+ * The week with the lowest sum for the whole shopping list. Starts from the given week too, so it never repeats a main ware more than that one.
  * shortcut: starts from each of the best recipes and changes one at a time, since there are too many weeks to try them all. Try pairs too if somebody finds a cheaper week by hand, and do it in a worker if the phone stops for long with many hundred recipes.
  */
-export function cheapestWeek(recipes: Week, request: SuggestionRequest & WeekToFill): Week | undefined {
+export function cheapestWeek(recipes: Week, request: SuggestionRequest & WeekToFill, known: Week): Week {
   const bestOf = choosing(scoring(recipes, request));
   const others: Others = (week) => recipes.filter((recipe) => !week.includes(recipe));
   const filled = (week: Week): Week => {
@@ -58,5 +60,6 @@ export function cheapestWeek(recipes: Week, request: SuggestionRequest & WeekToF
     const best = bestOf([week, ...withOneChanged(week)]);
     return best && best !== week ? improved(best) : week;
   };
-  return bestOf(possibleNext(recipes, [], request).slice(0, mostStarts).map((first) => improved(filled([first]))));
+  const starts = possibleNext(recipes, [], request).slice(0, mostStarts).map((first) => filled([first]));
+  return bestOf([...starts, known].map(improved)) ?? known;
 }

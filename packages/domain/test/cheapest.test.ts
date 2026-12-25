@@ -117,6 +117,8 @@ function randomFrom(start: number) {
   return { oneOf: <T>(all: readonly T[]) => all[below(all.length)] as T };
 }
 const wares = ["900 g potatis", "300 g morötter", "250 g pasta", "150 g röda linser", "250 g blandfärs", "300 g laxfilé", "1 dl crème fraiche", "100 g ost", "2 st ägg", "1 burk majs"];
+/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
+const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
 const weeksOf = (recipes: readonly PlannableRecipe[], count: number): PlannableRecipe[][] =>
   count === 0 ? [[]] : recipes.flatMap((first, index) => weeksOf(recipes.slice(index + 1), count - 1).map((week) => [first, ...week]));
 
@@ -126,7 +128,7 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
   for (let seed = 0; seed < 200; seed += 1) {
     const recipes = Array.from({ length: 12 }, (_, index) => {
       const tags: readonly RecipeTag[] = [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["matlåda"]] as const)];
-      return recipe(String.fromCodePoint(97 + index), [...new Set([oneOf(wares), oneOf(wares), oneOf(wares)])], { tags });
+      return recipe(String.fromCodePoint(97 + index), [`400 g ${mainWares[index % 6] ?? ""}`, ...new Set([oneOf(wares), oneOf(wares), oneOf(wares)])], { tags });
     });
     const request = requestOf({ recipes, dinners: 4, frequencies: { ...free, nöt: oneOf([null, 1, 2]), fläsk: oneOf([null, 1]) }, portions: oneOf([2, 3.4]), lunchboxes: oneOf([0, 3]), seed });
     const answer = suggest(request);

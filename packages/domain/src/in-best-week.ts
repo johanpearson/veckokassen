@@ -1,0 +1,98 @@
+import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
+import { type CountedType, countedTypes, limitedTypes } from "./frequency.ts";
+import { beyondMost, mainWareOf } from "./main-ware.ts";
+
+type Recipes = readonly PlannableRecipe[];
+type Choices = Pick<SuggestionRequest, "dinners" | "frequencies">;
+
+/** Each is more than a week of what comes after it: rather one from last week than a third dinner with the same main ware, and rather one from the reserve than one from last week. */
+const [sameMainWare, fromLastWeek, fromReserve] = [10_000, 100, 1];
+
+/** Recipes that are the same for the numbers of the week. */
+interface Group {
+  readonly types: readonly CountedType[];
+  readonly penalty: number;
+  readonly count: number;
+}
+
+/** What is left of the week to fill, as a number with three bits for the dinners and three for each kind of food. None is ever more than 7. */
+type Left = number;
+const unitOf = (type: CountedType) => 8 ** (countedTypes.indexOf(type) + 1);
+const has = (left: Left, unit: number) => Math.floor(left / unit) % 8 > 0;
+
+/** undefined when one more recipe of these kinds is too many. */
+const afterOne = (left: Left, types: readonly CountedType[]): Left | undefined =>
+  has(left, 1) && types.every((type) => has(left, unitOf(type))) ? types.reduce((sum, type) => sum - unitOf(type), left - 1) : undefined;
+
+/** The lowest penalty for each way to fill a part of the week. */
+type Ways = ReadonlyMap<Left, number>;
+
+function lowest(ways: Iterable<readonly [Left, number]>): Ways {
+  const best = new Map<Left, number>();
+  for (const [left, penalty] of ways) if (penalty < (best.get(left) ?? Number.POSITIVE_INFINITY)) best.set(left, penalty);
+  return best;
+}
+
+const withOneMore = (ways: Ways, { types, penalty }: Group): Ways =>
+  lowest([...ways].flatMap(([left, before]) => {
+    const after = afterOne(left, types);
+    return after === undefined ? [] : [[after, before + penalty] as const];
+  }));
+
+/** The ways after some of the recipes with one main ware, by how many of them there are in the week. */
+function withGroup(byCount: readonly Ways[], group: Group): readonly Ways[] {
+  const all = byCount.map((ways) => [...ways]);
+  let moved = byCount;
+  for (let taken = 1; taken <= group.count && moved.some((ways) => ways.size > 0); taken += 1) {
+    moved = moved.map((ways) => withOneMore(ways, group));
+    moved.forEach((ways, count) => (all[count + taken] ??= []).push(...ways));
+  }
+  return all.map(lowest);
+}
+
+/** By main ware, and then by what else the week counts. */
+function groupsOf(recipes: Recipes, choices: Choices): ReadonlyMap<string | undefined, ReadonlyMap<string, Group>> {
+  const groups = new Map<string | undefined, Map<string, Group>>();
+  for (const recipe of recipes) {
+    const same = groups.get(mainWareOf(recipe)) ?? new Map<string, Group>();
+    const key = keyOf(recipe, choices);
+    same.set(key, { types: limitedTypes(recipe, choices.frequencies), penalty: penaltyOf(recipe), count: (same.get(key)?.count ?? 0) + 1 });
+    groups.set(mainWareOf(recipe), same);
+  }
+  return groups;
+}
+
+const penaltyOf = ({ wasLastWeek, isReserve }: PlannableRecipe) => (wasLastWeek ? fromLastWeek : 0) + (isReserve ? fromReserve : 0);
+const keyOf = (recipe: PlannableRecipe, { frequencies }: Choices) => `${String(limitedTypes(recipe, frequencies))} ${penaltyOf(recipe)}`;
+
+/** The lowest penalty of all weeks with the chosen recipes. Infinity when there is no such week. */
+function lowestPenalty(recipes: Recipes, chosen: Recipes, choices: Choices): number {
+  const { dinners, frequencies } = choices;
+  const start = countedTypes.reduce((sum, type) => sum + (frequencies[type] ?? 0) * unitOf(type), dinners);
+  const left = chosen.reduce<Left | undefined>((before, recipe) => (before === undefined ? before : afterOne(before, limitedTypes(recipe, frequencies))), start);
+  if (left === undefined) return Number.POSITIVE_INFINITY;
+  let ways: Ways = new Map([[left, chosen.reduce((sum, recipe) => sum + penaltyOf(recipe), 0)]]);
+  const groups = groupsOf(recipes.filter((recipe) => !chosen.includes(recipe)), choices);
+  // Also those that only the chosen recipes have.
+  for (const ware of new Set([...groups.keys(), ...chosen.map(mainWareOf)])) {
+    const before = chosen.filter((recipe) => mainWareOf(recipe) === ware).length;
+    const byCount = [...(groups.get(ware)?.values() ?? [])].reduce(withGroup, [ways]);
+    const penalty = (count: number) => (ware === undefined ? 0 : beyondMost(before + count) * sameMainWare);
+    ways = lowest(byCount.flatMap((each, count) => [...each].map(([after, sum]) => [after, sum + penalty(count)] as const)));
+  }
+  return ways.get(0) ?? Number.POSITIVE_INFINITY;
+}
+
+/** Whether a recipe can come next, so that the others can still fill one of the best weeks: as few as possible beyond two with the same main ware, then from last week, and then from the reserve. */
+export function inBestWeek(recipes: Recipes, choices: Choices) {
+  const best = lowestPenalty(recipes, [], choices);
+  return (chosen: Recipes) => {
+    const known = new Map<string, boolean>();
+    return (recipe: PlannableRecipe): boolean => {
+      const key = `${mainWareOf(recipe)} ${keyOf(recipe, choices)}`;
+      const isBest = known.get(key) ?? lowestPenalty(recipes, [...chosen, recipe], choices) === best;
+      known.set(key, isBest);
+      return isBest;
+    };
+  };
+}

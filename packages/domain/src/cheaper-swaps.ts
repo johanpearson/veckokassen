@@ -1,5 +1,6 @@
-import { candidatesFor, type SuggestionRequest } from "./candidates.ts";
+import { candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { limitedTypes, type Tagged } from "./frequency.ts";
+import { tooManyOfSame } from "./main-ware.ts";
 import { recipeCost } from "./recipe-cost.ts";
 
 /** The ids of the recipes. */
@@ -18,15 +19,18 @@ interface WeekToLower {
 
 const most = 3;
 
-/** The swaps that lower the sum the most, those to the reserve last, each counted alone. They follow the choices, and the week still has the chosen number of each kind of food. */
+/** The swaps that lower the sum the most, those to the reserve last, each counted alone. They follow the choices, do not repeat a main ware more, and the week still has the chosen number of each kind of food. */
 export function cheaperSwaps(request: SuggestionRequest, { week, kronorFor }: WeekToLower): readonly CheaperSwap[] {
   const now = kronorFor(week) ?? 0;
   const candidates = candidatesFor(request).filter((recipe) => !recipe.wasLastWeek && !week.includes(recipe.id) && recipeCost(recipe, request.portions).withoutPrice === 0);
   // A kind that the household wants none of can go.
   const typesOf = (recipe: Tagged) => String(limitedTypes(recipe, request.frequencies).filter((type) => request.frequencies[type] !== 0));
   const fitting = (before: Tagged) => candidates.filter((recipe) => typesOf(recipe) === typesOf(before));
+  const recipesIn = (ids: readonly string[]) => request.recipes.filter(({ id }) => ids.includes(id));
+  const tooManyNow = tooManyOfSame(recipesIn(week));
+  const isVaried = (from: string, to: PlannableRecipe) => tooManyOfSame([...recipesIn(week.filter((id) => id !== from)), to]) <= tooManyNow;
   const swapsFrom = (from: string) =>
-    request.recipes.filter(({ id }) => id === from).flatMap(fitting).map(({ id: to }) => ({ from, to, kronor: now - (kronorFor([...week.filter((id) => id !== from), to]) ?? now) }));
+    recipesIn([from]).flatMap(fitting).filter((to) => isVaried(from, to)).map(({ id: to }) => ({ from, to, kronor: now - (kronorFor([...week.filter((id) => id !== from), to]) ?? now) }));
   const reserves = new Set(candidates.filter(({ isReserve }) => isReserve).map(({ id }) => id));
   const found = week
     .flatMap(swapsFrom)

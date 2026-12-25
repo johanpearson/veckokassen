@@ -1,6 +1,7 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { lunchboxesIn } from "./lunchboxes.ts";
 import { purchaseOf } from "./purchase.ts";
+import { freshWares } from "./fresh-wares.ts";
 import { itemsIn } from "./recipe-cost.ts";
 
 /** What a recipe needs of one ware. */
@@ -20,13 +21,15 @@ interface Ware {
 function wareNumbers() {
   const numbers = new Map<string, number>();
   const prices: number[] = [];
+  const fresh: boolean[] = [];
   const numberOf = ({ name, price }: Ware) => {
     const number = numbers.get(name) ?? numbers.size;
     numbers.set(name, number);
     prices[number] = price;
+    fresh[number] = freshWares.has(name);
     return number;
   };
-  return { prices, numberOf };
+  return { prices, fresh, numberOf };
 }
 
 /** Not one more for a rounding error, as in purchaseOf. */
@@ -35,13 +38,15 @@ const wholePacks = (packs: number) => Math.ceil(packs - 1e-6);
 export interface WeekKronor {
   /** For whole packages, without the wares that have no price. A package that two recipes share is counted once. */
   readonly kronor: number;
+  /** What the rest of the fresh wares in the opened packages is worth. */
+  readonly freshLeft: number;
   /** No recipe in the week is good as a lunch box, so the lunch boxes are not in the sum. */
   readonly lacksLunchboxDish: boolean;
 }
 
 /** Counts what weeks of these recipes cost. Reads the rows only once. */
 export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): (week: readonly PlannableRecipe[]) => WeekKronor {
-  const { prices, numberOf } = wareNumbers();
+  const { prices, fresh, numberOf } = wareNumbers();
   const needsOf = (recipe: PlannableRecipe, count: number): readonly Need[] =>
     itemsIn(recipe, count).flatMap((item) => {
       const purchase = purchaseOf(item);
@@ -66,6 +71,7 @@ export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunc
         kronor += (wholePacks(before + more) - wholePacks(before)) * (prices[ware] ?? 0);
       }
     }
-    return { kronor, lacksLunchboxDish: withoutDish > 0 };
+    const freshLeft = packs.reduce((sum, used, ware) => (fresh[ware] ? sum + Math.max(0, wholePacks(used) - used) * (prices[ware] ?? 0) : sum), 0);
+    return { kronor, freshLeft, lacksLunchboxDish: withoutDish > 0 };
   };
 }

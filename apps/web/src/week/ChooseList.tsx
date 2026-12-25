@@ -3,11 +3,13 @@ import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
 import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { RestText } from "./RestText";
 import { SwapButton } from "./SwapButton";
 import type { Swapping } from "./swap-in";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 import { weekLunchboxes } from "./week-lunchboxes";
+import type { Rests } from "./week-rests";
 import { weekUrl } from "./week-url";
 
 interface ChooseListProps {
@@ -15,9 +17,11 @@ interface ChooseListProps {
   week: Week;
   /** Only for suggestions. */
   swapping?: Swapping;
+  /** What each recipe uses the rest of. Only for suggestions. */
+  rests?: Rests;
 }
 
-export function ChooseList({ recipes, week, swapping }: ChooseListProps) {
+export function ChooseList({ recipes, week, swapping, rests }: ChooseListProps) {
   const { inDish } = weekLunchboxes(week, recipes);
   return (
     <ul className="choose-list">
@@ -32,6 +36,7 @@ export function ChooseList({ recipes, week, swapping }: ChooseListProps) {
               <div>
                 <h2>{title}</h2>
                 <span className="support">{weekTexts.facts({ minutes, lunchboxes, price: week.plan && recipePriceText(recipe, portionsFor(week.plan, lunchboxes)) })}</span>
+                <RestText recipeId={id} rests={rests} />
               </div>
             </a>
             <button type="button" className={isChosen ? "choose chosen" : "choose"} aria-label={isChosen ? weekTexts.remove(recipe) : weekTexts.choose(recipe)} disabled={!week.recipeIds} onClick={() => week.toggle(recipe)}>

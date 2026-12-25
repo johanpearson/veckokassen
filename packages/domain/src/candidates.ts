@@ -33,6 +33,8 @@ export interface SuggestionRequest {
   /** For one dinner, without lunch boxes. */
   readonly portions: number;
   readonly lunchboxes: number;
+  /** The ids of those that are in the week already. The suggestions use up what they open. */
+  readonly inWeek?: readonly string[];
 }
 
 /** Without a kind of food nobody knows what to count the recipe as. */
@@ -45,13 +47,26 @@ function portionPrice(recipe: PlannableRecipe): number {
   return withoutPrice > 0 ? Number.MAX_VALUE : used / recipe.servings;
 }
 
-/** To sort with: those with a chosen style, then the others, then the reserve, and last week's after them all. When the week should be cheap, the lowest price for each portion goes first among those. */
-export function bestFirst({ recipes, seed, styles, isCheapest }: SuggestionRequest): (a: PlannableRecipe, b: PlannableRecipe) => number {
-  const rank = rankIn(seed);
+type Compare = (a: PlannableRecipe, b: PlannableRecipe) => number;
+
+/** Those with a chosen style, then the others, then the reserve, and last week's after them all. */
+export const byKind = ({ styles }: SuggestionRequest): Compare => {
   const place = (recipe: PlannableRecipe) => (recipe.wasLastWeek ? 4 : 0) + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
+  return (a, b) => place(a) - place(b);
+};
+
+/** The lowest price for each portion first when the week should be cheap. Otherwise they are all equal. */
+export function byPrice({ recipes, isCheapest }: SuggestionRequest): Compare {
   const prices = new Map(isCheapest ? recipes.map((recipe) => [recipe.id, portionPrice(recipe)]) : []);
   const price = ({ id }: PlannableRecipe) => prices.get(id) ?? 0;
-  return (a, b) => place(a) - place(b) || price(a) - price(b) || rank(a.id) - rank(b.id);
+  return (a, b) => price(a) - price(b);
+}
+
+/** To sort with. The seed decides between those that are as good. */
+export function bestFirst(request: SuggestionRequest): Compare {
+  const rank = rankIn(request.seed);
+  const [kind, price] = [byKind(request), byPrice(request)];
+  return (a, b) => kind(a, b) || price(a, b) || rank(a.id) - rank(b.id);
 }
 
 /** The recipes that follow the choices, best first. */

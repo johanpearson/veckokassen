@@ -1,5 +1,5 @@
 import { recipesTexts } from "../recipes/recipes.texts";
-import type { TypeCount } from "@veckokassen/domain";
+import { freshWares, type TypeCount } from "@veckokassen/domain";
 import { tagsTexts } from "../recipes/tags.texts";
 import { lunchboxesTexts } from "./lunchboxes.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
@@ -14,6 +14,8 @@ interface Facts {
   readonly price: string | undefined;
 }
 
+const list = new Intl.ListFormat("sv");
+
 export const weekTexts = {
   title: (week: Week) => `Vad blir det vecka ${weekNumber(week)}?`,
   home: "Veckan",
@@ -25,6 +27,8 @@ export const weekTexts = {
   nothingChosen: "Inget valt",
   /** "35 min, 4 matlådor, ca 118 kr" */
   facts: ({ minutes, lunchboxes, price }: Facts) => [recipesTexts.minutes(minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price].filter(Boolean).join(", "),
+  /** "Använder resten av dillen och crème fraichen" */
+  usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,

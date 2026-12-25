@@ -4,6 +4,7 @@ import type { SavedRecipe } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
 import type { Swapping } from "./swap-in";
 import type { Week } from "./use-week";
+import { restsIn } from "./week-rests";
 import { weekTexts } from "./week.texts";
 
 interface SuggestedListProps {
@@ -30,7 +31,7 @@ export function SuggestedList({ recipes, suggestedIds, week, swapping }: Suggest
   const shown = ids.flatMap((id) => recipes.find((recipe) => recipe.id === id) ?? []);
   return (
     <>
-      <ChooseList recipes={shown} week={week} swapping={swapping} />
+      <ChooseList recipes={shown} week={week} swapping={swapping} rests={restsIn(week, shown)} />
       <div ref={more} className="more-recipes" tabIndex={-1}>
         {showsAll ? (
           <>
