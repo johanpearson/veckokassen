@@ -1,22 +1,23 @@
-import type { Cost, ShoppingItem } from "@veckokassen/domain";
+import type { ShoppingItem, StoreCost } from "@veckokassen/domain";
 import { shoppingTexts } from "./shopping.texts";
 
 interface AboutPricesProps {
-  cost: Cost;
+  cost: StoreCost;
   atHome: readonly ShoppingItem[];
 }
 
-/** Why the list costs more than its recipes, and what is not in the sum. */
+/** Where the prices are from, why the list costs more than its recipes, and what is not in the sum. */
 export function AboutPrices({ cost, atHome }: AboutPricesProps) {
   if (cost.toBuy === 0 && atHome.length === 0) return null;
+  const texts = [cost.fetched > 0 && shoppingTexts.fetched(cost), cost.toBuy > 0 && shoppingTexts.whyMore(cost), atHome.length > 0 && shoppingTexts.atHome(atHome)];
   return (
     <footer className="bottom-bar support">
-      {cost.toBuy > 0 && (
+      {cost.estimated > 0 && (
         <>
-          <strong>{shoppingTexts.about}</strong> {shoppingTexts.whyMore(cost)}{" "}
+          <strong>{shoppingTexts.about}</strong> {shoppingTexts.isEstimated}{" "}
         </>
       )}
-      {atHome.length > 0 && shoppingTexts.atHome(atHome)}
+      {texts.filter(Boolean).join(" ")}
     </footer>
   );
 }

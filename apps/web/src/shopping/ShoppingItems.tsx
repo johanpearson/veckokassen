@@ -1,4 +1,4 @@
-import { shopGroups, type ShoppingItem } from "@veckokassen/domain";
+import { shopGroups, type ShoppingItem, type StoreWithPrices } from "@veckokassen/domain";
 import { type ReactNode, useRef } from "react";
 import { AtHomeItems } from "./AtHomeItems";
 import type { ItemToBuy } from "./by-place";
@@ -8,13 +8,15 @@ import { ShoppingRow } from "./ShoppingRow";
 
 interface ShoppingItemsProps {
   toBuy: readonly ItemToBuy[];
+  /** Whose prices to show. */
+  store: StoreWithPrices | undefined;
   atHome: readonly ShoppingItem[];
   onChange: (mark: Omit<Mark, "week">) => void;
   /** What the person needs to know about the list. */
   children: ReactNode;
 }
 
-export function ShoppingItems({ toBuy, atHome, onChange, children }: ShoppingItemsProps) {
+export function ShoppingItems({ toBuy, store, atHome, onChange, children }: ShoppingItemsProps) {
   const moved = useRef<string>(undefined);
   /** The pressed button disappears, so the focus follows the item to its new place. */
   const buttonRef = ({ name }: ShoppingItem) => (button: HTMLButtonElement | null) => {
@@ -45,6 +47,7 @@ export function ShoppingItems({ toBuy, atHome, onChange, children }: ShoppingIte
                   <ShoppingRow
                     key={item.name}
                     item={item}
+                    store={store}
                     isChecked={isChecked}
                     buttonRef={buttonRef}
                     onCheck={(isNowChecked) => onChange({ item: item.name, quantity: isNowChecked ? shoppingTexts.quantity(item) : undefined })}

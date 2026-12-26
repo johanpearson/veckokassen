@@ -1,7 +1,7 @@
 import { canBeSuggested, recipeCost } from "@veckokassen/domain";
 import type { SavedRecipe } from "./saved-recipes";
 
-/** "ca 118 kr". Every price in the app is an estimate. */
+/** "ca 118 kr". For our own estimates, and sums with them. */
 export const priceText = (kronor: number) => `ca ${kronorText(kronor)}`;
 export const kronorText = (kronor: number) => `${kronor.toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr`;
 

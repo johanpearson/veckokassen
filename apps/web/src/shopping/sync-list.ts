@@ -1,16 +1,20 @@
+import type { StoreKey } from "@veckokassen/price-sources";
 import { isFromReceptApi } from "../recipes/receptapi";
 import { allRecipes } from "../recipes/saved-recipes";
+import { keyOf } from "../stores/store";
+import { saveWeekStore } from "./save-week-store";
 import { itemsFor } from "../week/week-items";
 import { loadPlan } from "../week/week-plan";
 import { loadDishes } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
+import { type ListStore, loadListStores } from "./list-stores";
 import { keepList, phoneList, settle } from "./phone-list";
 
 export type Outcome = "done" | "refused" | "unreachable";
 
 let last: Promise<unknown> = Promise.resolve();
 /** One thing at a time, or a list from before a change could arrive after it. */
-function inTurn(work: () => Promise<Outcome>): Promise<Outcome> {
+function inTurn<T>(work: () => Promise<T>): Promise<T> {
   const result = last.then(work);
   last = result.catch(() => {});
   return result;
@@ -48,9 +52,24 @@ async function loadItems(week: string) {
 async function fetchList(week: string): Promise<Outcome> {
   const [list, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
   if (list === "unreachable" || marks === "unreachable") return "unreachable";
-  keepList(week, { fetchedAt: Date.now(), ...list, ...marks });
+  const fetched = { fetchedAt: Date.now(), ...list, ...marks };
+  // Shown with the last prices meanwhile, so that the list never waits for them.
+  const stores = phoneList().lists[week]?.stores;
+  keepList(week, { ...fetched, ...(stores && { stores }) });
+  // Without an answer nobody knows which prices still hold, so then there are only our own.
+  keepList(week, { ...fetched, stores: (await loadListStores(week, list.items)) ?? [] });
   return "done";
 }
+
+/** In turn, or a list from before the choice could arrive after it. false when it was not saved. */
+export const chooseStore = (week: string, store: StoreKey) =>
+  inTurn(async () => {
+    if (!(await saveWeekStore(week, store))) return false;
+    const list = phoneList().lists[week];
+    const withChoice = (each: ListStore) => ({ ...each, isForWeek: keyOf(each) === keyOf(store) });
+    if (list?.stores) keepList(week, { ...list, stores: list.stores.map(withChoice) });
+    return true;
+  });
 
 /** Sends the changes that the database does not have yet. */
 export const sendWaiting = shared(sendAll);

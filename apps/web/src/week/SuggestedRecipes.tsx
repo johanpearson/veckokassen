@@ -29,7 +29,7 @@ export function SuggestedRecipes({ recipes, everyRecipe, status, week, reload }:
   if (isReady || rememberedFor(week)) {
     return (
       <>
-        {problem && <output className="receptapi">{receptApiTexts.problems[problem]}</output>}
+        {problem && <output className="from-source">{receptApiTexts.problems[problem]}</output>}
         <Suggestions key={week.plan && choicesOf(week)} recipes={recipes} everyRecipe={everyRecipe} isReady={isReady} week={week} easingRef={easingRef} />
       </>
     );

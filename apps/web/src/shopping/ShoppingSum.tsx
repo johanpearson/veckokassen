@@ -1,0 +1,30 @@
+import type { StoreCost } from "@veckokassen/domain";
+import { kronorText } from "../recipes/price.texts";
+import { budgetTexts } from "../week/budget.texts";
+import type { Week } from "../week/use-week";
+import { shoppingTexts } from "./shopping.texts";
+
+interface ShoppingSumProps {
+  week: Week;
+  cost: StoreCost;
+  /** In kronor, when the household has one. */
+  budget: number | undefined;
+  /** The prices are for a certain store. */
+  hasStore: boolean;
+}
+
+export function ShoppingSum({ week, cost, budget, hasStore }: ShoppingSumProps) {
+  const left = budget && budget - cost.toBuy;
+  return (
+    <>
+      {cost.toBuy === 0 ? (
+        <p className="shopping-week">{shoppingTexts.week(week)}</p>
+      ) : (
+        <p className="shopping-total">
+          <strong>{kronorText(cost.toBuy)}</strong> <span>{hasStore ? shoppingTexts.estimatedIn({ cost }) : shoppingTexts.estimatedFor(week)}</span>
+        </p>
+      )}
+      {left !== undefined && <p className="budget-left">{left < 0 ? budgetTexts.over({ left }) : budgetTexts.left({ left })}</p>}
+    </>
+  );
+}

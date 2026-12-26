@@ -14,16 +14,21 @@ export interface Purchase {
 }
 
 /** What to buy to have enough. undefined when the price is not known, or when an amount cannot be converted for certain. */
-export function purchaseOf({ name, quantities }: ShoppingItem, prices = estimatedPrices): Purchase | undefined {
-  const price = prices.get(name);
-  if (!price || quantities.length === 0) return undefined;
-  const needed = quantities.map((quantity) => packsFor(quantity, price)).reduce((sum, packs) => sum + packs, 0);
-  // Not a number when a conversion is missing. Rounded first, or 0.1 + 0.2 would be more than 0.3.
-  const packs = Math.ceil(Number(needed.toFixed(6)));
+export function purchaseOf(item: ShoppingItem, prices = estimatedPrices): Purchase | undefined {
+  const price = prices.get(item.name);
+  if (!price) return undefined;
+  const { packs, needed } = packsNeeded(item, price);
   return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: needed * price.kronor } : undefined;
 }
 
-function packsFor(quantity: Quantity, { packsPer }: Price): number {
+/** Whole packages, and how much of them that the recipes use. Not a number when a conversion is missing. */
+export function packsNeeded({ quantities }: ShoppingItem, price: Pick<Price, "packsPer">): { readonly packs: number; readonly needed: number } {
+  const needed = quantities.map((quantity) => packsFor(quantity, price)).reduce((sum, packs) => sum + packs, 0);
+  // Rounded first, or 0.1 + 0.2 would be more than 0.3.
+  return { packs: Math.ceil(Number(needed.toFixed(6))), needed };
+}
+
+function packsFor(quantity: Quantity, { packsPer }: Pick<Price, "packsPer">): number {
   const { amount, unit } = inBaseUnit(quantity);
   return amount * (packsPer.get(unit) ?? Number.NaN);
 }
@@ -37,11 +42,14 @@ export interface Cost {
   readonly withoutPrice: number;
 }
 
-export function costOf(items: readonly ShoppingItem[], prices = estimatedPrices): Cost {
-  const purchases = items.map((item) => purchaseOf(item, prices)).filter((purchase) => purchase !== undefined);
+export const costOf = (items: readonly ShoppingItem[], prices = estimatedPrices): Cost => sumOf(items.map((item) => purchaseOf(item, prices)));
+
+/** One for each item, undefined for those without a price. */
+export function sumOf(purchases: readonly (Purchase | undefined)[]): Cost {
+  const priced = purchases.filter((purchase) => purchase !== undefined);
   return {
-    toBuy: purchases.reduce((sum, { kronor }) => sum + kronor, 0),
-    used: purchases.reduce((sum, { used }) => sum + used, 0),
-    withoutPrice: items.length - purchases.length,
+    toBuy: priced.reduce((sum, { kronor }) => sum + kronor, 0),
+    used: priced.reduce((sum, { used }) => sum + used, 0),
+    withoutPrice: purchases.length - priced.length,
   };
 }

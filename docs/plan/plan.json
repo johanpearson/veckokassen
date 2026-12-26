@@ -1823,6 +1823,21 @@
    ]
   },
   {
+    "id": "listpriser",
+    "kind": "rpc",
+    "group": "Modulgränser",
+    "summary": "Ren funktion som prissätter hela listan i en butik i taget, den billigaste först",
+    "signature": "purchaseIn(item, store?): { packs, pack, kronor, used, kind }; cheapestFirst(items, stores): { store, cost, isUncertain }[]",
+    "note": "kind är estimated, fetched eller offer. Databasfunktionen prices_for_list ger priserna. Har varan flera produkter i butiken används den som ger lägst summa för det listan behöver. En förpackning som inte säkert går att jämföra med vår används inte. Saknas pris för en del av antalet används det uppskattade för hela varan. Butikens kampanjtext avgör kort, antal och högst antal. Kräver den något annat, till exempel nätet, en kupong eller köp för en viss summa, används inte kampanjen. En kampanj som slutar före veckan räknas inte. isUncertain betyder att fler än hälften av priserna är uppskattade. Priserna sparas i mobilen, så att summorna går att räkna utan nät. En bock på listan gäller mängden i våra egna förpackningar, så den är kvar när butiken byts.",
+    "satisfies": [
+      "BR-6-A",
+      "BR-6-B",
+      "BR-6-C",
+      "BR-6-D",
+      "BR-6-E"
+    ]
+  },
+  {
    "id": "planerare",
    "kind": "rpc",
    "group": "Modulgränser",
@@ -2785,6 +2800,47 @@
      "cardinality": "n..1"
     }
    ]
+  },
+  {
+    "id": "WeekStore",
+    "name": "WeekStore",
+    "description": "Butiken som hushållet har valt för veckan i stället för den billigaste. Saknas raden föreslår appen den billigaste. Ligger inte i WeekPlan, eftersom nästa vecka börjar med de valen och butiken bara gäller sin vecka.",
+    "satisfies": [
+      "BR-6-A",
+      "BR-8-C"
+    ],
+    "fields": [
+      {
+        "name": "household_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "week",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "chain",
+        "type": "enum",
+        "required": true
+      },
+      {
+        "name": "store_id",
+        "type": "text",
+        "required": true
+      }
+    ],
+    "relations": [
+      {
+        "to": "Household",
+        "cardinality": "n..1"
+      },
+      {
+        "to": "Store",
+        "cardinality": "n..1"
+      }
+    ]
   },
   {
    "id": "RemovedRecipe",

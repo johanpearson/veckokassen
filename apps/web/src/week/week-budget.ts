@@ -14,7 +14,7 @@ export interface CheaperRecipe {
 }
 
 export interface WeekBudget {
-  /** What the shopping list says. */
+  /** What the shopping list says without the stores' prices. */
   readonly kronor: number;
   /** Below 0 when the week costs more than the budget. */
   readonly left: number;

@@ -1,7 +1,7 @@
 import { kronorText, priceText } from "../recipes/price.texts";
 import type { CheaperRecipe, WeekBudget } from "./week-budget";
 
-/** Every price in the app is an estimate. */
+/** Most prices are estimates. */
 export const budgetTexts = {
   over: ({ left }: Pick<WeekBudget, "left">) => `Ca ${kronorText(-left)} över budget`,
   sum: ({ kronor }: WeekBudget, budget: number) => `Med hela förpackningar landar veckan på ${priceText(kronor)}. Budgeten är ${kronorText(budget)}.`,
