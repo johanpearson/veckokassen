@@ -9,7 +9,7 @@ const notLinked = (count: number) => (count === 0 ? "Inte kopplad, inga träffar
 export const waresTexts = {
   title: "Koppla varorna",
   back: "Våra butiker",
-  intro: "Kontrollera att vi har hittat rätt vara i varje butik. Det behövs bara en gång.",
+  intro: "Appen kopplar säkra träffar själv i butiker med hela sortimentet. Resten godkänner ni här, en gång per vara.",
   noStores: "Välj minst en butik först.",
   loading: "Hämtar varorna.",
   unreachable: "Vi når inte varorna. Kontrollera nätet och försök igen.",
@@ -28,6 +28,7 @@ export const waresTexts = {
     if (linked) return productText(linked);
     return linked === null ? "Finns inte" : notLinked(found.length);
   },
+  automatic: "Kopplad av appen",
   hit: productText,
   right: "Rätt",
   rightFor: ({ ware }: WareLinks) => `Rätt: ${ware}`,

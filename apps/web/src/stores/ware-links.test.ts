@@ -12,6 +12,7 @@ const store = (storeId: string, hits: readonly StoreProduct[], reviewed?: StoreP
   wares: [{ ware: "smör", hits, isReviewed: reviewed !== undefined, product: reviewed ?? null }],
 });
 const linksOf = (...stores: StoreWithWares[]) => linksIn(stores)[0]?.links ?? [];
+const ids = (saved: readonly Link[]) => saved.map(({ store: { storeId } }) => storeId);
 const chosen = (links: readonly Link[]) => links.map(({ product }) => product && product.id);
 
 test("BR-6 varorna kommer i samma ordning som prislistan, och en vara samlar alla butiker", () => {
@@ -63,8 +64,40 @@ test("BR-6 samma streckkod föreslås inte där varan saknar pris eller mängd",
 test("BR-6 bara det som är beslutat sparas, så att någon annans koppling inte skrivs över", () => {
   const [known, other] = [hit("a", null), hit("b", null, "Bregott")];
   const links = linksOf(store("1", [known, other], known), store("2", [hit("c", null, "Smörgås")]), store("3", [known]));
-  const ids = (saved: readonly Link[]) => saved.map(({ store: { storeId } }) => storeId);
   expect(ids(toSave(links, links))).toEqual(["3"]);
   expect(ids(toSave(links, withChoice(links, 0, other)))).toEqual(["1", "3"]);
   expect(ids(toSave(links, withChoice(links, 1, null)))).toEqual(["2", "3"]);
+});
+
+/** Linked by the app. */
+const automatic = (storeId: string, product: StoreProduct, ...others: StoreProduct[]): StoreWithWares => ({ ...store(storeId, []), wares: [{ ware: "smör", hits: [product, ...others], isReviewed: false, product }] });
+
+test("BR-6-F det som appen har kopplat visas som det är och behöver inte granskas", () => {
+  const links = linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null)], hit("b", null)));
+  expect(links.map(({ isAutomatic }) => isAutomatic)).toEqual([true, false]);
+  expect(tabOf(links)).toBe("done");
+  // Something else still waits for the household.
+  expect(tabOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null)])))).toBe("review");
+  expect(tabOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null, "Smörgås")])))).toBe("unlinked");
+});
+
+test("BR-6-F ett förslag är inte kopplat av appen", () => {
+  expect(linksOf(store("1", [hit("a", null)]))[0]?.isAutomatic).toBe(false);
+});
+
+test("BR-6-F det som hushållet har godkänt i en annan butik byter inte ut det som appen har kopplat, eftersom det är det som får pris", () => {
+  const known = hit("b", "0999", "Bregott");
+  expect(chosen(linksOf(automatic("1", hit("a", "0123"), known), store("2", [known], known)))).toEqual(["a", "b"]);
+});
+
+test("BR-6 ett förslag följer det som hushållet har godkänt före det som appen har kopplat", () => {
+  const [known, other] = [hit("a", "0999", "Bregott"), hit("b", "0123")];
+  expect(chosen(linksOf(automatic("1", other), store("2", [known], known), store("3", [other, known])))).toEqual(["b", "a", "a"]);
+});
+
+test("BR-6-F det som appen har kopplat blir inte hushållets svar förrän någon ändrar det", () => {
+  const [known, other] = [hit("a", null), hit("b", null, "Bregott")];
+  const links = linksOf(automatic("1", known, other), automatic("2", known, other), store("3", [known]));
+  expect(ids(toSave(links, links))).toEqual(["3"]);
+  expect(ids(toSave(links, withChoice(links, 0, null)))).toEqual(["1", "3"]);
 });

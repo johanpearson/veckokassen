@@ -4,8 +4,8 @@ import { type Database, fetchPrices, type StoreToPrice } from "./fetch-prices.ts
 const key = "hemlig-nyckel";
 const shelf = "Mejeri > Smör";
 const product = (id: string, more = {}) => ({ id, gtin: `0${id}`, name: "Smör", brand: null, amount: 500, unit: "g", isForSale: true, ...more });
-const ica: StoreToPrice = { chain: "ica", store_id: "1", is_waiting: true, links: [{ ware: "smör", product: product("7") }] };
-const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_waiting: true, links: [{ ware: "smör", product: product("5", { gtin: null, category: "Kyla" }) }] };
+const ica: StoreToPrice = { chain: "ica", store_id: "1", is_whole: true, is_waiting: true, links: [{ ware: "smör", isReviewed: true, product: product("7") }] };
+const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_whole: false, is_waiting: true, links: [{ ware: "smör", isReviewed: true, product: product("5", { gtin: null, category: "Kyla" }) }] };
 
 /** Made up, with the same fields as https://primat.nu/api/v3/openapi.json. */
 const found = (id: string, category: string, more = {}) => ({ product_id: id, gtin: `0${id}`, name: "Smör", brand: null, category, amount: 500, unit: "g", prices: { regular: 55, effective: 55 }, ...more });
@@ -86,7 +86,7 @@ test("BR-6-B en extra dag tas en butik i taget, så att de andras uppslagningar 
 });
 
 test("BR-6-B en extra dag gäller hyllan från en färdig butik i kedjan, utan att den slås upp igen", async () => {
-  const ready: StoreToPrice = { ...ica, is_waiting: false, links: [{ ware: "smör", product: product("7", { category: shelf }) }] };
+  const ready: StoreToPrice = { ...ica, is_waiting: false, links: [{ ware: "smör", isReviewed: true, product: product("7", { category: shelf }) }] };
   const { steps, saved } = await run({ isOnlyWaiting: true, stores: [{ ...ica, store_id: "2", links: [] }, ready], answerTo: () => Response.json({ data: [campaign({ product_id: "8", name: "Smör Osaltat" })] }) });
   expect(steps).toEqual(["pause", "prices ica:2", "save ica:2 complete: true", "release 1899"]);
   expect(saved).toEqual({ ica: [["8", ["smör"]]] });
@@ -125,7 +125,7 @@ test("BR-6-B en kopplad vara som har kampanj sparas en gång", async () => {
 });
 
 test("BR-6-B hyllan från en butik gäller i kedjans andra butiker, även när varan inte finns där", async () => {
-  const other: StoreToPrice = { chain: "ica", store_id: "2", is_waiting: true, links: [] };
+  const other: StoreToPrice = { chain: "ica", store_id: "2", is_whole: true, is_waiting: true, links: [] };
   const { steps, saved } = await run({ stores: [ica, other], answerTo: ({ path, store }) => (path === "batch" ? working({ path, store, limit: 0, cursor: null, body: undefined }, 0) : Response.json({ data: [campaign({ product_id: "8", name: "Smör Osaltat" })] })) });
   expect(steps).not.toContain("batch ica:2");
   expect(saved).toEqual({ ica: [["8", ["smör"]]] });
@@ -136,9 +136,9 @@ test("BR-6 en butik utan godkända varor kostar inget anrop", async () => {
 });
 
 test("BR-6 många varor delas upp, och samma vara slås bara upp en gång", async () => {
-  const links = Array.from({ length: 101 }, (_, index) => ({ ware: `vara ${index}`, product: product(String(index)) }));
+  const links = Array.from({ length: 101 }, (_, index) => ({ ware: `vara ${index}`, isReviewed: true, product: product(String(index)) }));
   const lookups: number[] = [];
-  await run({ stores: [{ ...ica, links: [...links, { ware: "annat namn", product: product("0") }] }], answerTo: ({ body }) => (lookups.push(body?.lookups.length ?? 0), Response.json({ data: [] })) });
+  await run({ stores: [{ ...ica, links: [...links, { ware: "annat namn", isReviewed: true, product: product("0") }] }], answerTo: ({ body }) => (lookups.push(body?.lookups.length ?? 0), Response.json({ data: [] })) });
   expect(lookups).toEqual([100, 1]);
 });
 
@@ -211,4 +211,22 @@ test("BR-6-B en kampanj som bara gäller online används inte för ett annat mä
   const online = { ...campaign({ product_id: "8", name: "Smör Osaltat" }), offer_label: "2 för 30. Gäller endast online" };
   const { saved } = await run({ stores: [ica], answerTo: (question, call) => (question.path === "batch" ? working(question, call) : Response.json({ data: [online] })) });
   expect(saved).toEqual({ ica: [["7", []]] });
+});
+
+/** The app has linked biscuits to butter, so their shelf is wrong. */
+const biscuits = { ware: "smör", isReviewed: false, product: product("9", { name: "Kakor Smör", category: "Kakor" }) };
+const onlyOffers: AnswerTo = (question, call) => (question.path === "batch" ? Response.json({ data: [] }) : working({ ...question, store: "ica:1" }, call));
+
+test("BR-6-F det som appen har kopplat får kampanjer på andra märken, tills hushållet har godkänt något i kedjan", async () => {
+  const automatic = { ...ica, links: [{ ware: "smör", isReviewed: false, product: product("7", { category: shelf }) }] };
+  expect((await run({ stores: [automatic], answerTo: onlyOffers })).saved).toEqual({ ica: [["8", ["smör"]]] });
+  const reviewed = { ...ica, store_id: "2", links: [{ ware: "smör", isReviewed: true, product: product("7", { category: shelf }) }] };
+  expect((await run({ stores: [{ ...ica, links: [biscuits] }, reviewed], answerTo: onlyOffers })).saved).toEqual({ ica: [["8", ["smör"]]] });
+});
+
+test("BR-6-F det som appen har kopplat ger inga kampanjer i en butik med mest erbjudanden", async () => {
+  const offers: StoreToPrice = { ...ica, store_id: "2", is_whole: false, links: [] };
+  const { steps } = await run({ stores: [{ ...ica, links: [biscuits] }, offers], answerTo: onlyOffers });
+  expect(steps).toContain("prices ica:1");
+  expect(steps).not.toContain("prices ica:2");
 });

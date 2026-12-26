@@ -30,10 +30,10 @@ export const suggestedProduct = (ware: string, products: readonly StoreProduct[]
 
 export interface WareOnShelf {
   readonly ware: string;
-  /** Where the chain has the product that the household has approved for the ware. */
+  /** Where the chain has the product that is linked to the ware. */
   readonly category: string;
 }
 
 /** The wares that a product nobody has reviewed is certain for. The name is not enough, since there are biscuits called "Kakor Smör". */
-export const waresOf = (product: StoreProduct, approved: readonly WareOnShelf[]): string[] =>
-  approved.filter(({ ware, category }) => category === product.category && isCertain(ware, product)).map(({ ware }) => ware);
+export const waresOf = (product: StoreProduct, linked: readonly WareOnShelf[]): string[] =>
+  linked.filter(({ ware, category }) => category === product.category && isCertain(ware, product)).map(({ ware }) => ware);
