@@ -39,7 +39,7 @@ async function run({ answerTo = working, access = "member", isKeyMissing = false
       claim: async (rows) => (steps.push(`claim ${rows}`), claim),
       release: async (refusedStatus) => void steps.push(refusedStatus === undefined ? "release" : `refused ${refusedStatus}`),
       waresToSearch: async (wares) => (expect(wares).toEqual(estimatedWares), left),
-      saveSearch: async ({ ware, chain, store_id }, hits) => void steps.push(`save ${ware} ${chain}:${store_id} ${hits.length}`),
+      saveSearch: async ({ ware, chain, store_id }, hits, certain) => void steps.push(`save ${ware} ${chain}:${store_id} ${hits.length}${certain ? ` certain ${certain.id}` : ""}`),
     }),
   });
   return { response, steps };
@@ -78,7 +78,8 @@ test("BR-6 en ort som inte finns går att rätta", async () => {
 test("BR-6 varje sökning sparas för sig, med paus, och raderna räknas innan de hämtas", async () => {
   const { answer, steps } = await search();
   expect(answer).toEqual({ left: 10 });
-  expect(steps).toEqual(["claim 16", "pause", "fetch", "save smör ica:2 1", "pause", "fetch", "save smör lidl:3 1", "release"]);
+  // The database decides in which stores the app may link it.
+  expect(steps).toEqual(["claim 16", "pause", "fetch", "save smör ica:2 1 certain 77", "pause", "fetch", "save smör lidl:3 1 certain 77", "release"]);
 });
 
 test("BR-6 är allt sökt görs inget anrop", async () => {
@@ -100,7 +101,7 @@ test("BR-10-B ett svar som inte går att läsa stoppar bara den butiken, och är
   const [ica, lidl] = todo;
   const { answer, steps } = await search({ left: [ica, lidl, { ...ica, ware: "ägg" }, { ...lidl, ware: "ägg" }], answerTo: (url, call) => (call === 1 ? new Response("<html>") : working(url, call)) });
   expect(answer).toEqual({ left: 10 });
-  expect(steps).toEqual(["claim 32", "pause", "fetch", "pause", "fetch", "save smör lidl:3 1", "pause", "fetch", "save ägg lidl:3 1", "release"]);
+  expect(steps).toEqual(["claim 32", "pause", "fetch", "pause", "fetch", "save smör lidl:3 1 certain 77", "pause", "fetch", "save ägg lidl:3 1", "release"]);
 });
 
 test("BR-10-B går inget svar att läsa säger appen till i stället för att fråga igen", async () => {

@@ -48,7 +48,6 @@ select results_eq($$select ware, store_id, left_to_search from public.wares_to_s
   $$values ('smör', '2', 7::bigint), ('ägg', '1', 7), ('ägg', '2', 7)$$, 'BR-6 sökningen fortsätter där den slutade');
 select results_eq($$select is_reviewed, product from public.store_wares$$, $$values (false, null::jsonb)$$, 'BR-8-C det andra hushållets godkännande gäller inte här');
 select throws_ok($$update public.store_wares set is_reviewed = true, product = '{"id": "9"}'$$, '23514', null, 'BR-6 bara något som sökningen gav går att koppla');
-select throws_ok($$update public.store_wares set product = '{"id": "8", "gtin": null}'$$, '23514', null, 'BR-6 en koppling är alltid granskad');
 select throws_ok($$select public.save_ware_search('ost', 'ica', '1', '{}')$$, '23514', null, 'BR-6 träffarna är en lista');
 select throws_ok($$select public.save_ware_search('ost', 'ica', '99', '[]')$$, '23503', null, 'BR-6 en sökning gäller en butik som hushållet har');
 

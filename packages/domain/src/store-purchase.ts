@@ -24,7 +24,7 @@ export interface StoreWithPrices {
   readonly correctedPrices?: Readonly<Record<string, number>>;
 }
 
-/** In a campaign, which can be for another brand than the one that the household has approved. */
+/** In a campaign, which can be for another brand than the one that is linked. */
 export interface OfferPurchase extends Purchase {
   readonly kind: "offer";
   /** undefined on a phone with an old list. */

@@ -7,7 +7,7 @@ export interface StoreWare {
   /** The best match first. */
   readonly hits: readonly StoreProduct[];
   readonly isReviewed: boolean;
-  /** null also when it is reviewed and the store does not have the ware. */
+  /** Linked by the app when it is not reviewed. null also when it is reviewed and the store does not have the ware. */
   readonly product: StoreProduct | null;
 }
 
@@ -18,7 +18,9 @@ export interface StoreWithWares extends StoreKey {
 
 export interface Link extends Pick<StoreWare, "hits" | "isReviewed"> {
   readonly store: StoreKey & { readonly name: string };
-  /** Approved, or suggested when it is not reviewed. null when the store does not have it, undefined when nobody knows. */
+  /** The app has linked it by itself, and nobody has reviewed it. */
+  readonly isAutomatic: boolean;
+  /** Approved or linked by the app, and otherwise only suggested. null when the store does not have it, undefined when nobody knows. */
   readonly product: StoreProduct | null | undefined;
 }
 
@@ -32,11 +34,11 @@ export const linksIn = (stores: readonly StoreWithWares[]): WareLinks[] =>
   estimatedWares.map((ware) => ({ ware, links: linksFor(ware, stores) })).filter(({ links }) => links.length > 0);
 
 function linksFor(ware: string, stores: readonly StoreWithWares[]): Link[] {
-  const found = stores.flatMap(({ wares, ...store }) => wares.filter((other) => other.ware === ware).map(({ hits, isReviewed, product }) => ({ store, hits, isReviewed, product })));
-  const approved = found.flatMap(({ product }) => product ?? []);
+  const found = stores.flatMap(({ wares, ...store }) => wares.filter((other) => other.ware === ware).map(({ hits, isReviewed, product }) => ({ store, hits, isReviewed, isAutomatic: !isReviewed && product !== null, product })));
+  const approved = found.flatMap(({ isReviewed, product }) => (isReviewed && product ? [product] : []));
   const certain = found.flatMap(({ hits }) => suggestedProduct(ware, hits) ?? []);
   const known = [...approved, ...certain];
-  return found.map((link) => (link.isReviewed ? link : { ...link, product: sameIn(link.hits, known) ?? suggestedProduct(ware, link.hits) }));
+  return found.map((link) => (link.isReviewed || link.isAutomatic ? link : { ...link, product: sameIn(link.hits, known) ?? suggestedProduct(ware, link.hits) }));
 }
 
 /** The barcode is the same in every store, whatever they call the product. */

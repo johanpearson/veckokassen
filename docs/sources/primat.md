@@ -46,9 +46,10 @@ Provet sökte 20 varor hos ICA, City Gross och Lidl. Inget sparades.
 Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet](https://primat.nu/api/v3/openapi.json), lästa 25 december 2026.
 
 - **Tider.** Dagens priser finns 05.30 för City Gross och Lidl, och 07.30 för ICA och Coop. På måndagar kommer Coop först 11.00. Svensk tid.
-- **Rader.** Kopplade varor slås upp med `/batch`, och en vara som butiken inte har kostar inget. Kampanjerna hämtas med `/prices?offers=1` och kostar en rad var. Primat skriver att de flesta butiker med hela sortimentet har 200 till 1 500 kampanjer. Jobbet svarar med hur många rader det använde (`rows`) och hur många butiker som saknar kampanjer (`waiting`).
+- **Rader.** Kopplade varor slås upp med `/batch`, och en vara som butiken inte har kostar inget. När appen kopplar själv används fler rader, omkring 125 i varje butik med hela sortimentet. Har två hushåll samma butik men olika varor blir det fler. Raderna tas från samma 1 900 rader, så kampanjerna kan oftare behöva de extra dagarna. Kampanjerna hämtas med `/prices?offers=1` och kostar en rad var. Primat skriver att de flesta butiker med hela sortimentet har 200 till 1 500 kampanjer. Jobbet svarar med hur många rader det använde (`rows`) och hur många butiker som saknar kampanjer (`waiting`).
 - **Extra dagar.** Första körningen, 26 december 2026, sparade priser för tre butiker och använde alla 1 900 rader utan att bli klar. Måndag och torsdag hämtas därför allt, och tisdag, onsdag och fredag bara de butiker som väntar. Den som väntat längst går först. De extra dagarna tas en butik i taget, så att den får alla rader som är kvar. Att raderna tar slut är inget fel. Kräver en enda butik mer än 1 900 rader, alltså kopplade varor och kampanjer tillsammans, blir den aldrig klar och tar raderna från de andra. Då är `waiting` aldrig 0.
 - **Andra märken.** `category` är kedjans egen hylla och samma i kedjans alla butiker. En kampanj används bara om den ligger på samma hylla som det kopplade och har varans alla ord i namnet. Har kedjan inget kopplat för en vara hittas inga kampanjer på den.
+- **Andra märken när appen har kopplat.** En automatisk koppling ger bara en hylla när ingen har godkänt något för varan i kedjan, och aldrig i butiker med mest erbjudanden.
 - **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken. En sådan kampanj används inte för ett annat märke, men texten sparas om varan är kopplad.
 - **Slutdatum.** Primat kallar det kampanjens sista dag men säger inte vilken tidszon det har. Vi använder dagen som den är skriven, och kampanjen gäller hela den dagen.
 
@@ -57,7 +58,7 @@ Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet
 - **Gratisnivån.** Den gäller "utveckling, test och enklare appar". Nivån för 249 kr beskrivs som den för "appar i drift mot användare". En app för en familj bör räknas som enklare, men Primat har inte bekräftat det. Säger de nej slutar vi, eftersom appen ska vara gratis i drift.
 - **Källorna.** Primat samlar in priserna från kedjorna. Villkoren säger inte att kedjorna har gett tillstånd. Det är samma sorts risk som med ReceptAPI.
 - **Beroendet.** Tjänsten är under utveckling och kan ändras. De uppskattade priserna gör att appen fungerar utan den.
-- **Fel vara.** Varje basvara ska kopplas för hand till en vara i varje butik. Osäkra träffar används inte.
+- **Fel vara.** I butiker med hela sortimentet kopplar appen säkra träffar själv. I provet var 19 av 20 rätt, så några priser blir fel tills någon ändrar kopplingen. Johan sa ja till risken 26 december 2026. Osäkra träffar används inte, och i Lidl och Coop godkänner hushållet varje vara.
 
 ## Andra källor
 

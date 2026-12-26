@@ -4,13 +4,16 @@ import { callDatabase } from "../_shared/call-database.ts";
 
 export interface Link {
   readonly ware: string;
-  /** What a household has approved for the ware. */
   readonly product: StoreProduct;
+  /** A household has approved it. Otherwise the app has linked it by itself. */
+  readonly isReviewed: boolean;
 }
 
 export interface StoreToPrice {
   readonly chain: Chain;
   readonly store_id: string;
+  /** false when Primat has little more than the store's offers. */
+  readonly is_whole: boolean;
   readonly links: readonly Link[];
   /** Does not have all its campaigns since the last Monday or Thursday. */
   readonly is_waiting: boolean;

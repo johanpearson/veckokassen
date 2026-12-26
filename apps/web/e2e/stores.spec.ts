@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import type { StoreProduct } from "@veckokassen/domain";
+import { type StoreProduct, suggestedProduct } from "@veckokassen/domain";
 import { askPrimat } from "../../../supabase/functions/fraga-primat/ask-primat";
 import { databaseFor as jobDatabaseFor } from "../../../supabase/functions/hamta-priser/database";
 import { fetchPrices } from "../../../supabase/functions/hamta-priser/fetch-prices";
@@ -36,8 +36,9 @@ async function chooseStores({ token }: Account, ...storeIds: string[]) {
   const rows = nearby.filter(({ storeId }) => storeIds.includes(storeId)).map(({ chain, storeId, name, isWhole }) => ({ chain, store_id: storeId, name, is_whole: isWhole }));
   expect((await callSupabase("/rest/v1/stores", { method: "POST", body: JSON.stringify(rows) }, token)).ok).toBe(true);
 }
-const saveSearch = (account: Account, ware: string, storeId: string, hits: readonly StoreProduct[]) =>
-  rpc(account, "save_ware_search", { ware, chain: nearby.find((store) => store.storeId === storeId)?.chain, store_id: storeId, hits });
+const searchOf = (ware: string, storeId: string, hits: readonly StoreProduct[]) => ({ ware, chain: nearby.find((store) => store.storeId === storeId)?.chain, store_id: storeId, hits });
+/** As before the app linked anything by itself. */
+const saveSearch = (account: Account, ...search: Parameters<typeof searchOf>) => rpc(account, "save_ware_search", searchOf(...search));
 
 const box = (page: Page, name: string | RegExp) => page.getByRole("checkbox", { name });
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -59,6 +60,11 @@ const openWares = async (page: Page, account: Account) => {
   await openStores(page, account);
   await goTo(page, "Koppla varorna");
 };
+async function link(page: Page, name: string, store: string, choice: string) {
+  await press(page, `Ändra: ${name}`);
+  await page.getByLabel(store).selectOption(choice);
+  await press(page, "Spara");
+}
 /** The change shows before it is saved. */
 async function tick(page: Page, name: string | RegExp) {
   const saved = page.waitForResponse((response) => response.url().includes("/rest/v1/stores") && response.request().method() === "POST");
@@ -156,10 +162,35 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   await tab(page, "Klara").click();
   await expect(ware(page, "smör")).toContainText("Lidl ExempelFinns inte");
   // It can still be changed.
-  await press(page, "Ändra: smör");
-  await page.getByLabel("ICA Exempel").selectOption("Smör Osaltat, Exempel, 500 g");
-  await press(page, "Spara");
+  await link(page, "smör", "ICA Exempel", "Smör Osaltat, Exempel, 500 g");
   await expect(ware(page, "smör")).toContainText("Smör Osaltat");
+});
+
+test("BR-6-F säkra träffar är redan kopplade av appen i butiker med hela sortimentet, och de går att ändra", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseStores(account, "1", "3", "4");
+  const found = [["smör", "1", "Smör Normalsaltat"], ["smör", "3", "Smör Extrasaltat"], ["gurka", "1", "Gurka Klass 1"], ["gurka", "4", "Gurka"]] as const;
+  for (const [name, storeId, product] of found) {
+    const hits = [hit("a", null, product)];
+    await rpc(account, "save_ware_search", { ...searchOf(name, storeId, hits), certain: suggestedProduct(name, hits) });
+  }
+  await openWares(page, account);
+  // Lidl has mostly offers, so there the household still approves.
+  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
+  await expect(ware(page, "gurka").getByText("Kopplad av appen")).toHaveCount(1);
+  await tab(page, "Klara").click();
+  await expect(tab(page, "Klara")).toHaveText("Klara 1");
+  await expect(ware(page, "smör").getByText("Kopplad av appen")).toHaveCount(2);
+  await expectAccessible(page);
+  await expect(page).toHaveScreenshot("automatic-wares.png", { fullPage: true });
+
+  await link(page, "smör", "ICA Exempel", "Finns inte i butiken");
+  await expect(ware(page, "smör")).toContainText("ICA ExempelFinns inte");
+  await page.reload();
+  await tab(page, "Klara").click();
+  await expect(ware(page, "smör")).toContainText("ICA ExempelFinns inte");
+  // Nobody has answered for the other store.
+  await expect(ware(page, "smör").getByText("Kopplad av appen")).toHaveCount(1);
 });
 
 test("BR-6-D kortet finns kvar när en urkryssad butik söks igen från en annan ort", async ({ page }) => {
@@ -213,7 +244,7 @@ test("BR-6 funktionen sparar det som Primat svarar i hushållets lista, och ett 
   runSql("update private.primat set rows = 0, busy_until = null, refused_status = null, prices_on = (now() at time zone 'utc')::date");
   const { VITE_SUPABASE_URL: supabaseUrl, VITE_SUPABASE_KEY: apikey = "" } = process.env;
   let calls = 0;
-  const product = { product_id: "7", gtin: "0123", name: "Lök", brand: null, amount: 1, unit: "kg", available: true, prices: { effective: 15 } };
+  const product = { product_id: "7", gtin: "0123", name: "Auberginer Eko", brand: null, amount: 1, unit: "kg", available: true, prices: { effective: 15 } };
   const ask = async () => {
     const request = new Request("https://projekt.example", { method: "POST", body: '{"wares":true}', headers: { apikey, authorization: `Bearer ${account.token}` } });
     const answer = await askPrimat(request, {
@@ -230,8 +261,10 @@ test("BR-6 funktionen sparar det som Primat svarar i hushållets lista, och ett 
     expect(await ask()).toEqual({ left: 325, problem: "refused" });
     expect(await ask()).toEqual({ left: 325, problem: "refused" });
     expect(calls).toBe(12);
-    const saved = await (await callSupabase("/rest/v1/store_wares?select=ware,hits&ware=eq.auberginer&limit=1", {}, account.token)).json();
-    expect(saved).toEqual([{ ware: "auberginer", hits: [{ id: "7", gtin: "0123", name: "Lök", brand: null, amount: 1, unit: "kg", category: null, isForSale: true }] }]);
+    const saved = await (await callSupabase("/rest/v1/store_wares?select=ware,hits,is_reviewed,product&ware=eq.auberginer&limit=1", {}, account.token)).json();
+    const found = { id: "7", gtin: "0123", name: "Auberginer Eko", brand: null, amount: 1, unit: "kg", category: null, isForSale: true };
+    // Certain, so the app has linked it by itself.
+    expect(saved).toEqual([{ ware: "auberginer", hits: [found], is_reviewed: false, product: found }]);
   } finally {
     runSql("update private.primat set rows = 0, busy_until = null, refused_status = null");
   }

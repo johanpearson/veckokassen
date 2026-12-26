@@ -1,4 +1,4 @@
-import { estimatedWares } from "@veckokassen/domain";
+import { estimatedWares, suggestedProduct } from "@veckokassen/domain";
 import { type primat, Refused, rowsPerSearch } from "@veckokassen/price-sources";
 import type { Database, WareToSearch } from "./primat-database.ts";
 
@@ -34,7 +34,7 @@ async function* savedSearches({ source, database, pause }: Visit, todo: readonly
     const hits = await source.search({ ware, chain, storeId }).catch(unlessRefused);
     if (hits) {
       // One at a time, since the rows are already paid for if the next one fails.
-      await database.saveSearch(next, hits);
+      await database.saveSearch(next, hits, suggestedProduct(ware, hits));
       yield next;
     } else broken.add(`${chain}:${storeId}`);
   }

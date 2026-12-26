@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { keyOf } from "./store";
-import { storeName } from "./store-name";
+import { LinkList } from "./LinkList";
 import { tabOf } from "./tab-of";
 import { toSave } from "./to-save";
 import type { Link, WareLinks } from "./ware-links";
@@ -13,7 +12,7 @@ interface WareRowProps {
   onSave: (links: readonly Link[]) => Promise<boolean>;
 }
 
-/** What a ware is called in each store. One press approves all the suggestions. */
+/** A ware in all stores. One press approves all the suggestions. */
 export function WareRow({ ware, onSave }: WareRowProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState<"busy" | "notSaved">();
@@ -38,14 +37,7 @@ export function WareRow({ ware, onSave }: WareRowProps) {
         <WareForm ware={ware} isBusy={status === "busy"} onSave={save} onCancel={() => open(false)} />
       ) : (
         <>
-          <dl>
-            {links.map((link) => (
-              <div key={keyOf(link.store)}>
-                <dt>{storeName(link.store)}</dt>
-                <dd>{waresTexts.product(link)}</dd>
-              </div>
-            ))}
-          </dl>
+          <LinkList links={links} />
           <div className="ware-buttons">
             <button type="button" className="text-button" aria-label={waresTexts.changeFor(ware)} onClick={() => open(true)}>
               {waresTexts.change}

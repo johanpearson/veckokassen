@@ -17,7 +17,8 @@ export interface Database {
   /** Ends the visit. With a status, nobody can start another. */
   release(refusedStatus: number | undefined): Promise<unknown>;
   waresToSearch(wares: readonly string[]): Promise<readonly WareToSearch[]>;
-  saveSearch(search: WareToSearch, hits: readonly StoreProduct[]): Promise<unknown>;
+  /** Links the certain hit if the store has everything and the household has not approved another. */
+  saveSearch(search: WareToSearch, hits: readonly StoreProduct[], certain: StoreProduct | undefined): Promise<unknown>;
 }
 
 // About 20 seconds, so that the app can show how far it has come. See maxSeconds in fraga-primat.
@@ -29,6 +30,6 @@ export function databaseFor(request: Request, supabaseUrl: string | undefined): 
     claim: (rows) => call("claim_primat", { rows }),
     release: (refusedStatus) => call("release_primat", { refused_status: refusedStatus ?? null }),
     waresToSearch: (wares) => call(`wares_to_search?limit=${searchesAtATime}`, { wares }),
-    saveSearch: ({ household_id, ware, chain, store_id }, hits) => call("save_ware_search", { household_id, ware, chain, store_id, hits }),
+    saveSearch: ({ household_id, ware, chain, store_id }, hits, certain) => call("save_ware_search", { household_id, ware, chain, store_id, hits, certain }),
   };
 }
