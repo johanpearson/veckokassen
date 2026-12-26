@@ -254,6 +254,7 @@ test("BR-6-B jobbet sparar priserna i hushållets butik, och appen visar när de
   const database = jobDatabaseFor(new Request("https://projekt.example", { headers: { apikey } }), supabaseUrl);
   const facts = { brand: null, category: "Mejeri > Smör", amount: 500, unit: "g" };
   const answer = await fetchPrices({
+    isOnlyWaiting: false,
     key: "hemlig-nyckel",
     fetch: async ({ method }) =>
       Response.json(
@@ -269,7 +270,7 @@ test("BR-6-B jobbet sparar priserna i hushållets butik, och appen visar när de
       storesToPrice: async () => (await database.storesToPrice()).filter(({ store_id }) => store_id === store.store_id),
     },
   });
-  expect(await answer.json()).toEqual({ saved: 1, failed: 0, rows: 2 });
+  expect(await answer.json()).toEqual({ saved: 1, failed: 0, waiting: 0, rows: 2 });
   const prices = await callSupabase(`/rest/v1/store_prices?select=name,price,offer_price,normal_price,offer_label,offer_ends_on,wares&store_id=eq.${store.store_id}&order=product_id`, {}, account.token);
   expect(await prices.json()).toEqual([
     { name: "Smör Normalsaltat", price: 55, offer_price: null, normal_price: null, offer_label: null, offer_ends_on: null, wares: [] },

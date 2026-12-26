@@ -8,6 +8,8 @@ export type { Database, StoreToPrice } from "./database.ts";
 
 interface Surroundings extends Omit<Connection, "key"> {
   readonly key: string | undefined;
+  /** On the extra days, when the stores that are ready keep their campaigns. */
+  readonly isOnlyWaiting: boolean;
   readonly database: Database;
   /** Between two calls. */
   readonly pause: () => Promise<unknown>;
@@ -18,15 +20,16 @@ interface Visit extends Pick<Surroundings, "database"> {
 }
 
 /** The answers are described in docs/plan/plan.json, interface job-priser. They end up in a public log, so they never name a price, a ware or a store. */
-export async function fetchPrices({ key, fetch, database, pause }: Surroundings): Promise<Response> {
+export async function fetchPrices({ key, isOnlyWaiting, fetch, database, pause }: Surroundings): Promise<Response> {
   const claim = await database.claim();
   if (claim.status !== "free") return answerWith({ problem: claim.status });
   const source = countedSource({ connection: { key: key ?? "", fetch }, pause, rows: claim.rows });
   try {
     const stores = await database.storesToPrice();
-    if (!key && stores.some(({ links }) => links.length > 0)) return answerWith({ problem: "noKey" });
-    const counts = await fetchStores({ source, database }, stores);
-    const problem = whyStopped(source) ?? (counts.failed > 0 ? "failed" : undefined);
+    const turns = turnsFor(stores, isOnlyWaiting);
+    if (!key && turns.flat().length > 0) return answerWith({ problem: "noKey" });
+    const counts = await fetchStores({ source, database }, stores, turns);
+    const problem = problemAfter(source, counts.failed);
     return answerWith({ ...counts, rows: claim.rows - source.rowsLeft(), ...(problem && { problem }) });
   } finally {
     const stopped = source.whyStopped();
@@ -34,29 +37,48 @@ export async function fetchPrices({ key, fetch, database, pause }: Surroundings)
   }
 }
 
-function whyStopped(source: Visit["source"]) {
+/** The rows last, so that they never hide a broken store. */
+function problemAfter(source: Visit["source"], failed: number) {
   const stopped = source.whyStopped();
-  return stopped && (stopped instanceof Refused ? "refused" : "usedUp");
+  if (stopped instanceof Refused) return "refused";
+  if (failed > 0) return "failed";
+  return stopped && "usedUp";
 }
 
-/** The status makes the job red in GitHub. */
-const answerWith = (answer: { readonly problem?: string; readonly rows?: number }) => Response.json(answer, { status: answer.problem ? 502 : 200 });
+/** The status makes the job red in GitHub. Not when the rows are used up, since the job goes on another day. */
+const answerWith = (answer: { readonly problem?: string; readonly rows?: number }) => Response.json(answer, { status: answer.problem && answer.problem !== "usedUp" ? 502 : 200 });
 
-/** One store at a time, so that a broken one does not stop the others. The linked products first in all of them, since the campaigns can use up the rows. */
-async function fetchStores({ source, database }: Visit, stores: readonly StoreToPrice[]) {
+/** The stores to fetch in the same turn. In a turn the linked products go first in all stores, since the campaigns can use up the rows. */
+type Turns = readonly (readonly StoreToPrice[])[];
+
+/** One store at a time on the extra days. Then the linked products are already fetched, and looking them up everywhere could leave too few rows for a big store. */
+function turnsFor(stores: readonly StoreToPrice[], isOnlyWaiting: boolean): Turns {
+  // Where the chain has nothing linked we know nothing to fetch.
+  const linked = new Set(stores.filter(({ links }) => links.length > 0).map(({ chain }) => chain));
+  const wanted = stores.filter(({ chain }) => linked.has(chain));
+  return isOnlyWaiting ? wanted.filter((store) => store.is_waiting).map((store) => [store]) : [wanted];
+}
+
+/** One store at a time, so that a broken one does not stop the others. */
+async function fetchStores({ source, database }: Visit, stores: readonly StoreToPrice[], turns: Turns) {
   const { isDone, broken } = attemptsWith(source);
-  const fetched: Fetched[] = [];
-  for (const store of stores) {
-    await isDone(store, async () => void fetched.push({ store, linked: await source.pricesOf(keyOf(store), productsIn(store)) }));
-  }
+  const waiting = new Set(turns.flat().filter((store) => store.is_waiting));
   let saved = 0;
-  for (const prices of withShelves(fetched)) {
-    const { store } = prices;
-    const offers: StorePrice[] = [];
-    const isComplete = await isDone(store, () => addOffers(source, prices, offers));
-    if (await isDone(store, () => database.save(store, { prices: toSave(prices, offers), isComplete }))) saved += 1;
+  for (const turn of turns) {
+    const fetched: Fetched[] = [];
+    for (const store of turn) {
+      await isDone(store, async () => void fetched.push({ store, linked: await source.pricesOf(keyOf(store), productsIn(store)) }));
+    }
+    for (const prices of withShelves(fetched, stores)) {
+      const { store } = prices;
+      const offers: StorePrice[] = [];
+      const isComplete = await isDone(store, () => addOffers(source, prices, offers));
+      if (!(await isDone(store, () => database.save(store, { prices: toSave(prices, offers), isComplete })))) continue;
+      saved += 1;
+      if (isComplete) waiting.delete(store);
+    }
   }
-  return { saved, failed: broken.size };
+  return { saved, failed: broken.size, waiting: waiting.size };
 }
 
 function attemptsWith(source: Visit["source"]) {
