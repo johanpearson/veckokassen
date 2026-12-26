@@ -11,14 +11,14 @@ const reserve = (count: number, changes: Partial<PlannableRecipe> = {}) => some(
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const styles = { snabb: false, enkel: false, långkok: false, matlåda: false };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
-  ({ recipes: [], dinners: 7, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, isCheapest: false, portions: 2, lunchboxes: 0, ...changes });
+  ({ recipes: [], dinners: 7, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "any", portions: 2, lunchboxes: 0, ...changes });
 function suggested(changes: Partial<SuggestionRequest>) {
   const answer = suggest(requestOf(changes));
   if (answer === "tooFew") throw new Error("Ingen vecka");
   return answer;
 }
 const reservesIn = (ids: readonly string[]) => ids.filter((id) => id.startsWith("reserv")).length;
-const levels = [{ isCheapest: false }, { isCheapest: true }];
+const levels = [{ priceLevel: "any" }, { priceLevel: "budget" }, { priceLevel: "cheapest" }] as const;
 
 test.each(levels)("BR-11-A räcker de andra recepten har veckan inget ur reserven, hur bra det än passar annars: %j", (level) => {
   const { week, others } = suggested({ ...level, recipes: [...some("eget", 7), ...reserve(30, { tags: ["vego", "enkel"] })], styles: { ...styles, enkel: true } });
@@ -85,7 +85,7 @@ test("BR-11-A med 1 000 slumpade val har veckan så få recept från förra veck
   for (let seed = 0; seed < 1000; seed += 1) {
     const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, wasLastWeek: below(4) === 0 }));
     const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 1, 2, null, null, null])])) as unknown as Frequencies;
-    const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, isCheapest: below(2) === 0 });
+    const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, priceLevel: below(2) === 0 ? "cheapest" : "any" });
     const possible = weeksOf(recipes, request.dinners).filter((week) => followsAll(week, frequencies));
     if (possible.length === 0) continue;
     const { week: ids } = suggested(request);

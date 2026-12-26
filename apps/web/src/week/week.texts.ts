@@ -16,6 +16,12 @@ interface Facts {
 
 const list = new Intl.ListFormat("sv");
 
+/** "Ris och spiskummin". More than three names would fill the row. */
+export function namesOf(wares: readonly string[]): string {
+  const names = wares.length > 3 ? `${wares.length} varor` : list.format(wares);
+  return `${names.charAt(0).toUpperCase()}${names.slice(1)}`;
+}
+
 export const weekTexts = {
   title: (week: Week) => `Vad blir det vecka ${weekNumber(week)}?`,
   home: "Veckan",
@@ -29,6 +35,8 @@ export const weekTexts = {
   facts: ({ minutes, lunchboxes, price }: Facts) => [recipesTexts.minutes(minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price].filter(Boolean).join(", "),
   /** "Använder resten av dillen och crème fraichen" */
   usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,
+  /** "Laxfilé och räkor på extrapris" */
+  offers: (wares: readonly string[]) => `${namesOf(wares)} på extrapris`,
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,

@@ -1,40 +1,85 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { lunchboxesIn } from "./lunchboxes.ts";
 import { packsUsed } from "./packs-used.ts";
-import { purchaseOf } from "./purchase.ts";
+import { packsNeeded, purchaseOf } from "./purchase.ts";
 import { freshWares } from "./fresh-wares.ts";
 import { itemsIn } from "./recipe-cost.ts";
+import type { ShoppingItem } from "./shopping-list.ts";
+import { type ComparedProduct, productsFor, type StoreWithPrices } from "./store-purchase.ts";
+
+interface Ware {
+  /** Where its packages start in the list of all packages. Much faster than its name, and the planner compares very many weeks. */
+  readonly first: number;
+  /** Our own estimate for one package. */
+  readonly price: number;
+  /** For so many of each of the store's packages, in the same order as in Need. Infinity when the household cannot get any of the prices. */
+  readonly kronorFor: readonly ((packs: number) => number)[];
+}
 
 /** What a recipe needs of one ware. */
 interface Need {
-  /** The place of the ware in the list of all wares. Much faster than its name, and the planner compares very many weeks. */
-  readonly ware: number;
-  /** Not whole packages, since another recipe can use the rest. */
-  readonly packs: number;
-  /** The same for a fresh ware with a certain amount, or else 0. */
+  readonly ware: Ware;
+  /** Of our own package and then of each of the store's. Not whole ones, since another recipe can use the rest. */
+  readonly packs: readonly number[];
+  /** Our own packages of a fresh ware with a certain amount, or else 0. */
   readonly freshPacks: number;
 }
 
-interface Ware {
-  readonly name: string;
-  /** For one package. */
-  readonly price: number;
-}
-
-function wareNumbers() {
-  const numbers = new Map<string, number>();
-  const prices: number[] = [];
-  const numberOf = ({ name, price }: Ware) => {
-    const number = numbers.get(name) ?? numbers.size;
-    numbers.set(name, number);
-    prices[number] = price;
-    return number;
-  };
-  return { prices, numberOf };
-}
-
-/** Not one more for a rounding error, as in purchaseOf. */
+/** Not one more for a rounding error, as in packsNeeded. */
 const wholePacks = (packs: number) => Math.ceil(packs - 1e-6);
+const restOf = (packs: number) => Math.max(0, wholePacks(packs) - packs);
+
+/** The same few numbers are asked for all the time. */
+function remembering({ paidFor }: ComparedProduct): (packs: number) => number {
+  const known: number[] = [];
+  return (packs) => (known[packs] ??= paidFor(packs)?.kronor ?? Infinity);
+}
+
+function wareList(store: StoreWithPrices | undefined) {
+  const wares = new Map<string, Ware>();
+  let packages = 0;
+  const wareOf = (item: ShoppingItem, price: number) => {
+    const known = wares.get(item.name);
+    if (known) return known;
+    const ware = { first: packages, price, kronorFor: productsFor(item, store).map(remembering) };
+    wares.set(item.name, ware);
+    packages += 1 + ware.kronorFor.length;
+    return ware;
+  };
+  return { wareOf, count: () => packages };
+}
+
+/** For whole packages of the cheapest product, as in purchaseIn. */
+function kronorIn(packs: Float64Array, { first, price, kronorFor }: Ware): number {
+  let lowest = Infinity;
+  for (let index = 0; index < kronorFor.length; index += 1) lowest = Math.min(lowest, kronorFor[index]?.(wholePacks(packs[first + index + 1] ?? 0)) ?? Infinity);
+  return lowest === Infinity ? wholePacks(packs[first] ?? 0) * price : lowest;
+}
+
+/** Adds what the recipes need. The arrays are only zeros before and after, and are used again since there are very many weeks. */
+function sumsIn(count: number) {
+  const packs = new Float64Array(count);
+  const fresh = new Float64Array(count);
+  const add = ({ ware: { first }, packs: more, freshPacks }: Need) => {
+    for (let index = 0; index < more.length; index += 1) packs[first + index] = (packs[first + index] ?? 0) + (more[index] ?? 0);
+    fresh[first] = (fresh[first] ?? 0) + freshPacks;
+  };
+  const take = (sum: { kronor: number; freshLeft: number }, { ware, packs: { length } }: Need) => {
+    const { first, price } = ware;
+    // Counted already, for another recipe.
+    if (packs[first] === 0) return;
+    sum.kronor += kronorIn(packs, ware);
+    sum.freshLeft += restOf(fresh[first] ?? 0) * price;
+    for (let index = 0; index < length; index += 1) packs[first + index] = 0;
+    fresh[first] = 0;
+  };
+  return (dishes: readonly (readonly Need[])[]): Pick<WeekKronor, "kronor" | "freshLeft"> => {
+    const sum = { kronor: 0, freshLeft: 0 };
+    for (const needs of dishes) needs.forEach(add);
+    for (const needs of dishes) needs.forEach((need) => take(sum, need));
+    return sum;
+  };
+}
 
 export interface WeekKronor {
   /** For whole packages, without the wares that have no price. A package that two recipes share is counted once. */
@@ -46,36 +91,24 @@ export interface WeekKronor {
 }
 
 /** Counts what weeks of these recipes cost. Reads the rows only once. */
-export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): (week: readonly PlannableRecipe[]) => WeekKronor {
-  const { prices, numberOf } = wareNumbers();
-  const needsOf = (recipe: PlannableRecipe, count: number): readonly Need[] =>
-    itemsIn(recipe, count).flatMap((item) => {
+export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes, store }: Pick<SuggestionRequest, "portions" | "lunchboxes" | "store">): (week: readonly PlannableRecipe[]) => WeekKronor {
+  const { wareOf, count } = wareList(store);
+  const needsOf = (recipe: PlannableRecipe, eaten: number): readonly Need[] =>
+    itemsIn(recipe, eaten).flatMap((item) => {
       const purchase = purchaseOf(item);
       if (!purchase) return [];
       const { price, packs: used } = packsUsed(purchase);
-      return [{ ware: numberOf({ name: item.name, price }), packs: used, freshPacks: freshWares.has(item.name) && !item.hasUnmeasured ? used : 0 }];
+      const packs = [used, ...productsFor(item, store).map((product) => packsNeeded(item, product).needed)];
+      return [{ ware: wareOf(item, price), packs, freshPacks: freshWares.has(item.name) && !item.hasUnmeasured ? used : 0 }];
     });
   const dishes = new Map(recipes.map((recipe) => [recipe, { id: recipe.id, isSuitable: recipe.tags.includes("matlåda"), needs: needsOf(recipe, portions), withLunchboxes: needsOf(recipe, portions + lunchboxes) }]));
 
-  const packs = new Float64Array(prices.length);
-  const fresh = new Float64Array(prices.length);
+  const sumOf = sumsIn(count());
 
   return (week) => {
     // A suggested week is saved by id, and then the first suitable dish gets the lunch boxes.
     const chosen = week.flatMap((recipe) => dishes.get(recipe) ?? []).sort((a, b) => (a.id < b.id ? -1 : 1));
     const { inDish, withoutDish } = lunchboxesIn(lunchboxes, chosen);
-    packs.fill(0);
-    fresh.fill(0);
-    let kronor = 0;
-    for (const { id, needs, withLunchboxes } of chosen) {
-      for (const { ware, packs: more, freshPacks } of inDish.has(id) ? withLunchboxes : needs) {
-        const before = packs[ware] ?? 0;
-        packs[ware] = before + more;
-        fresh[ware] = (fresh[ware] ?? 0) + freshPacks;
-        kronor += (wholePacks(before + more) - wholePacks(before)) * (prices[ware] ?? 0);
-      }
-    }
-    const freshLeft = fresh.reduce((sum, used, ware) => sum + Math.max(0, wholePacks(used) - used) * (prices[ware] ?? 0), 0);
-    return { kronor, freshLeft, lacksLunchboxDish: withoutDish > 0 };
+    return { ...sumOf(chosen.map(({ id, needs, withLunchboxes }) => (inDish.has(id) ? withLunchboxes : needs))), lacksLunchboxDish: withoutDish > 0 };
   };
 }

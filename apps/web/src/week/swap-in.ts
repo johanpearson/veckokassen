@@ -35,7 +35,7 @@ export const withSwap = (ids: readonly string[], { from, to }: LatestSwap) => id
 /** Finds another recipe if none is given, and puts it in the week if the first one was there. */
 export function swapIn({ suggestion, week, recipes, seed, from, target, onFailure }: Asked): LatestSwap | NoSwap {
   if (!week.recipeIds || !suggestion) return "busy";
-  const found = () => replacementIn({ week, recipes, seed, swappedOut: swappedOut(week), recipeId: from.id, suggestedIds: suggestion.recipeIds });
+  const found = () => replacementIn({ week, recipes, seed, swappedOut: swappedOut(week), recipeId: from.id, suggestion });
   const id = target?.id ?? found();
   const to = recipes.find((recipe) => recipe.id === id);
   if (!to) return "none";

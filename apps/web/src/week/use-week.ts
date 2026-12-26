@@ -11,7 +11,7 @@ import { withoutDishes } from "./without-dishes";
 
 export type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly dishes?: undefined; readonly lastWeekIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly atHome?: undefined; readonly problem?: "unreachable" }
+  | { readonly recipeIds?: undefined; readonly dishes?: undefined; readonly lastWeekIds?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly atHome?: undefined; readonly stores?: undefined; readonly problem?: "unreachable" }
   | (Omit<LoadedWeek, "problem"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
 
 export type Week = WeekState & {

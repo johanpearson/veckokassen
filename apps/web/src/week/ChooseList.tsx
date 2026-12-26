@@ -1,8 +1,8 @@
-import { portionsFor } from "@veckokassen/domain";
+import type { StoreWithPrices } from "@veckokassen/domain";
 import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
-import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { RecipeFacts } from "./RecipeFacts";
 import { RestText } from "./RestText";
 import { SwapButton } from "./SwapButton";
 import type { Swapping } from "./swap-in";
@@ -15,19 +15,20 @@ import { weekUrl } from "./week-url";
 interface ChooseListProps {
   recipes: readonly SavedRecipe[];
   week: Week;
+  /** Whose prices to show. */
+  store?: StoreWithPrices | undefined;
   /** Only for suggestions. */
   swapping?: Swapping;
   /** What each recipe uses the rest of. Only for suggestions. */
   rests?: Rests;
 }
 
-export function ChooseList({ recipes, week, swapping, rests }: ChooseListProps) {
+export function ChooseList({ recipes, week, store, swapping, rests }: ChooseListProps) {
   const { inDish } = weekLunchboxes(week, recipes);
   return (
     <ul className="choose-list">
       {recipes.map((recipe) => {
-        const { id, title, minutes } = recipe;
-        const lunchboxes = inDish.get(id);
+        const { id, title } = recipe;
         const isChosen = week.recipeIds?.includes(id) ?? false;
         return (
           <li key={id} className={swapping && "swappable"}>
@@ -35,7 +36,7 @@ export function ChooseList({ recipes, week, swapping, rests }: ChooseListProps) 
               <Plate {...plateOf(recipe)} />
               <div>
                 <h2>{title}</h2>
-                <span className="support">{weekTexts.facts({ minutes, lunchboxes, price: week.plan && recipePriceText(recipe, portionsFor(week.plan, lunchboxes)) })}</span>
+                <RecipeFacts recipe={recipe} plan={week.plan} lunchboxes={inDish.get(id)} store={store} />
                 <RestText recipeId={id} rests={rests} />
               </div>
             </a>

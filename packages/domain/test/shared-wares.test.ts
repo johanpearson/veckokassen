@@ -12,7 +12,7 @@ const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableR
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const styles = { snabb: false, enkel: true, långkok: false, matlåda: false };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
-  ({ recipes: [], dinners: 2, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, isCheapest: false, portions: 2, lunchboxes: 0, ...changes });
+  ({ recipes: [], dinners: 2, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "any", portions: 2, lunchboxes: 0, ...changes });
 function suggested(changes: Partial<SuggestionRequest>) {
   const answer = suggest(requestOf(changes));
   if (answer === "tooFew") throw new Error("Ingen vecka");
@@ -85,7 +85,7 @@ describe("SYN-5-A öppnade färskvaror", () => {
 
   test("så billigt som möjligt: en mängd som bara delvis är känd räknas inte", () => {
     const recipes = [recipe("först", ["1 dl crème fraiche"], { tags: ["fisk"] }), recipe("delvis", ["1 dl crème fraiche", "crème fraiche"]), recipe("säkert", ["0.5 dl crème fraiche"])];
-    for (const seed of seeds) expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, isCheapest: true, seed }).week).toContain("säkert");
+    for (const seed of seeds) expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, priceLevel: "cheapest", seed }).week).toContain("säkert");
   });
 
   test("vald stil och hjärtats plats går före", () => {
@@ -97,9 +97,9 @@ describe("SYN-5-A öppnade färskvaror", () => {
   test("så billigt som möjligt: mellan lika billiga veckor väljs den som lämnar minst över", () => {
     // Both weeks cost one package of 15 kr.
     const recipes = [recipe("först", ["1 dl crème fraiche"], { tags: ["fisk"] }), recipe("allt", ["1 dl crème fraiche"]), recipe("hälften", ["0.5 dl crème fraiche"])];
-    for (const seed of seeds) expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, isCheapest: true, seed }).week).toContain("allt");
+    for (const seed of seeds) expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, priceLevel: "cheapest", seed }).week).toContain("allt");
     const same = [recipe("a", ["250 g pasta"]), recipe("b", ["2.5 dl matlagningsgrädde"]), recipe("c", ["1 dl crème fraiche"])];
-    for (const seed of seeds) expect(suggested({ recipes: same, dinners: 1, isCheapest: true, seed, styles: { ...styles, enkel: false } }).week).not.toEqual(["c"]);
+    for (const seed of seeds) expect(suggested({ recipes: same, dinners: 1, priceLevel: "cheapest", seed, styles: { ...styles, enkel: false } }).week).not.toEqual(["c"]);
   });
 
   test("Byt tar samma hänsyn", () => {
@@ -114,7 +114,7 @@ describe("SYN-5-A öppnade färskvaror", () => {
 describe("SYN-5-B veckan blir inte enformig", () => {
   const some = (count: number, name: string, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${name} ${index}`, [`500 g ${name}`, "800 g potatis"], { tags: [tag], ...changes }));
   const countOf = (ids: readonly string[], name: string) => ids.filter((id) => id.startsWith(name)).length;
-  const levels = [{ isCheapest: false }, { isCheapest: true }];
+  const levels = [{ priceLevel: "any" }, { priceLevel: "budget" }, { priceLevel: "cheapest" }] as const;
 
   test.each(levels)("högst två middagar har samma huvudråvara: %j", (level) => {
     const recipes = [...some(9, "nötfärs", "nöt", { isSaved: true }), ...some(2, "laxfilé", "fisk"), ...some(2, "torskfilé", "fisk"), ...some(1, "röda linser", "vego")];
@@ -212,7 +212,7 @@ test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar,
         tags: [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["enkel"]] as const)], isReserve: below(3) === 0, isSaved: below(4) === 0, wasLastWeek: below(4) === 0,
       }));
     const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 2, 3, null, null, null, null])])) as unknown as Frequencies;
-    const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, isCheapest: below(2) === 0, exclusions: { allergies: oneOf([[], ["jordnötter"]] as const), dislikes: oneOf([[], ["kummin"]]) } });
+    const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, priceLevel: below(2) === 0 ? "cheapest" : "any", exclusions: { allergies: oneOf([[], ["jordnötter"]] as const), dislikes: oneOf([[], ["kummin"]]) } });
     const excluded: readonly string[] = [...request.exclusions.allergies, ...request.exclusions.dislikes];
     const allowed = recipes.filter(({ ingredients }) => !ingredients.some(({ original }) => excluded.some((name) => original.endsWith(name))));
     const possible = weeksOf(allowed, request.dinners).filter((week) => typeCounts(week, frequencies).every(({ count, wanted }) => count === wanted));

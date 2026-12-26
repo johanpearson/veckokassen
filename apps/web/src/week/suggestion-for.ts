@@ -3,7 +3,9 @@ import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
+import type { ListStore } from "../shopping/list-stores";
 import type { LoadedWeek } from "./week-recipes";
+import { type PricedWeek, storeForEmpty, storeIn } from "./week-store";
 
 /** What Välj recept shows, until the screen is opened again from Veckan. */
 export interface Suggestion {
@@ -15,14 +17,15 @@ export interface Suggestion {
   readonly recipeIds: readonly string[];
   /** How many of the recipes that follow the choices. 0 when they are too few for a week. */
   readonly count: number;
+  /** The store that the week is planned for. undefined when no store has a price. */
+  readonly storeId: string | undefined;
 }
 
-export const choicesOf = ({ plan, exclusions: { allergies, dislikes } }: Pick<LoadedWeek, "plan" | "exclusions">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel === "cheapest", allergies, dislikes]);
+/** With the store that the household has chosen, when the price matters. */
+export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }: Pick<LoadedWeek, "plan" | "exclusions" | "stores">) =>
+  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
-export interface Asked {
-  /** "2026-W53" */
-  readonly name: string;
+interface Wanted {
   readonly week: Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly seed: number;
@@ -30,51 +33,86 @@ export interface Asked {
   readonly swappedOut: readonly string[];
 }
 
-const requestFor = ({ week: { plan, exclusions, lastWeekIds, recipeIds }, recipes, seed }: Pick<Asked, "week" | "recipes" | "seed">): SuggestionRequest => ({
+export interface Asked extends Wanted {
+  /** "2026-W53" */
+  readonly name: string;
+  readonly week: Wanted["week"] & PricedWeek;
+}
+
+const requestFor = ({ week: { plan, exclusions, lastWeekIds, recipeIds }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
   recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), wasLastWeek: lastWeekIds.includes(recipe.id) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
   exclusions,
   seed,
-  isCheapest: plan.priceLevel === "cheapest",
+  priceLevel: plan.priceLevel,
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
   inWeek: recipeIds,
 });
 
 /** Without those that somebody has changed from. */
-export function requestWithout({ swappedOut, ...asked }: Omit<Asked, "name">): SuggestionRequest {
+export function requestWithout({ swappedOut, ...asked }: Wanted): SuggestionRequest {
   const request = requestFor(asked);
   return { ...request, recipes: request.recipes.filter(({ id }) => !swappedOut.includes(id)) };
 }
 
 /** Why there are few suggestions. The order does not matter, so any seed gives the same. */
-export const limitsFor = (asked: Omit<Asked, "name" | "seed">): Limits => limitsOf(requestWithout({ ...asked, seed: 0 }));
+export const limitsFor = (asked: Omit<Wanted, "seed">): Limits => limitsOf(requestWithout({ ...asked, seed: 0 }));
 
 /** The cheapest first, also among those that are in the week already. */
 function cheapestFirst(ids: readonly string[], request: SuggestionRequest): readonly string[] {
-  const inOrder = request.recipes.filter(({ id }) => ids.includes(id)).toSorted(bestFirst(request));
+  const recipes = request.recipes.filter(({ id }) => ids.includes(id));
+  const inOrder = recipes.toSorted(bestFirst({ ...request, recipes }));
   return [...new Set([...inOrder.map(({ id }) => id), ...ids])];
+}
+
+interface Plan {
+  readonly request: SuggestionRequest & { readonly store: ListStore | undefined };
+  readonly week: readonly string[];
+  readonly others: readonly string[];
+}
+
+function planIn(request: SuggestionRequest, store?: ListStore): Plan {
+  const priced = { ...request, store };
+  const found = suggest(priced);
+  return { request: priced, ...(found === "tooFew" ? { week: [], others: [] } : found) };
+}
+
+/** Planned at the prices of one store, the same as the shopping list will have. */
+function planFor(asked: Asked): Plan {
+  const { week, recipes } = asked;
+  const request = requestWithout(asked);
+  if (week.plan.priceLevel === "any") return planIn(request);
+  const known = storeIn(week, { recipes });
+  if (known || week.recipeIds.length > 0) return planIn(request, known);
+  // The lowest sum of a whole week takes long to find, and by price is near enough to choose a store.
+  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, priceLevel: "budget" }, each).week });
+  const plan = planIn(request, store);
+  // Rare. Then the week is planned for the store that the list will have.
+  const listStore = storeIn({ ...week, recipeIds: plan.week }, { recipes });
+  return listStore === store ? plan : planIn(request, listStore);
 }
 
 /** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
 export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
   const { name, week, seed } = asked;
-  const request = requestWithout(asked);
-  const found = suggest(request);
-  const { week: weekIds, others } = found === "tooFew" ? { week: [], others: [] } : found;
+  const { request, week: weekIds, others } = planFor(asked);
   const count = weekIds.length + others.length;
   const reserve = new Set(request.recipes.filter((recipe) => recipe.isReserve).map(({ id }) => id));
   // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
   const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => Number(reserve.has(a)) - Number(reserve.has(b)));
   const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.isCheapest ? cheapestFirst(shown, request) : shown, count }, weekIds };
+  // When the price does not matter, the week is planned without a store.
+  const store = request.store ?? storeIn({ ...week, recipeIds: week.recipeIds.length > 0 ? week.recipeIds : weekIds }, { recipes: asked.recipes });
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId }, weekIds };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */
-export function replacementIn({ recipeId, suggestedIds, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestedIds: readonly string[] }): string | undefined {
+export function replacementIn({ recipeId, suggestion, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestion: Pick<Suggestion, "recipeIds" | "storeId"> }): string | undefined {
   const { recipeIds } = asked.week;
-  return replacementFor(requestFor(asked), { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestedIds, ...recipeIds, ...asked.swappedOut] });
+  const store = storeIn(asked.week, { recipes: asked.recipes, suggestion });
+  return replacementFor({ ...requestFor(asked), store }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
 }

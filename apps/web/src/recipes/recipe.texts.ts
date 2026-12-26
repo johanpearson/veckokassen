@@ -1,4 +1,4 @@
-import { type Eaters, portionsFor } from "@veckokassen/domain";
+import { type Eaters, portionsFor, type StoreWithPrices } from "@veckokassen/domain";
 import { quantityText } from "./quantity.texts";
 import { recipePriceText } from "./price.texts";
 import type { Recipe } from "./load-recipe";
@@ -23,13 +23,15 @@ interface Needs {
   readonly eaters: Eaters;
   /** From this recipe. */
   readonly lunchboxes: number | undefined;
+  /** Whose prices to show. */
+  readonly store: StoreWithPrices | undefined;
 }
 
 /** "2 vuxna, 1 barn och 4 matlådor" */
 const list = new Intl.ListFormat("sv-SE");
 
 /** "4 portioner, ca 118 kr" */
-const portionsText = (recipe: SavedRecipe, portions: number) => [recipesTexts.servings(portions), recipePriceText(recipe, portions)].filter(Boolean).join(", ");
+const portionsText = (recipe: SavedRecipe, portions: number, store?: StoreWithPrices) => [recipesTexts.servings(portions), recipePriceText(recipe, portions, store)].filter(Boolean).join(", ");
 
 export const recipeTexts = {
   back: (listUrl: string) => (listUrl === recipesUrl ? "Tillbaka till Våra recept" : "Tillbaka till veckans recept"),
@@ -42,10 +44,10 @@ export const recipeTexts = {
   },
   heart: { save: "Spara i Våra recept", remove: "Ta bort från Våra recept", saving: "", saved: "Sparat i Våra recept.", removed: "Borttaget från Våra recept.", failed: "Våra recept ändrades inte. Kontrollera nätet och försök igen." },
   ingredients: "Det här behövs",
-  portionsFor: (week: Week, { eaters, lunchboxes }: Needs, recipe: SavedRecipe) => {
+  portionsFor: (week: Week, { eaters, lunchboxes, store }: Needs, recipe: SavedRecipe) => {
     const { adults, children } = eaters;
     const who = [`${adults} ${adults === 1 ? "vuxen" : "vuxna"}`, ...(children.length > 0 ? [`${children.length} barn`] : []), ...(lunchboxes ? [lunchboxesTexts.count(lunchboxes)] : [])];
-    return `Vecka ${weekNumber(week)}, för ${list.format(who)}: ${portionsText(recipe, portionsFor(eaters, lunchboxes))}.`;
+    return `Vecka ${weekNumber(week)}, för ${list.format(who)}: ${portionsText(recipe, portionsFor(eaters, lunchboxes), store)}.`;
   },
   ownPortions: (recipe: SavedRecipe) => `För receptets ${portionsText(recipe, recipe.servings)}.`,
   note: (row: RecipeRow) => (row.status === "clear" ? originalNote(row) : { skipped: "Hoppades över när receptet sparades.", unsure: "Osäker rad." }[row.status]),

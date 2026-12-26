@@ -26,7 +26,7 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
     easingRef.current = false;
   }, [easingRef]);
   if (!suggestion) return null;
-  const { count, recipeIds } = suggestion;
+  const { count } = suggestion;
   const swapping = { isReady, latest: latestSwap, swap };
   return (
     <>
@@ -36,7 +36,7 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
         {count > 0 && <SuggestAnother isEmpty={week.recipeIds?.length === 0} isReady={isReady} onSuggest={suggestAnother} />}
       </div>
       {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
-      <SuggestedList recipes={recipes} suggestedIds={recipeIds} week={week} swapping={swapping} />
+      <SuggestedList recipes={recipes} everyRecipe={everyRecipe} suggestion={suggestion} week={week} swapping={swapping} />
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
     </>
   );

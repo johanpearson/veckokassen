@@ -1,7 +1,11 @@
+import type { ProductPrice } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import type { AnyRecipe } from "../recipes/saved-recipes";
+import type { ListStore } from "../shopping/list-stores";
+import { listPrices } from "../shopping/store-choice";
 import type { WeekPlan } from "./week-plan";
 import { budgetOf } from "./week-budget";
+import { itemsFor } from "./week-items";
 
 const plan: WeekPlan = { adults: 2, children: [], dinners: 2, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "budget", budget: 100 };
 const recipe = (id: string, rows: [item: string, amount: number, unit: "g" | "dl" | "st"][], change: Partial<AnyRecipe> = {}): AnyRecipe => ({
@@ -17,7 +21,7 @@ const recipe = (id: string, rows: [item: string, amount: number, unit: "g" | "dl
   ...change,
 });
 const recipes = [recipe("lite smör", [["smör", 100, "g"]]), recipe("mycket smör", [["smör", 300, "g"]]), recipe("ris", [["ris", 2, "dl"]]), recipe("okänt", [["drakfrukt", 1, "st"]])];
-const week = { recipeIds: ["lite smör", "mycket smör"], dishes: [], lastWeekIds: [], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false }, atHome: {} };
+const week = { recipeIds: ["lite smör", "mycket smör"], dishes: [], lastWeekIds: [], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false }, atHome: {}, stores: [] as readonly ListStore[] };
 const kronorOf = (change: Partial<typeof week>, swappedOut: readonly string[] = []) => budgetOf({ week: { ...week, ...change }, recipes, swappedOut });
 
 test("BR-5-A summan är listans, så ett paket som två rätter delar räknas en gång", () => {
@@ -50,4 +54,23 @@ test("BR-5-A ett byte som lämnar matlådorna utan rätt är inte billigare, fö
   const withBox = [recipe("mycket smör", [["smör", 300, "g"]], { tags: ["vego", "matlåda"] }), recipe("ris", [["ris", 2, "dl"]])];
   const boxes = { ...week, recipeIds: ["mycket smör"], plan: { ...plan, budget: 20, lunchboxes: 2 } };
   expect(budgetOf({ week: boxes, recipes: withBox, swappedOut: [] }).swaps).toEqual([]);
+});
+
+/** Made up. Our own estimates are 60 kr for 500 g of butter and 28 kr for 1 kg of rice. */
+const facts: ProductPrice = { amount: 500, unit: "g", price: null, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null };
+const storeWith = (name: string, butter: number, isForWeek = false): ListStore => ({ chain: "ica", storeId: name, name, hasCard: false, isForWeek, prices: [{ ...facts, ware: "smör", price: butter }] });
+
+test("BR-5-A budgeten räknar i samma butik och med samma priser som listan", () => {
+  const { items } = itemsFor({ recipes, dishes: week.recipeIds.map((id) => ({ id, isSuitable: false })), plan });
+  for (const [stores, kronor] of [[[storeWith("dyr", 50), storeWith("billig", 30)], 30], [[storeWith("dyr", 50, true), storeWith("billig", 30)], 50], [[], 60]] as const) {
+    expect(kronorOf({ stores })).toMatchObject({ kronor, left: 100 - kronor });
+    expect(listPrices(items, stores).cost.toBuy).toBe(kronor);
+  }
+});
+
+test("BR-5-A bytena sänker lika mycket som listans summa ändras, med butikens priser", () => {
+  const over = { recipeIds: ["mycket smör"], plan: { ...plan, budget: 20 } };
+  expect(kronorOf({ ...over, stores: [storeWith("dyr", 100)] }).swaps.map(({ to, kronor }) => [to.id, kronor])).toEqual([["ris", 72]]);
+  // Butter on campaign is cheaper than rice, so there is nothing to change to.
+  expect(kronorOf({ ...over, stores: [storeWith("billig", 25)] }).swaps).toEqual([]);
 });

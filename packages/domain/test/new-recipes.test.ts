@@ -9,7 +9,7 @@ const free = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null 
 const noStyle = { snabb: false, enkel: false, långkok: false, matlåda: false };
 
 function suggested(wishes: Partial<SuggestionRequest>) {
-  const answer = suggest({ recipes, dinners: 7, frequencies: free, styles: noStyle, exclusions: { allergies: [], dislikes: [] }, seed: 1, isCheapest: false, portions: 2, lunchboxes: 0, ...wishes });
+  const answer = suggest({ recipes, dinners: 7, frequencies: free, styles: noStyle, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "any", portions: 2, lunchboxes: 0, ...wishes });
   if (answer === "tooFew") throw new Error("Ingen vecka");
   return answer;
 }

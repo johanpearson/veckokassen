@@ -17,7 +17,7 @@ const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest => ({
   styles: { snabb: false, enkel: false, långkok: false, matlåda: false },
   exclusions: { allergies: [], dislikes: [] },
   seed: 1,
-  isCheapest: true,
+  priceLevel: "cheapest",
   portions: 2,
   lunchboxes: 0,
   ...changes,
@@ -69,7 +69,7 @@ describe("BR-5-B så billigt som möjligt", () => {
       recipe("lite ris", ["50 g ris"]),
     ];
     expect(suggested({ recipes }).week.toSorted()).toEqual(["potatis 1", "potatis 2"]);
-    expect(suggested({ recipes, isCheapest: false, seed: 3 }).week.toSorted()).not.toEqual(["potatis 1", "potatis 2"]);
+    expect(suggested({ recipes, priceLevel: "any", seed: 3 }).week.toSorted()).not.toEqual(["potatis 1", "potatis 2"]);
   });
 
   test("ett recept där något pris saknas kommer efter dem med alla priser, även i veckan", () => {
@@ -184,7 +184,7 @@ describe("BR-5-A byten som sänker mest", () => {
       beef("billig"),
     ];
     const kronorFor = (week: readonly string[]) => (week.includes("utan lådor") ? undefined : priced({ dyr: 100, billig: 50 })(week));
-    const request = requestOf({ recipes, isCheapest: false, frequencies: { ...free, nöt: 1, fläsk: 1 }, exclusions: { allergies: [], dislikes: ["kummin"] } });
+    const request = requestOf({ recipes, priceLevel: "any", frequencies: { ...free, nöt: 1, fläsk: 1 }, exclusions: { allergies: [], dislikes: ["kummin"] } });
     expect(cheaperSwaps(request, { week: ["dyr"], kronorFor })).toEqual([{ from: "dyr", to: "billig", kronor: 50 }]);
   });
 
