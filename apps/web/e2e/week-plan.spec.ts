@@ -52,7 +52,7 @@ test("BR-1-A valen finns kvar efter omladdning, BR-8 syns för den andra i hush�
   await pressAndSave(page, "Färre: Middagar");
   await press(page, "Klar");
   await expectSummary(page, "3 vuxna, 2 barn och 6 middagar.");
-  await expect(page.getByRole("heading", { name: "Ändrat för veckan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Veckans val" })).toBeVisible();
 
   for (const phone of [page, await openPlanOnAnotherPhone(browser, await createAccountInHouseholdOf(account))]) {
     await phone.reload();

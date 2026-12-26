@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { isAsUsual, type LoadedPlan, type WeekPlan } from "../week/week-plan";
+import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import { WeekChoices } from "./WeekChoices";
 
@@ -8,6 +8,8 @@ interface ChangeForWeekProps {
   daysLeft: number;
   onChange: (change: Partial<WeekPlan>) => void;
 }
+
+const isAsUsual = (plan: LoadedPlan) => JSON.stringify({ ...plan, ...plan.usual }) === JSON.stringify(plan);
 
 /** The choices for a week in short, until the person wants to change them. */
 export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) {

@@ -52,8 +52,8 @@ async function planWith({ week, change }: PlanChange): Promise<WeekPlan | undefi
   return plan !== "unreachable" && JSON.stringify({ ...plan, ...change }) === JSON.stringify(plan) ? plan : undefined;
 }
 
-const keysOf = Object.keys(defaults) as (keyof WeekPlan)[];
-export const isAsUsual = (plan: LoadedPlan) => keysOf.every((key) => JSON.stringify(plan[key]) === JSON.stringify(plan.usual[key]));
+/** Then a week can lack what the person has just chosen for every week. */
+export const isUsualChangeLost = () => lost.has(usualWeek);
 
 /** A week without choices of its own has the usual ones. */
 export const loadPlan = (week: string) => inTurn(() => askForPlan(week));

@@ -108,7 +108,7 @@ reset role;
 select results_eq($$select preferences::jsonb from public.week_plans where household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
   $$values ('{"adults": 5}'::jsonb)$$, 'BR-8-C det andra hushållets val är orörda');
 
-select results_eq('select defaults::jsonb from public.households order by id', $$values ('{"adults": 6, "children": ["child_1_3"], "fisk": 2}'::jsonb), ('{"dinners": 1}')$$, 'BR-8-C varje hushåll har sina egna standardval');
+select results_eq($$select defaults::jsonb from public.households where id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000') order by id$$, $$values ('{"adults": 6, "children": ["child_1_3"], "fisk": 2}'::jsonb), ('{"dinners": 1}')$$, 'BR-8-C varje hushåll har sina egna standardval');
 
 select * from finish();
 rollback;

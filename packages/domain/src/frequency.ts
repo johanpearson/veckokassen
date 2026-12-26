@@ -5,7 +5,7 @@ export type CountedType = Exclude<FoodType, "annat">;
 /** Those that the household chooses how often to have. */
 export const countedTypes: readonly CountedType[] = foodTypes.filter((type) => type !== "annat");
 
-/** Dinners in a week. null: any number. The database has the same limits, see supabase/migrations/20261225160000_frequencies.sql. */
+/** Dinners in a week. null: any number. The database has the same limits, see supabase/migrations/20261231120000_usual_choices.sql. */
 export const frequencyChoices = [0, 1, 2, 3, null] as const;
 export type Frequency = (typeof frequencyChoices)[number];
 export type Frequencies = Readonly<Record<CountedType, Frequency>>;

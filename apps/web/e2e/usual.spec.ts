@@ -58,7 +58,7 @@ test("BR-1-A ändrade standardval ändrar inte en vecka som redan har recept, me
   await signIn(page, account, "standardval");
   await pressAndSave(page, "Fler: Vuxna");
   await page.goto("planera");
-  await expect(page.getByRole("heading", { name: "Ändrat för veckan" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Veckans val" })).toBeVisible();
   await expectSummary(page, "2 vuxna och 7 middagar.");
   await press(page, "Nästa vecka");
   await expectSummary(page, "3 vuxna och 7 middagar.");
@@ -84,6 +84,15 @@ test("BR-1-A ett standardval som inte gick att spara tas tillbaka och appen säg
   await page.unroute("**/rpc/change_usual_plan");
   await pressAndSave(page, "Fler: Vuxna");
   await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("BR-1-A ett standardval som inte sparades innan man gick vidare sägs på Välj recept", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold(), "standardval");
+  await page.route("**/rpc/change_usual_plan", (route) => route.fulfill({ status: 400 }));
+  await press(page, "Fler: Vuxna");
+  await openPlan(page);
+  await goTo(page, "Hitta recept");
+  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val sparades inte. Försök igen under Planera eller Standardval.");
 });
 
 test("BR-13-A Standardval ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

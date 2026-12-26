@@ -39,7 +39,7 @@ export const planTexts = {
     return days.length === 1 ? "En dag är kvar, söndag." : `${capitalized(numbers[days.length] ?? "")} dagar är kvar, ${days[0]?.toLowerCase()} till söndag.`;
   },
   asUsual: "Som ni brukar",
-  notAsUsual: "Ändrat för veckan",
+  notAsUsual: "Veckans val",
   change: "Ändra för veckan",
   done: "Klar",
   onlyThisWeek: "Ändringar här gäller bara den här planeringen. Standardvalen ligger under Hushåll.",
