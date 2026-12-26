@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, newEmail, password, runSql, signIn } from "./accounts";
+import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, newEmail, openTab, password, runSql, signIn, tabs } from "./accounts";
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
@@ -11,7 +11,7 @@ const invites = (page: Page) => page.getByRole("list", { name: "Inbjudningar som
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const openFamily = async (page: Page, account: { email: string }) => {
   await signIn(page, account);
-  await goTo(page, "Vårt hushåll");
+  await openTab(page, "Hushåll");
   await expect(title(page)).toHaveText("Vårt hushåll");
 };
 /** What the person sends in a chat. */
@@ -54,21 +54,20 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await press(phone, "Skapa konto");
   await expect(phone.getByLabel("Kod")).toHaveValue(code);
   await press(phone, "Gå med i hushållet");
-  await expect(phone.getByText("Ditt hushåll: 2 personer")).toBeVisible();
+  await expect(tabs(phone)).toBeVisible();
   await expect(phone).toHaveURL(/\/veckokassen\/$/);
   // The code is never sent to the server that has the page.
   expect(requests.filter((url) => url.includes(code))).toEqual([]);
 
-  await goTo(phone, "Hitta recept");
+  await phone.getByRole("button", { name: "Ändra" }).click();
+  await goTo(phone, "Byt recept");
   await expect(phone.getByText("1 av 7 valda")).toBeVisible();
   await goTo(phone, "Till inköpslistan");
   await pressAndSave(phone, "salt");
   await page.reload();
   await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet", "Vuxen 2"]);
   await expect(invites(page)).toHaveCount(0);
-  await goTo(page, "Veckan");
-  await goTo(page, "Hitta recept");
-  await goTo(page, "Till inköpslistan");
+  await openTab(page, "Lista");
   await expect(page.getByRole("checkbox", { name: "salt" })).toBeChecked();
 });
 
@@ -79,7 +78,7 @@ test("BR-8-A koden går att skriva in för den som öppnade länken utanför app
   await signIn(phone, await createAccount());
   await expect(phone.getByLabel("Kod")).toHaveValue("");
   await join(phone, code.toLowerCase().replace("-", " "));
-  await expect(phone.getByText("Ditt hushåll: 2 personer")).toBeVisible();
+  await expect(tabs(phone)).toBeVisible();
 });
 
 test("BR-8-A en okänd, återkallad, använd eller för gammal inbjudan stoppas med en förklaring", async ({ page, browser }) => {
@@ -112,7 +111,7 @@ test("BR-8-A en okänd, återkallad, använd eller för gammal inbjudan stoppas 
   const first = await newPhone(browser);
   await signIn(first, await createAccount());
   await join(first, used.code);
-  await expect(first.getByText("Ditt hushåll: 2 personer")).toBeVisible();
+  await expect(tabs(first)).toBeVisible();
   await expectRefusal(used.code, "Inbjudan är redan använd. Be om en ny.");
 
   for (let tries = 5; tries <= 10; tries += 1) await expectRefusal("00000-00000", "Koden stämmer inte. Kontrollera den och försök igen.");
@@ -127,9 +126,9 @@ test("BR-8-A den som redan har ett hushåll får veta det, och inbjudan går for
   await expect(title(page)).toHaveText("Du har redan ett hushåll");
   await expect(page.getByText("Ett konto kan bara vara med i ett hushåll.", { exact: true })).toBeVisible();
   await expectNoAxeErrors(page);
-  await goTo(page, "Till Veckan");
-  await expect(title(page)).toHaveText(/^Vecka \d+/);
-  await goTo(page, "Vårt hushåll");
+  await goTo(page, "Till Hem");
+  await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
+  await openTab(page, "Hushåll");
   await expect(invites(page)).toHaveCount(1);
   // Only the database's hash is left, so the code cannot be shown again.
   await expect(page.getByTestId("invite-code")).toHaveCount(0);
@@ -228,14 +227,14 @@ test("BR-8-A den som gick med fast svaret försvann kommer in vid nästa försö
   await expect(phone.getByRole("alert")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
   await phone.unroute("**/rpc/accept_invite");
   await press(phone, "Gå med i hushållet");
-  await expect(phone.getByText("Ditt hushåll: 2 personer")).toBeVisible();
+  await expect(tabs(phone)).toBeVisible();
 });
 
 test("BR-8-A när hushållet inte går att nå säger skärmen det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await signIn(page, account);
   await page.route("**/rest/v1/invites*", (route) => route.fulfill({ status: 400 }));
-  await goTo(page, "Vårt hushåll");
+  await openTab(page, "Hushåll");
   await expect(page.getByRole("alert")).toHaveText("Vi når inte hushållet. Kontrollera nätet och försök igen.");
   await page.unroute("**/rest/v1/invites*");
   await press(page, "Försök igen");
@@ -250,7 +249,9 @@ test("BR-13-A Vårt hushåll och sidan för den inbjudna ser ut som senast godk�
   await press(page, "Bjud in");
   await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet", "Vuxen 2", "Barn, 1-3 årInget konto"]);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page).toHaveScreenshot("family.png", { fullPage: true, mask: [page.getByTestId("invite-code"), page.getByText(/^Gäller till/)] });
+  // High enough for everything, or the tabs would cover a part of it.
+  await page.setViewportSize({ width: 390, height: 1100 });
+  await expect(page).toHaveScreenshot("family.png", { mask: [page.getByTestId("invite-code"), page.getByText(/^Gäller till/), page.getByText(/^Version /)] });
   await expectNoAxeErrors(page);
 
   const phone = await newPhone(browser);

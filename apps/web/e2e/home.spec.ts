@@ -1,92 +1,215 @@
 import { execSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
-import { createAccountWithHousehold, signIn } from "./accounts";
-import { newYearsDay } from "./open-list";
+import { expect, type Page, test } from "@playwright/test";
+import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn, tabs } from "./accounts";
+import { pressAndSave } from "./check-item";
+import { chooseRecipe } from "./choose-recipe";
+import { goTo, title } from "./open-list";
 
-const commit = execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim();
+/** Week 53, as in the design. In the past, or the app would think that the session has expired. */
+const wednesday = new Date(2020, 11, 30, 12);
+test.beforeEach(({ page }) => page.clock.setFixedTime(wednesday));
 
-let account: { email: string };
-test.beforeAll(async () => {
-  account = await createAccountWithHousehold();
-});
-test.beforeEach(async ({ page }) => {
-  await signIn(page, account);
-  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
-});
+const dishes: readonly (readonly [string, string[]])[] = [
+  ["Kycklinggryta med kokos", ["600 g kycklingfilé", "3 dl ris"]],
+  ["Linsbolognese", ["400 g spaghetti", "3 dl röda linser"]],
+  ["Ugnslax med dill och potatis", ["600 g laxfilé", "800 g potatis", "1 st citron"]],
+  ["Pasta med ärtor och citron", ["400 g pasta", "300 g gröna ärtor", "1 st citron"]],
+  ["Högrevschili", ["800 g högrev", "400 g krossade tomater"]],
+];
+const createPlanned = async (count = dishes.length) => {
+  const account = await createAccountWithHousehold();
+  for (const [name, rows] of dishes.slice(0, count)) await chooseRecipe(account, name, rows);
+  return account;
+};
+const openHome = async (page: Page, account: Account, shown = "Ugnslax med dill och potatis") => {
+  await signIn(page, account, "");
+  await expect(title(page)).toHaveText(shown);
+};
+const empty = "Vad vill ni äta i veckan?";
+const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const days = (page: Page) => page.getByRole("main").getByRole("listitem");
+const sheet = (page: Page) => page.getByRole("dialog", { name: "Ändra veckan" });
+const chosenRecipes = async ({ token }: Account): Promise<unknown[]> => (await callSupabase("/rest/v1/week_recipes?select=recipe_id,added_at&order=added_at", {}, token)).json();
+const expectAccessible = async (page: Page) => {
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  for (const target of await page.locator("a:visible, button:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await page.setViewportSize({ width: 390, height: 844 });
+};
 
 // Stickprov is gone, but its addresses may be saved on a phone.
-for (const path of ["", "recept/42", "stickprov", "stickprov/00000000-0000-4000-8000-000000000001"]) {
-  test(`BR-9-A startsidan visar namn och version på /veckokassen/${path}, även efter omladdning`, async ({ page }) => {
+for (const path of ["", "recept/42", "stickprov/00000000-0000-4000-8000-000000000001"]) {
+  test(`BR-9-A appen öppnas på Hem på /veckokassen/${path}, även efter omladdning`, async ({ page }) => {
+    await openHome(page, await createAccountWithHousehold(), empty);
     await page.goto(path);
     await page.reload();
     await expect(page).toHaveTitle("Veckokassen");
     await expect(page.getByRole("banner").getByText("Veckokassen")).toBeVisible();
-    await expect(page.getByText(`Version ${commit}`)).toBeVisible();
+    await expect(title(page)).toHaveText(empty);
   });
 }
 
-test("BR-13-B startsidan har inga axe-fel", async ({ page }) => {
-  await page.goto("");
-  await expect(page.getByRole("button", { name: "Fisk Fritt" })).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
-test("BR-13-A startsidan ser likadan ut som senast godkända skärmbild", async ({ page }) => {
-  // The title has the number of the week.
-  await page.clock.setFixedTime(newYearsDay);
-  await page.goto("");
-  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
-  await expect(page.getByRole("group", { name: "Vuxna" })).toBeVisible();
-  await expect(page.getByText("Inget uteslutet")).toBeVisible();
-  await expect(page).toHaveScreenshot("home.png", { mask: [page.getByText(`Version ${commit}`)] });
-});
-
-test("BR-13-A Familjen Grotesk laddas från appen själv", async ({ page }) => {
-  const requested: string[] = [];
-  page.on("request", (request) => requested.push(request.url()));
-  await page.goto("");
-  const loaded = await page.evaluate(async () => {
-    await document.fonts.ready;
-    return [...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family.replaceAll('"', ""));
-  });
-  expect(new Set(loaded)).toEqual(new Set(["Familjen Grotesk"]));
-  expect(requested.filter((url) => !url.startsWith("http://localhost:4173/") && !url.startsWith(`${process.env.VITE_SUPABASE_URL}/`))).toEqual([]);
-});
-
-test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad", async ({ page }) => {
-  await page.goto("");
-  await page.setViewportSize({ width: 360, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  await page.setViewportSize({ width: 1280, height: 800 });
-  expect(await page.getByRole("banner").boundingBox()).toMatchObject({ x: 400, width: 480 });
-  expect(await page.getByRole("link", { name: "Hitta recept" }).boundingBox()).toMatchObject({ x: 420, width: 440 });
-});
-
-test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
-  await page.goto("");
-  await expect(page.locator("summary")).toBeVisible();
-  const howOften = ["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].flatMap((type) => ["0", "1", "2", "3", "Fritt"].map((choice) => `${type} ${choice}`));
-  const controls = [
-    { control: page.getByRole("link", { name: "Våra recept" }), outlineColor: "rgb(255, 255, 255)" },
-    ...["Den här veckan", "Nästa vecka", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", "Färre: Matlådor", "Fler: Matlådor", ...howOften, "Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Budget i kronor", "Så billigt som möjligt", "Spelar ingen roll"].map((name) => ({
-      control: page.getByRole("button", { name }),
-      outlineColor: "rgb(26, 23, 25)",
-    })),
-    { control: page.locator("summary"), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("link", { name: "Vårt hushåll" }), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("link", { name: "Våra butiker" }), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("button", { name: "Logga ut" }), outlineColor: "rgb(26, 23, 25)" },
-    { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
-  ];
-  await expect(page.getByRole("link").or(page.getByRole("button")).or(page.locator("summary"))).toHaveCount(controls.length);
-  for (const { control, outlineColor } of controls) {
-    const box = await control.boundingBox();
-    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
-    await page.keyboard.press("Tab");
-    await expect(control).toBeFocused();
-    await expect(control).toHaveCSS("outline-style", "solid");
-    await expect(control).toHaveCSS("outline-width", "3px");
-    await expect(control).toHaveCSS("outline-color", outlineColor);
+test("BR-14-A flikarna syns på varje huvudskärm, vald flik är märkt och omladdning fungerar", async ({ page }) => {
+  await openHome(page, await createPlanned());
+  for (const [tab, path] of [["Recept", "vara-recept"], ["Lista", "vecka-2020-W53/inkopslista"], ["Hushåll", "familj"], ["Hem", ""]] as const) {
+    await openTab(page, tab);
+    await expect(page).toHaveURL(new RegExp(`/veckokassen/${path}$`));
+    await page.reload();
+    await expect(tabs(page).getByRole("link")).toHaveText(["Hem", "Recept", "Lista", "Hushåll"]);
+    await expect(tabs(page).locator("[aria-current=page]")).toHaveText(tab);
+    await expect(tabs(page)).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
   }
+});
+
+test("BR-14-A Våra butiker, Logga ut och versionen finns under Hushåll", async ({ page }) => {
+  await openHome(page, await createAccountWithHousehold(), empty);
+  await openTab(page, "Hushåll");
+  await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
+  await expect(page.getByText(`Version ${execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim()}`)).toBeVisible();
+  await goTo(page, "Våra butiker");
+  await expect(title(page)).toHaveText("Våra butiker");
+  await page.getByRole("link", { name: "Hushåll" }).click();
+  await expect(title(page)).toHaveText("Vårt hushåll");
+});
+
+test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är kvar att handla", async ({ page, browser }) => {
+  const account = await createPlanned();
+  await openHome(page, account);
+  await expect(page.getByRole("banner")).toContainText("I dag, onsdag");
+  await expect(page.getByRole("banner")).toContainText("20 min, Eget recept");
+  await expect(days(page)).toHaveText([/^Tor Pasta med ärtor och citron 20 min, Eget recept$/, /^Fre Högrevschili 20 min/, /^Lör Ingen middag Lägg till en rätt$/, /^Sön Ingen middag/]);
+  const left = page.getByRole("link", { name: /kvar att handla$/ });
+  await expect(left).toHaveText(/^\d[\d\s]* kr 11 varor kvar att handla$/);
+
+  const phone = await browser.newPage();
+  await phone.clock.setFixedTime(wednesday);
+  await openHome(phone, await createAccountInHouseholdOf(account));
+  await phone.getByRole("link", { name: /kvar att handla$/ }).click();
+  const [sum = ""] = /^[\d\s]+ kr/.exec(await left.innerText()) ?? [];
+  await expect(phone.getByRole("banner")).toContainText(sum.trim());
+  await pressAndSave(phone, "citron 2 st");
+  await expect(left).toContainText("10 varor kvar att handla");
+  await openTab(phone, "Hem");
+  await expect(phone.getByRole("link", { name: /kvar att handla$/ })).toContainText("10 varor kvar att handla");
+});
+
+test("BR-14-B receptet öppnas från Hem, och både pilen och mobilens bakåt leder tillbaka dit", async ({ page }) => {
+  await openHome(page, await createPlanned());
+  await goTo(page, "Visa receptet");
+  await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
+  await goTo(page, "Tillbaka till Hem");
+  await expect(title(page)).toHaveText("Ugnslax med dill och potatis");
+  await expect(tabs(page)).toBeVisible();
+  await goTo(page, "Högrevschili");
+  await expect(title(page)).toHaveText("Högrevschili");
+  await page.evaluate(() => void setTimeout(() => history.back()));
+  await expect(tabs(page)).toBeVisible();
+  await days(page).getByRole("link", { name: "Lägg till en rätt" }).first().click();
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+});
+
+test("BR-14-B en dag utan rätt och veckans sista dag säger det", async ({ page }) => {
+  await openHome(page, await createPlanned(2), "Ingen middag planerad");
+  await expect(page.getByRole("link", { name: "Visa receptet" })).toHaveCount(0);
+  await page.clock.setFixedTime(new Date(2021, 0, 3, 12));
+  await page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByRole("banner")).toContainText("I dag, söndag");
+  await expect(page.getByText("I dag är veckans sista dag.")).toBeVisible();
+  await expect(days(page)).toHaveCount(0);
+});
+
+test("BR-14-C en tom vecka leder till planeringen och inköpslistan", async ({ page }) => {
+  await openHome(page, await createAccountWithHousehold(), empty);
+  await goTo(page, "Skriv en inköpslista");
+  await expect(title(page)).toHaveText("Inköpslista");
+  await openTab(page, "Hem");
+  await goTo(page, "Planera veckan");
+  await expect(title(page)).toHaveText("Vecka 53, sju middagar");
+  await goTo(page, "Hitta recept");
+  await expect(page.getByText("7 av 7 valda")).toBeVisible();
+});
+
+test("BR-14-B valen för den här och nästa vecka nås från Hem", async ({ page }) => {
+  await openHome(page, await createPlanned());
+  await goTo(page, "Planera nästa vecka");
+  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await openTab(page, "Hem");
+  await press(page, "Ändra");
+  await goTo(page, "Ändra valen");
+  await expect(title(page)).toHaveText("Vecka 53, sju middagar");
+});
+
+test("BR-2-E Rensa veckan från Hem går att ångra, och arket stängs med knapp, Escape och tryck utanför", async ({ page }) => {
+  const account = await createPlanned();
+  const before = await chosenRecipes(account);
+  await openHome(page, account);
+  for (const close of [() => press(page, "Stäng"), () => page.keyboard.press("Escape"), () => page.mouse.click(195, 100)]) {
+    await press(page, "Ändra");
+    await expect(sheet(page)).toBeVisible();
+    await close();
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.getByRole("button", { name: "Ändra" })).toBeFocused();
+  }
+  await press(page, "Ändra");
+  await expectAccessible(page);
+  await press(page, "Rensa veckan");
+  await expect(title(page)).toHaveText(empty);
+  await expect(page.getByText("Veckan är rensad")).toBeVisible();
+  expect(await chosenRecipes(account)).toEqual([]);
+  await expectAccessible(page);
+  await press(page, "Ångra");
+  await expect(title(page)).toHaveText("Ugnslax med dill och potatis");
+  await expect(page.getByText("Veckan är rensad")).toHaveCount(0);
+  expect(await chosenRecipes(account)).toEqual(before);
+});
+
+test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte gick säger det", async ({ page, context }) => {
+  await openHome(page, await createPlanned());
+  await expect(page.getByText(/varor kvar att handla/)).toBeVisible();
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+  await page.close();
+  await context.setOffline(true);
+  const offline = await context.newPage();
+  await offline.clock.setFixedTime(wednesday);
+  await offline.goto("");
+  await expect(title(offline)).toHaveText("Ugnslax med dill och potatis");
+  await expect(offline.getByRole("alert")).toHaveText("Du är utan nät. Veckan hämtades 30 december kl. 12:00.");
+  await expect(days(offline)).toHaveCount(4);
+  await press(offline, "Ändra");
+  await press(offline, "Rensa veckan");
+  await expect(offline.getByRole("alert").filter({ hasText: "Veckan ändrades inte. Kontrollera nätet och försök igen." })).toBeVisible();
+  await expect(days(offline)).toHaveCount(4);
+  await openTab(offline, "Lista");
+  await expect(offline.getByRole("checkbox")).toHaveCount(11);
+  await openTab(offline, "Hem");
+  await context.setOffline(false);
+  await expect(offline.getByRole("alert")).toHaveCount(0);
+});
+
+test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) => {
+  await page.route("**/rest/v1/week_recipes*", (route) => route.fulfill({ status: 500 }));
+  await signIn(page, await createPlanned(), "");
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+  await expect(title(page)).toHaveText("Vecka 53");
+  await expectAccessible(page);
+  await page.unroute("**/rest/v1/week_recipes*");
+  await press(page, "Försök igen");
+  await expect(title(page)).toHaveText("Ugnslax med dill och potatis");
+});
+
+test("BR-13-A Hem ser ut som senast godkända skärmbild, planerad, med arket och tom, utan axe-fel, och håller i 360 px", async ({ page }) => {
+  await openHome(page, await createPlanned());
+  await expect(page.getByText("11 varor kvar att handla")).toBeVisible();
+  await expect(page).toHaveScreenshot("home.png");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(page).toHaveScreenshot("rest-of-week.png");
+  await expectAccessible(page);
+  await press(page, "Ändra");
+  await expect(page).toHaveScreenshot("change-week.png");
+  await press(page, "Rensa veckan");
+  await expect(page.getByText("Veckan är rensad")).toBeVisible();
+  await expect(page).toHaveScreenshot("empty-week.png");
 });

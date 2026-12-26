@@ -1,5 +1,5 @@
 import type { ChildAge } from "@veckokassen/domain";
-import { homeTexts } from "./home.texts";
+import { planTexts } from "./plan.texts";
 
 const ages: readonly ChildAge[] = ["child_1_3", "child_4_9", "child_10_17"];
 
@@ -11,11 +11,11 @@ interface ChildAgesProps {
 export function ChildAges({ ages: chosen, onChange }: ChildAgesProps) {
   return chosen.map((age, index) => (
     <div key={index} className="choice-row">
-      <label htmlFor={`child-${index}`}>{homeTexts.childAge(index, chosen)}</label>
+      <label htmlFor={`child-${index}`}>{planTexts.childAge(index, chosen)}</label>
       <select id={`child-${index}`} value={age} onChange={({ target }) => onChange(chosen.with(index, ages[target.selectedIndex] ?? age))}>
         {ages.map((each) => (
           <option key={each} value={each}>
-            {homeTexts.ages[each]}
+            {planTexts.ages[each]}
           </option>
         ))}
       </select>

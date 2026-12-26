@@ -1,5 +1,5 @@
 import { type KeyboardEvent, useId, useState } from "react";
-import { homeTexts } from "./home.texts";
+import { planTexts } from "./plan.texts";
 
 interface BudgetFieldProps {
   budget: number;
@@ -25,11 +25,11 @@ export function BudgetField({ budget, onChange }: BudgetFieldProps) {
   return (
     <>
       <div className="budget-field">
-        <label htmlFor={id}>{homeTexts.budget}</label>
+        <label htmlFor={id}>{planTexts.budget}</label>
         <input id={id} defaultValue={budget} inputMode="numeric" autoComplete="off" aria-invalid={isWrong} aria-describedby={`${id}-problem`} onBlur={(event) => save(event.currentTarget.value)} onKeyDown={leaveOnEnter} />
       </div>
       <p id={`${id}-problem`} role="alert">
-        {isWrong && homeTexts.wrongBudget}
+        {isWrong && planTexts.wrongBudget}
       </p>
     </>
   );

@@ -1,7 +1,11 @@
 import { useState } from "react";
-import type { ShowWeek } from "./use-week";
-import { clearWeek, restoreWeek, type SavedDish } from "./week-recipes";
+import type { WeekState } from "./use-week";
+import { clearWeek, type LoadedWeek, restoreWeek, type SavedDish } from "./week-recipes";
 import { withoutDishes } from "./without-dishes";
+
+type Dishes = Pick<LoadedWeek, "recipeIds" | "dishes">;
+/** Hem has only this of the week. */
+export type ShowDishes = (change: (current: Dishes) => Pick<WeekState, "problem"> & Partial<Dishes>) => void;
 
 export interface Clearing {
   /** Waits for the database. */
@@ -13,7 +17,7 @@ export interface Clearing {
 }
 
 /** Empties the week for the whole household, and puts everything back. Shown when it is saved, so that nobody believes that a week is gone when it is not. */
-export function useClearing({ name, show }: { readonly name: string; readonly show: ShowWeek }): Clearing {
+export function useClearing({ name, show }: { readonly name: string; readonly show: ShowDishes }): Clearing {
   const [cleared, setCleared] = useState<readonly SavedDish[]>();
   const [isBusy, setIsBusy] = useState(false);
 

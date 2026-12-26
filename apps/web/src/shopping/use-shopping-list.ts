@@ -45,5 +45,5 @@ export function useShoppingList(week: string) {
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));
   };
 
-  return { list: saved.lists[week], marks: marksNow(saved, week), outcome, hasNetwork, change };
+  return { list: saved.lists[week], marks: marksNow(saved, week), outcome, hasNetwork, change, refresh };
 }

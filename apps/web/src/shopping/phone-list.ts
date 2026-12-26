@@ -1,5 +1,6 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
+import type { SavedRecipe } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
 import type { ListStore } from "./list-stores";
 import type { Mark, Marks, Quantities } from "./checked-items";
@@ -17,6 +18,8 @@ export interface FetchedList extends Marks {
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */
   readonly budget?: number;
+  /** The week's recipes, in the order they were chosen. Phones can have lists from before it existed. */
+  readonly dishes?: readonly SavedRecipe[];
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
   /** Those that the household compares, with the prices that were fetched last. Phones can have lists from before it existed. */

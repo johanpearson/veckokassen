@@ -21,7 +21,7 @@ const problems: Record<Problem, string> = {
 
 export const storesTexts = {
   title: "Våra butiker",
-  home: "Veckan",
+  family: "Hushåll",
   intro: "Kryssa i butikerna som ni kan handla i. Valen gäller hela hushållet.",
   place: "Ort eller postnummer",
   find: "Hitta butiker",

@@ -9,7 +9,7 @@ import type { FetchedList } from "./phone-list";
 import type { StoreChoice } from "./store-choice";
 
 /** "24 december kl. 14:05" */
-const time = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+export const fetchedTime = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 /** "potatis, ris och salt" */
 const list = new Intl.ListFormat("sv-SE");
@@ -108,7 +108,7 @@ export const shoppingTexts = {
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {
     const [reason, later] = hasNetwork ? ["Vi når inte servern.", "vi når den igen"] : ["Du är utan nät.", "nätet är tillbaka"];
-    return `${reason} Listan hämtades ${time.format(fetchedAt)}. Det du ändrar sparas i mobilen och skickas när ${later}.`;
+    return `${reason} Listan hämtades ${fetchedTime.format(fetchedAt)}. Det du ändrar sparas i mobilen och skickas när ${later}.`;
   },
   refused: "Ändringen gick inte att spara. Försök igen.",
 };

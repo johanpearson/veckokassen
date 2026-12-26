@@ -1,0 +1,42 @@
+import type { PlateRecipe } from "@veckokassen/domain";
+import type { ReactNode } from "react";
+import { pageTexts } from "../design/page.texts";
+import { planTexts } from "../plan/plan.texts";
+import { rememberWeek } from "../week/last-shown-week";
+import { planUrl, shoppingUrl } from "../week/week-url";
+import { homeTexts } from "./home.texts";
+import { HomeTop } from "./HomeTop";
+import type { HomeWeek } from "./use-home-week";
+
+const texts = homeTexts.empty;
+
+/** The same plate as in the design. */
+const plate: PlateRecipe = {
+  title: "Kycklinggryta med kokos",
+  ingredients: [
+    { name: "kycklingfilé", grams: 600 },
+    { name: "ris", grams: 300 },
+    { name: "kokosmjölk", grams: 400 },
+    { name: "röd chili", grams: 15 },
+    { name: "koriander", grams: 20 },
+  ],
+};
+
+/** A week without recipes, or one that is not known yet. */
+export function EmptyWeek({ week: { name, dishes }, about }: { week: HomeWeek; about: ReactNode }) {
+  return (
+    <>
+      {dishes ? <HomeTop label={pageTexts.appName} title={texts.title} plate={plate} /> : <HomeTop label={pageTexts.appName} title={planTexts.title({ name })} />}
+      <main className="content home">
+        {about}
+        {dishes && <p>{texts.explanation}</p>}
+        <a className="main-button" href={planUrl} onClick={() => rememberWeek(name)}>
+          {texts.plan}
+        </a>
+        <a className="outline-button" href={shoppingUrl(name)}>
+          {texts.list}
+        </a>
+      </main>
+    </>
+  );
+}

@@ -8,7 +8,7 @@ import { useWeek } from "./use-week";
 interface WeekRouteProps {
   /** From the address, if it has one. */
   askedWeek: string | undefined;
-  /** The list that the recipe was opened from. */
+  /** The recipe has its id after it. */
   listUrl: string;
   /** Without it, the list to choose from is shown. */
   id: string | undefined;

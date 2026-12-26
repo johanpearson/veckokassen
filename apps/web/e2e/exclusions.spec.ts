@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
 
@@ -15,12 +15,12 @@ const expectRecipes = async (page: Page, { shown, hidden = [] }: { shown: string
   for (const name of shown) await expect(recipe(page, name)).toBeVisible();
   for (const name of hidden) await expect(recipe(page, name)).toHaveCount(0);
 };
-const openHome = async (page: Page, account: Account) => {
+const openPlan = async (page: Page, account: Account) => {
   await signIn(page, account);
   await expect(summary(page)).toContainText(/Inget uteslutet|jordnötter|oliver/i);
 };
 const openChoices = async (page: Page, account: Account) => {
-  await openHome(page, account);
+  await openPlan(page, account);
   await summary(page).click();
 };
 /** The change shows before it is saved, so wait for the database too. */
@@ -66,7 +66,7 @@ test("SYN-3-A en allergi döljer recept som har eller kan ha ingrediensen, och a
   await expectRecipes(page, { shown: ["Aaa ris", "Aaa satay", "Aaa okänd", "Aaa svamp"] });
   await expect(page.getByText(/recept är dol/)).toHaveCount(0);
 
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await summary(page).click();
   await pressAndSave(page, "Jordnötter");
   await expect(page.getByText("Läs alltid originalreceptet och förpackningen.")).toBeVisible();
@@ -96,7 +96,7 @@ test("SYN-3-A ogillat döljer varan i alla böjningar men inte det som är okän
   await expectRecipes(page, { shown: ["Aaa okänd"], hidden: ["Aaa svamp"] });
   await expect(page.getByText(/recept är dol/)).toHaveCount(0);
 
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await summary(page).click();
   await pressAndSave(page, "Ta bort champinjon");
   await expect(page.getByLabel("Gillar inte")).toBeFocused();
@@ -112,26 +112,26 @@ test("SYN-3-A valen gäller alla veckor, BR-8 syns för den andra i hushållet, 
   await expect(summary(page)).toContainText("Jordnötter, oliver");
   await expectRecipes(page, { shown: ["Aaa ris"], hidden: ["Aaa satay"] });
 
-  await openHomeOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Jordnötter, oliver");
-  await openHomeOnAnotherPhone(browser, await createAccountWithHousehold(), "Inget uteslutet");
+  await openPlanOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Jordnötter, oliver");
+  await openPlanOnAnotherPhone(browser, await createAccountWithHousehold(), "Inget uteslutet");
 });
 
 test("SYN-3-A en allergi som läggs till på en annan mobil gäller när appen visas igen på Välj recept", async ({ page }) => {
   const account = await createAccountWithRecipes();
-  await openHome(page, account);
+  await openPlan(page, account);
   await expectRecipes(page, { shown: ["Aaa satay"] });
   await exclude(account, "allergy", "jordnötter");
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(recipe(page, "Aaa satay")).toHaveCount(0);
 });
 
-async function openHomeOnAnotherPhone(browser: Browser, account: Account, excluded: string) {
+async function openPlanOnAnotherPhone(browser: Browser, account: Account, excluded: string) {
   const phone = await browser.newPage();
-  await openHome(phone, account);
+  await openPlan(phone, account);
   await expect(summary(phone)).toContainText(excluded);
 }
 
-test("SYN-3-A startsidan varnar direkt när ett recept i den här eller nästa vecka utesluts, och leder till att byta det", async ({ page }) => {
+test("SYN-3-A Planera varnar direkt när ett recept i den här eller nästa vecka utesluts, och leder till att byta det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa satay", ["2 msk jordnötssmör"]);
   await chooseRecipe(account, "Aaa okänd", ["1 st drakfrukt"], { week: nextWeek });
@@ -150,8 +150,8 @@ test("SYN-3-A startsidan varnar direkt när ett recept i den här eller nästa v
 });
 
 test("SYN-3-A receptsidan säger varför receptet inte går att lägga i veckan", async ({ page }) => {
-  await openHome(page, await createAccountWithAllergy());
-  await goTo(page, "Våra recept");
+  await openPlan(page, await createAccountWithAllergy());
+  await openTab(page, "Recept");
   await goTo(page, "Aaa satay");
   await expect(page.getByText("Går inte att lägga i veckan. Aaa satay innehåller jordnötter. I receptet: 2 msk jordnötssmör")).toBeVisible();
   await expect(button(page, "Lägg i veckan")).toHaveCount(0);
@@ -173,9 +173,9 @@ test("SYN-3-A en allergi som inte gick att spara tas tillbaka och appen säger d
 
   await button(page, "Jordnötter").click();
   await goTo(page, "Hitta recept");
-  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val på Veckan sparades inte. Gå dit och försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val under Planera sparades inte. Gå dit och försök igen.");
   // It is said once more where it can be tried again, and then no more.
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
   await goTo(page, "Hitta recept");
   await expect(page.getByText("av 7 valda")).toBeVisible();
@@ -209,9 +209,9 @@ test("SYN-3-A när uteslutningarna inte går att nå går det inte att välja re
   await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
 });
 
-test("SYN-3-A startsidan säger när den inte kan kontrollera recepten i veckan", async ({ page }) => {
+test("SYN-3-A Planera säger när den inte kan kontrollera recepten i veckan", async ({ page }) => {
   await refuse(page, "recipes");
-  await openHome(page, await createAccountWithAllergy());
+  await openPlan(page, await createAccountWithAllergy());
   await expect(page.getByRole("alert")).toHaveText("Vi kunde inte kontrollera recepten i veckan mot det ni har uteslutit. Kontrollera nätet och försök igen.");
 });
 
@@ -223,7 +223,7 @@ test("BR-13-A valen ser ut som senast godkända skärmbild, utan axe-fel, och h�
   await openChoices(page, account);
   await expect(page.getByRole("alert")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page).toHaveScreenshot("exclusions.png", { fullPage: true, mask: [page.getByText(/^Version/)] });
+  await expect(page).toHaveScreenshot("exclusions.png", { fullPage: true });
   await expectNoAxeErrors(page);
   await expectToFit(page);
 });
@@ -232,7 +232,7 @@ test("BR-13-A varningen i Välj recept ser ut som senast godkända skärmbild, u
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Kyckling satay med ris", ["2 msk jordnötssmör"]);
   await exclude(account, "allergy", "jordnötter");
-  await openHome(page, account);
+  await openPlan(page, account);
   await goTo(page, "Hitta recept");
   await expect(page.getByRole("alert")).toBeVisible();
   // Another test adds a shared recipe for a while.
@@ -244,7 +244,7 @@ test("BR-13-A varningen i Välj recept ser ut som senast godkända skärmbild, u
 test("BR-7 inköpslistan hämtas även när uteslutningarna inte går att nå", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ris", ["2 dl ris"]);
-  await openHome(page, account);
+  await openPlan(page, account);
   await page.route("**/rest/v1/exclusions*", (route) => route.abort());
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");

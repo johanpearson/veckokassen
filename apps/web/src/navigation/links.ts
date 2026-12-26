@@ -7,10 +7,10 @@ function appLinkFor(event: MouseEvent): HTMLAnchorElement | undefined {
   return link?.origin === location.origin && !link.target ? link : undefined;
 }
 
-/** Ordinary links change the screen without loading the app again. */
+/** Ordinary links change the screen without loading the app again. Only the tabs are in a nav. */
 document.addEventListener("click", (event) => {
   const link = appLinkFor(event);
   if (!link) return;
   event.preventDefault();
-  askFirst(() => goTo({ path: link.pathname }));
+  askFirst(() => goTo({ path: link.pathname, isTab: link.closest("nav") !== null }));
 });

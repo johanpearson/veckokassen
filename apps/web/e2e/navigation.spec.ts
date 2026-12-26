@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccountWithHousehold, password, signIn } from "./accounts";
+import { callSupabase, createAccountWithHousehold, openTab, password, signIn, tabs } from "./accounts";
 
-/** Signed in at Veckan, with recipes called Gryta 01 and so on. */
+/** Signed in at Hem, with recipes called Gryta 01 and so on. */
 async function start(page: Page, { recipes }: { recipes: number }) {
   const account = await createAccountWithHousehold();
   const ids = Array.from({ length: recipes }, () => randomUUID());
@@ -12,7 +12,7 @@ async function start(page: Page, { recipes }: { recipes: number }) {
     const response = await callSupabase("/rest/v1/rpc/save_own_recipe", { method: "POST", body: JSON.stringify(recipe) }, account.token);
     expect(response.ok).toBe(true);
   }
-  await signIn(page, account);
+  await signIn(page, account, "");
   return ids;
 }
 const expectTitle = (page: Page, title: string | RegExp) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
@@ -20,35 +20,41 @@ const follow = async (page: Page, link: string, title: string | RegExp = link) =
   await page.getByRole("link", { name: link }).click();
   await expectTitle(page, title);
 };
+const home = "Vad vill ni äta i veckan?";
+const openRecipes = async (page: Page) => {
+  await openTab(page, "Recept");
+  await expectTitle(page, "Våra recept");
+};
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const question = (page: Page) => page.getByRole("dialog", { name: "Lämna utan att spara?" });
 /** The phone's own back. Not page.goBack, which waits for a page that may not come. */
 const phoneBack = (page: Page) => page.evaluate(() => void setTimeout(() => history.back()));
 
-test("BR-13-A bakåt leder till Våra recept och sedan Veckan, hur många recept man än har öppnat, utan att appen laddas om", async ({ page }) => {
+test("BR-13-A bakåt leder till Våra recept och sedan Hem, hur många recept man än har öppnat, utan att appen laddas om", async ({ page }) => {
   await start(page, { recipes: 2 });
   await page.evaluate(() => Object.assign(window, { isSameLoad: true }));
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
   await follow(page, "Gryta 02");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
-  await follow(page, "Veckan", /^Vecka \d+/);
-  await follow(page, "Våra recept");
+  await openTab(page, "Hem");
+  await expectTitle(page, home);
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
   await phoneBack(page);
-  await expectTitle(page, /^Vecka \d+/);
+  await expectTitle(page, home);
   expect(await page.evaluate(() => "isSameLoad" in window)).toBe(true);
-  // Nothing of the app is left below Veckan.
+  // Nothing of the app is left below Hem.
   await phoneBack(page);
   await expect(page).not.toHaveURL(/vara-recept/);
 });
 
 test("BR-13-A fliken, sökningen och platsen i listan är kvar efter ett recept", async ({ page }) => {
   await start(page, { recipes: 14 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await press(page, "Egna");
   await page.getByRole("searchbox").fill("ris");
   await page.getByRole("link", { name: "Gryta 13" }).scrollIntoViewIfNeeded();
@@ -68,7 +74,7 @@ test("BR-13-A fliken, sökningen och platsen i listan är kvar efter ett recept"
 
 test("BR-13-A bakåt från ett osparat recept frågar först, och bara om något är skrivet", async ({ page }) => {
   await start(page, { recipes: 0 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Skriv ett eget recept", "Nytt recept");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
@@ -85,12 +91,12 @@ test("BR-13-A bakåt från ett osparat recept frågar först, och bara om något
   await press(page, "Lämna");
   await expectTitle(page, "Våra recept");
   await phoneBack(page);
-  await expectTitle(page, /^Vecka \d+/);
+  await expectTitle(page, home);
 });
 
 test("BR-13-A ett sparat formulär ligger inte kvar bakom receptet", async ({ page }) => {
   await start(page, { recipes: 1 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await follow(page, "Ändra receptet");
   await page.getByLabel("Titel").fill("Gryta med ris");
@@ -112,7 +118,7 @@ test("BR-13-A ett sparat formulär ligger inte kvar bakom receptet", async ({ pa
 
 test("BR-13-A osparade anteckningar frågar också, åt båda hållen", async ({ page }) => {
   await start(page, { recipes: 1 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await page.getByLabel("Egna anteckningar").fill("dubbel sats");
   for (const leave of [() => page.getByRole("link", { name: "Ändra receptet" }).click(), () => phoneBack(page)]) {
@@ -126,13 +132,14 @@ test("BR-13-A osparade anteckningar frågar också, åt båda hållen", async ({
   await expectTitle(page, "Våra recept");
 });
 
-test("BR-13-A en länk rakt in till ett recept leder vidare till Våra recept och Veckan, även efter omladdning", async ({ page }) => {
+test("BR-13-A en länk rakt in till ett recept leder vidare till Våra recept och Hem, även efter omladdning", async ({ page }) => {
   const [id] = await start(page, { recipes: 1 });
   await page.goto(`vara-recept/${id}`);
   await page.reload();
   await expectTitle(page, "Gryta 01");
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
-  await follow(page, "Veckan", /^Vecka \d+/);
+  await openTab(page, "Hem");
+  await expectTitle(page, home);
   await page.goto(`vara-recept/${id}/andra`);
   await expectTitle(page, "Ändra receptet");
   await follow(page, "Avbryt", "Gryta 01");
@@ -140,7 +147,7 @@ test("BR-13-A en länk rakt in till ett recept leder vidare till Våra recept oc
 
 test("BR-13-A ett dubbeltryck på bakåt går bara ett steg", async ({ page }) => {
   await start(page, { recipes: 1 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await page.getByRole("link", { name: "Tillbaka till Våra recept" }).dblclick();
   await expectTitle(page, "Våra recept");
@@ -160,10 +167,11 @@ test("BR-13-A gamla och felskrivna adresser leder till Våra recept", async ({ p
 
 test("BR-8-C ett annat konto ser aldrig recepten från kontot före, även om det loggades ut i en annan flik", async ({ page, context }) => {
   await start(page, { recipes: 1 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await expect(page.getByRole("link", { name: "Gryta 01" })).toBeVisible();
   const other = await context.newPage();
   await other.goto("");
+  await openTab(other, "Hushåll");
   await other.getByRole("button", { name: "Logga ut" }).click();
   await page.getByLabel("E-postadress").fill((await createAccountWithHousehold()).email);
   await page.getByLabel("Lösenord").fill(password);
@@ -175,7 +183,7 @@ test("BR-8-C ett annat konto ser aldrig recepten från kontot före, även om de
 
 test("BR-13-A ett borttaget recept är borta ur listan även när den inte går att hämta, och en gammal lista säger till", async ({ page, context }) => {
   await start(page, { recipes: 2 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   await follow(page, "Gryta 01");
   await context.setOffline(true);
   await follow(page, "Tillbaka till Våra recept", "Våra recept");
@@ -192,7 +200,7 @@ test("BR-13-A ett borttaget recept är borta ur listan även när den inte går 
 
 test("BR-11-B en hämtning som blir klar när man har öppnat något annat stör inte", async ({ page }) => {
   await start(page, { recipes: 1 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   let answer = () => {};
   const answered = new Promise<void>((resolve) => (answer = resolve));
   await page.route("**/functions/v1/importera-recept", async (route) => {
@@ -213,7 +221,7 @@ test("BR-11-B en hämtning som blir klar när man har öppnat något annat stör
 
 test("BR-13-A bakåt från granskningen av en länk leder till Våra recept, och omladdning behåller receptet", async ({ page }) => {
   await start(page, { recipes: 0 });
-  await follow(page, "Våra recept");
+  await openRecipes(page);
   const json = { title: "Linsgryta", minutes: 20, servings: 4, url: "https://www.exempel.se/linsgryta", ingredients: [{ original: "2 dl linser", confident: true, item: "linser", amount: 2, unit: "dl", notes: [] }] };
   await page.route("**/functions/v1/importera-recept", (route) => route.fulfill({ json, headers: { "access-control-allow-origin": "*" } }));
   await page.getByLabel("Klistra in länken").fill(json.url);
@@ -223,4 +231,48 @@ test("BR-13-A bakåt från granskningen av en länk leder till Våra recept, och
   await expect(page.getByLabel("Titel")).toHaveValue("Linsgryta");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
+});
+
+test("BR-14-A bakåt från en flik leder till Hem, hur många flikar man än har öppnat", async ({ page }) => {
+  await start(page, { recipes: 0 });
+  await page.evaluate(() => Object.assign(window, { isSameLoad: true }));
+  for (const [tab, title] of [["Recept", "Våra recept"], ["Lista", "Inköpslista"], ["Hushåll", "Vårt hushåll"], ["Hushåll", "Vårt hushåll"]] as const) {
+    await openTab(page, tab);
+    await expectTitle(page, title);
+  }
+  await phoneBack(page);
+  await expectTitle(page, home);
+  expect(await page.evaluate(() => "isSameLoad" in window)).toBe(true);
+});
+
+test("BR-14-A en flik från en skärm längre ner börjar om från Hem", async ({ page }) => {
+  await start(page, { recipes: 0 });
+  await follow(page, "Planera veckan", /^Vecka \d+/);
+  await follow(page, "Hitta recept", /^Vad blir det vecka/);
+  await follow(page, "Till inköpslistan", "Inköpslista");
+  await phoneBack(page);
+  await expectTitle(page, /^Vad blir det vecka/);
+  await follow(page, "Till inköpslistan", "Inköpslista");
+  await openRecipes(page);
+  await phoneBack(page);
+  // The recipes that were suggested are the week now, so the title is a dish.
+  await expect(page).toHaveURL(/\/veckokassen\/$/);
+  await expect(tabs(page).locator("[aria-current=page]")).toHaveText("Hem");
+});
+
+test("BR-14-A bakåt från en delad länk leder uppåt i appen till Hem, även efter omladdning", async ({ page }) => {
+  const [id] = await start(page, { recipes: 1 });
+  await page.goto(`vara-recept/${id}`);
+  await page.reload();
+  await expectTitle(page, "Gryta 01");
+  await phoneBack(page);
+  await expectTitle(page, "Våra recept");
+  await phoneBack(page);
+  await expectTitle(page, home);
+  await page.goto("butiker/varor");
+  await expectTitle(page, "Koppla varorna");
+  for (const title of ["Våra butiker", "Vårt hushåll", home]) {
+    await phoneBack(page);
+    await expectTitle(page, title);
+  }
 });

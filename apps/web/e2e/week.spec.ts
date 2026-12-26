@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { planWeek, suggestNothing } from "./choose-recipe";
-import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 
 type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
 
@@ -240,7 +240,7 @@ test("BR-2-B receptet öppnas, läggs i veckan där och bakåt leder till samma 
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
   await expect(count(page)).toHaveText("0 av 7 valda");
   await expect(link(page, "Pppaj med ost")).toHaveCount(0);
-  await page.getByRole("link", { name: "Veckan", exact: true }).click();
+  await page.getByRole("link", { name: "Planera", exact: true }).click();
   await expect(title(page)).toHaveText(/^Vecka 53/);
 });
 
@@ -248,13 +248,14 @@ test("BR-2-B från Våra recept läggs receptet i den här veckan", async ({ pag
   const account = await createAccountWithHousehold();
   await saveRecipe(account, { title: "Aaa ett" });
   await signIn(page, account);
-  await page.getByRole("link", { name: "Våra recept" }).click();
+  await openTab(page, "Recept");
   await page.getByRole("link", { name: "Aaa ett" }).click();
   await pressAndSave(page, "Lägg i veckan");
   await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
   await page.getByRole("link", { name: "Tillbaka till Våra recept" }).click();
-  await page.getByRole("link", { name: "Veckan" }).click();
-  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await openTab(page, "Hem");
+  await press(page, "Ändra");
+  await page.getByRole("link", { name: "Byt recept" }).click();
   await expect(count(page)).toHaveText("1 av 7 valda");
 });
 

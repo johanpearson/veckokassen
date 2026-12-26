@@ -24,7 +24,7 @@ export function namesOf(wares: readonly string[]): string {
 
 export const weekTexts = {
   title: (week: Week) => `Vad blir det vecka ${weekNumber(week)}?`,
-  home: "Veckan",
+  toPlan: "Planera",
   whichWeek: "Vilken vecka?",
   thisWeek: "Den här veckan",
   nextWeek: "Nästa vecka",
@@ -75,7 +75,7 @@ export const weekTexts = {
   problems: {
     unreachable: "Vi når inte veckan. Kontrollera nätet och försök igen.",
     failed: "Veckan ändrades inte. Kontrollera nätet och försök igen.",
-    choicesFailed: "Ditt senaste val på Veckan sparades inte. Gå dit och försök igen.",
+    choicesFailed: "Ditt senaste val under Planera sparades inte. Gå dit och försök igen.",
     notEased: "Valet sparades inte. Kontrollera nätet och försök igen.",
     full: "Veckan är full. Ta bort ett recept först.",
   },

@@ -1,5 +1,5 @@
 import { RetryButton } from "../account/RetryButton";
-import { goTo } from "../navigation/navigation";
+import { goTo, pathAbove } from "../navigation/navigation";
 import type { Week } from "../week/use-week";
 import { WeekButton } from "../week/WeekButton";
 import { isOwn } from "./is-own";
@@ -16,7 +16,7 @@ import { useRecipe } from "./use-recipe";
 interface RecipeScreenProps {
   id: string;
   isEditing: boolean;
-  /** The list that the recipe was opened from. */
+  /** The recipe has its id after it. */
   listUrl: string;
   week: Week;
 }
@@ -29,13 +29,14 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
     goTo({ path: `${listUrl}/${id}` });
   };
 
+  const backTo = pathAbove();
   if (typeof recipe === "string") {
     return (
       <main className="page content">
         <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
         {recipe === "unreachable" && <RetryButton className="text-button" />}
-        <a className="source" href={listUrl}>
-          {recipeTexts.back(listUrl)}
+        <a className="source" href={backTo}>
+          {recipeTexts.back(backTo)}
         </a>
       </main>
     );
@@ -43,7 +44,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
   if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={`${listUrl}/${id}`} onSaved={showSaved} />;
   return (
     <div className="page">
-      <RecipeField recipe={recipe} listUrl={listUrl} />
+      <RecipeField recipe={recipe} backTo={backTo} />
       <main className="content recipe">
         <div>
           <h1 className="recipe-title">{recipe.title}</h1>
@@ -66,7 +67,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
           </a>
         )}
         <ReceptApiLinkFor recipes={[recipe]} />
-        {isOwn(recipe) && <OwnRecipeActions id={id} listUrl={listUrl} />}
+        {isOwn(recipe) && <OwnRecipeActions changeUrl={`${listUrl}/${id}/andra`} id={id} backTo={backTo} />}
       </main>
     </div>
   );

@@ -15,7 +15,7 @@ import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
 import { type Weeks, WeekSwitch } from "./WeekSwitch";
 import { weekTexts } from "./week.texts";
-import { shoppingUrl, weekUrl } from "./week-url";
+import { planUrl, shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const cleared = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
       <header className="choose-top">
         <div className="choose-title">
           <h1 className="recipe-title">{weekTexts.title(week)}</h1>
-          <a href={import.meta.env.BASE_URL}>{weekTexts.home}</a>
+          <a href={planUrl}>{weekTexts.toPlan}</a>
         </div>
         <WeekSwitch {...weeks} shown={week.name} onChange={(name) => goTo({ path: weekUrl(name), isReplacing: true })} />
       </header>

@@ -1,6 +1,6 @@
 import type { WeekPlan } from "../week/week-plan";
 import { BudgetField } from "./BudgetField";
-import { homeTexts } from "./home.texts";
+import { planTexts } from "./plan.texts";
 
 type PricePlan = Pick<WeekPlan, "priceLevel" | "budget">;
 
@@ -15,11 +15,11 @@ const levels = ["budget", "cheapest", "any"] as const;
 export function PriceChoice({ plan: { priceLevel, budget }, onChange }: PriceChoiceProps) {
   return (
     <fieldset className="tags price-choice">
-      <legend>{homeTexts.price}</legend>
+      <legend>{planTexts.price}</legend>
       <div className="chips">
         {levels.map((level) => (
           <button key={level} type="button" aria-pressed={priceLevel === level} onClick={() => onChange({ priceLevel: level })}>
-            {homeTexts.priceLevels[level]}
+            {planTexts.priceLevels[level]}
           </button>
         ))}
       </div>

@@ -12,6 +12,7 @@ export function weekOf(date: Date): string {
   return `${year}-W${String(number).padStart(2, "0")}`;
 }
 
+export const thisWeek = () => weekOf(new Date());
 export const nextWeekAfter = (date: Date) => weekOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7));
 
 /** The latest first. */

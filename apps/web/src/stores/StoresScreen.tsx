@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { Page } from "../design/Page";
+import { familyUrl } from "../family/family-url";
 import { StoreList } from "./StoreList";
 import { storesTexts } from "./stores.texts";
 import { type StoresStatus, useStores } from "./use-stores";
@@ -16,7 +17,7 @@ export function StoresScreen() {
   };
 
   return (
-    <Page title={storesTexts.title} intro={storesTexts.intro} link={<a href={import.meta.env.BASE_URL}>{storesTexts.home}</a>}>
+    <Page title={storesTexts.title} intro={storesTexts.intro} link={<a href={familyUrl}>{storesTexts.family}</a>}>
       {stores && (
         <form className="form find-stores" noValidate onSubmit={submit}>
           <label htmlFor="place">{storesTexts.place}</label>

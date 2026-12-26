@@ -34,7 +34,10 @@ const list = new Intl.ListFormat("sv-SE");
 const portionsText = (recipe: SavedRecipe, portions: number, store?: StoreWithPrices) => [recipesTexts.servings(portions), recipePriceText(recipe, portions, store)].filter(Boolean).join(", ");
 
 export const recipeTexts = {
-  back: (listUrl: string) => (listUrl === recipesUrl ? "Tillbaka till Våra recept" : "Tillbaka till veckans recept"),
+  back: (path: string) => {
+    if (path === import.meta.env.BASE_URL) return "Tillbaka till Hem";
+    return path === recipesUrl ? "Tillbaka till Våra recept" : "Tillbaka till veckans recept";
+  },
   loading: "Hämtar receptet.",
   unreachable: "Vi når inte receptet. Kontrollera nätet och försök igen.",
   missing: "Receptet finns inte. Det kan ha tagits bort.",

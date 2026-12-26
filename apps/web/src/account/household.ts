@@ -1,10 +1,6 @@
 import { orAfter, supabase } from "./supabase";
 
-export type Household =
-  | { kind: "loading" }
-  | { kind: "unreachable" }
-  | { kind: "none"; accountId: string }
-  | { kind: "found"; people: number };
+export type Household = { kind: "loading" | "unreachable" | "found" } | { kind: "none"; accountId: string };
 
 const unreachable: Household = { kind: "unreachable" };
 
@@ -14,7 +10,7 @@ async function askForHousehold(): Promise<Household> {
   if (!data.session) return unreachable;
   const { count, error } = await supabase.from("members").select("*", { count: "exact", head: true });
   if (error || count === null) return unreachable;
-  return count === 0 ? { kind: "none", accountId: data.session.user.id } : { kind: "found", people: count };
+  return count === 0 ? { kind: "none", accountId: data.session.user.id } : { kind: "found" };
 }
 
 export const loadHousehold = async () => (navigator.onLine ? orAfter(10, unreachable, askForHousehold()) : unreachable);

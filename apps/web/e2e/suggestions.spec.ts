@@ -138,7 +138,7 @@ test("BR-1-B nya val ändrar inte en vecka som redan är fylld, men avvikelsen s
   await openSuggestions(page, await createAccountWithHousehold());
   await expect(count(page)).toHaveText("7 av 7 valda");
   const days = await chosen(page).allInnerTexts();
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await pressAndSave(page, "Vego 3");
   await pressAndSave(page, "Fisk 0");
   await goTo(page, "Hitta recept");
@@ -181,7 +181,7 @@ test("BR-2-A den som tömmer veckan får den inte ifylld igen förrän nästa g�
   await goTo(page, "Tillbaka till veckans recept");
   await expect(titles(page)).toHaveText(suggestions);
   await expect(count(page)).toHaveText("0 av 1 valda");
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await goTo(page, "Hitta recept");
   await expect(count(page)).toHaveText("1 av 1 valda");
 });

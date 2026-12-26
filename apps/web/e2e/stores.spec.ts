@@ -6,7 +6,7 @@ import { askPrimat } from "../../../supabase/functions/fraga-primat/ask-primat";
 import { databaseFor as jobDatabaseFor } from "../../../supabase/functions/hamta-priser/database";
 import { fetchPrices } from "../../../supabase/functions/hamta-priser/fetch-prices";
 import { databaseFor } from "../../../supabase/functions/_shared/primat-database";
-import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { goTo, title } from "./open-list";
 
 /** Made up. */
@@ -53,6 +53,7 @@ const expectAccessible = async (page: Page) => {
 const expectAttribution = (page: Page) => expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toHaveAttribute("href", "https://primat.nu");
 async function openStores(page: Page, account: Account) {
   await signIn(page, account);
+  await openTab(page, "Hushåll");
   await goTo(page, "Våra butiker");
   await expect(title(page)).toHaveText("Våra butiker");
 }
@@ -312,6 +313,7 @@ test("BR-6-B jobbet sparar priserna i hushållets butik, och appen visar när de
 
   runSql(`update public.stores set prices_fetched_at = '2026-12-28 10:41Z' where store_id = '${store.store_id}'`);
   await page.goto("");
+  await openTab(page, "Hushåll");
   await goTo(page, "Våra butiker");
   await expect(page.getByText("Priser hämtade 28 december")).toBeVisible();
   await expectAccessible(page);

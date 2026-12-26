@@ -1,3 +1,4 @@
+import { Tabs } from "../navigation/Tabs";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
 import { AboutList } from "./AboutList";
@@ -41,6 +42,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
         <Sources hasPrimat={choice !== undefined} list={list} />
       </main>
       <AboutPrices cost={cost} atHome={atHome} />
+      <Tabs shown="list" />
     </div>
   );
 }

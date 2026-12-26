@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useState } from "react";
+import { Tabs } from "../navigation/Tabs";
 import { LoadedRecipes } from "./LoadedRecipes";
 import { RecipeList } from "./RecipeList";
 import { recipesTexts } from "./recipes.texts";
@@ -29,7 +30,6 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
       <header className="top-field top-field-blue">
         <div className="top-bar">
           <h1>{recipesTexts.title}</h1>
-          <a href={import.meta.env.BASE_URL}>{recipesTexts.week}</a>
         </div>
         <form className="link-form" noValidate onSubmit={submit}>
           <label htmlFor="link">{recipesTexts.linkLabel}</label>
@@ -50,6 +50,7 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
           {recipesTexts.writeOwn}
         </a>
       </footer>
+      <Tabs shown="recipes" />
     </div>
   );
 }

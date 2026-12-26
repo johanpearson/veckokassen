@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
+import { callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 
 const recipe = {
   title: "Halloumi med kikärter",
@@ -23,7 +23,7 @@ const answerWith = (page: Page, answer: { status?: number; json?: object }) =>
 
 const openRecipes = async (page: Page, account?: { email: string }) => {
   await signIn(page, account ?? (await createAccountWithHousehold()));
-  await page.getByRole("link", { name: "Våra recept" }).click();
+  await openTab(page, "Recept");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Våra recept");
 };
 const fetchLink = async (page: Page, link: string) => {

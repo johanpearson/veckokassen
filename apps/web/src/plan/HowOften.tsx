@@ -1,6 +1,6 @@
 import { countedTypes, type Frequencies, frequencyChoices } from "@veckokassen/domain";
 import { tagsTexts } from "../recipes/tags.texts";
-import { homeTexts } from "./home.texts";
+import { planTexts } from "./plan.texts";
 
 interface HowOftenProps {
   frequencies: Frequencies;
@@ -11,14 +11,14 @@ interface HowOftenProps {
 export function HowOften({ frequencies, onChange }: HowOftenProps) {
   return (
     <div className="how-often">
-      <h2>{homeTexts.howOften}</h2>
+      <h2>{planTexts.howOften}</h2>
       {countedTypes.map((type) => (
         <fieldset key={type} aria-label={tagsTexts.names[type]}>
           <span>{tagsTexts.names[type]}</span>
           <div className="switch">
             {frequencyChoices.map((choice) => (
-              <button key={choice} type="button" aria-pressed={frequencies[type] === choice} aria-label={`${tagsTexts.names[type]} ${homeTexts.frequency(choice)}`} onClick={() => onChange({ [type]: choice })}>
-                {homeTexts.frequency(choice)}
+              <button key={choice} type="button" aria-pressed={frequencies[type] === choice} aria-label={`${tagsTexts.names[type]} ${planTexts.frequency(choice)}`} onClick={() => onChange({ [type]: choice })}>
+                {planTexts.frequency(choice)}
               </button>
             ))}
           </div>

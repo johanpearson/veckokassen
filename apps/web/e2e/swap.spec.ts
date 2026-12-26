@@ -101,7 +101,7 @@ test("BR-2-C Byt ersätter ett omarkerat förslag på samma plats, och det bortb
   const shown = await titles(page).allInnerTexts();
   await page.reload();
   await expect(titles(page)).toHaveText(shown);
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await goTo(page, "Hitta recept");
   await expect(titles(page)).toHaveCount(10);
   await press(page, "Föreslå en ny vecka");
@@ -233,7 +233,7 @@ test("BR-2-C är för många bortbytta kommer de inte tillbaka, och appen säger
   await page.reload();
   await expect(page.getByRole("button", { name: `Byt ${names[1]}` })).toBeEnabled();
   await swap(page, 1);
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await goTo(page, "Hitta recept");
   await expect(page.getByText("Bara 2 recept följer era val.")).toBeVisible();
   await expect(page.getByText("Recept som ni har bytt bort räknas inte.")).toBeVisible();

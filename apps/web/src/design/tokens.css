@@ -10,6 +10,8 @@
   --color-deal: #FFD91A;
   --color-plateBlue: #24406B;
   --color-salmon: #F47F5E;
+  --backdrop: rgb(26 23 25 / 0.55);
+  --tab-height: 58px;
 
   --font-family: "Familjen Grotesk", system-ui, sans-serif;
   --font-total: 700 76px/1 var(--font-family);

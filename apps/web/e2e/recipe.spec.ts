@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, runSql, signIn } from "./accounts";
+import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { newYearsDay } from "./open-list";
 
 const sharedId = randomUUID();
@@ -53,7 +53,7 @@ const saveNotes = async (page: Page, text: string, answer = "Anteckningarna är 
 test("BR-11-C receptet öppnas från Våra recept och visar källa, ingredienser och påminnelsen om allergi", async ({ page }) => {
   const { account } = await createRecipe();
   await signIn(page, account);
-  await page.getByRole("link", { name: "Våra recept" }).click();
+  await openTab(page, "Recept");
   await page.getByRole("link", { name: salmon.title }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(salmon.title);
   await expect(page.getByText("35 min, 2 portioner, från exempel.se")).toBeVisible();
