@@ -24,7 +24,7 @@ export type { ChildAge, Eaters } from "./portions.ts";
 export { costOf, purchaseOf } from "./purchase.ts";
 export type { Cost, Purchase } from "./purchase.ts";
 export { cheapestFirst, costIn, purchaseIn } from "./store-purchase.ts";
-export type { StoreCost, StorePurchase, StoreSum, StoreWithPrices, WarePrice } from "./store-purchase.ts";
+export type { OfferPurchase, StoreCost, StorePurchase, StoreSum, StoreWithPrices, WarePrice } from "./store-purchase.ts";
 export type { ProductPrice } from "./deals.ts";
 export type { Quantity } from "./added-quantities.ts";
 export { canBePriced, suggestedProduct, waresOf } from "./suggested-product.ts";

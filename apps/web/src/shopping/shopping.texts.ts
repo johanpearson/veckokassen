@@ -1,4 +1,4 @@
-import { type Cost, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
+import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
@@ -42,6 +42,18 @@ const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 /** Before the price, for those that are not just the store's or our own. */
 const labels: Partial<Record<StorePurchase["kind"], string>> = { offer: "Extrapris", corrected: "Ert pris" };
 
+/** "Kräver kort och köp av 2." */
+function termsText({ count, needsCard }: OfferPurchase["terms"]): string {
+  const asked = [needsCard && "kort", count > 1 && `köp av ${count}`].filter((each) => each !== false);
+  return asked.length > 0 ? `Kräver ${list.format(asked)}.` : "";
+}
+
+/** What to look for on the shelf, and what the price takes. */
+function offerText({ product, terms }: OfferPurchase): string {
+  const name = [product?.name, product?.brand].filter(Boolean).join(", ");
+  return [name, termsText(terms)].filter(Boolean).join(". ");
+}
+
 const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "inga priser är uppskattade" : "alla priser är hämtade");
 
 /** The whole list in one store. */
@@ -84,6 +96,7 @@ export const shoppingTexts = {
   quantityToBuy: quantityIn,
   price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
   labels,
+  offer: offerText,
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {

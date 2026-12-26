@@ -1307,6 +1307,24 @@ dialog .text-button {
   font: 600 13px/1 var(--font-family);
 }
 
+/* The button stays beside the price, however long the name is. */
+.shopping li:has(small) {
+  align-items: flex-start;
+}
+
+.shopping label:has(small) {
+  padding: 11px 0;
+}
+
+/* Its own line, so that a long name has the whole width and the price stays where it is. */
+.shopping label small {
+  grid-column: 2 / -1;
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+  color: var(--color-muted);
+  font: var(--font-support);
+}
+
 /* Yellow is for the store's campaigns. */
 .shopping label em.corrected {
   background: var(--color-field);

@@ -1,12 +1,17 @@
 import { inBaseUnit, type Quantity } from "./added-quantities.ts";
-import { cheapest, paying, type ProductPrice } from "./deals.ts";
+import { cheapest, type Paid, paying, type ProductPrice, type Terms } from "./deals.ts";
 import { type Unit, unitFor } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf } from "./purchase.ts";
 import type { Price } from "./read-prices.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
+import type { StoreProduct } from "./suggested-product.ts";
 
-export interface WarePrice extends ProductPrice {
+/** What the store calls a product. */
+export type NamedProduct = Pick<StoreProduct, "name" | "brand">;
+
+/** Phones can have lists from before the name and the brand were there. */
+export interface WarePrice extends ProductPrice, Partial<NamedProduct> {
   /** The name in prices.ts. A ware can have several products. */
   readonly ware: string;
 }
@@ -19,10 +24,20 @@ export interface StoreWithPrices {
   readonly correctedPrices?: Readonly<Record<string, number>>;
 }
 
-export interface StorePurchase extends Purchase {
-  /** Our own estimate, what the household has paid, the store's price, or the store's price in a campaign. */
-  readonly kind: "estimated" | "corrected" | "fetched" | "offer";
+/** In a campaign, which can be for another brand than the one that the household has approved. */
+export interface OfferPurchase extends Purchase {
+  readonly kind: "offer";
+  /** undefined on a phone with an old list. */
+  readonly product: NamedProduct | undefined;
+  readonly terms: Terms;
 }
+
+interface OrdinaryPurchase extends Purchase {
+  /** Our own estimate, what the household has paid, or the store's price. */
+  readonly kind: "estimated" | "corrected" | "fetched";
+}
+
+export type StorePurchase = OrdinaryPurchase | OfferPurchase;
 
 export interface StoreCost extends Cost {
   /** How many of the prices that are our own estimates. */
@@ -37,12 +52,17 @@ export interface StoreCost extends Cost {
 export function purchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
   const own = ownPurchaseIn(item, store);
   if (!own) return undefined;
-  const known = productsFor(item, store).flatMap(({ pack, packsPer, paidFor }) => {
+  const known = productsFor(item, store).flatMap(({ pack, packsPer, paidFor, product }) => {
     const { packs, needed } = packsNeeded(item, { packsPer });
     const paid = paidFor(packs);
-    return paid ? [{ packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, kind: paid.isOffer ? ("offer" as const) : ("fetched" as const) }] : [];
+    return paid ? [{ packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, ...kindOf(paid, product) }] : [];
   });
   return cheapest(known) ?? own;
+}
+
+function kindOf({ offers }: Paid, product: NamedProduct | undefined): Pick<OrdinaryPurchase, "kind"> | Omit<OfferPurchase, keyof Purchase> {
+  if (offers.length === 0) return { kind: "fetched" };
+  return { kind: "offer", product, terms: { count: Math.max(...offers.map(({ count }) => count)), needsCard: offers.some(({ needsCard }) => needsCard) } };
 }
 
 /** At what the household has paid in the store, or else at our own estimate. For when the store's price is not known. */
@@ -59,13 +79,15 @@ export function ownPurchaseIn(item: ShoppingItem, store?: StoreWithPrices): Stor
 export interface ComparedProduct extends Pick<Price, "pack" | "packsPer"> {
   /** undefined when the household cannot get any of the prices. */
   readonly paidFor: ReturnType<typeof paying>;
+  readonly product: NamedProduct | undefined;
 }
 
 function compared(product: WarePrice, hasCard: boolean): ComparedProduct | undefined {
+  const { name, brand = null } = product;
   const price = estimatedPrices.get(product.ware);
   const pack = packOf(product);
   const size = price && pack && sizeOf(inBaseUnit(pack), price);
-  return size && { pack, packsPer: packsPerIn(size, price), paidFor: paying(product, { hasCard }) };
+  return size && { pack, packsPer: packsPerIn(size, price), paidFor: paying(product, { hasCard }), product: name === undefined ? undefined : { name, brand } };
 }
 
 /** Reads each store only once, since the planner prices every recipe. */

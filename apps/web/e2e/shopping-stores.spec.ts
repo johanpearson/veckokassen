@@ -20,8 +20,8 @@ async function householdWithStores() {
   const potatoes: Campaign = { ware: "potatis", size: [1, "kg"], price: 11 };
   await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, [
     potatoes,
-    { ware: "laxfilé", size: [400, "g"], price: 60, more: { offerPrice: 44.5, normalPrice: 60, offerLabel: "2 för 89 kr" } },
-    { ware: "fläskfilé", size: [600, "g"], price: 65, more: { offerPrice: 65, normalPrice: 89 } },
+    { ware: "laxfilé", size: [400, "g"], price: 60, more: { name: "Laxfilé Naturell", brand: "Exempelfisk", offerPrice: 44.5, normalPrice: 60, offerLabel: "2 för 89 kr" } },
+    { ware: "fläskfilé", size: [600, "g"], price: 65, more: { name: "Fläskfilé Färsk", offerPrice: 65, normalPrice: 89 } },
   ]);
   await addStore(account, { chain: "citygross", name: "City Gross Exempel" }, [potatoes, { ware: "fläskfilé", size: [600, "g"], price: 85, more: { memberPrice: 1 } }]);
   await addStore(account, { chain: "ica", name: "ICA Exempel", has_card: true }, [{ ware: "crème fraiche", size: [2, "dl"], price: 16, more: { memberPrice: 12 } }]);
@@ -34,7 +34,7 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   await expect(top(page)).toContainText("221 kr 3 priser är uppskattade");
   await expect(others(page)).toHaveText(["ICA Exempel 345 kr 5 priser är uppskattade", "City Gross Exempel 352 kr 4 priser är uppskattade"]);
   await expect(top(page)).toContainText("Skillnaden är osäker. De flesta priserna är uppskattade för ICA Exempel och City Gross Exempel.");
-  const rows = ["potatis 2 × 1 kg 22 kr", "laxfilé 2 × 400 g Extrapris 89 kr", "fläskfilé 600 g Extrapris 65 kr", "gul lök 1 kg ca 15 kr"];
+  const rows = ["potatis 2 × 1 kg 22 kr", "laxfilé 2 × 400 g Extrapris 89 kr Laxfilé Naturell, Exempelfisk. Kräver köp av 2.", "fläskfilé 600 g Extrapris 65 kr Fläskfilé Färsk", "gul lök 1 kg ca 15 kr"];
   for (const text of rows) await expect(row(page, text.replace(/ \d.*/u, ""))).toHaveText(text);
   await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris. Priser utan ca är butikens.");
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toHaveAttribute("href", "https://primat.nu");
@@ -89,7 +89,34 @@ test("BR-6-A utan nät går butikens priser och summor att läsa, och ett butiks
   await page.getByRole("button", { name: /^Hemma: laxfilé 2 × 400 g/ }).click();
   await expect(top(page)).toContainText("132 kr");
   await expect(title(page)).toHaveText("Handla på Lidl Exempel");
-  await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g Extrapris 65 kr");
+  await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g Extrapris 65 kr Fläskfilé Färsk");
+});
+
+test("BR-6-B, BR-6-D, BR-6-E extrapriset säger vilken produkt det gäller och vad det kräver, även när namnet är långt", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseRecipe(account, "Aaa ett", ["1 kg smör", "600 g laxfilé", "600 g fläskfilé", "1 l mjölk"]);
+  const long = "Laxfilé Naturell Portionsbitar Skinn- och Benfri Djupfryst Femhundragramsförpackning";
+  await addStore(account, { chain: "ica", name: "ICA Exempel", has_card: true }, [
+    { ware: "smör", size: [500, "g"], price: 55, more: { name: "Smör Normalsaltat", brand: "Exempelmejeriet", memberMultiPrice: 40, memberMultiCount: 2, offerPrice: 40, normalPrice: 55 } },
+    { ware: "laxfilé", size: [600, "g"], price: 249, more: { name: long, brand: "Exempelfiskexportörernas Kvalitetssortiment", offerPrice: 249, normalPrice: 299, offerLabel: "Medlemspris" } },
+    { ware: "fläskfilé", size: [600, "g"], price: 65, more: { name: "Fläskfilé Färsk", brand: "Exempelgården" } },
+  ]);
+  await openList(page, account, "Handla på ICA Exempel");
+  await expect(page.getByRole("checkbox", { name: "smör 2 × 500 g Extrapris 80 kr Smör Normalsaltat, Exempelmejeriet. Kräver kort och köp av 2." })).toBeVisible();
+  await expect(row(page, "laxfilé")).toHaveText(`laxfilé 600 g Extrapris 249 kr ${long}, Exempelfiskexportörernas Kvalitetssortiment. Kräver kort.`);
+  await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g 65 kr");
+  await expect(row(page, "mjölk")).toHaveText("mjölk 1 l ca 15 kr");
+  for (const width of [390, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    for (const part of await page.getByRole("main").getByRole("listitem").locator("strong, button, small").all()) {
+      const box = await part.boundingBox();
+      expect((box?.x ?? width) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page).toHaveScreenshot("offer-products.png");
+  await expectNoAxeErrors(page);
 });
 
 test("BR-6-A utan nät säger appen genast att butiken inte byttes, även när en hämtning hänger", async ({ page }) => {
