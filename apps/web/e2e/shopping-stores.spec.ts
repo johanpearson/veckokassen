@@ -63,6 +63,11 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
 async function openShop(page: Page, account: Account) {
   await openList(page, account, "Handla på Lidl Exempel");
 }
+async function chooseWithoutNetwork(page: Page) {
+  await page.context().setOffline(true);
+  await others(page).filter({ hasText: "ICA" }).click();
+  await expect(top(page).getByRole("alert")).toHaveText("Butiken byttes inte. Kontrollera nätet och försök igen.");
+}
 
 test("BR-6-A en annan butik kan väljas för hela hushållet, bara den veckan, och bockarna är kvar", async ({ page, browser }) => {
   const account = await householdWithStores();
@@ -87,19 +92,29 @@ test("BR-6-A en annan butik kan väljas för hela hushållet, bara den veckan, o
   await expect(title(page)).toHaveText("Handla på Lidl Exempel");
 });
 
-test("BR-6-A utan nät går butikens priser och summor att läsa, och ett butiksbyte som inte sparas säger det", async ({ page, context }) => {
+test("BR-6-A utan nät går butikens priser och summor att läsa, och ett butiksbyte som inte sparas säger det", async ({ page }) => {
   const account = await householdWithStores();
   await planWeek(account, { priceLevel: "budget", budget: 300 });
   await openShop(page, account);
   await expect(top(page)).toContainText("Ca 79 kr kvar av budgeten");
-  await context.setOffline(true);
-  await others(page).filter({ hasText: "ICA" }).click();
-  await expect(top(page).getByRole("alert")).toHaveText("Butiken byttes inte. Kontrollera nätet och försök igen.");
+  await chooseWithoutNetwork(page);
   await expectNoAxeErrors(page);
   await page.getByRole("button", { name: /^Hemma: laxfilé 2 × 400 g/ }).click();
   await expect(top(page)).toContainText("132 kr");
   await expect(title(page)).toHaveText("Handla på Lidl Exempel");
   await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g Extrapris 65 kr");
+});
+
+test("BR-6-A utan nät säger appen genast att butiken inte byttes, även när en hämtning hänger", async ({ page }) => {
+  await openShop(page, await householdWithStores());
+  await expect(others(page)).not.toHaveCount(0);
+  const prices = "**/rest/v1/rpc/prices_for_list*";
+  await page.route(prices, () => {});
+  const hanging = page.waitForRequest(prices);
+  // The app fetches the list again when the network is back.
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await hanging;
+  await chooseWithoutNetwork(page);
 });
 
 test("BR-6-C när priserna inte går att hämta visas listan ändå, med uppskattade priser", async ({ page }) => {
