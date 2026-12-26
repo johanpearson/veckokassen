@@ -1,12 +1,14 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { type CountedType, countedTypes, limitedTypes } from "./frequency.ts";
+import { type LastResort, lastResortsOf } from "./last-resort.ts";
 import { beyondMost, mainWareOf } from "./main-ware.ts";
 
 type Recipes = readonly PlannableRecipe[];
 type Choices = Pick<SuggestionRequest, "dinners" | "frequencies">;
 
-/** Each is more than a week of what comes after it: rather one from last week than a third dinner with the same main ware, and rather one from the reserve than one from last week. */
-const [sameMainWare, fromLastWeek, fromReserve] = [10_000, 100, 1];
+/** Each is more than a week of what comes after it: rather one from last week than a third dinner with the same main ware, rather one from the week before than from last week, and rather one from the reserve than any of them. */
+const penalties = { reserve: 1, 4: 8, 3: 8 ** 2, 2: 8 ** 3, 1: 8 ** 4 } as const satisfies Record<LastResort, number>;
+const sameMainWare = 8 ** 5;
 
 /** Recipes that are the same for the numbers of the week. */
 interface Group {
@@ -63,7 +65,7 @@ function groupsOf(recipes: Recipes, choices: Choices): ReadonlyMap<string | unde
   return groups;
 }
 
-const penaltyOf = ({ wasLastWeek, isReserve }: PlannableRecipe) => (wasLastWeek ? fromLastWeek : 0) + (isReserve ? fromReserve : 0);
+const penaltyOf = (recipe: PlannableRecipe) => lastResortsOf(recipe).reduce((sum, kind) => sum + penalties[kind], 0);
 const keyOf = (recipe: PlannableRecipe, { frequencies }: Choices) => `${String(limitedTypes(recipe, frequencies))} ${penaltyOf(recipe)}`;
 
 /** The lowest penalty of all weeks with the chosen recipes. Infinity when there is no such week. */
@@ -84,7 +86,7 @@ function lowestPenalty(recipes: Recipes, chosen: Recipes, choices: Choices): num
   return ways.get(0) ?? Number.POSITIVE_INFINITY;
 }
 
-/** Whether a recipe can come next, so that the others can still fill one of the best weeks: as few as possible beyond two with the same main ware, then from last week, and then from the reserve. */
+/** Whether a recipe can come next, so that the others can still fill one of the best weeks: as few as possible beyond two with the same main ware, then from the latest weeks, and then from the reserve. */
 export function inBestWeek(recipes: Recipes, choices: Choices) {
   const best = lowestPenalty(recipes, [], choices);
   return (chosen: Recipes) => {

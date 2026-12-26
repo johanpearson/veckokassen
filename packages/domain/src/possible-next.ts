@@ -1,13 +1,10 @@
 import { type CountedType, countedTypes, type Frequencies, limitedTypes, type Tagged } from "./frequency.ts";
+import { type LastResort, lastResorts, lastResortsOf, type MaybeLastResort } from "./last-resort.ts";
 
 /** What a week has a number of. */
 type Kind = CountedType | LastResort;
 
-/** Recipes that a week should have as few of as possible. */
-type LastResort = "isReserve" | "wasLastWeek";
-const lastResorts: readonly LastResort[] = ["isReserve", "wasLastWeek"];
-
-interface Plannable extends Tagged, Partial<Readonly<Record<LastResort, boolean>>> {}
+type Plannable = Tagged & MaybeLastResort;
 
 /** What is left of the week to fill. */
 interface Left {
@@ -61,7 +58,7 @@ export interface WeekToFill {
 
 /** What the recipe counts for among all that the week has a chosen number of. */
 export const kindsOf = (recipe: Plannable, { frequencies, exactly = {} }: WeekToFill): readonly Kind[] =>
-  [...limitedTypes(recipe, frequencies), ...lastResorts.filter((kind) => exactly[kind] !== undefined && recipe[kind])];
+  [...limitedTypes(recipe, frequencies), ...lastResortsOf(recipe).filter((kind) => exactly[kind] !== undefined)];
 
 /** The recipes that can be chosen next, so that the others can still fill the week with exactly the chosen numbers. */
 export function possibleNext<T extends Plannable>(recipes: readonly T[], chosen: readonly T[], week: WeekToFill): readonly T[] {

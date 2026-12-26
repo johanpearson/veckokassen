@@ -3,7 +3,7 @@ import { type PlannableRecipe, type RecipeTag, suggest, type SuggestionRequest }
 
 /** "fisk 1", "fisk 2" and so on. */
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}): PlannableRecipe[] =>
-  Array.from({ length: count }, (_, index) => ({ id: `${tag} ${index + 1}`, tags: [tag], minutes: 45, servings: 4, ingredients: [{ status: "clear", original: "ris", item: "ris", amount: null, unit: null }], statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes }));
+  Array.from({ length: count }, (_, index) => ({ id: `${tag} ${index + 1}`, tags: [tag], minutes: 45, servings: 4, ingredients: [{ status: "clear", original: "ris", item: "ris", amount: null, unit: null }], statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes }));
 const recipes = [...many(4, "fisk", { isNew: true }), ...many(200, "nöt"), ...many(20, "vego", { isSaved: true })];
 const free = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const noStyle = { snabb: false, enkel: false, långkok: false, matlåda: false };

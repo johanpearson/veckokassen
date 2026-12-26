@@ -18,7 +18,7 @@ const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   tags: ["vego"],
   hearts: [],
 }));
-const week = { recipeIds: [] as readonly string[], dishes: [], lastWeekIds: [], atHome: {}, stores: [] as readonly ListStore[], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
+const week = { recipeIds: [] as readonly string[], dishes: [], recentWeeks: [] as readonly (readonly string[])[], atHome: {}, stores: [] as readonly ListStore[], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
 const suggested = (swappedOut: readonly string[]) => suggestionFor({ name: "2026-W53", week, recipes, seed: 1, swappedOut }).suggestion;
 
 test("BR-2-C det bortbytta föreslås inte igen", () => {
@@ -122,4 +122,25 @@ test("BR-5-C med spelar ingen roll påverkar butikernas priser inte förslagen",
   expect(idsWith([fishShop])).toEqual(idsWith([]));
   expect(idsWith([{ ...meatShop, isForWeek: true }])).toEqual(idsWith([]));
   expect(choicesOf({ ...week, stores: [{ ...meatShop, isForWeek: true }] })).toBe(choicesOf(week));
+});
+
+test("BR-5-C har veckan recept redan tränger det som ni åt nyligen ändå inte undan reserven", () => {
+  const own = { ...recipes[0]!, householdId: "a" };
+  const ate = recipes.slice(0, 6).map(({ id }): AnyRecipe => ({ ...own, id: `åt nyligen ${id}` }));
+  const chosen = ["vald 1", "vald 2"].map((id): AnyRecipe => ({ ...own, id, tags: ["fisk"] }));
+  const others = recipes.slice(0, 5).map(({ id }): AnyRecipe => ({ ...own, id: `eget ${id}` }));
+  const reserve = recipes.slice(0, 3).map(({ id }): AnyRecipe => ({ ...own, id: `reserv ${id}`, householdId: null }));
+  const asked = { ...week, recipeIds: chosen.map(({ id }) => id), recentWeeks: [chosen.map(({ id }) => id), ate.map(({ id }) => id)], plan: { ...plan, dinners: 5, fisk: 0 as const, priceLevel: "budget" as const } };
+  const { recipeIds } = suggestionFor({ name: "2026-W53", week: asked, recipes: [...ate, ...chosen, ...others, ...reserve], seed: 1, swappedOut: [] }).suggestion;
+  expect(recipeIds.filter((id) => id.startsWith("reserv"))).toHaveLength(3);
+});
+
+test("BR-5-C när priset styr kommer de fyra senaste veckornas recept sist, och med spelar ingen roll bara förra veckans", () => {
+  const recentWeeks = [["laxfilé"], [], [], ["nötfärs", "laxfilé"], ["räkor"]];
+  const stores = [storeWith("fisk", { laxfilé: 10, nötfärs: 20, räkor: 50 })];
+  const idsWith = (change: Partial<WeekPlan>, seed: number) => suggestionFor({ name: "2026-W53", week: { ...week, recentWeeks, stores, plan: { ...plan, dinners: 1, ...change } }, recipes: bank, seed, swappedOut: [] }).suggestion.recipeIds;
+  for (const priceLevel of ["budget", "cheapest"] as const) expect(idsWith({ priceLevel }, 1)).toEqual(["räkor", "nötfärs", "laxfilé"]);
+  const anyOrders = Array.from({ length: 20 }, (_, seed) => idsWith({ priceLevel: "any" }, seed));
+  expect(new Set(anyOrders.map(([first]) => first))).toEqual(new Set(["räkor", "nötfärs"]));
+  expect(anyOrders.every((ids) => ids.at(-1) === "laxfilé")).toBe(true);
 });

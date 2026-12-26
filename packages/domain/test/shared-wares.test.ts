@@ -8,7 +8,7 @@ function row(original: string) {
 }
 /** For two portions. */
 const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe =>
-  ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
+  ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const styles = { snabb: false, enkel: true, långkok: false, matlåda: false };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
@@ -142,7 +142,7 @@ describe("SYN-5-B veckan blir inte enformig", () => {
   });
 
   test("hellre ett recept ur reserven eller från förra veckan än en tredje med samma", () => {
-    for (const last of [{ isReserve: true }, { wasLastWeek: true }]) {
+    for (const last of [{ isReserve: true }, { weeksAgo: 1 }] as const) {
       const recipes = [...some(5, "nötfärs", "nöt"), ...some(1, "laxfilé", "fisk", last)];
       expect(countOf(suggested({ recipes, dinners: 3 }).week, "laxfilé")).toBe(1);
     }
@@ -198,9 +198,9 @@ const weeksOf = (recipes: readonly PlannableRecipe[], count: number): PlannableR
 
 const mains = ["laxfilé", "torskfilé", "nötfärs", "kycklingfilé", "halloumi"] as const;
 const mainOf = ({ ingredients }: PlannableRecipe) => ingredients[0]?.original;
-/** The first number matters the most: dinners beyond two with the same main ware, then last week's, then the reserve. */
+/** The first number matters the most: dinners beyond two with the same main ware, then the latest weeks', then the reserve. */
 const badness = (week: readonly PlannableRecipe[]) =>
-  mains.reduce((sum, main) => sum + Math.max(0, week.filter((each) => mainOf(each) === `300 g ${main}`).length - 2), 0) * 10_000 + week.filter(({ wasLastWeek }) => wasLastWeek).length * 100 + week.filter(({ isReserve }) => isReserve).length;
+  mains.reduce((sum, main) => sum + Math.max(0, week.filter((each) => mainOf(each) === `300 g ${main}`).length - 2), 0) * 1_000_000 + week.reduce((sum, { weeksAgo }) => sum + (weeksAgo ? 10 ** (5 - weeksAgo) : 0), 0) + week.filter(({ isReserve }) => isReserve).length;
 
 test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar, och veckan är så lite enformig som de tillåter", () => {
   const { below, oneOf } = randomFrom(70);
@@ -209,7 +209,7 @@ test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar,
     const variety = 1 + below(4);
     const recipes = Array.from({ length: 5 + below(6) }, (_, index) =>
       recipe(`${index}`, [`300 g ${mains[below(variety)] ?? ""}`, oneOf(["1 dl crème fraiche", "1 st gurka", "2 dl ris"]), oneOf(["1 dl gräddfil", "10 g jordnötter", "10 g kummin", "1 g salt"])], {
-        tags: [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["enkel"]] as const)], isReserve: below(3) === 0, isSaved: below(4) === 0, wasLastWeek: below(4) === 0,
+        tags: [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["enkel"]] as const)], isReserve: below(3) === 0, isSaved: below(4) === 0, weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const),
       }));
     const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 2, 3, null, null, null, null])])) as unknown as Frequencies;
     const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, priceLevel: below(2) === 0 ? "cheapest" : "any", exclusions: { allergies: oneOf([[], ["jordnötter"]] as const), dislikes: oneOf([[], ["kummin"]]) } });
@@ -227,10 +227,10 @@ test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar,
     expect(possible, JSON.stringify({ request, answer })).toContainEqual(week);
     expect(badness(week), JSON.stringify({ request, answer })).toBe(least);
     // Nothing with the chosen style is left that could take the place of one without it.
-    const sameNumbers = (each: PlannableRecipe) => String([mainOf(each), each.tags.filter((tag) => tag !== "enkel"), each.isReserve, each.wasLastWeek]);
+    const sameNumbers = (each: PlannableRecipe) => String([mainOf(each), each.tags.filter((tag) => tag !== "enkel"), each.isReserve, each.weeksAgo]);
     const plain = new Set(week.filter(({ tags }) => !tags.includes("enkel")).map(sameNumbers));
     expect(allowed.filter((each) => each.tags.includes("enkel") && !week.includes(each) && plain.has(sameNumbers(each))), JSON.stringify({ request, answer })).toEqual([]);
-    required += Number(least >= 10_000);
+    required += Number(least >= 1_000_000);
   }
   expect(required).toBeGreaterThan(30);
 });

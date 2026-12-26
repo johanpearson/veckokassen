@@ -8,7 +8,7 @@ function row(original: string) {
 }
 /** For two portions. */
 const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe =>
-  ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
+  ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
   ({ recipes: [], dinners: 1, frequencies: free, styles: { snabb: false, enkel: false, långkok: false, matlåda: false }, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "budget", portions: 2, lunchboxes: 0, ...changes });
@@ -70,7 +70,7 @@ describe("BR-5-C med budget eller så billigt som möjligt", () => {
   });
 
   test("kommer förra veckans recept sist, hur billiga de än är", () => {
-    const last = { ...salmon, wasLastWeek: true, isSaved: true };
+    const last = { ...salmon, weeksAgo: 1, isSaved: true } as const;
     expect(suggested({ recipes: [last, pork, shrimps], store: store({ laxfilé: campaign(1), fläskfilé: 60, räkor: 90 }) })).toEqual(["fläsk", "räkor", "lax"]);
   });
 
@@ -168,7 +168,7 @@ describe("med 1 000 slumpade val", () => {
   const cases = Array.from({ length: 1000 }, (_, seed) => {
     const tags: readonly RecipeTag[] = ["fisk", "vego", "kyckling", "nöt", "fläsk"];
     const recipes = Array.from({ length: 4 + below(10) }, (_each, index) =>
-      recipe(`${index}`, [`${100 * (1 + below(4))} g ${oneOf(wares)}`, `100 g ${oneOf(wares)}`, ...oneOf([[], ["1 g kummin"], ["1 g jordnötter"]])], { tags: [oneOf(tags)], isSaved: below(3) === 0, wasLastWeek: below(5) === 0 }));
+      recipe(`${index}`, [`${100 * (1 + below(4))} g ${oneOf(wares)}`, `100 g ${oneOf(wares)}`, ...oneOf([[], ["1 g kummin"], ["1 g jordnötter"]])], { tags: [oneOf(tags)], isSaved: below(3) === 0, weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const) }));
     const price = () => oneOf([10 + below(30), campaign(10 + below(30)), { price: 40, memberPrice: 5 }, { price: 40, multiPrice: 8, multiCount: 2 }]);
     const frequencies: Frequencies = { ...free, fisk: oneOf([null, 0, 1] as const), vego: oneOf([null, 0, 1] as const) };
     return requestOf({ recipes, seed, frequencies, dinners: 1 + below(4), priceLevel: oneOf(levels), store: store(Object.fromEntries(wares.map((ware) => [ware, price()])), below(2) === 0), exclusions: { allergies: oneOf([[], ["jordnötter"]]), dislikes: oneOf([[], ["kummin"]]) } });
@@ -190,7 +190,7 @@ describe("med 1 000 slumpade val", () => {
     for (const { request, answer } of answers) {
       const price = (each: PlannableRecipe) => recipeCost(each, 2, request.store).used;
       for (const ids of [answer.week, answer.others]) {
-        const sorted = recipesOf(request, ids).filter((each) => !each.wasLastWeek && recipeCost(each, 2).withoutPrice === 0).map(price);
+        const sorted = recipesOf(request, ids).filter((each) => !each.weeksAgo && recipeCost(each, 2).withoutPrice === 0).map(price);
         sorted.forEach((kronor, index) => expect(kronor).toBeLessThanOrEqual(Math.min(...sorted.slice(index)) * 1.1 + 0.02));
       }
     }
