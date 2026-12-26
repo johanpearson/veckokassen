@@ -3,6 +3,8 @@ import { answerOf, supabase } from "../account/supabase";
 
 export interface Member {
   readonly id: string;
+  /** Only the person can choose it. */
+  readonly name: string | null;
   readonly ageGroup: ChildAge | "adult";
   /** null for a person without an account. */
   readonly accountId: string | null;
@@ -28,7 +30,7 @@ export async function loadFamily(): Promise<Family | "unreachable"> {
 }
 
 function askForMembers() {
-  const asked = supabase.from("members").select("id, ageGroup:age_group, accountId:user_id, isOwner:is_owner").order("is_owner", { ascending: false }).order("age_group", { ascending: false }).order("joined_at").order("id");
+  const asked = supabase.from("members").select("id, name, ageGroup:age_group, accountId:user_id, isOwner:is_owner").order("is_owner", { ascending: false }).order("age_group", { ascending: false }).order("joined_at").order("id");
   return answerOf(asked.overrideTypes<Member[], { merge: false }>());
 }
 

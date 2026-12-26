@@ -4,6 +4,7 @@ import { invitedWith } from "../family/family-url";
 import { familyTexts } from "../family/family.texts";
 import { accountTexts } from "./account.texts";
 import { type AuthMode, authErrorText } from "./auth-error";
+import { NewAccountHints } from "./NewAccountHints";
 import { newPasswordError } from "./password";
 import { orAfter, supabase } from "./supabase";
 
@@ -51,11 +52,7 @@ export function AuthScreen() {
           autoComplete={isSignUp ? "new-password" : "current-password"}
           aria-describedby={isSignUp ? "password-hint" : undefined}
         />
-        {isSignUp && (
-          <p id="password-hint" className="support">
-            {accountTexts.passwordHint}
-          </p>
-        )}
+        {isSignUp && <NewAccountHints />}
         {error && (
           <p role="alert" className="error">
             {error}

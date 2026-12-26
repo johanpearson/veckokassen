@@ -18,8 +18,10 @@ export const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.m
 /** Reads the storage itself, because Supabase reports "no session" when it can't be renewed without a network. */
 export const hasSession = () => localStorage.getItem(storageKey) !== null;
 
-/** The id of the signed-in account, also without a network. */
-export const signedInAccount = (): string | undefined => JSON.parse(localStorage.getItem(storageKey) ?? "null")?.user?.id;
+const signedInUser = (): { id?: string; email?: string } | undefined => JSON.parse(localStorage.getItem(storageKey) ?? "null")?.user;
+/** Both work without a network too. */
+export const signedInAccount = () => signedInUser()?.id;
+export const signedInEmail = () => signedInUser()?.email;
 
 /** Supabase can wait for more than 30 seconds when the network is bad. */
 export const orAfter = <T, F>(seconds: number, fallback: F, answer: PromiseLike<T>): Promise<T | F> =>

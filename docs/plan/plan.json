@@ -2335,6 +2335,17 @@
    "satisfies": [
     "BR-8-A"
    ]
+  },
+  {
+   "id": "profil-rpc",
+   "kind": "rpc",
+   "group": "Supabase",
+   "summary": "save_my_name(name), save_my_start_tab(start_tab)",
+   "description": "Sparar det egna namnet eller den egna startfliken. Medlemmar får ändra varandras ålder och portioner, så de här två fälten går bara att ändra genom funktionerna. Den som just har gått med har ingen startflik än, och då frågar appen.",
+   "satisfies": [
+    "BR-14-D",
+    "BR-19-A"
+   ]
   }
  ],
  "flows": [
@@ -2631,6 +2642,16 @@
      "name": "joined_at",
      "type": "timestamptz",
      "required": true
+    },
+    {
+     "name": "name",
+     "type": "text?",
+     "required": false
+    },
+    {
+     "name": "start_tab",
+     "type": "enum?",
+     "required": false
     }
    ],
    "relations": [

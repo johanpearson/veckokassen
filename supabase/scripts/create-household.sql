@@ -4,5 +4,5 @@
 with household as (
   insert into public.households default values returning id
 )
-insert into public.members (household_id, user_id, age_group, portion_factor, is_owner)
-select id, 'DITT-KONTO-ID', 'adult', 1, true from household;
+insert into public.members (household_id, user_id, age_group, portion_factor, is_owner, start_tab)
+select id, 'DITT-KONTO-ID', 'adult', 1, true, 'home' from household;

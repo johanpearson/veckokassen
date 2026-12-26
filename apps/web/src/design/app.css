@@ -102,7 +102,8 @@ h1 {
   outline-offset: -3px;
 }
 
-:is(.tab-bar, .day-row, .top-more, .left-to-buy) > svg,
+:is(.tab-bar, .day-row, .top-more, .left-to-buy, .link-row) > svg,
+.sub-top svg,
 .tab-bar svg {
   fill: none;
   stroke: currentColor;
@@ -158,6 +159,74 @@ h1 {
 
 .top-field-blue {
   background: var(--color-plateBlue);
+}
+
+/* Below a tab, without the colored field. */
+.sub-top {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: calc(14px + env(safe-area-inset-top)) 20px 0;
+}
+
+.sub-top a {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  min-height: 44px;
+  margin-left: -6px;
+  font: var(--font-link);
+  text-decoration: none;
+}
+
+.sub-top h1 {
+  font-size: 36px;
+}
+
+.sub-top + .content > .form {
+  flex: none;
+}
+
+.sub-top + .content > .text-button {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.sub-top + .content > .switch {
+  margin-top: 2px;
+}
+
+.link-rows {
+  margin: 16px 0;
+}
+
+.link-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.link-row > span {
+  flex: 1;
+}
+
+.link-row strong {
+  display: block;
+  font: var(--font-label);
+}
+
+.link-row > svg {
+  flex: none;
+  color: var(--color-control);
 }
 
 .link-form {
@@ -910,6 +979,7 @@ dialog.sheet::backdrop {
 }
 
 .family-list strong {
+  overflow-wrap: anywhere;
   font: var(--font-label);
 }
 

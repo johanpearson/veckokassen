@@ -44,6 +44,7 @@ const expireSession = (page: Page) =>
   });
 async function pressSignOut(page: Page) {
   await openTab(page, "Hushåll");
+  await page.getByRole("link", { name: "Min profil" }).click();
   await page.getByRole("button", { name: "Logga ut" }).click();
 }
 async function expectSignedOutAndEmpty(page: Page) {

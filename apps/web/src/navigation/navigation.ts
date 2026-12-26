@@ -31,6 +31,8 @@ function addStepsAbove() {
     else history.pushState(step, "", address);
   }
 }
+/** The app was opened on Hem, and the person has not gone anywhere yet. Not after a reload. */
+let isOpening = !savedStepsAbove() && location.pathname === home;
 if (!savedStepsAbove()) addStepsAbove();
 
 /** Not read from the address, which changes before we know if the person wants to leave. */
@@ -78,6 +80,7 @@ interface Target {
 /** Leaves without asking. */
 export function goTo(target: Target) {
   guards = [];
+  isOpening = false;
   if (isMoving || target.path === shown.path) return;
   const { above } = shown;
   const place = above.indexOf(target.path);
@@ -88,6 +91,11 @@ export function goTo(target: Target) {
   }
   if (!target.isReplacing) remember({ scroll: window.scrollY });
   open(target);
+}
+
+/** Another first screen than Hem, for the person who has chosen one. Hem is behind it. */
+export function openAppAt(path: string) {
+  if (isOpening) goTo({ path });
 }
 
 /** Hem is always the first step, so an address without a way down is replaced by it. */

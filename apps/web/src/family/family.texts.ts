@@ -12,8 +12,8 @@ export const familyTexts = {
   loading: "Hämtar hushållet.",
   unreachable: "Vi når inte hushållet. Kontrollera nätet och försök igen.",
   members: "Medlemmar",
-  /** We have no names. The address is never shown, since nobody has checked that it is theirs. */
-  member: ({ ageGroup }: Member, number: number) => (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${planTexts.ages[ageGroup]}`),
+  /** The number is for those without a name. The address is never shown, since nobody has checked that it is theirs. */
+  member: ({ name, ageGroup }: Member, number: number) => name ?? (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${planTexts.ages[ageGroup]}`),
   about: ({ accountId, isOwner }: Member, me: string | undefined) => {
     if (accountId === null) return "Inget konto";
     if (accountId === me) return isOwner ? "Du, startade hushållet" : "Du";
