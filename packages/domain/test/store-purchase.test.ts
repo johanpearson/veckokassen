@@ -161,3 +161,54 @@ test("BR-6-A skillnaden är osäker när de flesta av en butiks priser är uppsk
   const half = store(priceOf("smör", { price: 60 }));
   expect(cheapestFirst(list, [half, store()]).map(({ isUncertain }) => isUncertain)).toEqual([false, true]);
 });
+
+/** What the list needs, and what the store sells for 20 kr. */
+const inStoreFor20 = (need: readonly [item: string, amount: number, unit: Unit], size: Pick<ProductPrice, "amount" | "unit">) => itemsOf(need).map((item) => purchaseIn(item, store(priceOf(item.name, { ...size, price: 20 }))));
+
+test.each([
+  ["sallad", 1, "st", 600],
+  ["sallad", 1, "st", 300],
+  ["avokado", 2, "st", 400],
+  ["citron", 1, "st", 120],
+  ["lime", 1, "st", 65],
+  ["vitlök", 3, "klyfta", 60],
+  ["salladslök", 1, "knippe", 125],
+  ["selleri", 1, "st", 450],
+  ["persilja", 1, "kruka", 20],
+  ["färsk basilika", 1, "kruka", 25],
+  ["kidneybönor", 1, "burk", 380],
+  ["kikärtor", 1, "burk", 400],
+  ["svarta bönor", 1, "burk", 230],
+  ["majs", 1, "burk", 340],
+  ["tonfisk i vatten", 1, "burk", 120],
+  ["hamburgerbröd", 8, "st", 400],
+  ["pitabröd", 6, "st", 420],
+  ["tortillabröd", 8, "st", 320],
+  ["ägg", 6, "st", 600],
+] as const)("BR-6-B butikens pris används för %s när butiken anger vikt", (ware, amount, unit, grams) => {
+  expect(inStoreFor20([ware, amount, unit], { amount: grams, unit: "g" })).toMatchObject([{ packs: 1, kronor: 20, kind: "fetched" }]);
+});
+
+test.each([
+  ["två burkar som väger lite mindre än våra är två", ["krossade tomater", 2, "burk"], 390, 2],
+  ["en större burk är ändå bara en", ["krossade tomater", 2, "burk"], 600, 2],
+  ["ett stort salladshuvud är ett", ["sallad", 2, "st"], 600, 2],
+  ["en påse blad är inget helt salladshuvud", ["sallad", 1, "st"], 200, 2],
+  ["en stor kyckling är en", ["hel kyckling", 2, "st"], 2300, 2],
+  ["en burk utan spad är en", ["kikärtor", 1, "burk"], 220, 1],
+  ["en mycket mindre burk är inte en hel", ["krossade tomater", 1, "burk"], 200, 2],
+  ["tre i ett paket är tre", ["krossade tomater", 3, "burk"], 1170, 1],
+  ["anger receptet vikt räknas vikten exakt", ["krossade tomater", 400, "g"], 390, 2],
+  ["och en påse är inte avrundad till hela bitar", ["sötpotatis", 1000, "g"], 1000, 1],
+] as const)("BR-7-A förpackningarna räcker till receptet: %s", (_name, need, grams, packs) => {
+  expect(inStoreFor20(need, { amount: grams, unit: "g" })).toMatchObject([{ packs }]);
+});
+
+test.each([
+  ["persilja", 1, "kruka"],
+  ["salladslök", 1, "knippe"],
+  ["salladslök", 5, "st"],
+  ["kidneybönor", 1, "burk"],
+] as const)("BR-6-B 1 st i butiken är en hel förpackning av %s", (ware, amount, unit) => {
+  expect(inStoreFor20([ware, amount, unit], { amount: 1, unit: "st" })).toMatchObject([{ packs: 1, kronor: 20, kind: "fetched" }]);
+});
