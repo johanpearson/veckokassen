@@ -139,7 +139,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     majs
     majsstärkelse
     mald koriander: malen koriander
-    olivolja
+    olivolja: kallpressad olivolja
     paprikapulver
     pasta
     pitabröd
