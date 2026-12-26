@@ -17,9 +17,9 @@ export interface ShoppingItem extends Product {
   readonly hasUnmeasured: boolean;
 }
 
-/** What to buy for the recipes, in the order of the shop. */
-export function shoppingList(rows: readonly ShoppingRow[]): readonly ShoppingItem[] {
-  const needs = withoutChoices(rows.flatMap((row) => namesIn(row).map((name) => ({ alternatives: alternativesIn(name, row.unit), name, quantity: quantityOf(row) }))));
+/** What to buy for the recipes, in the order of the shop. With only a part of the week, week has all its rows, so that a ware keeps its name when a day has passed. */
+export function shoppingList(rows: readonly ShoppingRow[], week = rows): readonly ShoppingItem[] {
+  const needs = withoutChoices(rows.flatMap(wantedIn), week.flatMap(wantedIn).flatMap(certainIn));
   const products = new Map(needs.map(({ product }) => [product.name, product]));
   return [...products.values()].sort(inShopOrder).map((product) => {
     const quantities = needs.filter((need) => need.product.name === product.name).map(({ quantity }) => quantity);
@@ -56,9 +56,12 @@ interface Wanted {
 }
 type Need = Pick<Wanted, "quantity"> & { readonly product: Product };
 
+const wantedIn = (row: ShoppingRow): readonly Wanted[] => namesIn(row).map((name) => ({ name, alternatives: alternativesIn(name, row.unit), quantity: quantityOf(row) }));
+
+const certainIn = ({ alternatives: [product, ...others], quantity }: Wanted): readonly Need[] => (product && others.length === 0 ? [{ product, quantity }] : []);
+
 /** What is bought anyway is enough for "smör eller margarin". Otherwise it stays as it is written, where the first known one is found. */
-function withoutChoices(wanted: readonly Wanted[]): readonly Need[] {
-  const certain = wanted.flatMap(({ alternatives: [product, ...others], quantity }) => (product && others.length === 0 ? [{ product, quantity }] : []));
+function withoutChoices(wanted: readonly Wanted[], certain: readonly Need[]): readonly Need[] {
   return wanted.map(({ name, alternatives, quantity }) => {
     const group = alternatives.find((each) => each.group !== "other")?.group ?? "other";
     const asWritten = alternatives.length === 1 ? alternatives[0] : undefined;
