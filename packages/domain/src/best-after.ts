@@ -22,11 +22,24 @@ function reuseIn({ portions, lunchboxes, inWeek = [] }: SuggestionRequest) {
       ...added.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1)),
     ];
   };
-  return (week: Recipes) => (recipe: PlannableRecipe) => {
-    // The recipe takes its share of the lunch boxes from the others.
-    const { inDish } = lunchboxesIn(lunchboxes, inOrder([...week, recipe]));
-    const needs = (each: PlannableRecipe) => needsOf(each, inDish.get(each.id) ?? 0);
-    return reuseAfter(week.map(needs))(needs(recipe));
+  return (week: Recipes) => {
+    const dishes = inOrder(week);
+    const shareWith = (dish: LunchboxDish, place: number) => {
+      const { inDish } = lunchboxesIn(lunchboxes, dishes.toSpliced(place, 0, dish));
+      return { reuse: reuseAfter(week.map((each) => needsOf(each, inDish.get(each.id) ?? 0))), extra: inDish.get(dish.id) ?? 0 };
+    };
+    // The recipe takes its share of the lunch boxes from the others. The share is the same for all with the same place and tag, and there can be a thousand recipes.
+    const shares = new Map<string, ReturnType<typeof shareWith>>();
+    return (recipe: PlannableRecipe) => {
+      const { id } = recipe;
+      const isSuitable = recipe.tags.includes("matlåda");
+      const after = dishes.findIndex((dish) => dish.id > id && !inWeek.includes(dish));
+      const place = after < 0 ? dishes.length : after;
+      const key = `${place} ${isSuitable}`;
+      const share = shares.get(key) ?? shareWith({ id, isSuitable }, place);
+      shares.set(key, share);
+      return share.reuse(needsOf(recipe, share.extra));
+    };
   };
 }
 
