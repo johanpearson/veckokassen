@@ -2269,8 +2269,9 @@
    "schedule": "Varje kväll 21.17 (UTC), efter priserna i Primats dygn",
    "trigger": "GitHub Actions startar en edge function, tio sökningar i taget tills left är 0 eller något tar slut. Nyckeln till Primat finns bara i Supabase.",
    "steps": [
-    "Fråga databasen vad som är kvar. Är inget kvar görs inget anrop",
+    "Fråga databasen vad som är kvar. Varorna i den här och nästa veckas recept går först, även de som saknas i vår prislista, men bara i det egna hushållets butiker. Sedan kommer resten av prislistan. Varje butik får sin tur, även mellan hushållen, så att en butik som inte svarar inte står i vägen för de andra. Är inget kvar görs inget anrop",
     "Sök som knappen i appen: samma gräns på 1 500 rader per dag, räknad tillsammans med priserna. Måndag, torsdag och andra vardagar när en butik väntar på kampanjer söks inget förrän prisjobbet har startat",
+    "Vill Primat inte söka på ett namn från ett recept sparas det utan träffar, så att det inte står i vägen för de andra",
     "Spara träffarna i StoreWare. En säker träff i en butik med hela sortimentet kopplas direkt. Resten godkänner hushållet i appen",
     "Svara med hur många sökningar som är kvar (left). usedUp och busy är inga fel. Annars är svaret 502 med problem: noKey, refused eller failed"
    ],
@@ -2298,7 +2299,7 @@
     "group": "Modulgränser",
     "summary": "Ren funktion som prissätter hela listan i en butik i taget, den billigaste först",
     "signature": "purchaseIn(item, store?): { packs, pack, kronor, used, kind, product?, terms? }; cheapestFirst(items, stores): { store, cost, isUncertain }[]",
-    "note": "kind är estimated, corrected, fetched eller offer. Med offer följer product (namn och märke på den produkt som priset gäller) och terms (hur många köp och om det krävs kort). Databasfunktionen prices_for_list ger priserna. Har varan flera produkter i butiken används den som ger lägst summa för det listan behöver. En förpackning som inte går att jämföra med vår används inte. Vikten på ett stycke, en burk, en kruka eller ett knippe är ungefärlig och står i prices.ts. Räknar receptet stycken avrundas butikens förpackning nedåt till hela, så att listan inte får för lite. Saknas pris för en del av antalet används det uppskattade för hela varan. Butikens kampanjtext avgör kort, antal och högst antal. Kräver den något annat, till exempel nätet, en kupong eller köp för en viss summa, används inte kampanjen. En kampanj som slutar före veckan räknas inte. isUncertain betyder att fler än hälften av priserna är uppskattade. Priserna sparas i mobilen, så att summorna går att räkna utan nät. En bock på listan gäller mängden i våra egna förpackningar, så den är kvar när butiken byts.",
+    "note": "kind är estimated, corrected, fetched eller offer. Med offer följer product (namn och märke på den produkt som priset gäller) och terms (hur många köp och om det krävs kort). Databasfunktionen prices_for_list ger priserna. Har varan flera produkter i butiken används den som ger lägst summa för det listan behöver. En förpackning som inte går att jämföra med vår används inte. Saknas varan i prices.ts får den butikens pris bara när receptet och butiken har samma sorts mått, till exempel 300 g och 500 g. Säljer butiken 1 st kan det vara en hel påse, så då får den pris bara när receptet behöver högst 1 st. En vara utan mängd får inget pris och räknas inte i withoutPrice. Butikerna jämförs på de varor som har pris i alla butiker, eftersom en butik annars ser billigare ut när den saknar ett pris. Vikten på ett stycke, en burk, en kruka eller ett knippe är ungefärlig och står i prices.ts. Räknar receptet stycken avrundas butikens förpackning nedåt till hela, så att listan inte får för lite. Saknas pris för en del av antalet används det uppskattade för hela varan. Butikens kampanjtext avgör kort, antal och högst antal. Kräver den något annat, till exempel nätet, en kupong eller köp för en viss summa, används inte kampanjen. En kampanj som slutar före veckan räknas inte. isUncertain betyder att fler än hälften av priserna är uppskattade. Priserna sparas i mobilen, så att summorna går att räkna utan nät. En bock på listan gäller mängden i våra egna förpackningar, så den är kvar när butiken byts.",
     "satisfies": [
       "BR-6-A",
       "BR-6-B",
@@ -2962,7 +2963,7 @@
   {
    "id": "StoreWare",
    "name": "StoreWare",
-   "description": "Vad en basvara heter i en butik. hits är träffarna från Primat, utan priser. product är den träff som hushållet har godkänt, eller som appen har kopplat själv om is_reviewed är falskt. Granskad utan product betyder att butiken inte har varan. Saknas raden är varan inte sökt än.",
+   "description": "Vad en vara heter i en butik. Varan står i vår prislista eller i ett recept som har varit i veckan. hits är träffarna från Primat, utan priser. product är den träff som hushållet har godkänt, eller som appen har kopplat själv om is_reviewed är falskt. Granskad utan product betyder att butiken inte har varan. Saknas raden är varan inte sökt än.",
    "satisfies": [
     "BR-6",
     "BR-8-C"

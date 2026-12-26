@@ -38,6 +38,7 @@ async function run({ answerTo = working, access = "member", isKeyMissing = false
     databaseFor: () => ({
       claim: async (rows) => (steps.push(`claim ${rows}`), claim),
       release: async (refusedStatus) => void steps.push(refusedStatus === undefined ? "release" : `refused ${refusedStatus}`),
+      ingredientsToSearch: async () => [],
       waresToSearch: async (wares) => (expect(wares).toEqual(estimatedWares), left),
       saveSearch: async ({ ware, chain, store_id }, hits, certain) => void steps.push(`save ${ware} ${chain}:${store_id} ${hits.length}${certain ? ` certain ${certain.id}` : ""}`),
     }),

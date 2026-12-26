@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { addStore, type Campaign } from "./add-store";
 import { pressAndSave } from "./check-item";
-import { chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
+import { call, chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const top = (page: Page) => page.getByRole("banner");
@@ -117,6 +117,29 @@ test("BR-6-B, BR-6-D, BR-6-E extrapriset säger vilken produkt det gäller och v
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(page).toHaveScreenshot("offer-products.png");
   await expectNoAxeErrors(page);
+});
+
+test("BR-6-A, BR-6-B, BR-6-C en vara som saknas i prislistan får butikens pris, och listan säger vad som saknar pris eller mängd", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { priceLevel: "budget", budget: 300 });
+  await chooseRecipe(account, "Aaa ett", ["300 g jordärtskocka", "2 st drakfrukt", "1 l mjölk", "salt"]);
+  const store_id = await addStore(account, { chain: "ica", name: "ICA Exempel" }, [{ ware: "jordärtskocka", size: [500, "g"], price: 40 }, { ware: "drakfrukt", size: [400, "g"], price: 30 }]);
+  await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, []);
+  // As the nightly job does.
+  for (const ware of ["jordärtskocka", "drakfrukt"]) await call(account, "rpc/save_ware_search", { ware, chain: "ica", store_id, hits: [] });
+  // Lidl has a lower sum, but only since it lacks a price.
+  await openList(page, account, "Handla på ICA Exempel");
+  await expect(row(page, "jordärtskocka")).toHaveText("jordärtskocka 500 g 40 kr");
+  await expect(row(page, "drakfrukt")).toHaveText("drakfrukt 2 st");
+  await expect(row(page, "salt")).toHaveText("salt Receptet anger ingen mängd.");
+  await expect(top(page)).toContainText("55 kr 1 pris är uppskattat");
+  await expect(top(page)).toContainText("1 vara saknar pris och är inte med i summan.");
+  await expect(others(page)).toHaveText(["Lidl Exempel 15 kr 1 pris är uppskattat, 2 varor saknar pris"]);
+  await page.setViewportSize({ width: 390, height: 900 });
+  await expect(page).toHaveScreenshot("recipe-wares.png");
+  await expectNoAxeErrors(page);
+  await goTo(page, "Recepten");
+  await expect(page.locator(".budget")).toHaveText("Veckan kostar ca 55 kr. Det är ca 245 kr kvar av budgeten.1 vara saknar pris och är inte med i summan.");
 });
 
 test("BR-6-A utan nät säger appen genast att butiken inte byttes, även när en hämtning hänger", async ({ page }) => {

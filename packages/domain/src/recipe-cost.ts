@@ -15,8 +15,8 @@ export interface RecipeToBuy {
 /** What to buy for one recipe. */
 export const itemsIn = (recipe: RecipeToBuy, portions: number): readonly ShoppingItem[] => shoppingList(forPortions(recipe, portions).filter((row) => row.status === "clear"));
 
-/** What one recipe costs, in the store or at our own estimates. A ware without an amount is a pinch of salt or the like, which costs next to nothing, so its price is not missed. */
-export const recipeCost = (recipe: RecipeToBuy, portions: number, store?: StoreWithPrices): StoreCost => costIn(itemsIn(recipe, portions).filter(({ quantities }) => quantities.length > 0), store);
+/** What one recipe costs, in the store or at our own estimates. */
+export const recipeCost = (recipe: RecipeToBuy, portions: number, store?: StoreWithPrices): StoreCost => costIn(itemsIn(recipe, portions), store);
 
 /** The names of the wares that a campaign makes cheaper for the recipe. */
 export const offersIn = (recipe: RecipeToBuy, { portions, store }: { readonly portions: number; readonly store?: StoreWithPrices | undefined }): readonly string[] =>

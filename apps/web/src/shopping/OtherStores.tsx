@@ -18,7 +18,7 @@ export function OtherStores({ choice, onChoose }: OtherStoresProps) {
         {choice.others.map((other) => (
           <li key={keyOf(other.store)}>
             <button type="button" onClick={() => onChoose(other.store)}>
-              <strong>{shoppingTexts.sumIn(other)}</strong> <span>{shoppingTexts.estimatedIn(other)}</span>
+              <strong>{shoppingTexts.sumIn(other)}</strong> <span>{shoppingTexts.aboutSumIn(other)}</span>
             </button>
           </li>
         ))}

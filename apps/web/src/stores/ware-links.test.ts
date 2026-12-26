@@ -1,5 +1,6 @@
 import type { StoreProduct } from "@veckokassen/domain";
 import { expect, test } from "vitest";
+import { searchesOfPriceList } from "./searches-of-price-list";
 import { tabOf } from "./tab-of";
 import { toSave } from "./to-save";
 import { type Link, linksIn, type StoreWithWares, withChoice } from "./ware-links";
@@ -19,6 +20,13 @@ test("BR-6 varorna kommer i samma ordning som prislistan, och en vara samlar all
   const wares = (...names: string[]) => names.map((ware) => ({ ware, hits: [], isReviewed: false, product: null }));
   const all = linksIn([{ ...store("1", []), wares: wares("ägg", "potatis") }, { ...store("2", []), wares: wares("potatis") }]);
   expect(all.map(({ ware, links }) => [ware, links.length])).toEqual([["potatis", 2], ["ägg", 1]]);
+});
+
+test("BR-6-B varor från recepten som saknas i prislistan går att granska, i bokstavsordning efter resten", () => {
+  const wares = ["ägg", "ädelost", "drakfrukt"].map((ware) => ({ ware, hits: [], isReviewed: false, product: null }));
+  const all = linksIn([{ ...store("1", []), wares }]);
+  expect(all.map(({ ware }) => ware)).toEqual(["ägg", "drakfrukt", "ädelost"]);
+  expect(searchesOfPriceList(all)).toBe(1);
 });
 
 test("BR-6 bara en säker träff föreslås", () => {

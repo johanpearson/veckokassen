@@ -46,6 +46,17 @@ test("BR-5-A över budget visas hur mycket och byten som sänker summan, men int
   expect(kronorOf(over, ["mycket smör"]).swaps).toEqual(swaps);
 });
 
+test("BR-5-A ett byte räknas i samma butik, så att ett pris som saknas i en annan inte ser ut som en besparing", () => {
+  const facts = { memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null };
+  const storeWith = (storeId: string, prices: ListStore["prices"]): ListStore => ({ chain: "ica", storeId, name: storeId, hasCard: false, isForWeek: false, prices });
+  const fruit = { ...facts, ware: "drakfrukt", amount: 1, unit: "st", price: 500 };
+  // With rice instead of butter, the list is cheapest in the store that has no price for the fruit.
+  const stores = [storeWith("a", [fruit]), storeWith("b", [{ ...facts, ware: "ris", amount: 1, unit: "kg", price: 1 }])];
+  const { kronor, withoutPrice, swaps } = kronorOf({ recipeIds: ["mycket smör", "okänt"], stores });
+  expect([kronor, withoutPrice]).toEqual([560, 0]);
+  expect(swaps.map(({ from, to, kronor: less }) => [from.id, to.id, less])).toEqual([["okänt", "lite smör", 500], ["mycket smör", "ris", 32]]);
+});
+
 test("BR-5-A under budget visas inga byten", () => {
   expect(kronorOf({ plan: { ...plan, budget: 99_999 } }).swaps).toEqual([]);
 });
