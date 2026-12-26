@@ -32,3 +32,10 @@ test("BR-7-A, BR-15-D en rätt vars dag har passerat ger inga varor, och en vara
 test("BR-3-B matlådorna från en rätt som har passerat flyttas inte till de som är kvar", () => {
   expect(amounts(2, 1)).toEqual(amounts(2));
 });
+
+test("BR-7-A, BR-15-D ett alternativ som är hoplagt för hela veckan byter inte namn när en dag har passerat, så att det köpta förblir köpt", () => {
+  const butter = [recipe("måndag", [["smör", 50]]), recipe("onsdag", [["smör eller margarin", 20]])];
+  const left = (firstDay: number) => itemsFor({ recipes: butter, dishes, plan, firstDay }).items.map(({ name, quantities }) => [name, quantities[0]?.amount]);
+  expect(left(1)).toEqual([["smör", 70]]);
+  expect(left(2)).toEqual([["smör", 20]]);
+});

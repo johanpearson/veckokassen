@@ -14,8 +14,8 @@ interface Dinners {
 /** What to buy for the week, or for the rest of it. */
 export function itemsFor({ recipes, dishes, plan, firstDay = 1 }: Dinners): { readonly items: readonly ShoppingItem[]; readonly lunchboxesWithoutDish: number } {
   const { inDish, withoutDish } = lunchboxesIn(plan.lunchboxes, dishes);
+  const rowsOf = (some: readonly WeekDish[]) =>
+    recipes.filter(({ id }) => some.some((dish) => dish.id === id)).flatMap((recipe) => forPortions(recipe, portionsFor(plan, inDish.get(recipe.id))).filter((row) => row.status === "clear"));
   const left = dishes.filter(({ day }) => (day ?? firstDay) >= firstDay);
-  const chosen = recipes.filter(({ id }) => left.some((dish) => dish.id === id));
-  const rows = chosen.flatMap((recipe) => forPortions(recipe, portionsFor(plan, inDish.get(recipe.id))).filter((row) => row.status === "clear"));
-  return { items: shoppingList(rows), lunchboxesWithoutDish: withoutDish };
+  return { items: shoppingList(rowsOf(left), rowsOf(dishes)), lunchboxesWithoutDish: withoutDish };
 }

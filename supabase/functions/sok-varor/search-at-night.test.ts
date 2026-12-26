@@ -27,6 +27,7 @@ async function run({ claim = "free", left = todo, isKeyMissing = false, status =
       ingredientsToSearch: async () => [
         { household_id: "a", ingredients: [{ item: "Drakfrukt", amount: 300, unit: "g" }, { item: "salt och flingsalt", amount: null, unit: null }, { item: "gula lökar", amount: 2, unit: "st" }] },
         { household_id: "b", ingredients: [{ item: "vatten", amount: 1, unit: "l" }] },
+        { household_id: "c", ingredients: [{ item: "smör", amount: 50, unit: "g" }, { item: "smör eller margarin", amount: 1, unit: "msk" }] },
       ],
       waresToSearch: async (...question) => (asked.push(question), left),
       saveSearch: async ({ household_id, ware }) => void steps.push(`save ${household_id} ${ware}`),
@@ -57,10 +58,10 @@ test("BR-6 svarar ingen butik, eller saknas nyckeln, blir jobbet rött", async (
   expect(await run({ isKeyMissing: true })).toEqual({ status: 502, answer: { left: 12, problem: "noKey" }, steps: [] });
 });
 
-test.each([false, true])("BR-6-B varje hushålls recept söks först, med namnen som listan har, och sedan prislistan (utan nyckel: %s)", async (isKeyMissing) => {
+test.each([false, true])("BR-6-B varje hushålls recept söks först, med namnen som listan kan ha, och sedan prislistan (utan nyckel: %s)", async (isKeyMissing) => {
   const asked: unknown[] = [];
   await run({ asked, isKeyMissing });
-  expect(asked).toEqual([[estimatedWares, { a: ["gul lök", "flingsalt", "salt", "drakfrukt"], b: [] }]]);
+  expect(asked).toEqual([[estimatedWares, { a: ["drakfrukt", "flingsalt", "salt", "gul lök"], b: [], c: ["smör", "smör eller margarin"] }]]);
 });
 
 test("BR-10-B vill butiken inte söka på ett namn från ett recept söks det inte igen, och de andra varorna får sin tur", async () => {
