@@ -1,33 +1,38 @@
-import type { Cost } from "@veckokassen/domain";
-import { kronorText } from "../recipes/price.texts";
-import { budgetTexts } from "../week/budget.texts";
+import type { StoreCost } from "@veckokassen/domain";
+import { useRef } from "react";
 import type { Week } from "../week/use-week";
 import { weekUrl } from "../week/week-url";
+import type { ListStore } from "./list-stores";
+import { OtherStores } from "./OtherStores";
 import { shoppingTexts } from "./shopping.texts";
+import { ShoppingSum } from "./ShoppingSum";
+import type { StoreChoice } from "./store-choice";
+import type { ChoosingStore } from "./use-choosing-store";
 
 interface ShoppingTopProps {
   week: Week;
-  cost: Cost;
+  cost: StoreCost;
   /** In kronor, when the household has one. */
   budget: number | undefined;
+  choice: StoreChoice | undefined;
+  choosing: ChoosingStore;
 }
 
-export function ShoppingTop({ week, cost, budget }: ShoppingTopProps) {
-  const left = budget && budget - cost.toBuy;
+export function ShoppingTop({ week, cost, budget, choice, choosing }: ShoppingTopProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  /** The pressed button disappears, so the focus follows the store to its new place. */
+  const choose = async (store: ListStore) => void ((await choosing.choose(store)) && heading.current?.focus());
   return (
     <header className="shopping-top">
       <div>
-        <h1>{shoppingTexts.title}</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          {choice ? shoppingTexts.shopAt(choice) : shoppingTexts.title}
+        </h1>
         <a href={weekUrl(week.name)}>{shoppingTexts.recipes}</a>
       </div>
-      {cost.toBuy === 0 ? (
-        <p className="shopping-week">{shoppingTexts.week(week)}</p>
-      ) : (
-        <p className="shopping-total">
-          <strong>{kronorText(cost.toBuy)}</strong> <span>{shoppingTexts.estimatedFor(week)}</span>
-        </p>
-      )}
-      {left !== undefined && <p className="budget-left">{left < 0 ? budgetTexts.over({ left }) : budgetTexts.left({ left })}</p>}
+      <ShoppingSum week={week} cost={cost} budget={budget} hasStore={choice !== undefined} />
+      {choice && <OtherStores choice={choice} onChoose={(store) => void choose(store)} />}
+      {choosing.isLost && <p role="alert">{shoppingTexts.storeNotSaved}</p>}
       {cost.withoutPrice > 0 && <p className="without-price">{shoppingTexts.withoutPrice(cost)}</p>}
     </header>
   );

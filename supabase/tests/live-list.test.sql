@@ -44,6 +44,9 @@ select public.save_own_recipe('cccccccc-0000-0000-0000-000000000000', 'Soppa', 2
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'recipes'), ('a2', 'recipes')$$, 'BR-8 nya ingredienser ändrar listan');
 select public.change_week_plan('2026-W53', '{"adults": 3}');
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_plans'), ('a2', 'week_plans')$$, 'BR-8 hur många som äter ändrar listan');
+insert into public.stores (chain, store_id, name, is_whole) values ('ica', 'test-1', 'ICA Exempel', true);
+insert into public.week_stores (week, chain, store_id) values ('2026-W53', 'ica', 'test-1');
+select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_stores'), ('a2', 'week_stores')$$, 'BR-6-A en vald butik ändrar listan för hela hushållet');
 delete from public.recipes where id = 'cccccccc-0000-0000-0000-000000000000';
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_recipes'), ('a2', 'week_recipes')$$, 'BR-8 ett borttaget recept försvinner ur listan');
 

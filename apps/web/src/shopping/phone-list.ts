@@ -1,5 +1,6 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
+import type { ListStore } from "./list-stores";
 import type { Mark, Marks, Quantities } from "./checked-items";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
@@ -16,6 +17,8 @@ export interface FetchedList extends Marks {
   readonly budget?: number;
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
+  /** Those that the household compares, with the prices that were fetched last. Phones can have lists from before it existed. */
+  readonly stores?: readonly ListStore[];
 }
 
 interface Saved {

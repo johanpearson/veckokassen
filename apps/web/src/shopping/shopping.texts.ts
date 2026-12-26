@@ -1,10 +1,11 @@
-import { type Cost, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem } from "@veckokassen/domain";
-import { priceText } from "../recipes/price.texts";
+import { type Cost, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
+import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";
 import type { FetchedList } from "./phone-list";
+import type { StoreChoice } from "./store-choice";
 
 /** "24 december kl. 14:05" */
 const time = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
@@ -29,15 +30,17 @@ function packsText({ packs, pack }: Purchase, hasUnmeasured: boolean): string {
 }
 const withMore = (quantity: string, hasUnmeasured: boolean) => (hasUnmeasured ? `${quantity} och lite till` : quantity);
 
-/** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". Also saved with a marked item, to see if the amount has changed since. */
-function quantityOf(item: ShoppingItem): string {
-  const { quantities, hasUnmeasured } = item;
-  const purchase = purchaseOf(item);
+/** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". */
+function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purchase | undefined): string {
   if (purchase) return packsText(purchase, hasUnmeasured);
   const measured = quantities.map(quantityText).join(" + ");
   return measured && withMore(measured, hasUnmeasured);
 }
-const nameAndQuantity = (item: ShoppingItem) => `${item.name} ${quantityOf(item)}`.trim();
+/** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
+const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
+
+/** The whole list in one store. */
+type Sum = Pick<StoreChoice, "store" | "cost">;
 
 export const shoppingTexts = {
   title: "Inköpslista",
@@ -51,23 +54,30 @@ export const shoppingTexts = {
   groups,
   atHomeGroup: "Har hemma, räknas inte in",
   haveIt: "Hemma",
-  haveItFor: (item: ShoppingItem) => `Hemma: ${nameAndQuantity(item)}`,
+  haveItFor: ({ name }: ShoppingItem, quantity: string) => `Hemma: ${name} ${quantity}`.trim(),
   putBack: "Lägg tillbaka",
-  putBackFor: (item: ShoppingItem) => `Lägg tillbaka ${nameAndQuantity(item)}`,
+  putBackFor: (item: ShoppingItem) => `Lägg tillbaka ${item.name} ${quantityOf(item)}`.trim(),
   /** "Ris och spiskummin har ni hemma." More than three names would fill the bar. */
   atHome: (items: readonly ShoppingItem[]) => {
     const names = items.length > 3 ? `${items.length} varor` : list.format(items.map(({ name }) => name));
     return `${names.charAt(0).toUpperCase()}${names.slice(1)} har ni hemma.`;
   },
   estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
+  shopAt: ({ store }: Sum) => `Handla på ${store.name}`,
+  otherStores: "Byt butik för veckan",
+  sumIn: ({ store, cost }: Sum) => `${store.name} ${kronorText(cost.toBuy)}`,
+  estimatedIn: ({ cost }: Pick<Sum, "cost">) => (cost.estimated === 0 ? "alla priser är hämtade" : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`),
+  uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => store.name))}.`,
+  storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
   about: "ca",
-  whyMore: ({ toBuy, used }: Cost) =>
-    toBuy - used < 1 ? "är vårt uppskattade pris." : `är vårt uppskattade pris. Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`,
-  price: (item: ShoppingItem) => {
-    const purchase = purchaseOf(item);
-    return purchase && priceText(purchase.kronor);
-  },
+  isEstimated: "är vårt uppskattade pris.",
+  fetched: ({ estimated }: StoreCost) => (estimated > 0 ? "Priser utan ca är butikens." : "Priserna är butikens."),
+  whyMore: ({ toBuy, used }: Cost) => (toBuy - used < 1 ? "" : `Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`),
+  /** In the packages of the store that the purchase is from. */
+  quantityToBuy: quantityIn,
+  price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
+  offer: "Extrapris",
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {
