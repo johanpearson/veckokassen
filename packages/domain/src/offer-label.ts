@@ -10,12 +10,13 @@ export interface Conditions {
   readonly isUncertain: boolean;
 }
 
-const uncertain = /online|nät|webb|e-?handel|e-?butik|hemlever|kupong|\bapp|aktivera|personlig|handla|köp (?:för|över|på)|minst \d+ ?kr|gratis|(?<!\p{L})få(?!\p{L})|halva/iu;
+const uncertain = /online|nät|webb|e-?handel|e-?butik|hemlever|kupong|\bapp|aktivera|personlig|handla|köp (?:för|över|på)|minst \d{1,5} ?kr|gratis|(?<!\p{L})få(?!\p{L})|halva/iu;
 const card = /medlem|klubb|kort|stammis|plus|prio|med ?mera/iu;
+// Every repetition below has a limit, since the label is not ours and a long one would take very long to read.
 /** "Max 2 köp", "Max. antal: 1" and "1 köp per hushåll". */
-const limit = /(?:max\p{L}*|högst)\P{L}*?(?:antal\P{L}*?)?(\d+)(?<purchases> (?:köp|erbjudande|gång))?|(\d+) köp ?(?:per|\/)/iu;
+const limit = /(?:max\p{L}{0,8}|högst)[^\p{L}\d]{0,3}(?:antal[^\p{L}\d]{0,3})?(\d{1,5})(?<purchases> (?:köp|erbjudande|gång))?|(\d{1,5}) köp ?(?:per|\/)/iu;
 /** Numbers that are not how many: "80 kr", "79,90", "500 g", and 80 in "2 för 80" and "2/80". */
-const sums = /\d+(?:[.,:]\d+)?\s?(?:kr|:-|%|(?:[km]?g|[mcd]?l)(?!\p{L}))|\d+[.,:]\d+|(?<=för ?|\/ ?)\d{2,}/giu;
+const sums = /\d{1,5}(?:[.,:]\d{1,2})?\s?(?:kr|:-|%|(?:[km]?g|[mcd]?l)(?!\p{L}))|\d{1,5}[.,:]\d{1,2}|(?<=för ?|\/ ?)\d{2,5}/giu;
 const words = { 1: /(?<!\p{L})ett(?!\p{L})/giu, 2: /(?<!\p{L})två(?!\p{L})/giu, 3: /(?<!\p{L})tre(?!\p{L})/giu, 4: /(?<!\p{L})fyra(?!\p{L})/giu };
 
 /** Such as "2 för 30 kr. Max 2 köp per hushåll". In a store with mostly offers, nothing else says what it takes. */
@@ -25,7 +26,7 @@ export function conditionsIn(label: string): Conditions {
   // Any other number is taken as how many it asks for. When it is something else, the price is not used, which is better than a guess.
   const counts = text.replace(found, "").replace(sums, "").match(/\d+/gu) ?? [];
   return {
-    count: Math.max(1, ...counts.map(Number)),
+    count: counts.reduce((most, count) => Math.max(most, Number(count)), 1),
     needsCard: card.test(text),
     most: Number(most ?? mostPurchases ?? Infinity),
     isMostPurchases: Boolean(purchases ?? mostPurchases),

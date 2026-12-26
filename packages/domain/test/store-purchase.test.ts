@@ -104,6 +104,11 @@ test.each([
   expect(buy(packs, facts)).toMatchObject(expected);
 });
 
+test.each(["9", "max", "max ", "minst 9", "för "])("BR-6-B en orimligt lång kampanjtext gör inte listan långsam: %s", (part) => {
+  // Takes minutes when the time grows with the square of the length.
+  expect(buy(1, { ...campaign, offerLabel: part.repeat(200_000) })?.packs).toBe(1);
+});
+
 test("BR-6-E antalet kan stå i texten eller för sig, och ett ordinarie pris räcker när priset saknas", () => {
   expect(buy(1, { ...twoFor80, price: 40, offerLabel: null })).toMatchObject({ kind: "fetched", kronor: 55 });
   expect(buy(1, { ...twoFor80, price: null })).toMatchObject({ kind: "fetched", kronor: 55 });
