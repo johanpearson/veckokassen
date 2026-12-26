@@ -2052,7 +2052,7 @@
     },
     {
      "id": "u",
-     "label": "Schablon gånger butiksfaktor, märks uppskattat",
+     "label": "Schablon, märks uppskattat",
      "kind": "end",
      "satisfies": [
       "BR-6-C"
