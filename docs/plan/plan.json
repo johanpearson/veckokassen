@@ -3380,6 +3380,48 @@
    "satisfies": [
     "BR-13"
    ]
+  },
+  {
+   "id": "D-app",
+   "title": "Flikar och en startsida med veckan",
+   "status": "accepted",
+   "context": "Appen öppnas i dag på valen för veckan, som en inställningssida.",
+   "rationale": "Johan sa ja 26 december 2026. Hem, Recept, Lista och Hushåll. Valen blir hushållets standardval och ett steg i planeringen. Utseendet är föreslaget i [skissen för etapp 4](https://claude.ai/artifact/DfeuwnLxePkAGeMafCcPpU), som väntar på godkännande.",
+   "satisfies": [
+    "BR-14",
+    "BR-15"
+   ]
+  },
+  {
+   "id": "D-listor",
+   "title": "Egna varor hör till hushållet, inte till en vecka",
+   "status": "accepted",
+   "context": "Listan räknas ut från veckans recept, så egna varor behöver en egen plats.",
+   "rationale": "Johan sa ja 26 december 2026. Listan Mat har recepten och egna varor. Andra listor har bara egna varor. Historiken sparas vid avbockningen, eftersom hämtade priser raderas.",
+   "satisfies": [
+    "BR-16",
+    "BR-20"
+   ]
+  },
+  {
+   "id": "D-auto",
+   "title": "Säkra träffar kopplas av appen",
+   "status": "accepted",
+   "context": "Hushållet måste i dag godkänna varje vara innan butikens pris används.",
+   "rationale": "Johan sa ja 26 december 2026. I provet i #78 var 19 av 20 träffar rätt i ICA och City Gross. Gäller bara butiker med hela sortimentet. Hushållets eget svar går före.",
+   "satisfies": [
+    "BR-6-F"
+   ]
+  },
+  {
+   "id": "D-vanner",
+   "title": "Vänner bjuds in av den som driver appen",
+   "status": "accepted",
+   "context": "Hushåll skapas i dag för hand i Supabase. Alla hushåll delar på gratisnivåerna hos ReceptAPI och Primat.",
+   "rationale": "Johan sa ja 26 december 2026: högst omkring fem hushåll och inga andra gränser. Butikernas priser är avstängda för nya hushåll, eftersom Primat inte har bekräftat att gratisnivån räcker för fler än familjen.",
+   "satisfies": [
+    "BR-21"
+   ]
   }
  ],
  "open_questions": [
@@ -3473,6 +3515,15 @@
     "BR-11"
    ],
    "answer": "ReceptAPI, godkänd 24 december 2026. Recept från Köket, Arla och ICA får komma därifrån, men hämtas inte direkt från sajterna. Startpaket och egna länkar finns kvar."
+  },
+  {
+   "id": "Q-skiss",
+   "question": "Är skissen för etapp 4 rätt?",
+   "priority": "high",
+   "related": [
+    "BR-14",
+    "BR-7-C"
+   ]
   }
  ],
  "risks": [
@@ -3623,7 +3674,17 @@
   },
   {
    "id": "M4",
-   "title": "4. Mål och näring",
+   "title": "4. Som en riktig app",
+   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner och sist förslag ur historiken.",
+   "includes": [
+    "lista",
+    "familj",
+    "val"
+   ]
+  },
+  {
+   "id": "M5",
+   "title": "5. Mål och näring",
    "description": "Import från Livsmedelsverket, kalorier, makron och portioner per person.",
    "includes": [
     "mal",

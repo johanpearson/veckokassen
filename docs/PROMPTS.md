@@ -42,10 +42,10 @@ Börja med planeraren som ren funktion med seed. Testa den med 1 000 slumpade va
 /to-tickets Dela upp etappen i issues med etiketten etapp-3. Läs CLAUDE.md, docs/sources/primat.md och etapp M3 och BR-6 i planen. Bygg inget än. Priserna kommer från Primat för alla butiker. Osäkra träffar används inte.
 ```
 
-## Etapp 4: mål och näring
+## Etapp 5: mål och näring
 
 ```
-/to-tickets Dela upp etappen i issues med etiketten etapp-4. Läs CLAUDE.md och etapp M4, BR-4 och SYN-2 i planen. Bygg inget än.
+/to-tickets Dela upp etappen i issues med etiketten etapp-5. Läs CLAUDE.md och etapp M5, BR-4 och SYN-2 i planen. Bygg inget än.
 
 Importera Livsmedelsverkets livsmedelsdata och visa källan i appen. Räkna näring i kod. Mål finns bara för vuxna: högst 0,75 kg per vecka, och ett lägsta dagligt intag som du föreslår med källa och jag godkänner. Avvisa mål som skulle ge undervikt. Testa mot planens räkneexempel (2 210 kcal). Bara ägaren får läsa vikt och mål, bevisat med databastest.
 ```
