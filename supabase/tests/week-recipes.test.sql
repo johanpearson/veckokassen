@@ -57,6 +57,10 @@ select isnt_empty($$delete from public.week_recipes where week = '2026-W53' and 
   'BR-2-B den andra i hushållet tar bort ett recept ur veckan');
 select isnt_empty($$delete from public.recipes where id = 'aaaaaaaa-0000-0000-0000-000000000001' returning 1$$, 'BR-12-B ett eget recept som ligger i veckan går att ta bort');
 select is_empty('select * from public.week_recipes', 'BR-2-B ett borttaget recept försvinner ur veckan');
+select results_eq($$insert into public.week_recipes (week, recipe_id, added_at, lunchboxes) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000001', '2026-12-28T10:00:00.123456Z', 2) returning added_at, lunchboxes::int$$,
+  $$values ('2026-12-28T10:00:00.123456Z'::timestamptz, 2)$$, 'BR-2-E ett recept går att lägga tillbaka på sin plats, med sina matlådor');
+select throws_ok($$insert into public.week_recipes (household_id, week, recipe_id, added_at, lunchboxes) values ('bbbbbbbb-0000-0000-0000-000000000000', '2027-W01', 'cccccccc-0000-0000-0000-000000000001', now(), 2)$$,
+  '42501', null, 'BR-8-C men inte i det andra hushållets vecka');
 -- Without "where" only the rule itself applies. The last test shows that household b was left alone.
 select lives_ok('delete from public.week_recipes', 'BR-8-C ta bort utan villkor är tillåtet');
 
