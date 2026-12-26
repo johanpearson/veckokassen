@@ -1,6 +1,6 @@
 import { inBaseUnit, type Quantity } from "./added-quantities.ts";
 import { cheapest, paidFor, type ProductPrice } from "./deals.ts";
-import { unitFor } from "./ingredient-words.ts";
+import { type Unit, unitFor } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf } from "./purchase.ts";
 import type { Price } from "./read-prices.ts";
@@ -46,18 +46,47 @@ interface Wanted {
   readonly hasCard: boolean;
 }
 
-/** undefined when the package cannot be compared with ours for certain, or when the household cannot get any of the prices. */
+/** undefined when the package cannot be compared with ours, or when the household cannot get any of the prices. */
 function purchaseOfProduct({ item, price, product, hasCard }: Wanted): StorePurchase | undefined {
   const pack = packOf(product);
-  if (!pack) return undefined;
-  const { amount, unit } = inBaseUnit(pack);
-  // How many of our packages one of the store's is.
-  const size = amount * (price.packsPer.get(unit) ?? 0);
-  if (size === 0) return undefined;
-  const { packs, needed } = packsNeeded(item, { packsPer: new Map([...price.packsPer].map(([each, packsPer]) => [each, packsPer / size])) });
+  const size = pack && sizeOf(inBaseUnit(pack), price);
+  if (!pack || !size) return undefined;
+  const { packs, needed } = packsNeeded(item, { packsPer: packsPerIn(size, price) });
   const paid = paidFor(packs, product, { hasCard });
   return paid && { packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, kind: paid.isOffer ? "offer" : "fetched" };
 }
+
+/** A weight or a volume, after inBaseUnit. */
+const isMeasured = (unit: Unit) => unit === "g" || unit === "ml";
+const isCounted = ({ pack }: Price) => !isMeasured(inBaseUnit(pack).unit);
+
+/** How many of our packages one of the store's is. */
+interface Size {
+  /** For a recipe that gives a weight or a volume. */
+  readonly exact: number;
+  /** For a recipe that counts pieces. */
+  readonly inPieces: number;
+}
+
+/** undefined when they cannot be compared. */
+function sizeOf({ amount, unit }: Quantity, price: Price): Size | undefined {
+  // Stores call a whole can, pot or bunch one piece.
+  const isOnePiece = amount === 1 && unit === "st";
+  const isOneOfOurs = price.pack.amount === 1 && isCounted(price);
+  if (isOnePiece && isOneOfOurs) return { exact: 1, inPieces: 1 };
+  const exact = amount * (price.packsPer.get(unit) ?? 0);
+  if (exact === 0) return undefined;
+  return { exact, inPieces: isMeasured(unit) && isCounted(price) ? wholePieces(exact * price.pack.amount) / price.pack.amount : exact };
+}
+
+/**
+ * A can of 390 g is one can, although ours has 400 g, and a big one is still one. Rounds down, so that the list never gets too little.
+ * shortcut: a multipack of small pieces can count as fewer big ones, until the store's own number of pieces is known.
+ */
+const wholePieces = (pieces: number) => Math.floor(pieces + 0.15) || pieces;
+
+/** Of the store's packages. */
+const packsPerIn = ({ exact, inPieces }: Size, { packsPer }: Price) => new Map([...packsPer].map(([unit, ours]) => [unit, ours / (isMeasured(unit) ? exact : inPieces)]));
 
 function packOf({ amount, unit: word }: ProductPrice): Quantity | undefined {
   const unit = unitFor(word?.toLowerCase());
