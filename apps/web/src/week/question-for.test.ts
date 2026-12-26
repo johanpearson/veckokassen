@@ -10,8 +10,8 @@ const fetched = (id: string, change: Partial<AnyRecipe> = {}): AnyRecipe => ({
   id, title: id, minutes: 45, servings: 4, url: "https://www.exempel.se", householdId: "a", receptapiSlug: id, statedAllergies: [], addedAt: "2026-12-25T12:00:00Z",
   ingredients: [{ status: "clear", original: "2 dl ris", item: "ris", amount: 2, unit: "dl" }], tags: ["vego"] satisfies RecipeTag[], hearts: [], ...change,
 });
-const asked = (recipes: readonly AnyRecipe[], change: Partial<WeekPlan> = {}, lastWeekIds: readonly string[] = []) =>
-  questionFor({ week: { name: "2026-W53", plan: { ...plan, ...change }, recipeIds: [], recentWeeks: [lastWeekIds], exclusions: { allergies: ["mjölk"], dislikes: [], isChangeLost: false } }, recipes, swappedOut: [], now });
+const asked = (recipes: readonly AnyRecipe[], change: Partial<WeekPlan> = {}, recentWeeks: readonly (readonly string[])[] = []) =>
+  questionFor({ week: { name: "2026-W53", plan: { ...plan, ...change }, recipeIds: [], recentWeeks, exclusions: { allergies: ["mjölk"], dislikes: [], isChangeLost: false } }, recipes, swappedOut: [], now });
 const typesOf = (...given: Parameters<typeof asked>) => asked(...given)?.types;
 const some = (count: number, change: Partial<AnyRecipe> = {}) => Array.from({ length: count }, (_, index) => fetched(`${change.addedAt ?? ""} ${String(change.tags)} ${index}`, change));
 const old = { addedAt: "2026-12-10T12:00:00Z" };
@@ -76,7 +76,15 @@ test.each<[string, Partial<AnyRecipe>, boolean]>([
 });
 
 test("BR-11-A förra veckans recept räknas inte till dem som räcker", () => {
-  expect(asked([...some(11), fetched("c")], {}, ["c"])?.count).toBe(1);
+  expect(asked([...some(11), fetched("c")], {}, [["c"]])?.count).toBe(1);
+});
+
+test("BR-11-A, BR-5-C när priset styr räknas inte heller de fyra senaste veckornas recept till dem som räcker", () => {
+  // Eaten one, two, four and five weeks ago.
+  const eaten = [1, 2, 4, 5].map((weeksAgo) => [...Array<readonly string[]>(weeksAgo - 1).fill([]), ["c"]]);
+  const countsWith = (change: Partial<WeekPlan>) => eaten.map((recentWeeks) => asked([...some(11), fetched("c")], change, recentWeeks)?.count);
+  for (const priceLevel of ["budget", "cheapest"] as const) expect(countsWith({ priceLevel })).toEqual([1, 1, 1, undefined]);
+  expect(countsWith({ priceLevel: "any" })).toEqual([1, undefined, undefined, undefined]);
 });
 
 test("BR-11-A har ni valt bort alla mattyper finns inget att hämta", () => {

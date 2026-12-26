@@ -40,7 +40,7 @@ export interface Asked extends Wanted {
 }
 
 /** When the price decides, the same recipes would come every other week if only last week counted. Without it the seed gives others. */
-function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<LoadedWeek, "plan" | "recentWeeks">): WeeksAgo | undefined {
+export function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<LoadedWeek, "plan" | "recentWeeks">): WeeksAgo | undefined {
   const counted = plan.priceLevel === "any" ? rememberedWeeks.slice(0, 1) : rememberedWeeks;
   return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
 }
