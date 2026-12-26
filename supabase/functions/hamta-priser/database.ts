@@ -12,6 +12,8 @@ export interface StoreToPrice {
   readonly chain: Chain;
   readonly store_id: string;
   readonly links: readonly Link[];
+  /** Does not have all its campaigns since the last Monday or Thursday. */
+  readonly is_waiting: boolean;
 }
 
 export interface PriceToSave extends StorePrice {

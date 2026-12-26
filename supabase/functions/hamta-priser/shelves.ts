@@ -19,17 +19,15 @@ const barcodeOrId = ({ gtin, id }: Pick<StorePrice, "gtin" | "id">) => gtin ?? `
 /** Each product once, also when it is linked to several wares. */
 export const productsIn = ({ links }: StoreToPrice) => [...new Map(links.map(({ product }) => [barcodeOrId(product), product])).values()];
 
-/** Leaves out a store where nothing is linked, not even in the chain, since we know nothing to save there. */
-export const withShelves = (fetched: readonly Fetched[]): StorePrices[] =>
-  fetched.map((prices) => ({ ...prices, shelves: shelvesIn(prices.store.chain, fetched) })).filter(({ store, shelves }) => store.links.length > 0 || shelves.length > 0);
+/** The links are those of all stores, since the shelf is the same in all the stores of the chain. */
+export const withShelves = (fetched: readonly Fetched[], stores: readonly StoreToPrice[]): StorePrices[] => fetched.map((prices) => ({ ...prices, shelves: shelvesIn(prices.store.chain, fetched, stores) }));
 
-/** The shelf is the same in all the stores of the chain. */
-function shelvesIn(chain: Chain, fetched: readonly Fetched[]): WareOnShelf[] {
-  const inChain = fetched.filter(({ store }) => store.chain === chain);
-  const categories = new Map(inChain.flatMap(({ linked }) => linked).map((price) => [barcodeOrId(price), price.category]));
+function shelvesIn(chain: Chain, fetched: readonly Fetched[], stores: readonly StoreToPrice[]): WareOnShelf[] {
+  const linked = fetched.filter(({ store }) => store.chain === chain).flatMap((prices) => prices.linked);
+  const categories = new Map(linked.map((price) => [barcodeOrId(price), price.category]));
   const shelfOf = ({ ware, product }: Link) => {
     const category = categories.get(barcodeOrId(product)) ?? product.category;
     return category ? [{ ware, category }] : [];
   };
-  return inChain.flatMap(({ store }) => store.links.flatMap(shelfOf));
+  return stores.filter((store) => store.chain === chain).flatMap(({ links }) => links.flatMap(shelfOf));
 }

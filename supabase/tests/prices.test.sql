@@ -131,11 +131,36 @@ update public.stores set prices_fetched_at = case chain when 'ica' then now() - 
 select pg_temp.be_the_job();
 select results_eq('select chain from public.stores_to_price()', $$values ('lidl'), ('ica'), ('coop')$$, 'BR-10-B den butik som väntat längst går först');
 
+-- The extra days, for the stores that did not get their campaigns on Monday or Thursday.
+reset role;
+select results_eq($$select private.round_start(day) from unnest(array['2026-12-28', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-03']::date[]) as day$$,
+  $$values ('2026-12-28'::date), ('2026-12-28'), ('2026-12-31'), ('2026-12-31'), ('2026-12-31')$$, 'BR-6-B en omgång börjar måndag och torsdag');
+update public.stores set prices_fetched_at = case chain when 'ica' then '2026-12-28T00:00Z'::timestamptz end;
+select is_empty($$select from private.stores_waiting('2026-12-30')$$, 'BR-6-B en butik som är hämtad i omgången väntar inte, och inte heller en där kedjan inte har något kopplat');
+select results_eq($$select chain, store_id from private.stores_waiting('2026-12-31')$$, $$values ('ica', '1')$$, 'BR-6-B i nästa omgång väntar den igen');
+select results_eq($$select private.prices_go_first(day, null) from unnest(array['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']::date[]) as day$$, array[true, false, false, true], 'BR-6 är alla butiker färdiga får sökningen raderna de extra dagarna');
+update public.stores set prices_fetched_at = '2026-12-27T23:59Z' where chain = 'ica';
+select results_eq($$select private.prices_go_first(day, fetched_on) from (values ('2026-12-29'::date, null::date), ('2026-12-29', '2026-12-29'), ('2026-12-30', null), ('2027-01-01', null), ('2027-01-02', null), ('2027-01-03', null)) as given (day, fetched_on)$$,
+  array[true, false, true, true, false, false], 'BR-6 väntar en butik går priserna först tisdag, onsdag och fredag, men aldrig på helgen');
+insert into public.stores (household_id, chain, store_id, name, is_whole) values ('aaaaaaaa-0000-0000-0000-000000000000', 'ica', '2', 'ICA Exempel 2', true);
+select results_eq($$select store_id from private.stores_waiting('2026-12-29') order by 1$$, $$values ('1'), ('2')$$, 'BR-6-B en ny butik väntar om kedjan har något kopplat');
+delete from public.stores where store_id = '2';
+update public.stores set prices_fetched_at = case chain when 'ica' then now() end;
+select pg_temp.be_the_job();
+select results_eq('select chain, is_waiting from public.stores_to_price() order by chain', $$values ('coop', false), ('ica', false), ('lidl', false)$$, 'BR-6-B jobbet får veta vilka butiker som väntar');
+reset role;
+update public.stores set prices_fetched_at = now() - interval '7 days' where chain = 'ica';
+select pg_temp.be_the_job();
+select results_eq('select chain from public.stores_to_price() where is_waiting', $$values ('ica')$$, 'BR-6-B och en butik som inte är hämtad i omgången väntar');
+select results_eq($$select links #>> '{0,product,category}' from public.stores_to_price() where chain = 'ica'$$, array[null::text], 'har varan ingen hylla sparad får jobbet ingen');
+select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('7', '{"gtin": "0123"}')), false)$$, 'men efter en uppslagning');
+select results_eq($$select links #>> '{0,product,category}' from public.stores_to_price() where chain = 'ica'$$, array['Mejeri > Smör'], 'BR-6-B får jobbet hyllan från förra hämtningen');
+
 -- The rows of a day.
 reset role;
 select results_eq($$select private.prices_go_first(day, fetched_on) from (values
-    ('2026-12-28'::date, '2026-12-24'::date), ('2026-12-31', null), ('2026-12-28', '2026-12-28'), ('2026-12-29', '2026-12-24')) as given (day, fetched_on)$$,
-  array[true, true, false, false], 'BR-6 måndag och torsdag går priserna före sökningen, tills de är hämtade');
+    ('2026-12-28'::date, '2026-12-24'::date), ('2026-12-31', null), ('2026-12-28', '2026-12-28')) as given (day, fetched_on)$$,
+  array[true, true, false], 'BR-6 måndag och torsdag går priserna före sökningen, tills de är hämtade');
 update private.primat set day = (now() at time zone 'utc')::date, rows = 300, busy_until = null, refused_status = null, prices_on = null;
 select pg_temp.be_the_job();
 select is(public.claim_primat_prices(), '{"status": "free", "rows": 1600}', 'BR-6 jobbet får det som är kvar av 1 900 rader');

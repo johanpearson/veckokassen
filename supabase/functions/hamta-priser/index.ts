@@ -13,6 +13,7 @@ serve((request) => {
   const signal = AbortSignal.timeout(maxSeconds * 1000);
   return fetchPrices({
     key: Deno.env.get("PRIMAT_API_KEY"),
+    isOnlyWaiting: new URL(request.url).searchParams.get("only") === "waiting",
     database: databaseFor(request, Deno.env.get("SUPABASE_URL")),
     fetch: (question) => fetch(question, { signal: AbortSignal.any([signal, AbortSignal.timeout(maxSecondsPerCall * 1000)]) }),
     pause: () => new Promise((resolve) => setTimeout(resolve, pauseInMs)),
