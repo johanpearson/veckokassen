@@ -55,7 +55,6 @@ export const weekTexts = {
   clear: "Rensa veckan",
   clearing: "Rensar veckan",
   cleared: "Veckan är rensad",
-  undo: "Ångra",
   noWeek: "Inga recept passar ihop till en vecka som följer era val.",
   few: (count: number) => `Bara ${count} recept följer era val.`,
   withoutSwapped: "Recept som ni har bytt bort räknas inte.",

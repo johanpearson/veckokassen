@@ -14,7 +14,7 @@
   --tab-height: 58px;
 
   --font-family: "Familjen Grotesk", system-ui, sans-serif;
-  --font-total: 700 76px/1 var(--font-family);
+  --font-total: 700 56px/0.9 var(--font-family);
   --font-title: 600 40px/1 var(--font-family);
   --font-section: 600 21px/1.2 var(--font-family);
   --font-body: 400 17px/1.4 var(--font-family);

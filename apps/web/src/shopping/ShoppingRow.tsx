@@ -1,16 +1,23 @@
 import { purchaseIn, type ShoppingItem, type StoreWithPrices } from "@veckokassen/domain";
 import type { RefCallback } from "react";
+import { icons } from "../home/icons";
 import type { ItemToBuy } from "./by-place";
 import { shoppingTexts } from "./shopping.texts";
 
-interface ShoppingRowProps extends ItemToBuy {
-  store: StoreWithPrices | undefined;
-  buttonRef: (item: ShoppingItem) => RefCallback<HTMLButtonElement>;
-  onCheck: (isChecked: boolean) => void;
-  onHaveIt: () => void;
+export interface RowActions {
+  readonly boxRef: (item: ShoppingItem) => RefCallback<HTMLElement>;
+  readonly buttonRef: (item: ShoppingItem) => RefCallback<HTMLElement>;
+  readonly onCheck: (item: ShoppingItem, isNowChecked: boolean) => void;
+  readonly onMore: (row: ItemToBuy) => void;
 }
 
-export function ShoppingRow({ item, store, isChecked, buttonRef, onCheck, onHaveIt }: ShoppingRowProps) {
+interface ShoppingRowProps extends RowActions {
+  row: ItemToBuy;
+  store: StoreWithPrices | undefined;
+}
+
+export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onMore }: ShoppingRowProps) {
+  const { item, isChecked } = row;
   const purchase = purchaseIn(item, store);
   const label = purchase && shoppingTexts.labels[purchase.kind];
   const about = purchase?.kind === "offer" ? shoppingTexts.offer(purchase) : item.quantities.length === 0 && shoppingTexts.noAmount;
@@ -18,7 +25,7 @@ export function ShoppingRow({ item, store, isChecked, buttonRef, onCheck, onHave
   return (
     <li>
       <label>
-        <input type="checkbox" checked={isChecked} onChange={(event) => onCheck(event.target.checked)} />
+        <input ref={boxRef(item)} type="checkbox" checked={isChecked} onChange={(event) => onCheck(item, event.target.checked)} />
         <svg viewBox="0 0 20 20" width="16" aria-hidden="true">
           <path d="M4 10.5L8.5 15L16 6" />
         </svg>
@@ -38,8 +45,10 @@ export function ShoppingRow({ item, store, isChecked, buttonRef, onCheck, onHave
         )}
         {about && <small> {about}</small>}
       </label>
-      <button ref={buttonRef(item)} type="button" className="text-button" aria-label={shoppingTexts.haveItFor(item, quantity)} onClick={onHaveIt}>
-        {shoppingTexts.haveIt}
+      <button ref={buttonRef(item)} type="button" className="more-button" aria-label={shoppingTexts.moreFor(item, quantity)} aria-haspopup="dialog" onClick={() => onMore(row)}>
+        <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
+          <path d={icons.more} />
+        </svg>
       </button>
     </li>
   );

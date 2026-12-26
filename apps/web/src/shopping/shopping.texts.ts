@@ -4,7 +4,8 @@ import { quantityText } from "../recipes/quantity.texts";
 import { storeName } from "../stores/store-name";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
-import { namesOf, weekNumber } from "../week/week.texts";
+import { weekNumber } from "../week/week.texts";
+import { correctPriceTexts } from "./correct-price.texts";
 import type { FetchedList } from "./phone-list";
 import type { StoreChoice } from "./store-choice";
 
@@ -55,7 +56,7 @@ function offerText({ product, terms }: OfferPurchase): string {
   return [name, termsText(terms)].filter(Boolean).join(". ");
 }
 
-const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "inga priser är uppskattade" : "alla priser är hämtade");
+const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "Inga priser är uppskattade" : "Alla priser är hämtade");
 
 const itemsWithoutPrice = (count: number) => (count === 1 ? "1 vara saknar pris" : `${count} varor saknar pris`);
 const estimatesIn = (cost: StoreCost) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`);
@@ -65,35 +66,41 @@ type Sum = Pick<StoreChoice, "store" | "cost">;
 
 export const shoppingTexts = {
   title: "Inköpslista",
-  recipes: "Recepten",
+  recipes: "Välj recept",
   week: (week: Week) => `Vecka ${weekNumber(week)}`,
+  recipesOnList: "Recepten på listan",
+  weekIn: (week: Pick<Week, "name">, isThisWeek: boolean) => `Vecka ${weekNumber(week)}, ${isThisWeek ? "den här veckan" : "nästa vecka"}`,
+  shown: "Visas nu",
   loading: "Hämtar listan.",
   nothingLeft: "Inga fler varor behövs den här veckan.",
-  empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Gå till Recepten och välj, så fylls listan.`,
-  withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Gå till Recepten och välj en.`,
+  empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Välj recept, så fylls listan.`,
+  withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Tryck på Välj recept och ge varje matlåda en rätt.`,
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
-  shared: "Delas med familjen",
   groups,
   atHomeGroup: "Har hemma, räknas inte in",
-  haveIt: "Hemma",
-  haveItFor: ({ name }: ShoppingItem, quantity: string) => `Hemma: ${name} ${quantity}`.trim(),
+  inBasketGroup: "I korgen",
+  moreFor: ({ name }: ShoppingItem, quantity: string) => `Mer om ${name} ${quantity}`.trim(),
+  /** "Citron 2 st" */
+  itemTitle: (item: ShoppingItem, quantity: string) => `${correctPriceTexts.wareName(item)} ${quantity}`.trim(),
+  haveIt: "Har hemma",
+  aboutHaveIt: "Räknas inte i summan",
+  isAtHome: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} finns hemma`,
+  correctPrice: "Rätta priset",
+  writePrice: "Skriv vad ni betalade",
+  chooseProduct: (hasPrice: boolean) => `${hasPrice ? "Priset är butikens" : "Varan saknar pris"}. Välj rätt produkt under Koppla varorna`,
   putBack: "Lägg tillbaka",
   putBackFor: (item: ShoppingItem) => `Lägg tillbaka ${item.name} ${quantityOf(item)}`.trim(),
-  /** "Ris och spiskummin har ni hemma." */
-  atHome: (items: readonly ShoppingItem[]) => `${namesOf(items.map(({ name }) => name))} har ni hemma.`,
-  estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
-  shopAt: ({ store }: Sum) => `Handla på ${storeName(store)}`,
-  otherStores: "Byt butik för veckan",
-  sumIn: ({ store, cost }: Sum) => `${storeName(store)} ${kronorText(cost.toBuy)}`,
-  estimatedIn: ({ cost }: Pick<Sum, "cost">) => estimatesIn(cost),
-  /** For a store that is not chosen, since the prices that it lacks can make its sum lower. */
+  compare: "Jämför",
+  inStores: "Hela listan i era butiker",
+  aboutSum: "Om summan",
+  estimates: (cost: StoreCost) => `${estimatesIn(cost)}.`,
+  /** Also what has no price, since that can make the sum lower. */
   aboutSumIn: ({ cost }: Pick<Sum, "cost">) => [estimatesIn(cost), cost.withoutPrice > 0 && itemsWithoutPrice(cost.withoutPrice)].filter(Boolean).join(", "),
   uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => storeName(store)))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(withoutPrice)} och är inte med i summan.`,
   noAmount: "Receptet anger ingen mängd.",
-  about: "ca",
-  isEstimated: "är vårt uppskattade pris.",
+  isEstimated: "ca är vårt uppskattade pris.",
   isCorrected: "Ert pris är vad ni har betalat i butiken.",
   fetched: ({ estimated, corrected }: StoreCost) => {
     if (corrected > 0) return "Övriga priser är butikens.";

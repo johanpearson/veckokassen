@@ -8,27 +8,14 @@ import { showWholePage } from "./whole-page";
 
 const widths = [390, 360];
 const total = (page: Page) => page.getByRole("banner").getByText("1 306 kr", { exact: true });
-const estimated = (page: Page) => page.locator(".shopping-total span").last();
 const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
 
-/** What the first line of the text stands on. */
-const baseline = (text: Locator) =>
-  text.evaluate((element) => {
-    const mark = document.createElement("span");
-    mark.style.display = "inline-block";
-    element.prepend(mark);
-    const { bottom } = mark.getBoundingClientRect();
-    mark.remove();
-    return bottom;
-  });
-/** Where the letters are, not the box around them. */
-const letters = (text: Locator) =>
-  text.evaluate((element) => {
-    const range = document.createRange();
-    range.selectNodeContents(element);
-    const lines = [...range.getClientRects()];
-    return { left: lines.map(({ left }) => left), top: lines[0]?.top };
-  });
+/** The middle of the first line, which is 24px high. */
+const middleOfLine = async (text: Locator) => ((await text.boundingBox())?.y ?? 0) + 12;
+const middle = async (target: Locator) => {
+  const { y = 0, height = 0 } = (await target.boundingBox()) ?? {};
+  return y + height / 2;
+};
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(monday);
@@ -41,29 +28,19 @@ test.beforeEach(async ({ page }) => {
     beans,
   ]);
   await addStore(account, { chain: "citygross", name: "City Gross Exempelstadens Handelsområde" }, [{ ware: "laxfilé", size: [600, "g"], price: 1499 }, { ware: "fläskfilé", size: [600, "g"], price: 120 }, beans]);
-  await openList(page, account, "Handla på ICA Supermarket Exempelköpingsvägen");
+  await openList(page, account, "ICA Supermarket Exempelköpingsvägen");
   await expect(total(page)).toBeVisible();
 });
 
-test("BR-13-A texten om uppskattade priser får en egen vänsterställd rad när den inte får plats bredvid summan", async ({ page }) => {
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 844 });
-    const sum = await total(page).boundingBox();
-    const { left, top } = await letters(estimated(page));
-    expect(left).toEqual([sum?.x]);
-    expect(top).toBeGreaterThanOrEqual((sum?.y ?? 0) + (sum?.height ?? 0));
-  }
-});
-
-test("BR-13-A Hemma står i linje med priset, även när namnet tar två rader eller har en prislapp", async ({ page }) => {
+test("BR-13-A menyn står i linje med namnet och kryssrutan, även när namnet tar två rader eller har en prislapp", async ({ page }) => {
   for (const width of widths) {
     await page.setViewportSize({ width, height: 844 });
     const lineHeight = 24;
     expect((await rows(page).filter({ hasText: "kidneybönor" }).locator("label span").boundingBox())?.height).toBeGreaterThanOrEqual(2 * lineHeight - 1);
     for (const row of await rows(page).all()) {
-      const price = await baseline(row.locator("strong"));
-      expect(Math.abs((await baseline(row.getByRole("button"))) - price)).toBeLessThan(0.5);
-      expect(Math.abs((await baseline(row.locator("label span"))) - price)).toBeLessThan(0.5);
+      const line = await middleOfLine(row.locator("label span"));
+      expect(Math.abs((await middle(row.getByRole("button"))) - line)).toBeLessThan(2);
+      expect(Math.abs((await middle(row.getByRole("checkbox"))) - line)).toBeLessThan(2);
     }
   }
 });

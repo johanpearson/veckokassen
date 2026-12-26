@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe } from "./choose-recipe";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
@@ -214,7 +215,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
   await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt Receptet anger ingen mängd.", "Drakfrukt 720 g"], { ignoreCase: true });
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner")).toBeVisible();
   await expect(items(page)).toHaveText(["360 gdrakfrukt", "0,6 stgul lök", "salt"]);

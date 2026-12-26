@@ -3,12 +3,13 @@ import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { addStore } from "./add-store";
 import { chooseRecipe, nextWeek } from "./choose-recipe";
+import { goToRecipes, openMenu, openSum } from "./list-sheets";
 import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const top = (page: Page) => page.getByRole("banner");
 const row = (page: Page, name: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: name }).locator("label");
-const dialog = (page: Page) => page.getByRole("dialog", { name: "Rätta ett pris" });
-const openButton = (page: Page) => page.getByRole("button", { name: "Rätta ett pris" });
+const dialog = (page: Page) => page.getByRole("dialog", { name: "Rätta priset på smör" });
+const more = (page: Page) => page.getByRole("button", { name: /^Mer om smör/ });
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
@@ -22,15 +23,12 @@ async function householdAtLidl() {
 }
 const openLidl = async (page: Page) => {
   const account = await householdAtLidl();
-  await openList(page, account, "Handla på Lidl Exempel");
+  await openList(page, account, "Lidl Exempel");
   return account;
 };
-async function choose(page: Page, ware: string) {
-  await openButton(page).click();
-  await dialog(page).getByLabel("Vara").selectOption(ware);
-}
+const openButter = async (page: Page) => (await openMenu(page, "smör")).getByRole("button", { name: /^Rätta priset/ }).click();
 async function correct(page: Page, kronor: string) {
-  await choose(page, "Smör");
+  await openButter(page);
   await dialog(page).getByLabel("Vad kostade 500 g?").fill(kronor);
   await dialog(page).getByRole("button", { name: "Spara" }).click();
 }
@@ -38,10 +36,7 @@ async function correct(page: Page, kronor: string) {
 test("BR-6-C ett uppskattat pris rättas, räknas om efter antalet och märks som ert eget", async ({ page }) => {
   await openLidl(page);
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g ca 120 kr");
-  await openButton(page).click();
-  // What the store has a price for is not here, nor what has no known package.
-  await expect(dialog(page).getByLabel("Vara").getByRole("option")).toHaveText(["Välj vara", "Mjölk", "Smör"]);
-  await dialog(page).getByLabel("Vara").selectOption("Smör");
+  await openButter(page);
   await expect(dialog(page)).toContainText("500 g på Lidl Exempel. Uppskattat pris: ca 60 kr.");
   await dialog(page).getByLabel("Vad kostade 500 g?").fill("49,90");
   await expect(page).toHaveScreenshot("correct-price.png");
@@ -49,34 +44,36 @@ test("BR-6-C ett uppskattat pris rättas, räknas om efter antalet och märks so
   await dialog(page).getByRole("button", { name: "Spara" }).click();
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.getByText("Ert pris för smör på Lidl Exempel är sparat.")).toBeVisible();
-  await expect(openButton(page)).toBeFocused();
+  await expect(more(page)).toBeFocused();
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
-  await expect(top(page)).toContainText("137 kr 1 pris är uppskattat");
-  await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris. Ert pris är vad ni har betalat i butiken. Övriga priser är butikens.");
+  await expect(top(page)).toContainText("137 kr");
+  const sums = await openSum(page);
+  for (const text of ["1 pris är uppskattat.", "Ert pris är vad ni har betalat i butiken. Övriga priser är butikens."]) await expect(sums).toContainText(text);
+  await page.keyboard.press("Escape");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(page).toHaveScreenshot("corrected-list.png");
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  expect((await openButton(page).boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  expect((await more(page).boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
 test("BR-6-C, BR-8-B det rättade priset gäller hela hushållet och nästa vecka, det senaste gäller, och det går att ta bort", async ({ page, browser }) => {
   const account = await householdAtLidl();
   await chooseRecipe(account, "Aaa två", ["500 g smör", "1 kg potatis"], { week: nextWeek });
-  await openList(page, account, "Handla på Lidl Exempel");
-  const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Handla på Lidl Exempel");
+  await openList(page, account, "Lidl Exempel");
+  const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Lidl Exempel");
   await correct(page, "50");
   await expect(row(family, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
   await correct(family, "44,9");
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 90 kr");
-  await goTo(family, "Recepten");
+  await goToRecipes(family);
   await family.getByRole("button", { name: "Nästa vecka", exact: true }).click();
   await goTo(family, "Till inköpslistan");
   await expect(row(family, "smör")).toHaveText("smör 500 g Ert pris 45 kr");
 
-  await choose(page, "Smör");
+  await openButter(page);
   await expect(dialog(page)).toContainText("500 g på Lidl Exempel. Ert pris: 44,90 kr. Uppskattat pris: ca 60 kr.");
   await expect(dialog(page).getByLabel("Vad kostade 500 g?")).toHaveValue("44,90");
   await expectNoAxeErrors(page);
@@ -150,19 +147,19 @@ test("BR-6-A, BR-6-C utan hämtade priser väljer man butik, och då skiljer sig
   await chooseRecipe(account, "Aaa ett", ["500 g smör", "salt"]);
   await openList(page, account);
   // Without a store there is nothing to correct.
-  await expect(openButton(page)).toHaveCount(0);
+  await expect((await openMenu(page, "smör")).getByRole("listitem")).toHaveText([/^Har hemma/]);
   // An open list is fetched again after each store, and would be shown first with only one of them.
   const list = page.url();
   await page.goto("about:blank");
   await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, []);
   await addStore(account, { chain: "coop", name: "Coop Exempel" }, []);
   await page.goto(list);
-  await openButton(page).click();
+  await openButter(page);
   await dialog(page).getByLabel("Butik").selectOption("Lidl Exempel");
-  await dialog(page).getByLabel("Vara").selectOption("Smör");
   await dialog(page).getByLabel("Vad kostade 500 g?").fill("40");
   await dialog(page).getByRole("button", { name: "Spara" }).click();
-  await expect(title(page)).toHaveText("Handla på Lidl Exempel");
-  await expect(top(page)).toContainText("40 kr inga priser är uppskattade");
+  await expect(title(page)).toHaveText("Lidl Exempel");
+  await expect(top(page)).toContainText("40 kr");
+  await expect(await openSum(page)).toContainText("Visas nu. Inga priser är uppskattade 40 kr");
   await expect(row(page, "smör")).toHaveText("smör 500 g Ert pris 40 kr");
 });

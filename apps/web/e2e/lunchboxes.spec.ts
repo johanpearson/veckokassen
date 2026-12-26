@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
@@ -140,9 +141,9 @@ test("BR-3-B en ensam rätt får alla även om den inte är märkt, och de lådo
   await pressAndSave(page, "Färre: Aaa lax");
   await expect(page.getByText("1 matlåda saknar rätt. Öppna Matlådor och välj en.")).toBeVisible();
   await expectToBuy(page, "500 g");
-  await expect(page.getByText("1 matlåda saknar rätt och är inte med på listan. Gå till Recepten och välj en.")).toBeVisible();
+  await expect(page.getByText("1 matlåda saknar rätt och är inte med på listan. Tryck på Välj recept och ge varje matlåda en rätt.")).toBeVisible();
   await expectNoAxeErrors(page);
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await lunchboxes(page).click();
   await pressAndSave(page, "Fler: Aaa lax");
   await expect(page.getByText("saknar rätt")).toHaveCount(0);

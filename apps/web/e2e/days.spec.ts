@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
+import { openSum } from "./list-sheets";
 import { goTo, title } from "./open-list";
 
 /** Week 53, as in the design. In the past, or the app would think that the session has expired. */
@@ -258,8 +259,7 @@ test("BR-7-A, BR-15-D Lista och Hem räknar bara rätter från i dag, och det so
   await signIn(page, account, "");
   await expect(page.getByRole("link", { name: "2 varor kvar att handla" })).toBeVisible();
   await openTab(page, "Lista");
-  const top = page.getByRole("banner");
-  await expect(top).toContainText("Ca 92 kr kvar av budgeten");
+  await expect(await openSum(page)).toContainText("Ca 92 kr kvar av budgeten");
   await expect(page.getByRole("checkbox")).toHaveCount(2);
   // The night goes by without a network.
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
@@ -274,7 +274,7 @@ test("BR-7-A, BR-15-D Lista och Hem räknar bara rätter från i dag, och det so
   await expect(next.getByRole("checkbox")).toHaveCount(1);
   await expect(next.getByRole("banner")).toContainText("60 kr");
   // The budget is for the whole week.
-  await expect(next.getByRole("banner")).toContainText("Ca 92 kr kvar av budgeten");
+  await expect(await openSum(next)).toContainText("Ca 92 kr kvar av budgeten");
   await next.clock.setFixedTime(new Date(2020, 11, 31, 12));
   await next.reload();
   await expect(next.getByText("Inga fler varor behövs den här veckan.")).toBeVisible();

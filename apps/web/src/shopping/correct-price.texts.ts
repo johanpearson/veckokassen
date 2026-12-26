@@ -1,7 +1,7 @@
 import { priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import { storeName } from "../stores/store-name";
-import type { CorrectableWare } from "./correctable-wares";
+import type { CorrectableWare } from "./correctable-ware";
 import type { ListStore } from "./list-stores";
 import type { PaidInStore } from "./CorrectPriceFields";
 
@@ -9,13 +9,11 @@ import type { PaidInStore } from "./CorrectPriceFields";
 const paidText = (kronor: number) => kronor.toLocaleString("sv-SE", { useGrouping: false, minimumFractionDigits: 2, trailingZeroDisplay: "stripIfInteger" });
 
 export const correctPriceTexts = {
-  title: "Rätta ett pris",
+  title: ({ name }: Pick<CorrectableWare, "name">) => `Rätta priset på ${name}`,
   store: "Butik",
   chooseStore: "Välj butik",
-  ware: "Vara",
-  chooseWare: "Välj vara",
   /** Our own names are in lower case. */
-  wareName: ({ name }: CorrectableWare) => name.charAt(0).toUpperCase() + name.slice(1),
+  wareName: ({ name }: Pick<CorrectableWare, "name">) => name.charAt(0).toUpperCase() + name.slice(1),
   about: ({ pack, estimate, paid }: CorrectableWare, store: Pick<ListStore, "chain" | "name">) =>
     `${quantityText(pack)} på ${storeName(store)}. ${paid === undefined ? "" : `Ert pris: ${paidText(paid)} kr. `}Uppskattat pris: ${priceText(estimate)}.`,
   whatPaid: ({ pack }: CorrectableWare) => `Vad kostade ${quantityText(pack)}?`,
