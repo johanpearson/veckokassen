@@ -36,7 +36,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
           {(recipes, status, reload) => (
             <>
               <div className="week-top">
-                <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
+                <WeekRow recipes={recipes} week={week} />
                 {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
               </div>
               <ClearWeek week={week} onPress={() => cleared.current?.focus({ preventScroll: true })} />

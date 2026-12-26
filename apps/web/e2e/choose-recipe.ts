@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect } from "@playwright/test";
 import { type Account, callSupabase } from "./accounts";
 
-/** The week of newYearsDay. */
+/** The week of monday. */
 export const thisWeek = "2020-W53";
 export const nextWeek = "2021-W01";
 

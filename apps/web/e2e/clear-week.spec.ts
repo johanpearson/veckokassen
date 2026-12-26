@@ -2,11 +2,11 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { chooseRecipe, nextWeek, planWeek, suggestNothing } from "./choose-recipe";
-import { goTo, newYearsDay, openListOnAnotherPhone } from "./open-list";
+import { goTo, monday, openListOnAnotherPhone } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
-const weekRecipes = "**/rest/v1/week_recipes*";
+const changes = /\/(week_recipes|change_week)(\?|$)/;
 const names = ["Ccc gryta", "Aaa lax", "Bbb soppa"];
 const inOrder = ["Mån Ccc gryta", "Tis Aaa lax", "Ons Bbb soppa"];
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -29,10 +29,11 @@ interface Row {
   week: string;
   recipe_id: string;
   added_at: string;
+  day: number | null;
   lunchboxes: number | null;
 }
 /** What the database has, in the order of the days. */
-const savedRows = async ({ token }: Account): Promise<Row[]> => (await callSupabase("/rest/v1/week_recipes?select=week,recipe_id,added_at,lunchboxes&order=week,added_at,recipe_id", {}, token)).json();
+const savedRows = async ({ token }: Account): Promise<Row[]> => (await callSupabase("/rest/v1/week_recipes?select=week,recipe_id,added_at,day,lunchboxes&order=week,added_at,recipe_id", {}, token)).json();
 
 test("BR-2-E Rensa veckan tömmer veckan för hela hushållet och listan, och Ångra lägger tillbaka samma recept, ordning och matlådor", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
@@ -104,11 +105,11 @@ test("BR-2-E när databasen säger nej är recepten kvar, och en ångring som in
   await chooseThree(account);
   await openWeek(page, account);
   const pressAndRefuse = async (name: string, shown: string) => {
-    await page.route(weekRecipes, (route) => (route.request().method() === "GET" ? route.continue() : route.fulfill({ status: 400 })));
+    await page.route(changes, (route) => (route.request().method() === "GET" ? route.continue() : route.fulfill({ status: 400 })));
     await press(page, name);
     await expect(page.getByRole("alert")).toHaveText(failed);
     await expect(count(page)).toHaveText(shown);
-    await page.unroute(weekRecipes);
+    await page.unroute(changes);
   };
   await pressAndRefuse("Rensa veckan", "3 av 7 valda");
   await press(page, "Rensa veckan");
@@ -123,8 +124,7 @@ test("BR-2-E en rensning som sparades fast svaret försvann går att ångra", as
   const account = await createAccountWithHousehold();
   await chooseThree(account);
   await openWeek(page, account);
-  await page.route(weekRecipes, async (route) => {
-    if (route.request().method() !== "DELETE") return route.continue();
+  await page.route("**/rpc/change_week", async (route) => {
     await route.fetch();
     await route.fulfill({ status: 400 });
   });
@@ -141,8 +141,8 @@ test("BR-2-E försvinner nätet mitt i en rensning går den att ångra när nät
   await chooseThree(account);
   await openWeek(page, account);
   let isGone = false;
-  await page.route(weekRecipes, async (route) => {
-    if (route.request().method() === "DELETE") {
+  await page.route(changes, async (route) => {
+    if (route.request().url().endsWith("/change_week")) {
       await route.fetch();
       isGone = true;
     }
@@ -150,7 +150,7 @@ test("BR-2-E försvinner nätet mitt i en rensning går den att ångra när nät
   });
   await press(page, "Rensa veckan");
   await expect(page.getByRole("alert")).toHaveText(failed, { timeout: 12_000 });
-  await page.unroute(weekRecipes);
+  await page.unroute(changes);
   await goTo(page, "Till inköpslistan");
   await goTo(page, "Recepten");
   await expect(cleared(page)).toBeVisible();

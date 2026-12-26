@@ -1,19 +1,19 @@
-import type { LunchboxDish } from "@veckokassen/domain";
 import { type RefObject, useRef } from "react";
 import type { ShowAfterFailure, ShowWeek } from "./use-week";
+import type { WeekDish } from "./week-days";
 import { type LoadedWeek, type LunchboxChoice, saveLunchboxes } from "./week-recipes";
 
-type ChosenDish = Pick<LunchboxDish, "id" | "chosen">;
+type ChosenDish = Pick<WeekDish, "id" | "chosen">;
 
-const chosenIn = (dishes: readonly LunchboxDish[], { id }: ChosenDish) => dishes.find((dish) => dish.id === id)?.chosen;
+const chosenIn = (dishes: readonly WeekDish[], { id }: ChosenDish) => dishes.find((dish) => dish.id === id)?.chosen;
 
-const withChosen = (dishes: readonly LunchboxDish[], { id, chosen }: ChosenDish): readonly LunchboxDish[] =>
+const withChosen = (dishes: readonly WeekDish[], { id, chosen }: ChosenDish): readonly WeekDish[] =>
   dishes.some((dish) => dish.id === id) ? dishes.map((dish) => (dish.id === id ? { ...dish, chosen } : dish)) : [...dishes, { id, chosen, isSuitable: false }];
 
 interface Choosing {
   readonly name: string;
   /** What is shown now. */
-  readonly dishes: readonly LunchboxDish[] | undefined;
+  readonly dishes: readonly WeekDish[] | undefined;
   readonly show: ShowWeek;
   readonly showAfterFailure: ShowAfterFailure;
 }

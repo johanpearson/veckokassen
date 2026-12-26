@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { WeekState } from "./use-week";
-import { clearWeek, type LoadedWeek, restoreWeek, type SavedDish } from "./week-recipes";
-import { withoutDishes } from "./without-dishes";
+import { type Dishes, withDishes } from "./week-days";
+import { clearWeek, restoreWeek, type SavedDish } from "./week-recipes";
+import { withoutIds } from "./without-dishes";
 
-type Dishes = Pick<LoadedWeek, "recipeIds" | "dishes">;
-/** Hem has only this of the week. */
+/** Hem has only the recipes of the week. */
 export type ShowDishes = (change: (current: Dishes) => Pick<WeekState, "problem"> & Partial<Dishes>) => void;
 
 export interface Clearing {
@@ -33,22 +33,21 @@ export function useClearing({ name, show }: { readonly name: string; readonly sh
   };
   const clear = () =>
     during(async () => {
-      const result = await clearWeek(name);
+      const result = await clearWeek({ week: name });
       if (result === "unreachable") return false;
       const { isCleared, dishes } = result;
       // Also after a failure. If the week turns out to be empty when the network is back, it can still be undone.
       setCleared(toUndo(dishes));
       if (!isCleared) return false;
       // Something can have been chosen meanwhile.
-      show(({ recipeIds }) => ({ recipeIds: recipeIds.filter((id) => !dishes.some((dish) => dish.id === id)) }));
+      show((current) => withoutIds(current, dishes.map(({ id }) => id)));
       return true;
     });
   const undo = () =>
     during(async () => {
       if (!cleared || !(await restoreWeek({ week: name, dishes: cleared }))) return false;
       setCleared(undefined);
-      const ids = cleared.map(({ id }) => id);
-      show(({ recipeIds, dishes }) => ({ recipeIds: [...new Set([...ids, ...recipeIds])], dishes: [...withoutDishes(dishes, ids), ...cleared] }));
+      show((current) => withDishes(current, cleared));
       return true;
     });
   return { isBusy, isCleared: cleared !== undefined, clear, undo };

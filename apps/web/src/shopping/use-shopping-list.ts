@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { whenShown } from "../navigation/when-shown";
+import { useToday } from "../week/use-today";
 import type { Mark } from "./checked-items";
 import { listenToHousehold } from "./household-changes";
-import { addWaiting, listenToPhoneList, marksNow, phoneList } from "./phone-list";
+import { addWaiting, listenToPhoneList, phoneList } from "./phone-list";
+import { shownList } from "./shown-list";
 import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
 
 /** A refused change is still not saved, so the person needs to know until the next try. */
@@ -10,6 +12,7 @@ const afterRefresh = (refreshed: Outcome) => (before?: Outcome) => (before === "
 
 /** The week's list, always shown from the phone's own copy so that it works without a network. */
 export function useShoppingList(week: string) {
+  const today = useToday();
   const saved = useSyncExternalStore(listenToPhoneList, phoneList);
   const hasNetwork = useSyncExternalStore(onNetworkChange, () => navigator.onLine);
   const [outcome, setOutcome] = useState<Outcome>();
@@ -45,5 +48,5 @@ export function useShoppingList(week: string) {
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));
   };
 
-  return { list: saved.lists[week], marks: marksNow(saved, week), outcome, hasNetwork, change, refresh };
+  return { ...shownList(saved, { week, today }), outcome, hasNetwork, change, refresh };
 }

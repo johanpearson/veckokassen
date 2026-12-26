@@ -4,14 +4,14 @@ import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accoun
 import { box, clickAndSave, pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { listening } from "./listening";
-import { goTo, newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
+import { goTo, monday, openList, openListOnAnotherPhone } from "./open-list";
 
 const basket = (page: Page) => page.getByRole("status");
 const total = (page: Page) => page.getByRole("banner");
 const atHome = (page: Page) => page.getByRole("region", { name: "Har hemma, räknas inte in" }).getByRole("listitem");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 async function openListWithRecipe(page: Page) {
   const account = await createAccountWithHousehold();

@@ -5,9 +5,9 @@ import { databaseFor } from "../../../supabase/functions/radera-borttagna-recept
 import { removeRecipes } from "../../../supabase/functions/radera-borttagna-recept/remove-recipes";
 import { type Account, createAccountWithHousehold, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, suggestNothing, thisWeek } from "./choose-recipe";
-import { goTo, newYearsDay, openList } from "./open-list";
+import { goTo, monday, openList } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const checked = (page: Page) => page.getByText("om ReceptAPI har tagit bort några recept");

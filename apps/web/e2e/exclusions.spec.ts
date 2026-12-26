@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const summary = (page: Page) => page.locator("summary");
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });

@@ -4,13 +4,13 @@ import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, 
 import { box, pressAndSave } from "./check-item";
 import { call, chooseRecipe, thisWeek } from "./choose-recipe";
 import { listening } from "./listening";
-import { newYearsDay, openList, openListOnAnotherPhone } from "./open-list";
+import { monday, openList, openListOnAnotherPhone } from "./open-list";
 
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 const live = { timeout: 2000 };
 const rows = ["1 st gul lök", "600 g drakfrukt", "salt"];
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 /** Both have the list open, and the first change has reached the other phone. */
 async function openTwoPhones(page: Page, browser: Browser) {

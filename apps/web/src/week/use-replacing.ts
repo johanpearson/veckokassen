@@ -1,24 +1,32 @@
 import { type RefObject, useRef } from "react";
 import type { ShowAfterFailure, ShowWeek, WeekState } from "./use-week";
+import type { PlacedDish } from "./lay-out";
+import { dayOf, type Dishes, withDishes } from "./week-days";
 import { type LoadedWeek, saveWeek, type WeekChange } from "./week-recipes";
-import { withoutDishes } from "./without-dishes";
+import { withoutIds } from "./without-dishes";
 
-/** From the recipes that are in the week to the given ones. */
-function replacing(before: readonly string[], recipeIds: readonly string[]): { readonly change: Omit<WeekChange, "week">; readonly after: readonly string[] } {
-  // Those that are added together get the same time, and then the database gives them by id.
-  const added = recipeIds.filter((id) => !before.includes(id)).toSorted();
-  const removed = before.filter((id) => !recipeIds.includes(id));
-  return { change: { added, removed }, after: [...before.filter((id) => recipeIds.includes(id)), ...added] };
+/** From the dishes that are in the week to the given ones. */
+function replacing({ recipeIds, dishes }: Dishes, wanted: readonly PlacedDish[]): Omit<WeekChange, "week"> {
+  return {
+    placed: wanted.filter(({ id, day }) => !recipeIds.includes(id) || dayOf(dishes, id) !== day),
+    removed: recipeIds.filter((id) => !wanted.some((dish) => dish.id === id)),
+  };
 }
 
-/** Shows what is there now. The change can have been made after all, or only a part of it. */
+/** What is known about a dish from an earlier time in the week does not count when it is added again. */
+function afterChange(before: Dishes, { placed, removed }: Omit<WeekChange, "week">): Dishes {
+  const known = before.dishes.filter(({ id }) => before.recipeIds.includes(id));
+  return withDishes(withoutIds(before, removed), placed.map(({ id, day }) => ({ isSuitable: false, ...known.find((dish) => dish.id === id), id, day })));
+}
+
+/** Shows what is there now. The change can have been made after all. */
 function afterFailedReplacing(loaded: LoadedWeek, wanted: readonly string[]): WeekState {
   return String(loaded.recipeIds) === String(wanted) ? loaded : { ...loaded, problem: "failed" };
 }
 
 interface Replacing {
   readonly name: string;
-  readonly recipeIds: readonly string[] | undefined;
+  readonly current: WeekState;
   /** The recipes that cannot be changed again yet. */
   readonly saving: RefObject<Set<string>>;
   readonly show: ShowWeek;
@@ -26,26 +34,27 @@ interface Replacing {
 }
 
 /** Changes the whole week. Shows it at once, and takes it back if it was not saved. */
-export function useReplacing({ name, recipeIds: before, saving, show, showAfterFailure }: Replacing) {
+export function useReplacing({ name, current: before, saving, show, showAfterFailure }: Replacing) {
   const isReplacing = useRef(false);
-  const replace = async (change: WeekChange, after: readonly string[], onFailure: () => void) => {
+  const replace = async (current: Dishes, change: Omit<WeekChange, "week">, onFailure: () => void) => {
     isReplacing.current = true;
-    const changing = [...after, ...change.removed];
+    const after = afterChange(current, change);
+    const changing = [...after.recipeIds, ...change.removed];
     for (const id of changing) saving.current.add(id);
-    show(({ dishes }) => ({ recipeIds: after, dishes: withoutDishes(dishes, change.added) }));
-    const isSaved = await saveWeek(change);
+    show(() => after);
+    const isSaved = await saveWeek({ week: name, ...change });
     for (const id of changing) saving.current.delete(id);
     isReplacing.current = false;
     if (isSaved) return;
-    show(() => ({ recipeIds: before ?? [], problem: "failed" }));
+    show(() => ({ recipeIds: current.recipeIds, dishes: current.dishes, problem: "failed" }));
     onFailure();
-    await showAfterFailure((current, loaded) => (loaded === "unreachable" ? current : afterFailedReplacing(loaded, after)));
+    await showAfterFailure((shown, loaded) => (loaded === "unreachable" ? shown : afterFailedReplacing(loaded, after.recipeIds)));
   };
   /** false when the week is not loaded, or is being changed already. */
-  return (recipeIds: readonly string[], onFailure = () => {}): boolean => {
-    if (!before || isReplacing.current) return false;
-    const { change, after } = replacing(before, recipeIds);
-    if (change.added.length + change.removed.length > 0) void replace({ week: name, ...change }, after, onFailure);
+  return (dishes: readonly PlacedDish[], onFailure = () => {}): boolean => {
+    if (!before.recipeIds || isReplacing.current) return false;
+    const change = replacing(before, dishes);
+    if (change.placed.length + change.removed.length > 0) void replace(before, change, onFailure);
     return true;
   };
 }

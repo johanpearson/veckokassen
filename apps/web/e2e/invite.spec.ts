@@ -3,7 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, newEmail, openTab, password, runSql, signIn, tabs } from "./accounts";
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -37,7 +37,7 @@ const newPhone = async (browser: Browser) => (await browser.newContext()).newPag
 test("BR-8-A den som får länken skapar ett konto, går med och ser samma recept, vecka och lista", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g potatis", "salt"]);
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openFamily(page, account);
   await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet"]);
   const { code, link } = await invite(page);
@@ -45,7 +45,7 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   const phone = await newPhone(browser);
   const requests: string[] = [];
   phone.on("request", (request) => requests.push(request.url()));
-  await phone.clock.setFixedTime(newYearsDay);
+  await phone.clock.setFixedTime(monday);
   await phone.goto(link);
   await expect(phone.getByText("Du är inbjuden till ett hushåll. Skapa ett konto eller logga in, så kommer du tillbaka till inbjudan.")).toBeVisible();
   await expect(title(phone)).toHaveText("Skapa konto");

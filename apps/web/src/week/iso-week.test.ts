@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { nextWeekAfter, weekBefore, weekOf, weeksBefore } from "./iso-week";
+import { firstDayToPlan, nextWeekAfter, weekBefore, weekOf, weekToPlan, weeksBefore } from "./iso-week";
 
 // Local time, as on the phone. The weeks are from a Swedish calendar.
 test.each([
@@ -36,4 +36,20 @@ test.each([
 
 test("BR-5-C de fyra veckorna före går över nyår, den senaste först", () => {
   expect(weeksBefore("2027-W02", 4)).toEqual(["2027-W01", "2026-W53", "2026-W52", "2026-W51"]);
+});
+
+test.each([
+  [new Date(2027, 0, 1), "2026-W53"],
+  [new Date(2027, 0, 2), "2027-W01"],
+  [new Date(2027, 0, 3, 23, 30), "2027-W01"],
+  [new Date(2027, 0, 4), "2027-W01"],
+])("BR-15-C förvald vecka %s är %s", (date, week) => {
+  expect(weekToPlan(date)).toBe(week);
+});
+
+test("BR-15-C den här veckan planeras från i dag, andra veckor från måndag", () => {
+  const sunday = new Date(2027, 0, 3, 23, 30);
+  expect(firstDayToPlan({ week: "2026-W53", today: sunday })).toBe(7);
+  expect(firstDayToPlan({ week: "2026-W53", today: new Date(2026, 11, 30) })).toBe(3);
+  expect(firstDayToPlan({ week: "2027-W01", today: sunday })).toBe(1);
 });

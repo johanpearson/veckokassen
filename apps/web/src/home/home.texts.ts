@@ -1,8 +1,13 @@
+import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { ItemToBuy } from "../shopping/by-place";
 import type { FetchedList } from "../shopping/phone-list";
 import { fetchedTime } from "../shopping/shopping.texts";
+import { weekTexts } from "../week/week.texts";
+import type { HomeDish } from "./home-dishes";
 
 const weekday = new Intl.DateTimeFormat("sv-SE", { weekday: "long" });
+
+const fullDay = (day: number) => weekTexts.fullDays[day - 1] ?? "";
 
 export const homeTexts = {
   today: (date: Date) => `I dag, ${weekday.format(date)}`,
@@ -19,6 +24,22 @@ export const homeTexts = {
   lastDay: "I dag är veckans sista dag.",
   noDinner: "Ingen middag",
   add: "Lägg till en rätt",
+  added: "Rätten är tillagd",
+  dinnerOn: (day: number) => `Middag på ${fullDay(day).toLowerCase()}`,
+  noSuggestions: "Vi når inte förslagen. Kontrollera nätet och försök igen.",
+  facts: (recipe: SavedRecipe) => weekTexts.facts({ recipe, lunchboxes: undefined, price: undefined }),
+  /** Instead of a day, when the week has more dishes than days. */
+  withoutDay: "Extra",
+  /** "Fredag: Högrevschili" */
+  dishOn: ({ title, day }: HomeDish) => (day ? `${fullDay(day)}: ${title}` : title),
+  changeDish: ({ title }: HomeDish) => `Flytta eller ta bort ${title}`,
+  move: "Flytta till en annan dag",
+  moveTo: "Flytta till",
+  moveResult: (other: HomeDish | undefined) => (other ? `Byter plats med ${other.title}` : "Ledig"),
+  moved: "Rätten är flyttad",
+  remove: "Ta bort från veckan",
+  removed: "Rätten är borttagen",
+  saving: "Sparar",
   change: "Ändra",
   changeWeek: "Ändra veckan",
   swap: "Byt recept",

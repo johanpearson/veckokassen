@@ -3,9 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const count = (page: Page) => page.getByRole("contentinfo").getByRole("status");
@@ -25,7 +25,7 @@ const openSuggestions = async (page: Page, account: Account) => {
 };
 const openSuggestionsOnAnotherPhone = async (browser: Browser, account: Account) => {
   const page = await browser.newPage();
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openSuggestions(page, account);
   return page;
 };
@@ -220,7 +220,7 @@ test("BR-5-C med budget väljs inte det billigaste om ni åt det för fyra vecko
     await call(account, "week_recipes", { week: eaten, recipe_id: await saveRice("Billigt ris", 1) });
     await planWeek(account, { dinners: 1, priceLevel: "budget" });
     const phone = expected === "Dyrare ris" ? page : await browser.newPage();
-    await phone.clock.setFixedTime(newYearsDay);
+    await phone.clock.setFixedTime(monday);
     await openSuggestions(phone, account);
     await expect(count(phone)).toHaveText("1 av 1 valda");
     await expect(titles(phone).first()).toHaveText(expected);
@@ -229,11 +229,11 @@ test("BR-5-C med budget väljs inte det billigaste om ni åt det för fyra vecko
 
 test("BR-2-A en vecka som inte gick att spara tas tillbaka och appen säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await page.route("**/rest/v1/week_recipes*", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 400 }) : route.continue()));
+  await page.route("**/rpc/change_week", (route) => route.fulfill({ status: 400 }));
   await openSuggestions(page, account);
   await expect(page.getByRole("alert")).toHaveText("Veckan ändrades inte. Kontrollera nätet och försök igen.");
   await expect(count(page)).toHaveText("0 av 7 valda");
-  await page.unroute("**/rest/v1/week_recipes*");
+  await page.unroute("**/rpc/change_week");
   await press(page, "Föreslå en ny vecka");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(page.getByRole("alert")).toHaveCount(0);

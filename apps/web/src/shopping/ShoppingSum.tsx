@@ -7,14 +7,13 @@ import { shoppingTexts } from "./shopping.texts";
 interface ShoppingSumProps {
   week: Week;
   cost: StoreCost;
-  /** In kronor, when the household has one. */
-  budget: number | undefined;
+  /** In kronor, when the household has a budget. It is for the whole week, also when the list no longer is. */
+  budgetLeft: number | undefined;
   /** The prices are for a certain store. */
   hasStore: boolean;
 }
 
-export function ShoppingSum({ week, cost, budget, hasStore }: ShoppingSumProps) {
-  const left = budget && budget - cost.toBuy;
+export function ShoppingSum({ week, cost, budgetLeft: left, hasStore }: ShoppingSumProps) {
   return (
     <>
       {cost.toBuy === 0 ? (

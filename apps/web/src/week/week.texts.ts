@@ -30,6 +30,7 @@ export const weekTexts = {
   nextWeek: "Nästa vecka",
   chosenRecipes: "Valda recept",
   days: ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
+  fullDays: ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"],
   nothingChosen: "Inget valt",
   /** "35 min, 4 matlådor, ca 118 kr, exempel.se" */
   facts: ({ recipe, lunchboxes, price }: Facts) => [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price, recipesTexts.from(recipe)].filter(Boolean).join(", "),
