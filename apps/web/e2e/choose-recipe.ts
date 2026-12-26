@@ -21,7 +21,14 @@ export async function chooseRecipe(account: Account, title: string, rows: string
   await call(account, "rpc/save_own_recipe", { id, title, minutes: 20, servings, own_steps: null, ingredients: rows.map(ingredient) });
   await call(account, "week_recipes", { week, recipe_id: id });
 }
-/** From this week on. */
+/** Only this week. */
 export const planWeek = (account: Account, change: object) => call(account, "rpc/change_week_plan", { week: thisWeek, change });
+/** As under Standardval, before the weeks have recipes. */
+export const planEveryWeek = (account: Account, change: object) => call(account, "rpc/change_usual_plan", { change });
 /** More than seven dinners. No week follows that, so the app leaves the week as it is. */
-export const suggestNothing = (account: Account) => planWeek(account, { fisk: 3, vego: 3, kyckling: 3 });
+export async function suggestNothing(account: Account) {
+  const tooMany = { fisk: 3, vego: 3, kyckling: 3 };
+  await planEveryWeek(account, tooMany);
+  // Also when this week has recipes already.
+  await planWeek(account, tooMany);
+}

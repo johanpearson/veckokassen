@@ -34,7 +34,7 @@ select results_eq('select id from public.members order by id',
   $$values ('aaaaaaaa-0000-0000-0000-000000000001'::uuid), ('aaaaaaaa-0000-0000-0000-000000000002'::uuid)$$,
   'BR-8-C en medlem ser bara medlemmar i sitt eget hushåll');
 
-select isnt_empty($$update public.households set defaults = '{"days": 5}' returning id$$,
+select isnt_empty($$update public.households set defaults = '{"dinners": 5}' returning id$$,
   'BR-8-C en medlem ändrar sitt eget hushålls förval');
 select isnt_empty($$insert into public.members (household_id, age_group, portion_factor)
   values ('aaaaaaaa-0000-0000-0000-000000000000', 'child_10_17', 1) returning id$$,
@@ -42,7 +42,7 @@ select isnt_empty($$insert into public.members (household_id, age_group, portion
 select isnt_empty($$update public.members set portion_factor = 0.5 where id = 'aaaaaaaa-0000-0000-0000-000000000002' returning id$$,
   'BR-8-C en medlem ändrar ett barn i sitt hushåll');
 
-select is_empty($$update public.households set defaults = '{"days": 1}' where id = 'bbbbbbbb-0000-0000-0000-000000000000' returning id$$,
+select is_empty($$update public.households set defaults = '{"dinners": 1}' where id = 'bbbbbbbb-0000-0000-0000-000000000000' returning id$$,
   'BR-8-C det andra hushållet går inte att ändra');
 select is_empty($$update public.members set portion_factor = 2 where household_id = 'bbbbbbbb-0000-0000-0000-000000000000' returning id$$,
   'BR-8-C det andra hushållets medlemmar går inte att ändra');
@@ -69,7 +69,7 @@ select isnt_empty($$delete from public.members where id = 'aaaaaaaa-0000-0000-00
 
 -- Without "where" and "returning" only the rule for the command itself applies, not the rule for reading.
 -- The last tests show that household b was left alone.
-select lives_ok($$update public.households set defaults = '{"days": 7}'$$, 'BR-8-C ändra utan villkor är tillåtet för hushåll');
+select lives_ok($$update public.households set defaults = '{"dinners": 7}'$$, 'BR-8-C ändra utan villkor är tillåtet för hushåll');
 select lives_ok('update public.members set portion_factor = 3', 'BR-8-C ändra utan villkor är tillåtet för medlemmar');
 select lives_ok('delete from public.members', 'BR-8-C ta bort utan villkor är tillåtet för medlemmar');
 
@@ -106,7 +106,7 @@ select results_eq(
   $$select id, portion_factor from public.members where household_id = 'bbbbbbbb-0000-0000-0000-000000000000' order by id$$,
   $$values ('bbbbbbbb-0000-0000-0000-000000000001'::uuid, 1::numeric), ('bbbbbbbb-0000-0000-0000-000000000002'::uuid, 0.7)$$,
   'BR-8-C det andra hushållets medlemmar är orörda');
-select results_eq($$select defaults from public.households where id = 'bbbbbbbb-0000-0000-0000-000000000000'$$, $$values ('{}'::jsonb)$$,
+select results_eq($$select defaults::jsonb from public.households where id = 'bbbbbbbb-0000-0000-0000-000000000000'$$, $$values ('{}'::jsonb)$$,
   'BR-8-C det andra hushållets förval är orört');
 select throws_ok($$insert into public.members (household_id, user_id, age_group, portion_factor)
   values ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'adult', 1)$$,

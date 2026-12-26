@@ -1,12 +1,17 @@
+import type { ReactNode } from "react";
+import type { LoadedPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import type { PlanChoices } from "./use-plan";
-import { WeekChoices } from "./WeekChoices";
+
+interface PlanStatusProps extends Omit<PlanChoices, "change"> {
+  children: (plan: LoadedPlan) => ReactNode;
+}
 
 /** The choices, or why they are not shown. */
-export function PlanStatus({ plan, problem, change, daysLeft }: PlanChoices & { daysLeft: number }) {
+export function PlanStatus({ plan, problem, children }: PlanStatusProps) {
   return (
     <>
-      {plan ? <WeekChoices plan={plan} daysLeft={daysLeft} onChange={change} /> : !problem && <p>{planTexts.loadingPlan}</p>}
+      {plan ? children(plan) : !problem && <p>{planTexts.loadingPlan}</p>}
       {problem && <p role="alert">{planTexts.problems[problem]}</p>}
     </>
   );

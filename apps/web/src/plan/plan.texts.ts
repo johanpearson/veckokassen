@@ -1,4 +1,5 @@
-import type { ChildAge, Frequency } from "@veckokassen/domain";
+import { type ChildAge, countedTypes, type Frequency, wishedStyles } from "@veckokassen/domain";
+import { tagsTexts } from "../recipes/tags.texts";
 import type { WeekPlan } from "../week/week-plan";
 import { weekNumber, weekTexts } from "../week/week.texts";
 
@@ -6,20 +7,48 @@ const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" };
+
+/** "1 vuxen", "2 vuxna". Nothing for 0. */
+const counted = ([count, one, more]: readonly [number, string, string]) => (count === 0 ? [] : [`${count} ${count === 1 ? one : more}`]);
+
+const priceIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr.`, cheapest: "Så billigt som möjligt.", any: "" })[priceLevel];
+
+/** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." Leaves out what does not matter to the household. */
+function summary(plan: WeekPlan): string {
+  const counts = ([[plan.adults, "vuxen", "vuxna"], [plan.children.length, "barn", "barn"], [plan.dinners, "middag", "middagar"], [plan.lunchboxes, "matlåda", "matlådor"]] as const).flatMap(counted);
+  const frequencies = countedTypes.flatMap((type) => (plan[type] === null ? [] : [`${tagsTexts.names[type].toLowerCase()} ${plan[type]}`]));
+  const wishes = wishedStyles.filter((style) => plan[style]).map((style) => styles[style].toLowerCase());
+  const sentences = [
+    `${counts.join(", ").replace(/, ([^,]*)$/u, " och $1")}.`,
+    frequencies.length > 0 && `Gånger i veckan: ${frequencies.join(", ")}.`,
+    wishes.length > 0 && `Gärna ${wishes.join(", ")}.`,
+    priceIn(plan),
+  ];
+  return sentences.filter(Boolean).join(" ");
+}
+
 export const planTexts = {
   home: "Hem",
-  /** On two lines, as in the design. */
-  title: (week: { readonly name: string }, plan?: Pick<WeekPlan, "dinners">) => {
-    const number = `Vecka ${weekNumber(week)}`;
-    return plan ? `${number},\n${numbers[plan.dinners]} ${plan.dinners === 1 ? "middag" : "middagar"}` : number;
-  },
+  title: "Planera veckan",
+  week: (week: { readonly name: string }) => `Vecka ${weekNumber(week)}`,
   /** "Fem dagar är kvar, onsdag till söndag." */
   daysLeft: (firstDay: number) => {
     if (firstDay === 1) return "Sju dagar att planera.";
     const days = weekTexts.fullDays.slice(firstDay - 1);
     return days.length === 1 ? "En dag är kvar, söndag." : `${capitalized(numbers[days.length] ?? "")} dagar är kvar, ${days[0]?.toLowerCase()} till söndag.`;
   },
-  isFilledIn: "Förra veckans val är ifyllda.",
+  asUsual: "Som ni brukar",
+  notAsUsual: "Ändrat för veckan",
+  change: "Ändra för veckan",
+  done: "Klar",
+  onlyThisWeek: "Ändringar här gäller bara den här planeringen. Standardvalen ligger under Hushåll.",
+  summary,
+  usual: {
+    title: "Standardval",
+    family: "Hushåll",
+    intro: "Gäller hela hushållet och är ifyllda när ni planerar. Veckor som redan har recept ändras inte.",
+  },
   adults: "Vuxna",
   children: "Barn",
   dinners: "Middagar",
@@ -29,7 +58,7 @@ export const planTexts = {
   howOften: "Hur ofta?",
   frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
   gladly: "Gärna",
-  styles: { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" },
+  styles,
   price: "Pris",
   priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },
   budget: "Budget, kr per vecka",

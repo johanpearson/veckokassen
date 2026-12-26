@@ -27,7 +27,7 @@ const plate: PlateRecipe = {
 export function EmptyWeek({ week: { name, dishes }, today, about }: { week: HomeWeek; today: Date; about: ReactNode }) {
   return (
     <>
-      {dishes ? <HomeTop label={pageTexts.appName} title={texts.title} plate={plate} /> : <HomeTop label={pageTexts.appName} title={planTexts.title({ name })} />}
+      {dishes ? <HomeTop label={pageTexts.appName} title={texts.title} plate={plate} /> : <HomeTop label={pageTexts.appName} title={planTexts.week({ name })} />}
       <main className="content home">
         {about}
         {dishes && <p>{texts.explanation}</p>}

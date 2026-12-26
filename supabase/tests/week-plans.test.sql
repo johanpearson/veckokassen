@@ -27,14 +27,17 @@ select is(public.change_week_plan('2026-W52', '{"adults": 5}'), '{"adults": 5}',
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select is_empty('select * from public.week_plans', 'BR-8-C en medlem ser inte det andra hushållets val');
 select is(public.change_week_plan('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'), '{"adults": 2, "children": ["child_1_3"]}', 'BR-8-C det andra hushållets val är inte förval');
-select is(public.change_week_plan('2027-W01', '{"dinners": 5}'), '{"adults": 2, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A en ny vecka börjar med valen från den senaste veckan före');
-select is(public.change_week_plan('2026-W53', '{"adults": 3}'), '{"adults": 3, "children": ["child_1_3"]}', 'BR-1-A en vecka tar inte över val från en senare vecka');
+select is(public.change_usual_plan('{"adults": 2, "children": ["child_1_3"]}'), '{"adults": 2, "children": ["child_1_3"]}', 'BR-1-A standardvalen sparas, och det andra hushållets är inte förval');
+select is(public.change_week_plan('2027-W01', '{"dinners": 5}'), '{"adults": 2, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A en ny vecka börjar med standardvalen');
+select is(public.change_week_plan('2027-W02', '{"adults": 2}'), '{"adults": 2, "children": ["child_1_3"]}', 'BR-1-A en ändring en vecka följer inte med till nästa');
+select is(public.change_week_plan('2026-W53', '{"adults": 3}'), '{"adults": 3, "children": ["child_1_3"]}', 'BR-1-A en vecka som har ändrats lämnar standardvalen i fred');
+select results_eq('select defaults::jsonb from public.households', $$values ('{"adults": 2, "children": ["child_1_3"]}'::jsonb)$$, 'BR-1-A standardvalen är desamma när veckorna ändras');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W01', change), '23514', null, 'BR-1-A går inte att spara: ' || change)
   from unnest(array['{"adults": 0}', '{"adults": 13}', '{"adults": 1.5}', '{"adults": "2"}', '{"adults": null}', '{"dinners": 0}', '{"dinners": 8}',
     '{"children": 1}', '{"children": ["adult"]}', '{"children": [["child_1_3"]]}', '{"children": null}', '{"weight": 80}', '[]',
     '{"children": ["child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3","child_1_3"]}']) as change;
 select is(public.change_week_plan('2027-W02', '{"fisk": 2, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}'),
-  '{"adults": 2, "children": ["child_1_3"], "dinners": 5, "fisk": 2, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}', 'BR-1-B hur ofta sparas för varje mattyp, även Fritt');
+  '{"adults": 2, "children": ["child_1_3"], "fisk": 2, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}', 'BR-1-B hur ofta sparas för varje mattyp, även Fritt');
 select is(public.change_week_plan('2027-W02', '{"fisk": null}') -> 'fisk', 'null', 'BR-1-B Fritt ersätter ett tidigare antal');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W02', change), '23514', null, 'BR-1-B går inte att spara: ' || change)
   from unnest(array['{"fisk": 4}', '{"fisk": -1}', '{"vego": "2"}', '{"kyckling": 1.5}', '{"nöt": [1]}', '{"fläsk": 7}', '{"annat": 1}']) as change;
@@ -47,46 +50,65 @@ select throws_ok($$update public.week_plans set household_id = 'bbbbbbbb-0000-00
 -- Ali lives with Anna.
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
 select is(public.change_week_plan('2027-W01', '{"adults": 4}'), '{"adults": 4, "children": ["child_1_3"], "dinners": 5}', 'BR-1-A den andra i hushållet ändrar ett val utan att skriva över de andra');
-select results_eq('select week, preferences from public.week_plans order by week',
+select results_eq('select week, preferences::jsonb from public.week_plans order by week',
   $$values ('2026-W52', '{"adults": 2, "children": ["child_1_3"]}'::jsonb), ('2026-W53', '{"adults": 3, "children": ["child_1_3"]}'), ('2027-W01', '{"adults": 4, "children": ["child_1_3"], "dinners": 5}'),
-    ('2027-W02', '{"adults": 2, "children": ["child_1_3"], "dinners": 5, "fisk": null, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}')$$,
+    ('2027-W02', '{"adults": 2, "children": ["child_1_3"], "fisk": null, "vego": 0, "kyckling": 3, "nöt": 1, "fläsk": null}')$$,
   'BR-1-A en ändring gäller bara sin vecka');
 -- Without "where" only the rule itself applies. The last test shows that household b was left alone.
 select lives_ok($$update public.week_plans set preferences = '{"adults": 1}'$$, 'BR-8-C ändra utan villkor är tillåtet');
 
 select is(public.change_week_plan('2027-W03', '{"snabb": true, "enkel": true, "långkok": false, "matlåda": true}'),
-  '{"adults": 1, "snabb": true, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C flera stilar sparas samtidigt');
-select is(public.change_week_plan('2027-W04', '{"snabb": false}'),
-  '{"adults": 1, "snabb": false, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C stilarna finns kvar nästa vecka, och en ändras utan de andra');
+  '{"adults": 2, "children": ["child_1_3"], "snabb": true, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C flera stilar sparas samtidigt');
+select is(public.change_week_plan('2027-W03', '{"snabb": false}'),
+  '{"adults": 2, "children": ["child_1_3"], "snabb": false, "enkel": true, "långkok": false, "matlåda": true}', 'BR-1-C en stil ändras utan de andra');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W04', change), '23514', null, 'BR-1-C går inte att spara: ' || change)
   from unnest(array['{"snabb": 1}', '{"enkel": "true"}', '{"långkok": null}', '{"matlåda": [true]}', '{"billig": true}']) as change;
 
 select is(public.change_week_plan('2027-W05', '{"lunchboxes": 12}') -> 'lunchboxes', '12', 'BR-3-A antalet matlådor sparas');
-select is(public.change_week_plan('2027-W06', '{"adults": 2}') -> 'lunchboxes', '12', 'BR-3-A matlådorna finns kvar nästa vecka');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W06', change), '23514', null, 'BR-3-A går inte att spara: ' || change)
   from unnest(array['{"lunchboxes": 13}', '{"lunchboxes": -1}', '{"lunchboxes": 1.5}', '{"lunchboxes": "2"}', '{"lunchboxes": null}']) as change;
 
-select is(public.change_week_plan('2027-W07', '{"priceLevel": "budget", "budget": 900}') - '{adults,snabb,enkel,långkok,matlåda,lunchboxes}'::text[], '{"priceLevel": "budget", "budget": 900}', 'BR-5-A en budget i kronor sparas');
-select is(public.change_week_plan('2027-W08', '{"priceLevel": "cheapest"}') -> 'budget', '900', 'BR-5-A beloppet finns kvar nästa vecka, även när man väljer så billigt som möjligt');
-select is(public.change_week_plan('2027-W09', '{"adults": 2}') -> 'priceLevel', '"cheapest"', 'BR-5-A så billigt som möjligt finns kvar nästa vecka');
+select is(public.change_week_plan('2027-W07', '{"priceLevel": "budget", "budget": 900}') - '{adults,children}'::text[], '{"priceLevel": "budget", "budget": 900}', 'BR-5-A en budget i kronor sparas');
+select is(public.change_week_plan('2027-W07', '{"priceLevel": "cheapest"}') -> 'budget', '900', 'BR-5-A beloppet finns kvar när man väljer så billigt som möjligt');
 select is(public.change_week_plan('2027-W09', '{"priceLevel": "any", "budget": 99999}') -> 'priceLevel', '"any"', 'BR-5-A priset får spela ingen roll');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W09', change), '23514', null, 'BR-5-A går inte att spara: ' || change)
   from unnest(array['{"priceLevel": "free"}', '{"priceLevel": null}', '{"priceLevel": 1}', '{"budget": 0}', '{"budget": -5}', '{"budget": 100000}', '{"budget": 99.5}', '{"budget": "900"}', '{"budget": null}', '{"budget": [900]}']) as change;
+
+-- The usual choices. Weeks 10 and 11 have a recipe, and only week 11 has choices of its own.
+select public.save_own_recipe('dddddddd-0000-0000-0000-000000000000', 'Ris', 20, 2, null, '[{"original": "2 dl ris", "status": "clear", "item": "ris", "amount": 2, "unit": "dl"}]');
+insert into public.week_recipes (week, recipe_id) select week, 'dddddddd-0000-0000-0000-000000000000' from unnest(array['2027-W10', '2027-W11']) as week;
+select public.change_week_plan('2027-W11', '{"dinners": 3}');
+select is(public.change_usual_plan('{"adults": 6, "fisk": 2}'), '{"adults": 6, "children": ["child_1_3"], "fisk": 2}', 'BR-1-A ett standardval ändras utan de andra');
+select results_eq($$select week, preferences::jsonb from public.week_plans where week >= '2027-W10' order by week$$,
+  $$values ('2027-W10', '{"adults": 2, "children": ["child_1_3"]}'::jsonb), ('2027-W11', '{"adults": 2, "children": ["child_1_3"], "dinners": 3}')$$,
+  'BR-1-A veckor som redan har recept behåller sina val när standardvalen ändras');
+select is(public.change_week_plan('2027-W12', '{"dinners": 4}'), '{"adults": 6, "children": ["child_1_3"], "fisk": 2, "dinners": 4}', 'BR-1-A en vecka utan recept får de nya standardvalen');
+select throws_ok(format('select public.change_usual_plan(%L)', change), '23514', null, 'BR-1-A går inte att spara som standardval: ' || change)
+  from unnest(array['{"adults": 0}', '{"children": ["adult"]}', '{"dinners": 8}', '{"lunchboxes": 13}', '{"fisk": 4}', '{"snabb": 1}', '{"priceLevel": "free"}', '{"budget": 0}', '{"weight": 80}', '[]']) as change;
+
+-- Bo sees and changes only the choices of household b.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is_empty($$select defaults from public.households where id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-8-C det andra hushållets standardval ger noll rader');
+select is(public.change_usual_plan('{"dinners": 1}'), '{"dinners": 1}', 'BR-8-C det egna hushållets standardval ändras');
 
 -- An account without a household.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.week_plans', 'BR-8-C ett konto utan hushåll ser inga val');
 select throws_ok($$select public.change_week_plan('2026-W53', '{"adults": 2}')$$, '42501', null, 'BR-8-C ett konto utan hushåll kan inte välja');
+select is(public.change_usual_plan('{"adults": 2}'), null, 'BR-8-C ett konto utan hushåll har inga standardval att ändra');
 
 -- Signed out.
 select set_config('role', 'anon', true);
 select throws_ok('select * from public.week_plans', '42501', null, 'BR-8-C en utloggad kan inte läsa valen');
 select throws_ok($$select public.change_week_plan('2026-W53', '{"adults": 2}')$$, '42501', null, 'BR-8-C en utloggad kan inte välja');
+select throws_ok($$select public.change_usual_plan('{"adults": 2}')$$, '42501', null, 'BR-8-C en utloggad kan inte ändra standardval');
 
 -- Seen without row rules.
 reset role;
-select results_eq($$select preferences from public.week_plans where household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
+select results_eq($$select preferences::jsonb from public.week_plans where household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
   $$values ('{"adults": 5}'::jsonb)$$, 'BR-8-C det andra hushållets val är orörda');
+
+select results_eq('select defaults::jsonb from public.households order by id', $$values ('{"adults": 6, "children": ["child_1_3"], "fisk": 2}'::jsonb), ('{"dinners": 1}')$$, 'BR-8-C varje hushåll har sina egna standardval');
 
 select * from finish();
 rollback;
