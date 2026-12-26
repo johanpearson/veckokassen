@@ -1,6 +1,7 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { useState } from "react";
 import { keyOf } from "../stores/store";
+import { storeName } from "../stores/store-name";
 import { correctableWares } from "./correctable-wares";
 import { correctPriceTexts } from "./correct-price.texts";
 import type { ListStore } from "./list-stores";
@@ -32,7 +33,7 @@ export function CorrectPriceFields({ items, stores, isBusy, onSave }: CorrectPri
   };
   return (
     <>
-      {stores.length > 1 && <PriceSelect label={correctPriceTexts.store} empty={correctPriceTexts.chooseStore} options={stores.map((each) => [keyOf(each), each.name])} value={store ? keyOf(store) : ""} isBusy={isBusy} onChoose={chooseStore} />}
+      {stores.length > 1 && <PriceSelect label={correctPriceTexts.store} empty={correctPriceTexts.chooseStore} options={stores.map((each) => [keyOf(each), storeName(each)])} value={store ? keyOf(store) : ""} isBusy={isBusy} onChoose={chooseStore} />}
       {store && <PriceSelect label={correctPriceTexts.ware} empty={correctPriceTexts.chooseWare} options={wares.map((each) => [each.name, correctPriceTexts.wareName(each)])} value={name} isBusy={isBusy} onChoose={setName} />}
       {store && ware && <PaidForm key={`${keyOf(store)} ${name}`} ware={ware} store={store} isBusy={isBusy} onSave={(kronor) => onSave({ ware: name, store, kronor })} />}
     </>

@@ -1,5 +1,6 @@
 import { type FormEvent, useId, useState } from "react";
 import { keyOf } from "./store";
+import { storeName } from "./store-name";
 import { type Link, type WareLinks, withChoice } from "./ware-links";
 import { waresTexts } from "./wares.texts";
 
@@ -27,7 +28,7 @@ export function WareForm({ ware, isBusy, onSave, onCancel }: WareFormProps) {
     <form className="form" aria-label={waresTexts.changeFor(ware)} onSubmit={submit}>
       {links.map((link, index) => (
         <div key={keyOf(link.store)}>
-          <label htmlFor={`${id}-${index}`}>{link.store.name}</label>
+          <label htmlFor={`${id}-${index}`}>{storeName(link.store)}</label>
           <select id={`${id}-${index}`} value={valueOf(link)} onChange={({ target }) => setLinks(withChoice(links, index, productAt(target.value, link)))}>
             {link.product === undefined && <option value="">{waresTexts.notLinked}</option>}
             {link.hits.map((hit, place) => (

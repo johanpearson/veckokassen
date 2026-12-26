@@ -14,4 +14,5 @@ export async function addStore({ token }: Account, store: { readonly chain: stri
   expect((await callSupabase("/rest/v1/stores", { method: "POST", body: JSON.stringify({ ...store, store_id, is_whole: true }) }, token)).ok).toBe(true);
   const prices = campaigns.map(({ ware, size: [amount, unit], price, more }) => ({ id: ware, name: ware, amount, unit, price, wares: [ware], ...more }));
   runSql(`select public.save_store_prices('${store.chain}', '${store_id}', '${JSON.stringify(prices)}', true)`);
+  return store_id;
 }
