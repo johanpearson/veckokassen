@@ -276,3 +276,16 @@ test("BR-14-A bakåt från en delad länk leder uppåt i appen till Hem, även e
     await expectTitle(page, title);
   }
 });
+
+test("BR-14-A en flik frågar innan ett recept som inte är sparat lämnas", async ({ page }) => {
+  await start(page, { recipes: 0 });
+  await openRecipes(page);
+  await follow(page, "Skriv ett eget recept", "Nytt recept");
+  await page.getByLabel("Titel").fill("Gryta");
+  await openTab(page, "Lista");
+  await expect(question(page)).toBeVisible();
+  await press(page, "Lämna");
+  await expectTitle(page, "Inköpslista");
+  await phoneBack(page);
+  await expectTitle(page, home);
+});

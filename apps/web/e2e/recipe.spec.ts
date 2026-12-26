@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { newYearsDay } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const sharedId = randomUUID();
 test.beforeAll(() => {
@@ -133,7 +134,8 @@ test("BR-12-A utan nät säger hjärtat och anteckningarna att det inte gick, oc
 test("BR-13-A receptsidan ser ut som senast godkända skärmbild, utan axe-fel", async ({ page }) => {
   await page.clock.setFixedTime(newYearsDay);
   await openRecipe(page, await createRecipe());
-  await expect(page).toHaveScreenshot("recipe.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("recipe.png");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

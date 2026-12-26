@@ -66,6 +66,19 @@ test("BR-14-A flikarna syns på varje huvudskärm, vald flik är märkt och omla
   }
 });
 
+test("BR-14-A flikarna syns även på skärmarna under en flik, och fliken ovanför är märkt", async ({ page }) => {
+  const account = await createPlanned(1);
+  const [{ recipe_id: id }] = (await chosenRecipes(account)) as [{ recipe_id: string }];
+  await openHome(page, account, "Ingen middag planerad");
+  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"]] as const;
+  for (const [path, tab] of screens) {
+    await page.goto(path);
+    await expect(tabs(page).locator("[aria-current=page]")).toHaveText(tab);
+    await expect(tabs(page)).toBeInViewport({ ratio: 1 });
+    await expectAccessible(page);
+  }
+});
+
 test("BR-14-A Våra butiker, Logga ut och versionen finns under Hushåll", async ({ page }) => {
   await openHome(page, await createAccountWithHousehold(), empty);
   await openTab(page, "Hushåll");

@@ -1,5 +1,6 @@
 import { RetryButton } from "../account/RetryButton";
 import { goTo, pathAbove } from "../navigation/navigation";
+import { Tabs } from "../navigation/Tabs";
 import type { Week } from "../week/use-week";
 import { WeekButton } from "../week/WeekButton";
 import { isOwn } from "./is-own";
@@ -31,13 +32,16 @@ export function RecipeScreen({ id, isEditing, recipeUrl, week }: RecipeScreenPro
   const backTo = pathAbove();
   if (typeof recipe === "string") {
     return (
-      <main className="page content">
-        <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
-        {recipe === "unreachable" && <RetryButton className="text-button" />}
-        <a className="source" href={backTo}>
-          {recipeTexts.back(backTo)}
-        </a>
-      </main>
+      <div className="page">
+        <main className="content">
+          <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
+          {recipe === "unreachable" && <RetryButton className="text-button" />}
+          <a className="source" href={backTo}>
+            {recipeTexts.back(backTo)}
+          </a>
+        </main>
+        <Tabs shown="recipes" />
+      </div>
     );
   }
   if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={recipeUrl} onSaved={showSaved} />;
@@ -68,6 +72,7 @@ export function RecipeScreen({ id, isEditing, recipeUrl, week }: RecipeScreenPro
         <ReceptApiLinkFor recipes={[recipe]} />
         {isOwn(recipe) && <OwnRecipeActions changeUrl={`${recipeUrl}/andra`} id={id} backTo={backTo} />}
       </main>
+      <Tabs shown="recipes" />
     </div>
   );
 }

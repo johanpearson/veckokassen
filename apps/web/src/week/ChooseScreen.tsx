@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { goTo } from "../navigation/navigation";
+import { Tabs } from "../navigation/Tabs";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
 import { ChoosableRecipes } from "./ChoosableRecipes";
@@ -53,6 +54,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
           <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
           <WeekProblem problem={week.problem} />
         </footer>
+        <Tabs shown="home" />
       </div>
     </div>
   );

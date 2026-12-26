@@ -17,6 +17,11 @@ body,
   height: 100%;
 }
 
+/* What gets the focus is not under the tabs. */
+html {
+  scroll-padding-bottom: calc(var(--tab-height) + 8px + env(safe-area-inset-bottom));
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -62,7 +67,7 @@ h1 {
   margin: 0 auto;
 }
 
-/* The bottom of every main screen. What else stays at the bottom is above it. */
+/* The bottom of every screen of a household. What else stays at the bottom is above it. */
 .tab-bar {
   position: sticky;
   z-index: 1;
@@ -1332,7 +1337,7 @@ dialog.sheet::backdrop {
   gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  padding: 14px 20px;
   background: var(--color-ink);
   color: var(--color-bg);
 }

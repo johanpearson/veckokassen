@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
+import { showWholePage } from "./whole-page";
 
 const recipe = {
   title: "Halloumi med kikärter",
@@ -231,7 +232,9 @@ test("BR-13-A Våra recept och granskningen ser ut som senast godkända skärmbi
   await review(page);
   await page.getByRole("button", { name: "Ändra: 400 g halloumi" }).click();
   await page.getByRole("button", { name: "Hoppa över: 400 g halloumi" }).click();
-  await expect(page).toHaveScreenshot("imported.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("imported.png");
+  await page.setViewportSize({ width: 390, height: 844 });
   await expectNoAxeErrors(page);
   await saveWithoutParsley(page);
   await expect(savedRecipes(page)).toHaveCount(1);

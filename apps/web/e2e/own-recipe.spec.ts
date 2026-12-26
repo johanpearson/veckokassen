@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { newYearsDay } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const clear = (original: string, item: string, amount: number, unit: string) => ({ original, status: "clear", item, amount, unit });
 const meatballs = {
@@ -177,8 +178,8 @@ test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbil
     await page.setViewportSize({ width: 390, height: 844 });
   };
   const expectScreen = async (name: `${string}.png`) => {
-    // The bar at the bottom would cover the middle of a full page.
-    await expect(page).toHaveScreenshot(name, { fullPage: name !== "saved-recipes.png" });
+    if (name !== "saved-recipes.png") await showWholePage(page);
+    await expect(page).toHaveScreenshot(name);
     await expectNoAxeErrors(page);
     await expectToFit();
   };

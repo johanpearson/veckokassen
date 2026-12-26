@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
 import { Page } from "../design/Page";
 import { LeaveGuard } from "../navigation/LeaveGuard";
+import { Tabs } from "../navigation/Tabs";
 import { DraftTags } from "./DraftTags";
 import { importedTexts } from "./imported.texts";
 import { withNewRow } from "./own-row";
@@ -48,7 +49,7 @@ export function RecipeForm({ title, back, start, save, onSaved, backTo, children
   };
 
   return (
-    <Page title={title}>
+    <Page title={title} tabs={<Tabs shown="recipes" />}>
       <form className="form" noValidate inert={isSaving} onSubmit={submit}>
         <RecipeFields draft={draft} left={left} onChange={setDraft} />
         {children({ draft, left, onChange: setDraft })}

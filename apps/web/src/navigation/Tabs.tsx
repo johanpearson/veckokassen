@@ -24,7 +24,7 @@ const icons = {
 };
 type Tab = keyof typeof icons;
 
-/** The way between the main screens, see navigation.ts. */
+/** The way between the main screens, see navigation.ts. On every screen of a household, with the tab that it belongs to. */
 export function Tabs({ shown }: { shown: Tab }) {
   const tabs: readonly (readonly [Tab, string])[] = [
     ["home", import.meta.env.BASE_URL],

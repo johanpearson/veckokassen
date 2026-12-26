@@ -5,7 +5,7 @@ interface PageProps {
   title: string;
   intro?: ReactNode;
   link?: ReactNode;
-  /** For the screens that have them at the bottom. */
+  /** Not before the person is in a household. */
   tabs?: ReactNode;
   children: ReactNode;
 }
