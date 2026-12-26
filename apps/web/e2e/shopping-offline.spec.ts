@@ -31,7 +31,7 @@ async function openListWithRecipe(page: Page) {
 /** From Hem, as when the app is opened from the home screen. */
 async function openAppAgain(context: BrowserContext) {
   const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(2020, 11, 29, 9));
+  await page.clock.setFixedTime(new Date(2020, 11, 28, 21));
   await page.goto("");
   await openTab(page, "Lista");
   return page;

@@ -97,7 +97,7 @@ test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är k
   await expect(page.getByRole("banner")).toContainText("20 min, Eget recept");
   await expect(days(page)).toHaveText([/^Tor Pasta med ärtor och citron 20 min, Eget recept/, /^Fre Högrevschili 20 min/, /^Lör Ingen middag Lägg till en rätt/, /^Sön Ingen middag/]);
   const left = page.getByRole("link", { name: /kvar att handla$/ });
-  await expect(left).toHaveText(/^\d[\d\s]* kr 11 varor kvar att handla$/);
+  await expect(left).toHaveText(/^\d[\d\s]* kr 7 varor kvar att handla$/);
 
   const phone = await browser.newPage();
   await phone.clock.setFixedTime(wednesday);
@@ -106,9 +106,9 @@ test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är k
   const [sum = ""] = /^[\d\s]+ kr/.exec(await left.innerText()) ?? [];
   await expect(phone.getByRole("banner")).toContainText(sum.trim());
   await pressAndSave(phone, "citron 2 st");
-  await expect(left).toContainText("10 varor kvar att handla");
+  await expect(left).toContainText("6 varor kvar att handla");
   await openTab(phone, "Hem");
-  await expect(phone.getByRole("link", { name: /kvar att handla$/ })).toContainText("10 varor kvar att handla");
+  await expect(phone.getByRole("link", { name: /kvar att handla$/ })).toContainText("6 varor kvar att handla");
 });
 
 test("BR-14-B receptet öppnas från Hem, och både pilen och mobilens bakåt leder tillbaka dit", async ({ page }) => {
@@ -254,7 +254,7 @@ test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte g
   await expect(offline.getByRole("alert")).toHaveCount(0);
   await context.setOffline(true);
   await openTab(offline, "Lista");
-  await expect(offline.getByRole("checkbox")).toHaveCount(11);
+  await expect(offline.getByRole("checkbox")).toHaveCount(7);
 });
 
 test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) => {
@@ -270,7 +270,7 @@ test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) 
 
 test("BR-13-A Hem ser ut som senast godkända skärmbild, planerad, med arket och tom, utan axe-fel, och håller i 360 px", async ({ page }) => {
   await openHome(page, await createPlanned());
-  await expect(page.getByText("11 varor kvar att handla")).toBeVisible();
+  await expect(page.getByText("7 varor kvar att handla")).toBeVisible();
   await expect(page).toHaveScreenshot("home.png");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page).toHaveScreenshot("rest-of-week.png");

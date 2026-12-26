@@ -5,6 +5,7 @@ import { keyOf } from "../stores/store";
 import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
 import { itemsFor } from "../week/week-items";
+import { weekTexts } from "../week/week.texts";
 import { loadPlan } from "../week/week-plan";
 import { loadDishes } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
@@ -48,7 +49,8 @@ async function loadItems(week: string) {
   if (recipes === "unreachable") return recipes;
   if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
   const chosen = dishes.flatMap(({ id, day }) => recipes.filter((recipe) => recipe.id === id).map((recipe) => ({ ...recipe, day })));
-  return { ...itemsFor({ recipes, dishes, plan }), ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
+  const itemsFromDay = weekTexts.days.map((_, index) => itemsFor({ recipes, dishes, plan, firstDay: index + 1 }).items);
+  return { ...itemsFor({ recipes, dishes, plan }), itemsFromDay, ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
 }
 
 async function fetchList(week: string): Promise<Outcome> {

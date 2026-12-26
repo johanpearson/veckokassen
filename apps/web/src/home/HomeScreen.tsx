@@ -7,7 +7,7 @@ import { AboutWeek } from "./AboutWeek";
 import { EmptyWeek } from "./EmptyWeek";
 import { PlannedWeek } from "./PlannedWeek";
 import { useHomeWeek } from "./use-home-week";
-import { useToday } from "./use-today";
+import { useToday } from "../week/use-today";
 import { WeekWarnings } from "./WeekWarnings";
 
 export function HomeScreen() {

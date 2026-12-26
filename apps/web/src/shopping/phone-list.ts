@@ -18,7 +18,10 @@ export interface DishOnPhone extends SavedRecipe {
 /** A week's list as it was when it was fetched. */
 export interface FetchedList extends Marks {
   readonly fetchedAt: number;
+  /** For the whole week. */
   readonly items: readonly ShoppingItem[];
+  /** What is needed from each day and on, Monday first. Phones can have lists from before it existed. */
+  readonly itemsFromDay?: readonly (readonly ShoppingItem[])[];
   /** Not in the items. Phones can have lists from before it existed. */
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */

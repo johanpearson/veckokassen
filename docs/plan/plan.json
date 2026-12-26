@@ -3432,7 +3432,7 @@
   {
    "id": "CheckedItem",
    "name": "CheckedItem",
-   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
+   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Listan räknar bara rätter från i dag och framåt. Det som köptes när fler rätter var kvar räknas ändå som köpt. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
    "satisfies": [
     "BR-7",
     "BR-8-B",

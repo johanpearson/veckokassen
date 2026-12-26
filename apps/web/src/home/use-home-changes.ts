@@ -49,7 +49,7 @@ export function useHomeChanges(home: HomeList) {
     setProblem(next.problem);
     const { recipeIds } = next;
     if (!recipeIds) return;
-    keepDishes({ week: name, change: (dishes) => dishes.filter(({ id }) => recipeIds.includes(id)), items: [] });
+    keepDishes({ week: name, change: (dishes) => dishes.filter(({ id }) => recipeIds.includes(id)), items: [], itemsFromDay: [] });
     refresh();
   };
   const clearing = useClearing({ name, show });

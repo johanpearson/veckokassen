@@ -28,7 +28,7 @@ const createPlanned = async (names = ["Måndagsrätt", "Tisdagsrätt", "Onsdagsr
 const openHome = async (page: Page, account: Account, shown = "Onsdagsrätt") => {
   await signIn(page, account, "");
   await expect(title(page)).toHaveText(shown);
-  await expect(page.getByRole("link", { name: /kvar att handla$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /kvar att handla$|^Allt är handlat$/ })).toBeVisible();
 };
 const openOnAnotherPhone = async (browser: Browser, account: Account) => {
   const phone = await browser.newPage();
@@ -245,4 +245,37 @@ test("BR-13-A arken på Hem ser ut som senast godkända skärmbild, utan axe-fel
   await open(page, "Sön");
   await expect(sheet(page).getByRole("button", { name: /min, / })).toHaveCount(4);
   await expectToFit();
+});
+
+test("BR-7-A, BR-15-C Lista och Hem räknar bara rätter från i dag, och det som redan är köpt är fortfarande köpt", async ({ page, context }) => {
+  const account = await createAccountWithHousehold();
+  // Butter is 60 kr for 500 g and rice 28 kr for 1 kg.
+  await chooseRecipe(account, "Måndagsrätt", ["400 g smör", "2 dl ris"]);
+  await chooseRecipe(account, "Tisdagsrätt", ["500 g smör"]);
+  await chooseRecipe(account, "Onsdagsrätt", ["300 g smör"]);
+  await planWeek(account, { priceLevel: "budget", budget: 300 });
+  await page.clock.setFixedTime(new Date(2020, 11, 28, 12));
+  await signIn(page, account, "");
+  await expect(page.getByRole("link", { name: "2 varor kvar att handla" })).toBeVisible();
+  await openTab(page, "Lista");
+  const top = page.getByRole("banner");
+  await expect(top).toContainText("Ca 92 kr kvar av budgeten");
+  await expect(page.getByRole("checkbox")).toHaveCount(2);
+  // The night goes by without a network.
+  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
+  await context.setOffline(true);
+  await page.close();
+  const next = await context.newPage();
+  await next.clock.setFixedTime(wednesday);
+  await next.goto("");
+  await expect(next.getByRole("link", { name: "60 kr 1 vara kvar att handla" })).toBeVisible();
+  await context.setOffline(false);
+  await openTab(next, "Lista");
+  await expect(next.getByRole("checkbox")).toHaveCount(1);
+  await expect(next.getByRole("banner")).toContainText("60 kr");
+  // The budget is for the whole week.
+  await expect(next.getByRole("banner")).toContainText("Ca 92 kr kvar av budgeten");
+  await next.clock.setFixedTime(new Date(2020, 11, 31, 12));
+  await next.reload();
+  await expect(next.getByText("Inga fler varor behövs den här veckan.")).toBeVisible();
 });

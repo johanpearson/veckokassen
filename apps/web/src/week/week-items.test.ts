@@ -1,0 +1,34 @@
+import { expect, test } from "vitest";
+import type { SavedRecipe } from "../recipes/saved-recipes";
+import { itemsFor } from "./week-items";
+
+const recipe = (id: string, rows: [item: string, amount: number][]): SavedRecipe => ({
+  id,
+  title: id,
+  minutes: 20,
+  servings: 2,
+  url: null,
+  householdId: null,
+  receptapiSlug: null,
+  statedAllergies: [],
+  addedAt: "2026-12-01T00:00:00Z",
+  ingredients: rows.map(([item, amount]) => ({ status: "clear", original: item, item, amount, unit: "g" })),
+  tags: [],
+});
+const recipes = [recipe("måndag", [["ris", 200], ["lax", 400]]), recipe("onsdag", [["ris", 300]]), recipe("extra", [["salt", 5]])];
+const dishes = [{ id: "måndag", day: 1, isSuitable: true }, { id: "onsdag", day: 3, isSuitable: false }, { id: "extra", day: null, isSuitable: false }];
+const plan = { adults: 2, children: [], lunchboxes: 0 };
+const amounts = (firstDay: number, lunchboxes = 0) => itemsFor({ recipes, dishes, plan: { ...plan, lunchboxes }, firstDay }).items.map(({ name, quantities }) => [name, quantities[0]?.amount]);
+
+test("BR-7-A, BR-15-C en rätt vars dag har passerat ger inga varor, och en vara som behövs senare har mängden som då behövs", () => {
+  expect(amounts(1)).toEqual(expect.arrayContaining([["ris", 500], ["lax", 400], ["salt", 5]]));
+  expect(amounts(2)).toEqual(expect.arrayContaining([["ris", 300], ["salt", 5]]));
+  expect(amounts(2)).toHaveLength(2);
+  expect(amounts(3)).toEqual(amounts(2));
+  // A dish without a day has not been eaten.
+  expect(amounts(4)).toEqual([["salt", 5]]);
+});
+
+test("BR-3-B matlådorna från en rätt som har passerat flyttas inte till de som är kvar", () => {
+  expect(amounts(2, 1)).toEqual(amounts(2));
+});
