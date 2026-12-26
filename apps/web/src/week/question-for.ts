@@ -12,7 +12,7 @@ const enoughNew = 3;
 const maxTypes = 3;
 
 interface Asked {
-  readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "recentWeeks" | "plan" | "exclusions">;
+  readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly swappedOut: readonly string[];
   readonly now: number;

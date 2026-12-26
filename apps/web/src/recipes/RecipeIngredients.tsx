@@ -4,11 +4,13 @@ import { weekLunchboxes } from "../week/week-lunchboxes";
 import type { SavedRecipe } from "./saved-recipes";
 import { quantityText } from "./quantity.texts";
 import { recipeTexts } from "./recipe.texts";
+import { useEveryRecipe } from "./use-every-recipe";
 import { WeekPortions } from "./WeekPortions";
 
 export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week: Week }) {
   const { plan } = week;
-  const lunchboxes = weekLunchboxes(week, [recipe]).inDish.get(recipe.id);
+  // The others too, since one that was just chosen can be missing in the week.
+  const lunchboxes = weekLunchboxes(week, [recipe, ...(useEveryRecipe() ?? [])]).inDish.get(recipe.id);
   const rows = recipe.ingredients;
   // Without the week's choices, the recipe's own amounts are the only ones we know.
   const needed = plan ? forPortions(recipe, portionsFor(plan, lunchboxes)) : rows;

@@ -31,7 +31,7 @@ function suggested(changes: Partial<SuggestionRequest>) {
 /** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
 const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
 
-/** What the shopping list says that the week costs. The first suitable dish by id has the lunch boxes. */
+/** What the shopping list says that the week costs. The lunch boxes are spread in the order of the ids. */
 function listSum(week: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): number {
   const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const { inDish } = lunchboxesIn(lunchboxes, dishes);
@@ -101,12 +101,11 @@ describe("BR-5-B så billigt som möjligt", () => {
     expect({ week, others }).toEqual({ week: ["grädde"], others: ["linser", "pasta", "räkor"] });
   });
 
-  test("matlådorna räknas in, och en vecka utan rätt för dem ser inte billigare ut", () => {
-    const boxes: Partial<PlannableRecipe> = { tags: ["vego", "matlåda"] };
-    // For 2 + 6 portions: 800 g pasta is 30 kr, and 1200 g lentils 66 kr.
-    const recipes = [recipe("a linser", ["300 g röda linser"], boxes), recipe("b pasta", ["200 g pasta"], boxes), recipe("c salt", ["1 g salt"])];
-    expect(suggested({ recipes, dinners: 1, lunchboxes: 6 }).week).toEqual(["b pasta"]);
-    expect(suggested({ recipes, dinners: 1 }).week).toEqual(["c salt"]);
+  test("BR-3-B matlådorna räknas in, även för en rätt som inte är märkt", () => {
+    // For 2 portions the pasta is 15 kr and the lentils 22 kr. With six lunch boxes the pasta is 60 kr, and the lentils are still one bag.
+    const recipes = [recipe("linser", ["125 g röda linser"]), recipe("pasta", ["500 g pasta"])];
+    expect(suggested({ recipes, dinners: 1 }).week).toEqual(["pasta"]);
+    expect(suggested({ recipes, dinners: 1, lunchboxes: 6 }).week).toEqual(["linser"]);
   });
 
   test("Byt ger det billigaste per portion av samma mattyp", () => {
@@ -133,7 +132,7 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
       const tags: readonly RecipeTag[] = [...oneOf([["fisk"], ["vego"], ["nöt"], ["nöt", "fläsk"]] as const), ...oneOf([[], ["matlåda"]] as const)];
       return recipe(String.fromCodePoint(97 + index), [`400 g ${mainWares[index % 6] ?? ""}`, ...new Set([oneOf(wares), oneOf(wares), oneOf(wares)])], { tags });
     });
-    const request = requestOf({ recipes, dinners: 4, frequencies: { ...free, nöt: oneOf([null, 1, 2]), fläsk: oneOf([null, 1]) }, portions: oneOf([2, 3.4]), lunchboxes: oneOf([0, 3]), seed });
+    const request = requestOf({ recipes, dinners: 4, frequencies: { ...free, nöt: oneOf([null, 1, 2]), fläsk: oneOf([null, 1]) }, portions: oneOf([2, 3.4]), lunchboxes: oneOf([0, 3, 6]), seed });
     const answer = suggest(request);
     const count = (week: readonly PlannableRecipe[], tag: RecipeTag) => week.filter(({ tags }) => tags.includes(tag)).length;
     const possible = weeksOf(recipes, 4).filter((week) => (["nöt", "fläsk"] as const).every((type) => request.frequencies[type] === null || count(week, type) === request.frequencies[type]));
@@ -141,8 +140,7 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
       expect(possible).toEqual([]);
       continue;
     }
-    const withBoxes = possible.filter((week) => request.lunchboxes === 0 || count(week, "matlåda") > 0);
-    const cheapest = Math.min(...(withBoxes.length > 0 ? withBoxes : possible).map((week) => listSum(week, request)));
+    const cheapest = Math.min(...possible.map((week) => listSum(week, request)));
     const found = listSum(recipes.filter(({ id }) => answer.week.includes(id)), request);
     expect(found).toBeGreaterThanOrEqual(cheapest);
     if (found > cheapest) dearer.push(found - cheapest);
@@ -172,7 +170,7 @@ describe("BR-5-A byten som sänker mest", () => {
     expect(cheaperSwaps(requestOf({ recipes }), { week: ["5", "6"], kronorFor: priced(prices) })).toEqual([]);
   });
 
-  test("följer hur ofta och uteslutningar, och är aldrig från förra veckan, utan pris eller utan rätt för matlådorna", () => {
+  test("följer hur ofta och uteslutningar, och är aldrig från förra veckan eller utan pris", () => {
     const recipes = [
       beef("dyr"),
       recipe("annan mattyp", known),
@@ -180,12 +178,10 @@ describe("BR-5-A byten som sänker mest", () => {
       beef("ogillat", { ingredients: [row("1 g kummin")] }),
       beef("förra", { weeksAgo: 1 }),
       beef("okänt", { ingredients: [row("1 st drakfrukt")] }),
-      beef("utan lådor"),
       beef("billig"),
     ];
-    const kronorFor = (week: readonly string[]) => (week.includes("utan lådor") ? undefined : priced({ dyr: 100, billig: 50 })(week));
     const request = requestOf({ recipes, priceLevel: "any", frequencies: { ...free, nöt: 1, fläsk: 1 }, exclusions: { allergies: [], dislikes: ["kummin"] } });
-    expect(cheaperSwaps(request, { week: ["dyr"], kronorFor })).toEqual([{ from: "dyr", to: "billig", kronor: 50 }]);
+    expect(cheaperSwaps(request, { week: ["dyr"], kronorFor: priced({ dyr: 100, billig: 50 }) })).toEqual([{ from: "dyr", to: "billig", kronor: 50 }]);
   });
 
   test("kan vara från för två veckor sedan, så att den som är över budget inte blir utan byten", () => {

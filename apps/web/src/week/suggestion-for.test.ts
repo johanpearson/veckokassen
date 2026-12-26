@@ -149,3 +149,15 @@ test("BR-5-C när priset styr kommer de fyra senaste veckornas recept sist, och 
   expect(new Set(anyOrders.map(([first]) => first))).toEqual(new Set(["räkor", "nötfärs"]));
   expect(anyOrders.every((ids) => ids.at(-1) === "laxfilé")).toBe(true);
 });
+
+test("BR-3-B ett byte räknar med de matlådor som någon har valt i veckan", () => {
+  const wares = { a: "crème fraiche", b: "gräddfil", c: "ris", "mer crème": "crème fraiche", "mer gräddfil": "gräddfil" };
+  const bank = Object.entries(wares).map(([id, item]): AnyRecipe => ({ ...recipes[0]!, id, servings: 2, ingredients: [{ status: "clear", original: "", item, amount: 1, unit: "dl" }] }));
+  // The one with two lunch boxes uses its whole package, so only the other one has a rest.
+  const swappedWith = (boxesIn: Record<"a" | "b", number>) => {
+    const dishes = Object.entries(boxesIn).map(([id, chosen]) => ({ id, chosen, isSuitable: false }));
+    const boxes = { ...week, recipeIds: ["a", "b", "c"], dishes, plan: { ...plan, lunchboxes: 2 } };
+    return replacementIn({ week: boxes, recipes: bank, seed: 1, swappedOut: [], recipeId: "c", suggestion: { recipeIds: [], storeId: undefined } });
+  };
+  expect([swappedWith({ a: 2, b: 0 }), swappedWith({ a: 0, b: 2 })]).toEqual(["mer gräddfil", "mer crème"]);
+});

@@ -151,9 +151,12 @@ test("BR-6-A, BR-6-C utan hämtade priser väljer man butik, och då skiljer sig
   await openList(page, account);
   // Without a store there is nothing to correct.
   await expect(openButton(page)).toHaveCount(0);
+  // An open list is fetched again after each store, and would be shown first with only one of them.
+  const list = page.url();
+  await page.goto("about:blank");
   await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, []);
   await addStore(account, { chain: "coop", name: "Coop Exempel" }, []);
-  await page.reload();
+  await page.goto(list);
   await openButton(page).click();
   await dialog(page).getByLabel("Butik").selectOption("Lidl Exempel");
   await dialog(page).getByLabel("Vara").selectOption("Smör");

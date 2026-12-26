@@ -17,7 +17,7 @@ async function saveDish(account: Account, name: string, tags: string[]) {
 async function chooseDish(account: Account, name: string, tags: string[]) {
   await call(account, "week_recipes", { week: thisWeek, recipe_id: await saveDish(account, name, tags) });
 }
-/** Four lunch boxes. The stew is good as one, and the salmon, chosen first, is not. */
+/** Four lunch boxes, two in each dish. The stew is good as one, and the salmon, chosen first, is not. */
 async function planLunchboxes(account: Account, dishes: Record<string, string[]> = { "Aaa lax": ["fisk"], "Aaa gryta": ["nöt", "matlåda"] }) {
   await suggestNothing(account);
   await planWeek(account, { lunchboxes: 4 });
@@ -61,23 +61,25 @@ test("BR-3-A antalet matlådor väljs med minus och plus, och finns kvar efter o
   await expect(inDish(page, "Matlådor")).toHaveText("2");
 });
 
-test("BR-3-A appen föreslår rätten som passar, och receptsidan och inköpslistan räknar in matlådorna", async ({ page }) => {
+test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A receptsidan och inköpslistan räknar likadant", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await planLunchboxes(account);
+  const dishes = { "Aaa lax": ["fisk"], "Aaa gryta": ["nöt", "matlåda"], "Aaa pasta": ["vego"], "Aaa pizza": ["vego"], "Aaa soppa": ["vego", "matlåda"], "Aaa sallad": ["vego"], "Aaa wok": ["vego"] };
+  await planLunchboxes(account, dishes);
   await openWeek(page, account);
-  await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa gryta");
-  await expect(page.getByRole("listitem").filter({ hasText: "Aaa gryta" }).getByText("45 min, 4 matlådor")).toBeVisible();
+  const spread = "Matlådor1 från Aaa lax, 1 från Aaa gryta, 1 från Aaa pasta och 1 från Aaa soppa";
+  await expect(lunchboxes(page)).toHaveText(spread);
+  await expect(page.getByText("45 min, 1 matlåda")).toHaveCount(4);
   await page.getByRole("main").getByRole("link", { name: "Aaa gryta" }).click();
-  await expect(page.getByText("Vecka 53, för 2 vuxna och 4 matlådor: 6 portioner")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveText(["600 gdrakfrukt"]);
+  await expect(page.getByText("Vecka 53, för 2 vuxna och 1 matlåda: 3 portioner")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveText(["300 gdrakfrukt"]);
   // Also without the list of recipes that the person came from.
   await page.reload();
-  await expect(page.getByText("för 2 vuxna och 4 matlådor: 6 portioner")).toBeVisible();
+  await expect(page.getByText("för 2 vuxna och 1 matlåda: 3 portioner")).toBeVisible();
   await goTo(page, "Tillbaka till veckans recept");
-  await page.getByRole("main").getByRole("link", { name: "Aaa lax" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Aaa pizza" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner")).toBeVisible();
   await goTo(page, "Tillbaka till veckans recept");
-  await expectToBuy(page, "800 g");
+  await expectToBuy(page, "1,8 kg");
 });
 
 test("BR-3-A man kan byta rätt eller dela upp lådorna på flera, BR-8 och den andra i hushållet ser det, BR-8-C men inte andra", async ({ page, browser }) => {
@@ -86,9 +88,9 @@ test("BR-3-A man kan byta rätt eller dela upp lådorna på flera, BR-8 och den 
   await openWeek(page, account);
   await lunchboxes(page).click();
   await pressAndSave(page, "Fler: Aaa lax");
-  await expect(lunchboxes(page)).toHaveText("Matlådor1 från Aaa lax och 3 från Aaa gryta");
-  await expect(inDish(page, "Aaa gryta")).toHaveText("3");
-  for (let presses = 1; presses <= 3; presses += 1) await pressAndSave(page, "Fler: Aaa lax");
+  await expect(lunchboxes(page)).toHaveText("Matlådor3 från Aaa lax och 1 från Aaa gryta");
+  await expect(inDish(page, "Aaa gryta")).toHaveText("1");
+  await pressAndSave(page, "Fler: Aaa lax");
   await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa lax");
   await expect(page.getByRole("button", { name: "Fler: Aaa lax" })).toBeDisabled();
   await pressAndSave(page, "Färre: Aaa lax");
@@ -101,12 +103,13 @@ test("BR-3-A man kan byta rätt eller dela upp lådorna på flera, BR-8 och den 
 
   const other = await createAccountWithHousehold();
   await planLunchboxes(other);
-  await expect(lunchboxes(await openWeekOnAnotherPhone(browser, other))).toHaveText("Matlådor4 från Aaa gryta");
+  await expect(lunchboxes(await openWeekOnAnotherPhone(browser, other))).toHaveText("Matlådor2 från Aaa lax och 2 från Aaa gryta");
 });
 
 test("BR-3-A snabba tryck räknas alla, även när svaren dröjer", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planLunchboxes(account);
+  await planWeek(account, { lunchboxes: 6 });
   await openWeek(page, account);
   let requests = 0;
   await page.route("**/rest/v1/week_recipes*", async (route) => {
@@ -120,48 +123,64 @@ test("BR-3-A snabba tryck räknas alla, även när svaren dröjer", async ({ pag
   await lunchboxes(page).click();
   for (let presses = 1; presses <= 3; presses += 1) await press(page, "Fler: Aaa lax");
   await page.getByRole("main").getByRole("link", { name: "Aaa lax" }).click();
-  await expect(page.getByText("för 2 vuxna och 3 matlådor: 5 portioner")).toBeVisible();
+  await expect(page.getByText("för 2 vuxna och 6 matlådor: 8 portioner")).toBeVisible();
   await expect.poll(() => requests).toBe(3);
   await page.unrouteAll({ behavior: "wait" });
   await page.reload();
-  await expect(page.getByText("för 2 vuxna och 3 matlådor: 5 portioner")).toBeVisible();
+  await expect(page.getByText("för 2 vuxna och 6 matlådor: 8 portioner")).toBeVisible();
 });
 
-test("BR-3-A finns ingen vald rätt som passar säger appen det, även på inköpslistan, och man kan välja en ändå", async ({ page }) => {
+test("BR-3-B en ensam rätt får alla även om den inte är märkt, och de lådor som man tar bort från den syns som utan rätt", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planLunchboxes(account, { "Aaa lax": ["fisk"] });
   await openWeek(page, account);
-  await expect(lunchboxes(page)).toHaveText("MatlådorIngen rätt än");
-  const noneFits = page.getByText("4 matlådor saknar rätt. Ingen vald rätt är märkt Bra matlåda. Byt en rätt, eller öppna Matlådor och välj en ändå.");
-  await expect(noneFits).toBeVisible();
-  await expectToBuy(page, "200 g");
-  await expect(page.getByText("4 matlådor saknar rätt och är inte med på listan. Gå till Recepten och välj en.")).toBeVisible();
+  await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa lax");
+  await expect(page.getByText("saknar rätt")).toHaveCount(0);
+  await lunchboxes(page).click();
+  await pressAndSave(page, "Färre: Aaa lax");
+  await expect(page.getByText("1 matlåda saknar rätt. Öppna Matlådor och välj en.")).toBeVisible();
+  await expectToBuy(page, "500 g");
+  await expect(page.getByText("1 matlåda saknar rätt och är inte med på listan. Gå till Recepten och välj en.")).toBeVisible();
   await expectNoAxeErrors(page);
   await goTo(page, "Recepten");
   await lunchboxes(page).click();
-  for (let presses = 1; presses <= 4; presses += 1) await pressAndSave(page, "Fler: Aaa lax");
-  await expect(noneFits).toHaveCount(0);
+  await pressAndSave(page, "Fler: Aaa lax");
+  await expect(page.getByText("saknar rätt")).toHaveCount(0);
   await expectToBuy(page, "600 g");
   await expect(page.getByText("saknar rätt")).toHaveCount(0);
 });
 
-test("BR-3-A tas rätten bort flyttas lådorna till en annan som passar, eller så säger appen att de saknar rätt", async ({ page }) => {
+test("BR-3-B tas rätten bort flyttas lådorna till en annan, eller så säger appen att de saknar rätt", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planLunchboxes(account, { "Aaa gryta": ["nöt", "matlåda"], "Aaa soppa": ["vego", "matlåda"] });
   await openWeek(page, account);
   await lunchboxes(page).click();
   await pressAndSave(page, "Färre: Aaa gryta");
-  await expect(lunchboxes(page)).toHaveText("Matlådor3 från Aaa gryta och 1 från Aaa soppa");
+  await expect(lunchboxes(page)).toHaveText("Matlådor1 från Aaa gryta och 3 från Aaa soppa");
   await pressAndSave(page, "Ta bort Aaa gryta");
   await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa soppa");
   // What was chosen for the dish is gone, also when it comes back.
   await pressAndSave(page, "Välj Aaa gryta");
-  await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa soppa");
+  await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa soppa och 2 från Aaa gryta");
   await pressAndSave(page, "Ta bort Aaa gryta");
-  await pressAndSave(page, "Färre: Aaa soppa");
-  await expect(page.getByText("1 matlåda saknar rätt. Öppna Matlådor och välj en.")).toBeVisible();
   await pressAndSave(page, "Ta bort Aaa soppa");
   await expect(page.getByText("4 matlådor saknar rätt. Välj först recept till veckan.")).toBeVisible();
+});
+
+test("BR-3-B receptsidan räknar som listan med en rätt som nyss lades till, även när veckan inte går att hämta igen", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planLunchboxes(account, { "Aaa lax": ["fisk"], "Aaa gryta": ["nöt", "matlåda"] });
+  await planWeek(account, { lunchboxes: 1 });
+  await openWeek(page, account);
+  await pressAndSave(page, "Ta bort Aaa gryta");
+  await page.reload();
+  await expect(lunchboxes(page)).toHaveText("Matlådor1 från Aaa lax");
+  await press(page, "Visa alla recept");
+  await pressAndSave(page, "Välj Aaa gryta");
+  await expect(lunchboxes(page)).toHaveText("Matlådor1 från Aaa gryta");
+  await page.route("**/rest/v1/week_recipes*", (route) => route.abort());
+  await page.getByRole("main").getByRole("link", { name: "Aaa lax" }).click();
+  await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner")).toBeVisible();
 });
 
 test("BR-3-A ett val av matlådor som inte gick att spara tas tillbaka och appen säger det", async ({ page }) => {
@@ -172,16 +191,17 @@ test("BR-3-A ett val av matlådor som inte gick att spara tas tillbaka och appen
   await page.route("**/rest/v1/week_recipes*", (route) => (route.request().method() === "PATCH" ? route.fulfill({ status: 400 }) : route.continue()));
   await press(page, "Fler: Aaa lax");
   await expect(page.getByRole("alert")).toHaveText("Veckan ändrades inte. Kontrollera nätet och försök igen.");
-  await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa gryta");
+  await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa lax och 2 från Aaa gryta");
   await page.unroute("**/rest/v1/week_recipes*");
   await pressAndSave(page, "Fler: Aaa lax");
   await expect(page.getByRole("alert")).toHaveCount(0);
-  await expect(lunchboxes(page)).toHaveText("Matlådor1 från Aaa lax och 3 från Aaa gryta");
+  await expect(lunchboxes(page)).toHaveText("Matlådor3 från Aaa lax och 1 från Aaa gryta");
 });
 
 test("BR-3-A snabba tryck som inte gick att spara lämnar inget antal kvar som databasen inte har", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planLunchboxes(account);
+  await planWeek(account, { lunchboxes: 6 });
   await openWeek(page, account);
   await lunchboxes(page).click();
   let answers = 0;
@@ -191,11 +211,11 @@ test("BR-3-A snabba tryck som inte gick att spara lämnar inget antal kvar som d
     if (route.request().method() === "PATCH") answers += 1;
   });
   for (let presses = 1; presses <= 3; presses += 1) await press(page, "Fler: Aaa lax");
-  await expect(inDish(page, "Aaa lax")).toHaveText("3");
+  await expect(inDish(page, "Aaa lax")).toHaveText("6");
   await expect.poll(() => answers).toBe(3);
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("alert")).toHaveText("Veckan ändrades inte. Kontrollera nätet och försök igen.");
-  await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa gryta");
+  await expect(lunchboxes(page)).toHaveText("Matlådor3 från Aaa lax och 3 från Aaa gryta");
 });
 
 test("BR-3-A den som tar bort rätten medan matlådorna sparas får inget fel", async ({ page }) => {
@@ -223,7 +243,7 @@ test("BR-3-A när matlådorna blir färre går de fortfarande att flytta", async
   await planLunchboxes(account);
   await openWeek(page, account);
   await lunchboxes(page).click();
-  for (const name of ["Fler: Aaa lax", "Fler: Aaa lax", "Färre: Aaa gryta", "Fler: Aaa gryta"]) await pressAndSave(page, name);
+  for (const name of ["Färre: Aaa lax", "Fler: Aaa lax", "Färre: Aaa gryta", "Fler: Aaa gryta"]) await pressAndSave(page, name);
   await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa lax och 2 från Aaa gryta");
   await planWeek(account, { lunchboxes: 2 });
   await page.reload();
@@ -235,10 +255,11 @@ test("BR-3-A när matlådorna blir färre går de fortfarande att flytta", async
 
 test("BR-13-A Matlådor på Välj recept ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await planLunchboxes(account, { "Aaa lax med dill, citron och en ovanligt lång titel som tar två rader": ["fisk"], "Aaa gryta": ["nöt", "matlåda"] });
+  const longTitle = "Aaa lax med dill, citron och en ovanligt lång titel som tar två rader";
+  await planLunchboxes(account, { [longTitle]: ["fisk"], "Aaa gryta": ["nöt", "matlåda"] });
   await openWeek(page, account);
   await lunchboxes(page).click();
-  await pressAndSave(page, "Färre: Aaa gryta");
+  for (const name of [`Färre: ${longTitle}`, "Färre: Aaa gryta"]) await pressAndSave(page, name);
   await expect(page.getByText("1 matlåda saknar rätt.")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(page).toHaveScreenshot("lunchboxes.png");

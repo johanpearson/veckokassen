@@ -3227,7 +3227,7 @@
   {
    "id": "WeekRecipe",
    "name": "WeekRecipe",
-   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar tas från veckans första rätt som är märkt matlåda. week är ISO-veckan, till exempel 2026-W53.",
+   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar sprids en i taget på rätterna som ingen har valt för, de som är märkta matlåda först. week är ISO-veckan, till exempel 2026-W53.",
    "satisfies": [
     "BR-2-B",
     "BR-3-A",
