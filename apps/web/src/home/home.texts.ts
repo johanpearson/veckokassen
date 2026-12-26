@@ -22,7 +22,6 @@ export const homeTexts = {
   change: "Ändra",
   changeWeek: "Ändra veckan",
   swap: "Byt recept",
-  changeChoices: "Ändra valen",
   planNext: "Planera nästa vecka",
   empty: {
     title: "Vad vill ni äta i veckan?",

@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { Page } from "../design/Page";
+import { Tabs } from "../navigation/Tabs";
 import { familyUrl } from "../family/family-url";
 import { StoreList } from "./StoreList";
 import { storesTexts } from "./stores.texts";
@@ -17,7 +18,7 @@ export function StoresScreen() {
   };
 
   return (
-    <Page title={storesTexts.title} intro={storesTexts.intro} link={<a href={familyUrl}>{storesTexts.family}</a>}>
+    <Page title={storesTexts.title} intro={storesTexts.intro} link={<a href={familyUrl}>{storesTexts.family}</a>} tabs={<Tabs shown="family" />}>
       {stores && (
         <form className="form find-stores" noValidate onSubmit={submit}>
           <label htmlFor="place">{storesTexts.place}</label>

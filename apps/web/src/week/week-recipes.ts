@@ -47,7 +47,7 @@ async function loadRecipes([week, before]: readonly [string, readonly string[]])
   return dishes === "unreachable" || recentWeeks === "unreachable" ? "unreachable" : { recipeIds: idsOf(dishes), dishes, recentWeeks };
 }
 
-/** What is chosen on the start screen. */
+/** What is chosen on Planera. */
 async function loadChoices(week: string): Promise<Pick<LoadedWeek, "plan" | "exclusions" | "problem"> | "unreachable"> {
   const [plan, exclusions] = await Promise.all([loadPlan(week), loadExclusions()]);
   if (plan === "unreachable" || exclusions === "unreachable") return "unreachable";

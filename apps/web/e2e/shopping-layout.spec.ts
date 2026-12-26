@@ -4,6 +4,7 @@ import { createAccountWithHousehold } from "./accounts";
 import { addStore } from "./add-store";
 import { chooseRecipe } from "./choose-recipe";
 import { newYearsDay, openList } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const widths = [390, 360];
 const total = (page: Page) => page.getByRole("banner").getByText("1 306 kr", { exact: true });
@@ -81,7 +82,8 @@ for (const width of widths) {
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-    await expect(page).toHaveScreenshot(`long-names-${width}.png`, { fullPage: true });
+    await showWholePage(page);
+    await expect(page).toHaveScreenshot(`long-names-${width}.png`);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }

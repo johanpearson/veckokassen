@@ -5,6 +5,7 @@ import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const basket = (page: Page) => page.getByRole("status");
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
@@ -64,7 +65,8 @@ test("BR-7 listan går att läsa utan nät även när appen har stängts, och s�
   await expect(notice(reopened)).toHaveText(offlineNotice);
   await expectNoAxeErrors(reopened);
   await reopened.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(reopened).toHaveScreenshot("shopping-offline.png", { fullPage: true });
+  await showWholePage(reopened);
+  await expect(reopened).toHaveScreenshot("shopping-offline.png");
 });
 
 test("BR-7 listan går att läsa utan nät även när inloggningen behöver förnyas", async ({ page, context }) => {

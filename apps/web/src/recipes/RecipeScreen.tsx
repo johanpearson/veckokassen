@@ -16,17 +16,16 @@ import { useRecipe } from "./use-recipe";
 interface RecipeScreenProps {
   id: string;
   isEditing: boolean;
-  /** The recipe has its id after it. */
-  listUrl: string;
+  recipeUrl: string;
   week: Week;
 }
 
-export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps) {
+export function RecipeScreen({ id, isEditing, recipeUrl, week }: RecipeScreenProps) {
   const { recipe, setRecipe, load } = useRecipe(id, week);
   const showSaved = () => {
     setRecipe("loading");
     load();
-    goTo({ path: `${listUrl}/${id}` });
+    goTo({ path: recipeUrl });
   };
 
   const backTo = pathAbove();
@@ -41,7 +40,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
       </main>
     );
   }
-  if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={`${listUrl}/${id}`} onSaved={showSaved} />;
+  if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={recipeUrl} onSaved={showSaved} />;
   return (
     <div className="page">
       <RecipeField recipe={recipe} backTo={backTo} />
@@ -67,7 +66,7 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
           </a>
         )}
         <ReceptApiLinkFor recipes={[recipe]} />
-        {isOwn(recipe) && <OwnRecipeActions changeUrl={`${listUrl}/${id}/andra`} id={id} backTo={backTo} />}
+        {isOwn(recipe) && <OwnRecipeActions changeUrl={`${recipeUrl}/andra`} id={id} backTo={backTo} />}
       </main>
     </div>
   );

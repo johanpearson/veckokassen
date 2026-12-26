@@ -3,6 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
@@ -270,7 +271,8 @@ test("BR-13-A Planera med barn ser ut som senast godkända skärmbild, utan axe-
   await expect(page.getByText("Förra veckans val är ifyllda.")).toBeVisible();
   await expect(page.getByText("Inget uteslutet")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page).toHaveScreenshot("week-plan.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("week-plan.png");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

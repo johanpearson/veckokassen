@@ -3,6 +3,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
 
@@ -223,7 +224,8 @@ test("BR-13-A valen ser ut som senast godkända skärmbild, utan axe-fel, och h�
   await openChoices(page, account);
   await expect(page.getByRole("alert")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page).toHaveScreenshot("exclusions.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("exclusions.png");
   await expectNoAxeErrors(page);
   await expectToFit(page);
 });

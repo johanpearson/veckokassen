@@ -5,6 +5,7 @@ import { addStore, type Campaign } from "./add-store";
 import { pressAndSave } from "./check-item";
 import { call, chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const top = (page: Page) => page.getByRole("banner");
 const row = (page: Page, name: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: name }).locator("label");
@@ -38,7 +39,8 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   for (const text of rows) await expect(row(page, text.replace(/ \d.*/u, ""))).toHaveText(text);
   await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris. Priser utan ca är butikens.");
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toHaveAttribute("href", "https://primat.nu");
-  await expect(page).toHaveScreenshot("shopping-stores.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("shopping-stores.png");
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

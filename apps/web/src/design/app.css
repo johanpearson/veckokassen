@@ -78,7 +78,8 @@ h1 {
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: 3px;
+  /* An even height, or the text is between two pixels. */
+  gap: 4px;
   height: var(--tab-height);
   color: var(--color-muted);
   font: var(--font-support);
@@ -727,6 +728,8 @@ dialog.sheet::backdrop {
 }
 
 .home-heading > .text-button {
+  min-width: 44px;
+  text-align: right;
   padding: 0;
 }
 

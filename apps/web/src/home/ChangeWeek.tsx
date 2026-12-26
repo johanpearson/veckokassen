@@ -32,7 +32,7 @@ export function ChangeWeek({ week: { name, clearing }, onClear }: ChangeWeekProp
           </li>
           <li>
             <a href={planUrl} onClick={() => rememberWeek(name)}>
-              {homeTexts.changeChoices}
+              {weekTexts.changeChoices}
             </a>
           </li>
           <li>

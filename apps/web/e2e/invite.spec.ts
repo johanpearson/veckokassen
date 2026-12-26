@@ -4,6 +4,7 @@ import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountW
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, newYearsDay, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const members = (page: Page) => page.getByRole("list", { name: "Medlemmar" }).getByRole("listitem");
@@ -249,8 +250,8 @@ test("BR-13-A Vårt hushåll och sidan för den inbjudna ser ut som senast godk�
   await press(page, "Bjud in");
   await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet", "Vuxen 2", "Barn, 1-3 årInget konto"]);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  // High enough for everything, or the tabs would cover a part of it.
-  await page.setViewportSize({ width: 390, height: 1100 });
+  await expect(page.getByTestId("invite-code")).toBeVisible();
+  await showWholePage(page);
   await expect(page).toHaveScreenshot("family.png", { mask: [page.getByTestId("invite-code"), page.getByText(/^Gäller till/), page.getByText(/^Version /)] });
   await expectNoAxeErrors(page);
 

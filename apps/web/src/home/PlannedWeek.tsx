@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { plateOf } from "../recipes/plate-of";
 import type { SavedRecipe } from "../recipes/saved-recipes";
-import { nextWeekAfter } from "../week/iso-week";
+import { Sources } from "../shopping/Sources";
+import { daysSinceMonday, nextWeekAfter } from "../week/iso-week";
 import { rememberWeek } from "../week/last-shown-week";
 import { weekTexts } from "../week/week.texts";
 import { planUrl, weekUrl } from "../week/week-url";
@@ -22,7 +23,7 @@ interface PlannedWeekProps {
 }
 
 export function PlannedWeek({ week, dishes, today, about, onClear }: PlannedWeekProps) {
-  const day = (today.getDay() + 6) % 7;
+  const day = daysSinceMonday(today);
   const dish = dishes[day];
   const daysLeft = weekTexts.days.slice(day + 1);
   return (
@@ -45,12 +46,13 @@ export function PlannedWeek({ week, dishes, today, about, onClear }: PlannedWeek
         {daysLeft.length === 0 && <p>{homeTexts.lastDay}</p>}
         <ul className="day-list">
           {daysLeft.map((name, index) => (
-            <DayRow key={name} name={name} dish={dishes[day + 1 + index]} week={week.name} />
+            <DayRow key={name} name={name} dish={dishes[day + 1 + index]} week={week.name} isFull={dishes.length >= (week.list?.dinners ?? 7)} />
           ))}
         </ul>
         <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(today))}>
           {homeTexts.planNext}
         </a>
+        <Sources hasPrimat={week.hasStorePrices} list={week.list} />
       </main>
     </>
   );

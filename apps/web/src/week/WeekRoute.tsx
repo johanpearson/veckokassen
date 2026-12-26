@@ -8,7 +8,7 @@ import { useWeek } from "./use-week";
 interface WeekRouteProps {
   /** From the address, if it has one. */
   askedWeek: string | undefined;
-  /** The recipe has its id after it. */
+  /** The address of a recipe, without its id. */
   listUrl: string;
   /** Without it, the list to choose from is shown. */
   id: string | undefined;
@@ -21,7 +21,7 @@ export function WeekRoute({ askedWeek, listUrl, id, isEditing, isShopping }: Wee
   const [today] = useState(() => new Date());
   const [thisWeek, nextWeek] = [weekOf(today), nextWeekAfter(today)];
   const week = useWeek(askedWeek === nextWeek ? nextWeek : thisWeek, isShopping ? "shopping" : id);
-  if (id) return <RecipeScreen key={id} id={id} isEditing={isEditing} listUrl={listUrl} week={week} />;
+  if (id) return <RecipeScreen key={id} id={id} isEditing={isEditing} recipeUrl={`${listUrl}/${id}`} week={week} />;
   if (isShopping) return <ShoppingScreen week={week} />;
   return <ChooseScreen week={week} thisWeek={thisWeek} nextWeek={nextWeek} />;
 }

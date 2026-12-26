@@ -8,6 +8,7 @@ import { fetchPrices } from "../../../supabase/functions/hamta-priser/fetch-pric
 import { databaseFor } from "../../../supabase/functions/_shared/primat-database";
 import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { goTo, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 /** Made up. */
 const nearby = [
@@ -97,7 +98,8 @@ test("BR-6-D butiker på orten väljs, även två från samma kedja, och valen g
   await expect(page.getByRole("list", { name: "Butiker" })).toContainText("Lidl, 2 km, mest erbjudanden");
   await expectAttribution(page);
   await expectAccessible(page);
-  await expect(page).toHaveScreenshot("stores.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("stores.png");
 
   const other = await browser.newPage();
   await openStores(other, await createAccountInHouseholdOf(account));
@@ -142,7 +144,8 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   await expect(ware(page, "smör")).toContainText("Inte kopplad, 1 träff");
   await expectAttribution(page);
   await expectAccessible(page);
-  await expect(page).toHaveScreenshot("wares.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("wares.png");
 
   await press(page, "Rätt: smör");
   await expect(page.getByText("Inget att granska just nu.")).toBeVisible();
@@ -156,7 +159,8 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   await expect(page.getByLabel("ICA Exempel")).toHaveValue("0");
   await page.getByLabel("Lidl Exempel").selectOption("Finns inte i butiken");
   await expectAccessible(page);
-  await expect(page).toHaveScreenshot("ware-form.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("ware-form.png");
   await press(page, "Spara");
   await expect(tab(page, "Klara")).toHaveText("Klara 1");
   await page.reload();
@@ -183,7 +187,8 @@ test("BR-6-F säkra träffar är redan kopplade av appen i butiker med hela sort
   await expect(tab(page, "Klara")).toHaveText("Klara 1");
   await expect(ware(page, "smör").getByText("Kopplad av appen")).toHaveCount(2);
   await expectAccessible(page);
-  await expect(page).toHaveScreenshot("automatic-wares.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("automatic-wares.png");
 
   await link(page, "smör", "ICA Exempel", "Finns inte i butiken");
   await expect(ware(page, "smör")).toContainText("ICA ExempelFinns inte");

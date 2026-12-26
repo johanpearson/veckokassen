@@ -20,6 +20,8 @@ export interface FetchedList extends Marks {
   readonly budget?: number;
   /** The week's recipes, in the order they were chosen. Phones can have lists from before it existed. */
   readonly dishes?: readonly SavedRecipe[];
+  /** How many the household has planned. Phones can have lists from before it existed. */
+  readonly dinners?: number;
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
   /** Those that the household compares, with the prices that were fetched last. Phones can have lists from before it existed. */

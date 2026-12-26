@@ -1,12 +1,13 @@
 const dayInMs = 86_400_000;
 
+export const daysSinceMonday = (date: Date) => (date.getDay() + 6) % 7;
+
 /** The ISO week of the phone's own day, as "2026-W53". The year is the one that the week belongs to. */
 export function weekOf(date: Date): string {
   // Whole days in UTC, which has no hour that is skipped or repeated.
   const day = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  const daysSinceMonday = (date.getDay() + 6) % 7;
   // A week belongs to the year that its Thursday is in.
-  const thursday = day + (3 - daysSinceMonday) * dayInMs;
+  const thursday = day + (3 - daysSinceMonday(date)) * dayInMs;
   const year = new Date(thursday).getUTCFullYear();
   const number = Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * dayInMs)) + 1;
   return `${year}-W${String(number).padStart(2, "0")}`;

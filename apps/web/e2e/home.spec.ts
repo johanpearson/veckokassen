@@ -3,7 +3,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn, tabs } from "./accounts";
 import { pressAndSave } from "./check-item";
-import { chooseRecipe } from "./choose-recipe";
+import { addStore } from "./add-store";
+import { call, chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { goTo, title } from "./open-list";
 
 /** Week 53, as in the design. In the past, or the app would think that the session has expired. */
@@ -36,6 +37,7 @@ const expectAccessible = async (page: Page) => {
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.locator("a:visible, button:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const target of await page.locator(":is(.home, .home-top, .tab-bar) :is(a, button):visible").all()) expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
   await page.setViewportSize({ width: 390, height: 844 });
 };
 
@@ -71,7 +73,7 @@ test("BR-14-A Våra butiker, Logga ut och versionen finns under Hushåll", async
   await expect(page.getByText(`Version ${execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim()}`)).toBeVisible();
   await goTo(page, "Våra butiker");
   await expect(title(page)).toHaveText("Våra butiker");
-  await page.getByRole("link", { name: "Hushåll" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Hushåll" }).click();
   await expect(title(page)).toHaveText("Vårt hushåll");
 });
 
@@ -121,6 +123,42 @@ test("BR-14-B en dag utan rätt och veckans sista dag säger det", async ({ page
   await expect(days(page)).toHaveCount(0);
 });
 
+test("BR-14-B en vecka med alla sina middagar erbjuder inte fler rätter", async ({ page }) => {
+  const account = await createPlanned();
+  await planWeek(account, { dinners: 5 });
+  await openHome(page, account);
+  await expect(days(page)).toHaveText([/^Tor Pasta/, /^Fre Högrevschili/, /^Lör Ingen middag\s*$/, /^Sön Ingen middag\s*$/]);
+  await expect(days(page).getByRole("link")).toHaveCount(2);
+});
+
+test("BR-14-B när allt är handlat visar Hem ingen summa, och källan till priserna ligger i sidans innehåll", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, [{ ware: "ris", size: [1, "kg"], price: 20 }]);
+  for (const title of ["Aaa", "Bbb", "Ccc ris"]) await chooseRecipe(account, title, ["2 dl ris"]);
+  await openHome(page, account, "Ccc ris");
+  await expect(page.getByRole("main").getByRole("link", { name: "Prisdata från primat.nu" })).toBeVisible();
+  await expectAccessible(page);
+  await goTo(page, "1 vara kvar att handla");
+  await page.getByRole("checkbox").click();
+  await openTab(page, "Hem");
+  await expect(page.getByRole("link", { name: "Allt är handlat" })).toHaveText("Allt är handlat");
+});
+
+test("SYN-3-A Hem varnar för recept i den här och nästa vecka med något uteslutet, tills de är borta", async ({ page }) => {
+  const account = await createPlanned();
+  await chooseRecipe(account, "Aaa satay", ["2 msk jordnötssmör"], { week: nextWeek });
+  await call(account, "exclusions", { kind: "allergy", name: "fisk" });
+  await call(account, "exclusions", { kind: "allergy", name: "jordnötter" });
+  await openHome(page, account);
+  const warnings = page.getByRole("alert");
+  await expect(warnings).toHaveText([/^Vecka 53: Ugnslax med dill och potatis innehåller fisk\./, /^Vecka 1: Aaa satay innehåller jordnötter\./]);
+  await expectAccessible(page);
+  await press(page, "Ändra");
+  await press(page, "Rensa veckan");
+  await expect(title(page)).toHaveText(empty);
+  await expect(warnings).toHaveText([/^Vecka 1: Aaa satay/]);
+});
+
 test("BR-14-C en tom vecka leder till planeringen och inköpslistan", async ({ page }) => {
   await openHome(page, await createAccountWithHousehold(), empty);
   await goTo(page, "Skriv en inköpslista");
@@ -166,6 +204,29 @@ test("BR-2-E Rensa veckan från Hem går att ångra, och arket stängs med knapp
   expect(await chosenRecipes(account)).toEqual(before);
 });
 
+test("BR-2-E på ett långsamt nät är veckan tom så fort den är rensad, och Ångra återställer den", async ({ page }) => {
+  const account = await createPlanned();
+  const before = await chosenRecipes(account);
+  await openHome(page, account);
+  await expect(page.getByText(/varor kvar att handla/)).toBeVisible();
+  let isCleared = false;
+  let goOn = () => {};
+  const waiting = new Promise<void>((resolve) => (goOn = resolve));
+  await page.route("**/rest/v1/week_recipes*", async (route) => {
+    if (route.request().method() === "DELETE") isCleared = true;
+    else if (isCleared) await waiting;
+    await route.continue();
+  });
+  await press(page, "Ändra");
+  await press(page, "Rensa veckan");
+  await expect(title(page)).toHaveText(empty);
+  await expect(page.getByText("Veckan är rensad")).toBeVisible();
+  goOn();
+  await press(page, "Ångra");
+  await expect(title(page)).toHaveText("Ugnslax med dill och potatis");
+  expect(await chosenRecipes(account)).toEqual(before);
+});
+
 test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte gick säger det", async ({ page, context }) => {
   await openHome(page, await createPlanned());
   await expect(page.getByText(/varor kvar att handla/)).toBeVisible();
@@ -176,17 +237,20 @@ test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte g
   await offline.clock.setFixedTime(wednesday);
   await offline.goto("");
   await expect(title(offline)).toHaveText("Ugnslax med dill och potatis");
-  await expect(offline.getByRole("alert")).toHaveText("Du är utan nät. Veckan hämtades 30 december kl. 12:00.");
+  await expect(offline.getByText("Du är utan nät. Veckan hämtades 30 december kl. 12:00.")).toBeVisible();
+  await expect(offline.getByText("Vi når inte det ni har uteslutit. Kontrollera nätet och försök igen.")).toBeVisible();
   await expect(days(offline)).toHaveCount(4);
   await press(offline, "Ändra");
   await press(offline, "Rensa veckan");
   await expect(offline.getByRole("alert").filter({ hasText: "Veckan ändrades inte. Kontrollera nätet och försök igen." })).toBeVisible();
   await expect(days(offline)).toHaveCount(4);
-  await openTab(offline, "Lista");
-  await expect(offline.getByRole("checkbox")).toHaveCount(11);
-  await openTab(offline, "Hem");
+  // The clock must go on, or the week that is fetched now is not newer.
+  await offline.clock.setFixedTime(new Date(wednesday.getTime() + 60_000));
   await context.setOffline(false);
   await expect(offline.getByRole("alert")).toHaveCount(0);
+  await context.setOffline(true);
+  await openTab(offline, "Lista");
+  await expect(offline.getByRole("checkbox")).toHaveCount(11);
 });
 
 test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) => {
