@@ -3,9 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
-import { goTo, newYearsDay } from "./open-list";
+import { goTo, monday } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const pressAndSave = async (page: Page, name: string) => {
@@ -38,7 +38,7 @@ const chooseNew = async (account: Account, name: string, tags: string[], item?: 
   return id;
 };
 /** Changes to the week do not reach the database. */
-const stopSaving = (page: Page) => page.route("**/rest/v1/week_recipes*", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 400 }) : route.continue()));
+const stopSaving = (page: Page) => page.route("**/rpc/change_week", (route) => route.fulfill({ status: 400 }));
 const expectNothingToSwap = async (page: Page, name: string) => {
   await press(page, `Byt ${name}`);
   await expect(page.getByRole("alert")).toHaveText("Det finns inga fler recept av samma mattyp som följer era val.");
@@ -185,7 +185,7 @@ test("BR-2-C ett byte som inte gick att spara går att göra om, även när det 
   await press(page, "Byt Aaa ett");
   await expect(page.getByRole("alert")).toHaveText("Veckan ändrades inte. Kontrollera nätet och försök igen.");
   await expect(titles(page).first()).toHaveText("Aaa ett");
-  await page.unroute("**/rest/v1/week_recipes*");
+  await page.unroute("**/rpc/change_week");
   await press(page, "Byt Aaa ett");
   await expect(marked(page).locator("h2")).toHaveText(["Aaa två"]);
   await expect(page.getByRole("alert")).toHaveCount(0);
@@ -205,8 +205,8 @@ test("BR-2-C ett byte medan det förra sparas ändrar inget, och appen säger de
   const account = await createAccountWithHousehold();
   await openSuggestions(page, account);
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
-  await page.route("**/rest/v1/week_recipes*", async (route) => {
-    if (route.request().method() === "POST") await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.route("**/rpc/change_week", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
     await route.continue();
   });
   await swap(page, 0);

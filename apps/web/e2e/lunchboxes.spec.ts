@@ -3,9 +3,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 /** 100 g for each portion of a ware that no recipe in the starter pack has. */
 async function saveDish(account: Account, name: string, tags: string[]) {
@@ -36,7 +36,7 @@ const openWeek = async (page: Page, account: Account) => {
 };
 const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
   const page = await browser.newPage();
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openWeek(page, account);
   return page;
 };
@@ -161,7 +161,7 @@ test("BR-3-B tas rätten bort flyttas lådorna till en annan, eller så säger a
   await expect(lunchboxes(page)).toHaveText("Matlådor4 från Aaa soppa");
   // What was chosen for the dish is gone, also when it comes back.
   await pressAndSave(page, "Välj Aaa gryta");
-  await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa soppa och 2 från Aaa gryta");
+  await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa gryta och 2 från Aaa soppa");
   await pressAndSave(page, "Ta bort Aaa gryta");
   await pressAndSave(page, "Ta bort Aaa soppa");
   await expect(page.getByText("4 matlådor saknar rätt. Välj först recept till veckan.")).toBeVisible();

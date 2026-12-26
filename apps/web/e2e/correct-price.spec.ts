@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { addStore } from "./add-store";
 import { chooseRecipe, nextWeek } from "./choose-recipe";
-import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 
 const top = (page: Page) => page.getByRole("banner");
 const row = (page: Page, name: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: name }).locator("label");
@@ -11,7 +11,7 @@ const dialog = (page: Page) => page.getByRole("dialog", { name: "Rätta ett pris
 const openButton = (page: Page) => page.getByRole("button", { name: "Rätta ett pris" });
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 /** Our own estimates are 2 × 60 + 15 + 28 = 163 kr. Everything is made up. */
 async function householdAtLidl() {

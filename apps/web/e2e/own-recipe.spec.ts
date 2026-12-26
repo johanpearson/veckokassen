@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
-import { newYearsDay } from "./open-list";
+import { monday } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const clear = (original: string, item: string, amount: number, unit: string) => ({ original, status: "clear", item, amount, unit });
@@ -160,7 +160,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
 });
 
 test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   const account = await createAccountWithHousehold();
   const id = await saveRecipe(account, meatballs);
   const others = [

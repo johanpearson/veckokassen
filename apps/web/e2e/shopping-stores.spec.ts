@@ -4,7 +4,7 @@ import { type Account, createAccountInHouseholdOf, createAccountWithHousehold } 
 import { addStore, type Campaign } from "./add-store";
 import { pressAndSave } from "./check-item";
 import { call, chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
-import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const top = (page: Page) => page.getByRole("banner");
@@ -12,7 +12,7 @@ const row = (page: Page, name: string) => page.getByRole("main").getByRole("list
 const others = (page: Page) => page.getByRole("list", { name: "Byt butik för veckan" }).getByRole("button");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 async function householdWithStores() {
   const account = await createAccountWithHousehold();
@@ -171,7 +171,7 @@ test("BR-6-A försvinner nätet medan priserna hämtas finns de senaste kvar, oc
   await expect(top(page)).toContainText("221 kr");
   await page.route("**/rest/v1/rpc/prices_for_list*", (route) => route.abort());
   await page.reload();
-  await expect(page.getByRole("alert")).toContainText("Vi når inte servern. Listan hämtades 1 januari kl. 12:00.");
+  await expect(page.getByRole("alert")).toContainText("Vi når inte servern. Listan hämtades 28 december kl. 12:00.");
   await expect(title(page)).toHaveText("Handla på Lidl Exempel");
   await expect(top(page)).toContainText("221 kr");
 });

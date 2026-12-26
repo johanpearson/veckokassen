@@ -151,7 +151,8 @@
      "type": "button",
      "label": "792 kr, 8 varor kvar att handla",
      "satisfies": [
-      "BR-14-B"
+      "BR-14-B",
+      "BR-15-D"
      ],
      "goto": "lista"
     },
@@ -1470,7 +1471,8 @@
      "title": "Frukt och grönt",
      "satisfies": [
       "BR-7-A",
-      "BR-7-B"
+      "BR-7-B",
+      "BR-15-D"
      ],
      "elements": [
       {
@@ -3228,11 +3230,12 @@
   {
    "id": "WeekRecipe",
    "name": "WeekRecipe",
-   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar sprids en i taget på rätterna som ingen har valt för, de som är märkta matlåda först. week är ISO-veckan, till exempel 2026-W53.",
+   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar sprids en i taget på rätterna som ingen har valt för, de som är märkta matlåda först. week är ISO-veckan, till exempel 2026-W53. day är veckodagen, 1 är måndag. Två rätter kan inte ha samma dag. Tomt betyder att rätten inte fick plats på någon dag, och då visar Hem den efter söndag.",
    "satisfies": [
     "BR-2-B",
     "BR-3-A",
-    "BR-8-C"
+    "BR-8-C",
+    "BR-15-B"
    ],
    "fields": [
     {
@@ -3249,6 +3252,11 @@
      "name": "recipe_id",
      "type": "uuid",
      "required": true
+    },
+    {
+     "name": "day",
+     "type": "int?",
+     "required": false
     },
     {
      "name": "lunchboxes",
@@ -3426,7 +3434,7 @@
   {
    "id": "CheckedItem",
    "name": "CheckedItem",
-   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
+   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Listan räknar bara rätter från i dag och framåt. Det som köptes när fler rätter var kvar räknas ändå som köpt. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
    "satisfies": [
     "BR-7",
     "BR-8-B",

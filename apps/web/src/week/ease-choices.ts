@@ -1,6 +1,7 @@
 import type { EasedChoice } from "@veckokassen/domain";
 import { type LoadedExclusions, saveExclusion } from "../exclusions/exclusions";
 import type { ShowWeek } from "./use-week";
+import { planLeft } from "./plan-left";
 import { savePlan, type WeekPlan } from "./week-plan";
 
 const planChange = (eased: readonly EasedChoice[]): Partial<WeekPlan> =>
@@ -35,6 +36,6 @@ interface Asked {
 export const easingChoices = ({ name, show }: Asked) => async (eased: readonly EasedChoice[]): Promise<boolean> => {
   const { plan, removed, isSaved } = await saveEased(name, eased);
   // An allergy can have been added meanwhile, so the names are taken from what is shown now.
-  show(({ exclusions }) => ({ exclusions: withoutDislikes(exclusions, removed), ...(plan && { plan }), ...(!isSaved && { problem: "notEased" }) }));
+  show(({ exclusions, firstDay, dishes }) => ({ exclusions: withoutDislikes(exclusions, removed), ...(plan && { plan: planLeft(plan, { firstDay, dishes }) }), ...(!isSaved && { problem: "notEased" }) }));
   return isSaved;
 };

@@ -400,6 +400,12 @@
      "given": "att veckan har börjat",
      "when": "den planeras",
      "then": "räknas bara dagarna som är kvar. På lördag och söndag är nästa vecka förvald"
+    },
+    {
+     "id": "BR-15-D",
+     "given": "en rätt vars dag har passerat",
+     "when": "inköpslistan eller summan på Hem visas",
+     "then": "ger rätten inga varor, och en vara som också behövs senare i veckan är kvar med den mängd som då behövs"
     }
    ]
   },

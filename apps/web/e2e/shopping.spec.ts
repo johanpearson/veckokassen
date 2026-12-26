@@ -4,7 +4,7 @@ import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accoun
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
-import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const basket = (page: Page) => page.getByRole("status");
@@ -12,7 +12,7 @@ const basket = (page: Page) => page.getByRole("status");
 const items = (page: Page) => page.getByRole("main").getByRole("listitem").locator("label");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butikens ordning", async ({ page }) => {
   const account = await createAccountWithHousehold();

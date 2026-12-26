@@ -7,8 +7,8 @@ import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, o
 type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
 
 // New Year's Day belongs to week 53. In the past, or the app would think that the session has expired.
-const newYearsDay = new Date(2021, 0, 1, 12);
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+const monday = new Date(2020, 11, 28, 12);
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const ingredients = [{ original: "2 dl ris", status: "clear", item: "ris", amount: 2, unit: "dl" }];
 const saveRecipe = async ({ token }: Account, recipe: { title: string; source_url?: string; ingredients?: object[] }) => {
@@ -28,7 +28,7 @@ const openWeek = async (page: Page, account: Account) => {
 };
 const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
   const page = await browser.newPage();
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openWeek(page, account);
   return page;
 };
@@ -85,7 +85,8 @@ test("BR-2-B ett recept markeras och avmarkeras, finns kvar efter omladdning och
   await expect(family.getByRole("button", { name: "Välj Aaa två" })).toBeVisible();
   await page.reload();
   await expect(count(page)).toHaveText("1 av 7 valda");
-  await expect(chosen.nth(0)).toHaveText("Mån Aaa ett");
+  await expect(chosen.nth(0)).toHaveText("Mån Inget valt");
+  await expect(chosen.nth(1)).toHaveText("Tis Aaa ett");
 
   const stranger = await openWeekOnAnotherPhone(browser, await createAccountWithHousehold());
   await expect(count(stranger)).toHaveText("0 av 7 valda");

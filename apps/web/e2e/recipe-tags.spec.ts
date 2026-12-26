@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
-import { newYearsDay } from "./open-list";
+import { monday } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const row = (item: string) => ({ original: `500 g ${item}`, status: "clear", item, amount: 500, unit: "g" });
@@ -111,7 +111,7 @@ test("BR-1-B mattypen på ett importerat recept går att ändra innan det sparas
 });
 
 test("BR-13-A valet av mattyp ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openRecipe(page, await createRecipe(["ris", "drakfrukt"]));
   await press(page, "Välj mattyp");
   await press(page, "Bra matlåda");

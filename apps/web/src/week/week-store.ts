@@ -11,7 +11,7 @@ export type PricedWeek = Pick<LoadedWeek, "recipeIds" | "dishes" | "plan" | "atH
 /** What the shopping list says for the week: its store, and what it costs there. */
 export function weekList({ recipeIds, dishes, plan, atHome, stores }: PricedWeek, recipes: readonly SavedRecipe[]) {
   const { items } = itemsFor({ recipes, dishes: dishesIn({ recipeIds, dishes }, recipes), plan });
-  const { choice, cost } = listPrices(byPlace(items, { checked: {}, atHome }).toBuy.map(({ item }) => item), stores);
+  const { choice, cost } = listPrices(byPlace({ items, earlier: [] }, { checked: {}, atHome }).toBuy.map(({ item }) => item), stores);
   return { store: choice?.store, cost };
 }
 

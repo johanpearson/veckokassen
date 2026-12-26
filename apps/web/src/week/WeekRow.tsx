@@ -1,23 +1,20 @@
 import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { dayOf, type Dishes } from "./week-days";
 import { weekTexts } from "./week.texts";
 
 interface WeekRowProps {
   recipes: readonly SavedRecipe[];
-  /** Fills the days from Monday, in this order. */
-  chosen: readonly string[];
-  /** undefined until the week is loaded. */
-  dinners: number | undefined;
+  week: Partial<Dishes>;
 }
 
-export function WeekRow({ recipes, chosen, dinners = weekTexts.days.length }: WeekRowProps) {
-  // Also those that were chosen before the household wanted fewer dinners, since the shopping list has them.
-  const days = weekTexts.days.slice(0, Math.max(dinners, chosen.length));
+/** Every day, also those without a dish. */
+export function WeekRow({ recipes, week: { recipeIds = [], dishes = [] } }: WeekRowProps) {
   return (
     <ol className="week-row" aria-label={weekTexts.chosenRecipes}>
-      {days.map((day, index) => {
-        const recipe = recipes.find(({ id }) => id === chosen[index]);
+      {weekTexts.days.map((day, index) => {
+        const recipe = recipes.find(({ id }) => recipeIds.includes(id) && dayOf(dishes, id) === index + 1);
         return (
           <li key={day}>
             <div>{recipe && <Plate {...plateOf(recipe)} />}</div>

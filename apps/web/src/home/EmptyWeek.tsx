@@ -2,6 +2,7 @@ import type { PlateRecipe } from "@veckokassen/domain";
 import type { ReactNode } from "react";
 import { pageTexts } from "../design/page.texts";
 import { planTexts } from "../plan/plan.texts";
+import { weekToPlan } from "../week/iso-week";
 import { rememberWeek } from "../week/last-shown-week";
 import { planUrl, shoppingUrl } from "../week/week-url";
 import { homeTexts } from "./home.texts";
@@ -23,14 +24,14 @@ const plate: PlateRecipe = {
 };
 
 /** A week without recipes, or one that is not known yet. */
-export function EmptyWeek({ week: { name, dishes }, about }: { week: HomeWeek; about: ReactNode }) {
+export function EmptyWeek({ week: { name, dishes }, today, about }: { week: HomeWeek; today: Date; about: ReactNode }) {
   return (
     <>
       {dishes ? <HomeTop label={pageTexts.appName} title={texts.title} plate={plate} /> : <HomeTop label={pageTexts.appName} title={planTexts.title({ name })} />}
       <main className="content home">
         {about}
         {dishes && <p>{texts.explanation}</p>}
-        <a className="main-button" href={planUrl} onClick={() => rememberWeek(name)}>
+        <a className="main-button" href={planUrl} onClick={() => rememberWeek(weekToPlan(today))}>
           {texts.plan}
         </a>
         <a className="outline-button" href={shoppingUrl(name)}>
