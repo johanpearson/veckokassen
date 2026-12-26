@@ -159,9 +159,7 @@ test("BR-13-A Inköpslistan ser ut som senast godkända skärmbild, utan axe-fel
   for (const name of ["potatis 2 kg", "gul lök 1 kg", "morötter 1 kg"]) await pressAndSave(page, name);
   await expect(basket(page)).toHaveText("3 av 18 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  // The bar at the bottom would cover the middle of a full page.
-  await page.setViewportSize({ width: 390, height: 1500 });
-  await expect(page).toHaveScreenshot("shopping.png");
+  await expect(page).toHaveScreenshot("shopping.png", { fullPage: true });
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
