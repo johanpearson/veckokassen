@@ -138,8 +138,10 @@ test("BR-5-B så billigt som möjligt väljer den billigaste veckan, sorterar ef
   expect((await titles(page).allInnerTexts()).slice(0, 6).toSorted()).toEqual(free);
   await expect(page.getByRole("main").locator(".budget")).toHaveCount(0);
 
-  const prices = (await page.locator(".choose-list .support").allInnerTexts()).slice(6).map((text) => Number(/ca (\d+) kr$/u.exec(text)?.[1]));
-  expect(prices.length).toBeGreaterThan(3);
+  // After the free ones and the one without a price.
+  const prices = (await page.locator(".choose-list h2 + .support").allInnerTexts()).slice(7).map((text) => Number(/ca (\d+) kr, Veckokassen$/u.exec(text)?.[1]));
+  expect(prices.length).toBeGreaterThan(2);
+  expect(prices.every(Number.isFinite)).toBe(true);
   expect(prices).toEqual(prices.toSorted((a, b) => a - b));
   await button(page, "Visa alla recept").click();
   await expect(page.getByRole("link", { name: "Aab okänd" })).toContainText("20 min, 1 vara utan pris");
