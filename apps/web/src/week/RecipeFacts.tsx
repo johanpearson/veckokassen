@@ -12,15 +12,14 @@ interface RecipeFactsProps {
   store: StoreWithPrices | undefined;
 }
 
-/** The time, the lunch boxes and the price, and what is cheaper than usual. */
+/** The time, the lunch boxes, the price and the source, and what is cheaper than usual. */
 export function RecipeFacts({ recipe, plan, lunchboxes, store }: RecipeFactsProps) {
-  const { minutes } = recipe;
-  if (!plan) return <span className="support">{weekTexts.facts({ minutes, lunchboxes, price: undefined })}</span>;
+  if (!plan) return <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: undefined })}</span>;
   const portions = portionsFor(plan, lunchboxes);
   const offers = offersIn(recipe, { portions, store });
   return (
     <>
-      <span className="support">{weekTexts.facts({ minutes, lunchboxes, price: recipePriceText(recipe, portions, store) })}</span>
+      <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: recipePriceText(recipe, portions, store) })}</span>
       {offers.length > 0 && <p className="offer">{weekTexts.offers(offers)}</p>}
     </>
   );

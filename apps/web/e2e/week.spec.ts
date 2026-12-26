@@ -294,11 +294,33 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
   await save("Aab delvis", [{ item: "smör", amount: 500, unit: "g" }, { item: "drakfrukt", amount: 1, unit: "st" }]);
   await save("Aac okänd", [{ item: "drakfrukt", amount: 1, unit: "st" }]);
   await openWeek(page, account);
-  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr$/);
-  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 30 kr och 1 vara utan pris$/);
-  await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris$/);
+  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr, Eget recept$/);
+  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 30 kr och 1 vara utan pris, Eget recept$/);
+  await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
   await link(page, "Aab delvis").click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 30 kr och 1 vara utan pris.")).toBeVisible();
+});
+
+test("BR-11-C källan står på raden, både bland de valda recepten och bland de andra, och ett långt sajtnamn håller i 360 px", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await saveRecipe(account, { title: "Aaa från nätet", source_url: "https://www.exempel.se/a" });
+  await saveRecipe(account, { title: "Aab långt namn", source_url: `https://${"recept".repeat(10)}.exempel.se/b` });
+  await saveRecipe(account, { title: "Aac eget" });
+  const rows = [/^Aaa från nätet.*, exempel\.se$/, /^Aab långt namn.*, (recept){10}\.exempel\.se$/, /^Aac eget.*, Eget recept$/, /^Köttbullar.*, Veckokassen$/];
+  await openWeek(page, account);
+  for (const row of rows) await expect(page.getByRole("main").getByRole("link").filter({ hasText: row }).first()).toBeVisible();
+  for (const name of ["Aaa från nätet", "Aab långt namn", "Aac eget", "Köttbullar med potatismos och lingon"]) await pressAndSave(page, `Välj ${name}`);
+  await page.reload();
+  // The first list is the week, the one below it the other recipes.
+  await expect(page.getByRole("main").locator(".choose-list").first().getByRole("link")).toHaveText(rows);
+  await expectNoAxeErrors(page);
+  await page.evaluate(() => window.scrollTo(0, 400));
+  await expect(page).toHaveScreenshot("sources.png");
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  // The name breaks inside its own column instead of running under the button.
+  const text = link(page, "Aab långt namn").getByText(/exempel\.se$/);
+  expect(await text.evaluate(({ parentElement }) => parentElement!.scrollWidth - parentElement!.clientWidth)).toBe(0);
 });
 
 test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

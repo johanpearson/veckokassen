@@ -9,7 +9,7 @@ import type { Week } from "./use-week";
 export const weekNumber = ({ name }: Pick<Week, "name">) => Number(name.slice(-2));
 
 interface Facts {
-  readonly minutes: number;
+  readonly recipe: SavedRecipe;
   readonly lunchboxes: number | undefined;
   readonly price: string | undefined;
 }
@@ -31,8 +31,8 @@ export const weekTexts = {
   chosenRecipes: "Valda recept",
   days: ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
   nothingChosen: "Inget valt",
-  /** "35 min, 4 matlådor, ca 118 kr" */
-  facts: ({ minutes, lunchboxes, price }: Facts) => [recipesTexts.minutes(minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price].filter(Boolean).join(", "),
+  /** "35 min, 4 matlådor, ca 118 kr, exempel.se" */
+  facts: ({ recipe, lunchboxes, price }: Facts) => [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price, recipesTexts.from(recipe)].filter(Boolean).join(", "),
   /** "Använder resten av dillen och crème fraichen" */
   usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,
   /** "Laxfilé och räkor på extrapris" */

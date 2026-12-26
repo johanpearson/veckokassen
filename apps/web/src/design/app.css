@@ -946,6 +946,11 @@ dialog .text-button {
   line-height: 1.15;
 }
 
+/* A long site name breaks instead of making the page wider than the screen. */
+.choose-list .support {
+  overflow-wrap: anywhere;
+}
+
 /* A campaign, as in docs/design/screens/2-valj-recept.png. */
 .choose-list .offer {
   width: fit-content;
