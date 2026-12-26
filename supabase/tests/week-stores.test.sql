@@ -48,6 +48,7 @@ insert into public.store_prices (chain, store_id, product_id, gtin, name, amount
   ('ica', 'test-1', '9', null, 'Annat smör', 500, 'g', '{}', 70, null, null, null, null, now()),
   ('lidl', 'test-3', '5', null, 'Smör', 500, 'g', '{smör}', 49, null, 40, null, (now() at time zone 'Europe/Stockholm')::date - 1, now()),
   ('coop', 'test-4', '1', null, 'Smör', 500, 'g', '{smör}', 1, null, 1, null, null, now());
+update public.store_prices set brand = 'Exempelmejeriet' where chain = 'ica' and store_id = 'test-1' and product_id = '8';
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 create function pg_temp.told(week text, wares text[]) returns table (store text, has_card boolean, is_for_week boolean, prices text) language sql as $$
@@ -58,8 +59,12 @@ select results_eq($$select * from pg_temp.told('2026-W53', array['smör', 'gul l
   $$values ('ica', true, false, 'gul lök 12.5, smör 30, smör 55'), ('lidl', false, false, null)$$,
   'BR-6-A listan får priserna i varje vald butik: det hushållet har godkänt, på streckkod eller butikens nummer, och kampanjer på samma vara');
 select results_eq($$select each from public.prices_for_list('2026-W53', array['smör']), jsonb_array_elements(prices) as each where each ->> 'price' = '30'$$,
-  $$values ('{"ware": "smör", "amount": 250, "unit": "g", "price": 30, "memberPrice": null, "multiPrice": null, "multiCount": null, "memberMultiPrice": null, "memberMultiCount": null, "offerPrice": 20, "normalPrice": null, "offerLabel": "2 för 40"}'::jsonb)$$,
+  $$values ('{"ware": "smör", "name": "Smör Osaltat", "brand": "Exempelmejeriet", "amount": 250, "unit": "g", "price": 30, "memberPrice": null, "multiPrice": null, "multiCount": null, "memberMultiPrice": null, "memberMultiCount": null, "offerPrice": 20, "normalPrice": null, "offerLabel": "2 för 40"}'::jsonb)$$,
   'BR-6-B priset har samma namn som i packages/domain, och bara varan som frågan gäller');
+
+select results_eq($$select each ->> 'name', each -> 'brand' from public.prices_for_list('2026-W53', array['gul lök']), jsonb_array_elements(prices) as each$$, $$values ('Gul lök', 'null'::jsonb)$$, 'BR-6-B en produkt utan märke har namnet ändå');
+
+select results_eq($$select jsonb_path_query_array(prices, '$[*].name') from public.prices_for_list('2026-W53', array['smör']) where chain = 'ica'$$, array['["Smör", "Smör Osaltat"]'::jsonb], 'BR-6-B produkterna kommer alltid i samma ordning');
 
 -- A campaign that ends on a Sunday. Far ahead, so that it holds today too.
 reset role;

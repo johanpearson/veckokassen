@@ -137,6 +137,32 @@ test("BR-6-B av flera produkter för samma vara används den som ger lägst summ
   expect(much).toMatchObject({ packs: 1, pack: { amount: 1000, unit: "g" }, kind: "offer", kronor: 90 });
 });
 
+test("BR-6-B ett extrapris säger vilken produkt det gäller, och av flera är det den som priset kommer från", () => {
+  const linked = { ...priceOf("smör", { ...campaign, offerPrice: 45 }), name: "Smör Normalsaltat", brand: "Exempelmejeriet" };
+  const other = { ...priceOf("smör", campaign), name: "Smör Osaltat", brand: null };
+  expect(butter(500).map((item) => purchaseIn(item, store(linked, other)))).toMatchObject([{ kronor: 40, product: { name: "Smör Osaltat", brand: null } }]);
+  expect(butter(500).map((item) => purchaseIn(item, store(linked)))).toMatchObject([{ kronor: 45, product: { name: "Smör Normalsaltat", brand: "Exempelmejeriet" } }]);
+});
+
+test("BR-6-B ett vanligt pris säger ingen produkt, och inte heller en lista från innan appen fick namnen", () => {
+  const named = { ...priceOf("smör", { price: 55 }), name: "Smör Normalsaltat", brand: null };
+  expect(butter(500).map((item) => purchaseIn(item, store(named)))).toEqual([{ packs: 1, pack: { amount: 500, unit: "g" }, kronor: 55, used: 55, kind: "fetched" }]);
+  expect(buy(1, campaign)).toMatchObject({ kind: "offer", product: undefined });
+});
+
+test.each([
+  ["inget särskilt", 1, campaign, { count: 1, needsCard: false }],
+  ["flera köp", 2, twoFor80, { count: 2, needsCard: false }],
+  ["flera köp, fast en till kostar som vanligt", 3, twoFor80, { count: 2, needsCard: false }],
+  ["kort enligt texten", 1, { ...campaign, offerLabel: "Medlemspris" }, { count: 1, needsCard: true }],
+  ["kort", 1, { ...campaign, memberPrice: 40 }, { count: 1, needsCard: true }],
+  ["flera köp med kort", 3, { ...campaign, price: 55, memberMultiPrice: 40, memberMultiCount: 3 }, { count: 3, needsCard: true }],
+  ["flera köp, när kortpriset är lika lågt", 2, { ...twoFor80, memberPrice: 40, offerLabel: null }, { count: 2, needsCard: false }],
+  ["flera köp, och kort för den som blir över", 3, { ...twoFor80, memberPrice: 50 }, { count: 2, needsCard: true }],
+])("BR-6-D, BR-6-E ett extrapris säger vad det kräver: %s", (_name, packs, facts, terms) => {
+  expect(buy(packs, facts, { hasCard: true })).toMatchObject({ kind: "offer", terms });
+});
+
 const list = itemsOf(["smör", 250, "g"], ["mjölk", 1, "l"], ["drakfrukt", 1, "st"]);
 test("BR-7-B summan i en butik är summan av raderna, och säger hur många som är uppskattade", () => {
   // Our own estimate for milk is 15 kr.

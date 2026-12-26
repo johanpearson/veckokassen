@@ -13,6 +13,7 @@ interface ShoppingRowProps extends ItemToBuy {
 export function ShoppingRow({ item, store, isChecked, buttonRef, onCheck, onHaveIt }: ShoppingRowProps) {
   const purchase = purchaseIn(item, store);
   const label = purchase && shoppingTexts.labels[purchase.kind];
+  const offer = purchase?.kind === "offer" && shoppingTexts.offer(purchase);
   const quantity = shoppingTexts.quantityToBuy(item, purchase);
   return (
     <li>
@@ -35,6 +36,7 @@ export function ShoppingRow({ item, store, isChecked, buttonRef, onCheck, onHave
             {shoppingTexts.price(purchase)}
           </strong>
         )}
+        {offer && <small> {offer}</small>}
       </label>
       <button ref={buttonRef(item)} type="button" className="text-button" aria-label={shoppingTexts.haveItFor(item, quantity)} onClick={onHaveIt}>
         {shoppingTexts.haveIt}

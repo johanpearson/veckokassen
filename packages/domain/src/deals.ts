@@ -20,12 +20,17 @@ export interface ProductPrice {
   readonly offerLabel: string | null;
 }
 
-/** A price that the household can get. */
-interface Deal {
-  /** For one piece. */
-  readonly kronor: number;
+/** What a price asks for. */
+export interface Terms {
   /** Only for so many at a time. */
   readonly count: number;
+  readonly needsCard: boolean;
+}
+
+/** A price that the household can get. */
+interface Deal extends Terms {
+  /** For one piece. */
+  readonly kronor: number;
   /** At most so many. */
   readonly most: number;
   readonly isOffer: boolean;
@@ -40,14 +45,15 @@ interface Asked {
 /** What it costs when nothing special is asked for. */
 function ordinaryIn({ price, offerPrice, normalPrice }: ProductPrice): Deal[] {
   const kronor = price === offerPrice ? normalPrice : (price ?? normalPrice);
-  return kronor ? [{ kronor, count: 1, most: Infinity, isOffer: false }] : [];
+  return kronor ? [{ kronor, count: 1, needsCard: false, most: Infinity, isOffer: false }] : [];
 }
 
 /** The prices that ask for something, or that a campaign gives. */
 function askedIn({ price, memberPrice, multiPrice, multiCount, memberMultiPrice, memberMultiCount, offerPrice }: ProductPrice): Asked[] {
   const conditional = [
-    { kronor: memberPrice, needsCard: true },
+    // The first one is used when several cost the same, so those without a card come first.
     { kronor: multiPrice, count: multiCount },
+    { kronor: memberPrice, needsCard: true },
     { kronor: memberMultiPrice, count: memberMultiCount, needsCard: true },
   ].filter(({ kronor }) => kronor !== null);
   // Otherwise the campaign is one of the others, and those say what it takes.
@@ -73,17 +79,19 @@ function dealsIn(product: ProductPrice, hasCard: boolean): readonly Deal[] {
   const special = askedIn(product)
     .map((asked) => withLabel(asked, product))
     .filter(({ needsCard }) => hasCard || !needsCard)
-    .flatMap(({ kronor, count, most }) => (kronor && count ? [{ kronor, count, most, isOffer }] : []));
+    .flatMap(({ kronor, count, ...rest }) => (kronor && count ? [{ kronor, count, ...rest, isOffer }] : []));
   return [...ordinary, ...special];
 }
 
 export interface Paid {
   readonly kronor: number;
-  /** Whether a campaign made it cheaper. */
-  readonly isOffer: boolean;
+  /** The campaign's prices that made it cheaper. Empty without a campaign. */
+  readonly offers: readonly Terms[];
 }
 
 export const cheapest = <T extends Pick<Paid, "kronor">>(all: readonly T[]) => all.reduce<T | undefined>((best, each) => (best && best.kronor <= each.kronor ? best : each), undefined);
+
+const offersOf = (deal: Deal): readonly Terms[] => (deal.isOffer ? [deal] : []);
 
 /** Reads the store's own words only once, since the planner asks for very many weeks. */
 export function paying(product: ProductPrice, { hasCard }: { readonly hasCard: boolean }) {
@@ -92,11 +100,12 @@ export function paying(product: ProductPrice, { hasCard }: { readonly hasCard: b
   /** The lowest price for exactly so many, never for more to get a lower one. undefined when nobody knows what all of them cost. */
   return (packs: number): Paid | undefined =>
     cheapest(
-      deals.flatMap(({ kronor, count, most, isOffer }) => {
+      deals.flatMap((deal) => {
+        const { kronor, count, most } = deal;
         const inDeal = Math.floor(Math.min(packs, most) / count) * count;
         const others = packs - inDeal;
-        if (others === 0) return [{ kronor: packs * kronor, isOffer }];
-        return single ? [{ kronor: inDeal * kronor + others * single.kronor, isOffer: (isOffer && inDeal > 0) || single.isOffer }] : [];
+        if (others === 0) return [{ kronor: packs * kronor, offers: offersOf(deal) }];
+        return single ? [{ kronor: inDeal * kronor + others * single.kronor, offers: [...(inDeal > 0 ? offersOf(deal) : []), ...offersOf(single)] }] : [];
       }),
     );
 }
