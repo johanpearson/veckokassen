@@ -2,7 +2,7 @@ import { candidatesFor, type CountedType, countedTypes, limitedTypes, mostSugges
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
-import { requestWithout } from "./suggestion-for";
+import { requestWithout, weeksAgoOf } from "./suggestion-for";
 import type { Week } from "./use-week";
 import type { LoadedWeek } from "./week-recipes";
 
@@ -36,8 +36,8 @@ interface Missing {
 }
 
 function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
-  const { plan, recentWeeks } = week;
-  const others = recipes.filter((recipe) => !isReserve(recipe) && !recentWeeks[0]?.includes(recipe.id));
+  const { plan } = week;
+  const others = recipes.filter((recipe) => !isReserve(recipe) && !weeksAgoOf(recipe, week));
   const candidates = candidatesFor(requestWithout({ week, recipes: others, seed: 0, swappedOut }));
   const free = candidates.filter((recipe) => limitedTypes(recipe, plan).length === 0);
   const usable = freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => !free.includes(recipe));
@@ -58,7 +58,7 @@ function typesInTurn({ name, plan }: Asked["week"]): readonly CountedType[] {
   return [...possible.slice(first), ...possible.slice(0, first)];
 }
 
-/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and last week's do not count. */
+/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and last week's do not count, nor those of the last four weeks when the price decides. */
 export function questionFor(asked: Asked): Question | undefined {
   const { ofType, ofFree, inAll } = missingFor(asked);
   const most = Math.max(0, ...ofType.values());
