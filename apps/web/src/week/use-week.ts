@@ -2,6 +2,7 @@ import type { EasedChoice } from "@veckokassen/domain";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import { type Clearing, useClearing } from "./use-clearing";
 import { useChoosingLunchboxes } from "./use-choosing-lunchboxes";
 import { easingChoices } from "./ease-choices";
 import { type Choice, type LoadedWeek, loadWeek, type LunchboxChoice, saveChoice } from "./week-recipes";
@@ -25,6 +26,7 @@ export type Week = WeekState & {
   /** false when they were not all saved. */
   readonly ease: (eased: readonly EasedChoice[]) => Promise<boolean>;
   readonly chooseLunchboxes: (choice: Omit<LunchboxChoice, "week">) => void;
+  readonly clearing: Clearing;
 };
 
 /** A chosen recipe gets the given place, or the last one. */
@@ -108,5 +110,6 @@ export function useWeek(name: string, shownScreen: string | undefined): Week {
   const replaceWith = useReplacing({ name, recipeIds: state.recipeIds, saving, show, showAfterFailure });
   const ease = easingChoices({ name, show });
   const chooseLunchboxes = useChoosingLunchboxes({ name, dishes: state.dishes, show, showAfterFailure });
-  return { ...state, name, reload: () => showAfterFailure(afterLoading), toggle, replaceWith, ease, chooseLunchboxes };
+  const clearing = useClearing({ name, show });
+  return { ...state, name, reload: () => showAfterFailure(afterLoading), toggle, replaceWith, ease, chooseLunchboxes, clearing };
 }

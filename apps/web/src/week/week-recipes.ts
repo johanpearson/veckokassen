@@ -56,16 +56,22 @@ async function loadChoices(week: string): Promise<Pick<LoadedWeek, "plan" | "exc
 
 interface DishRow {
   id: string;
+  addedAt: string;
   lunchboxes: number | null;
   recipe: { tags: readonly RecipeTag[] | null };
 }
 
+/** As the database has it. */
+export interface SavedDish extends LunchboxDish {
+  readonly addedAt: string;
+}
+
 /** In the order they were chosen. Without tags nobody has said that it is a good lunch box, and the app never guesses that, see suggestedTags. */
-export async function loadDishes(week: string): Promise<LunchboxDish[] | "unreachable"> {
-  const asked = weekRecipes().select("id:recipe_id, lunchboxes, recipe:recipes(tags)").eq("week", week).order("added_at").order("recipe_id");
+export async function loadDishes(week: string): Promise<SavedDish[] | "unreachable"> {
+  const asked = weekRecipes().select("id:recipe_id, addedAt:added_at, lunchboxes, recipe:recipes(tags)").eq("week", week).order("added_at").order("recipe_id");
   await saves.finished();
   const rows = await answerOf(asked.overrideTypes<DishRow[], { merge: false }>());
-  return rows?.map(({ id, lunchboxes, recipe }) => ({ id, chosen: lunchboxes ?? undefined, isSuitable: recipe.tags?.includes("matlåda") ?? false })) ?? "unreachable";
+  return rows?.map(({ id, addedAt, lunchboxes, recipe }) => ({ id, addedAt, chosen: lunchboxes ?? undefined, isSuitable: recipe.tags?.includes("matlåda") ?? false })) ?? "unreachable";
 }
 
 async function loadRecentWeeks(weeks: readonly string[]): Promise<readonly (readonly string[])[] | "unreachable"> {
@@ -111,6 +117,32 @@ async function askToChange({ week, added, removed }: WeekChange, limit: AbortSig
 }
 
 export const saveWeek = (change: WeekChange): Promise<boolean> => saveInTurn((limit) => askToChange(change, limit));
+
+interface DishesInWeek {
+  readonly week: string;
+  readonly dishes: readonly SavedDish[];
+}
+
+/** Also what someone else has just added. The dishes are those that were there, known even if it failed, since only the answer can have been lost. */
+export async function clearWeek(week: string): Promise<{ readonly isCleared: boolean; readonly dishes: readonly SavedDish[] } | "unreachable"> {
+  const dishes = await loadDishes(week);
+  if (dishes === "unreachable") return dishes;
+  const isSaved = await saveWeek({ week, added: [], removed: idsOf(dishes) });
+  return { isCleared: isSaved || (await countInWeek({ week, dishes })) === 0, dishes };
+}
+
+/** Puts back what clearWeek returned, on the same days and with the same lunch boxes. All or nothing. */
+export async function restoreWeek({ week, dishes }: DishesInWeek): Promise<boolean> {
+  const rows = dishes.map(({ id, addedAt, chosen }) => ({ week, recipe_id: id, added_at: addedAt, lunchboxes: chosen ?? null }));
+  const isSaved = await saveInTurn((limit) => weekRecipes().upsert(rows, { ignoreDuplicates: true }).abortSignal(limit));
+  return isSaved || (await countInWeek({ week, dishes })) === dishes.length;
+}
+
+/** How many of them the week has now. */
+async function countInWeek({ week, dishes }: DishesInWeek): Promise<number | undefined> {
+  const ids = await loadRecipeIds(week);
+  return ids === "unreachable" ? undefined : dishes.filter(({ id }) => ids.includes(id)).length;
+}
 
 export interface LunchboxChoice {
   readonly week: string;

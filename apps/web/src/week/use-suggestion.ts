@@ -45,8 +45,8 @@ function isFirstShown(week: Week, suggestion: Suggestion): boolean {
   return isFirst;
 }
 
-/** Not after a choice that was not saved. The person must read about it, and the week would not follow it. */
-const canBeFilled = ({ recipeIds, problem }: Week) => recipeIds?.length === 0 && !problem;
+/** Not after a choice that was not saved. The person must read about it, and the week would not follow it. Nor when somebody has just cleared the week. */
+const canBeFilled = ({ recipeIds, problem, clearing }: Week) => recipeIds?.length === 0 && !problem && !clearing.isCleared;
 
 /** From what is remembered, since more can have changed while the week was saved. undefined when the person has left the screen. */
 function rememberSwap(week: Week, change: LatestSwap): Suggestion | undefined {

@@ -1029,9 +1029,55 @@ dialog .text-button {
   opacity: 0.5;
 }
 
-.week-bar {
+.clear-week {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 20px 0;
+}
+
+.clear-week .text-button {
+  padding: 0;
+}
+
+.week-bottom {
   position: sticky;
   bottom: 0;
+}
+
+.cleared-week {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  margin: 0 12px 12px;
+  padding: 4px 16px;
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.cleared-week:has(output:empty) {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.cleared-week:focus {
+  outline: none;
+}
+
+.cleared-week .text-button {
+  min-width: 44px;
+  padding: 0;
+  color: inherit;
+}
+
+.cleared-week :focus-visible {
+  outline-color: var(--color-bg);
+}
+
+.week-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 12px;

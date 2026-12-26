@@ -1,8 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { goTo } from "../navigation/navigation";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
 import { ChoosableRecipes } from "./ChoosableRecipes";
+import { ClearedWeek } from "./ClearedWeek";
+import { ClearWeek } from "./ClearWeek";
 import { rememberWeek } from "./last-shown-week";
 import { RemovedRecipes } from "./RemovedRecipes";
 import { useNewWeek } from "./use-new-week";
@@ -16,6 +18,7 @@ import { weekTexts } from "./week.texts";
 import { shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
+  const cleared = useRef<HTMLDivElement>(null);
   useNewWeek(weeks.thisWeek);
   useEffect(() => rememberWeek(week.name), [week.name]);
   return (
@@ -35,6 +38,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
                 <WeekRow recipes={recipes} chosen={week.recipeIds ?? []} dinners={week.plan?.dinners} />
                 {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
               </div>
+              <ClearWeek week={week} onPress={() => cleared.current?.focus({ preventScroll: true })} />
               <RemovedRecipes key={week.name} week={week.name} />
               <WeekLunchboxes week={week} recipes={recipes} />
               <ChoosableRecipes recipes={recipes} status={status} week={week} reload={reload} />
@@ -42,11 +46,14 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
           )}
         </LoadedRecipes>
       </main>
-      <footer className="week-bar">
-        <output>{week.plan && weekTexts.count(week.recipeIds, week.plan.dinners)}</output>
-        <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
-        <WeekProblem problem={week.problem} />
-      </footer>
+      <div className="week-bottom">
+        <ClearedWeek ref={cleared} week={week} />
+        <footer className="week-bar">
+          <output>{week.plan && weekTexts.count(week.recipeIds, week.plan.dinners)}</output>
+          <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
+          <WeekProblem problem={week.problem} />
+        </footer>
+      </div>
     </div>
   );
 }
