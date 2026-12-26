@@ -36,7 +36,7 @@ function othersAfter(possible: Recipes, chosen: Recipes): Recipes {
 
 /** The recipes that decide which packages are open: what the household has chosen, or for an empty week the suggested ones. */
 function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
-  const already = recipes.filter(({ id }) => inWeek.includes(id));
+  const already = recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id));
   return (suggested: Recipes) => (already.length > 0 ? already : suggested);
 }
 

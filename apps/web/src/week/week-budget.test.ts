@@ -50,10 +50,20 @@ test("BR-5-A under budget visas inga byten", () => {
   expect(kronorOf({ plan: { ...plan, budget: 99_999 } }).swaps).toEqual([]);
 });
 
-test("BR-5-A ett byte som lämnar matlådorna utan rätt är inte billigare, för då saknas de i summan", () => {
+test("BR-3-B ett byte räknar med matlådorna i den nya rätten, även när den inte är märkt", () => {
   const withBox = [recipe("mycket smör", [["smör", 300, "g"]], { tags: ["vego", "matlåda"] }), recipe("ris", [["ris", 2, "dl"]])];
-  const boxes = { ...week, recipeIds: ["mycket smör"], plan: { ...plan, budget: 20, lunchboxes: 2 } };
-  expect(budgetOf({ week: boxes, recipes: withBox, swappedOut: [] }).swaps).toEqual([]);
+  const swapsWith = (wanted: Pick<WeekPlan, "lunchboxes">) => budgetOf({ week: { ...week, recipeIds: ["mycket smör"], plan: { ...plan, budget: 20, ...wanted } }, recipes: withBox, swappedOut: [] }).swaps.map(({ to, kronor }) => [to.id, kronor]);
+  // One package of 60 kr, and one bag of 28 kr.
+  expect(swapsWith({ lunchboxes: 0 })).toEqual([["ris", 32]]);
+  // 6 portions: 900 g butter is two packages, and 6 dl rice one bag.
+  expect(swapsWith({ lunchboxes: 4 })).toEqual([["ris", 92]]);
+});
+
+test("BR-3-B ett byte räknar inte med det som var valt för rätten en tidigare gång i veckan", () => {
+  const dishes = [{ id: "ris", isSuitable: false, chosen: 0 }];
+  const boxes = { recipeIds: ["mycket smör"], dishes, plan: { ...plan, budget: 20, lunchboxes: 12 } };
+  // 14 dl rice is two bags of 28 kr, and 2 100 g butter five packages of 60 kr.
+  expect(budgetOf({ week: { ...week, ...boxes }, recipes: [recipe("mycket smör", [["smör", 300, "g"]]), recipe("ris", [["ris", 2, "dl"]])], swappedOut: [] }).swaps.map(({ kronor }) => kronor)).toEqual([244]);
 });
 
 /** Made up. Our own estimates are 60 kr for 500 g of butter and 28 kr for 1 kg of rice. */

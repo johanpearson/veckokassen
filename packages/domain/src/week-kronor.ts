@@ -73,7 +73,7 @@ function sumsIn(count: number) {
     for (let index = 0; index < length; index += 1) packs[first + index] = 0;
     fresh[first] = 0;
   };
-  return (dishes: readonly (readonly Need[])[]): Pick<WeekKronor, "kronor" | "freshLeft"> => {
+  return (dishes: readonly (readonly Need[])[]): WeekKronor => {
     const sum = { kronor: 0, freshLeft: 0 };
     for (const needs of dishes) needs.forEach(add);
     for (const needs of dishes) needs.forEach((need) => take(sum, need));
@@ -86,29 +86,31 @@ export interface WeekKronor {
   readonly kronor: number;
   /** What the rest of the fresh wares in the opened packages is worth. */
   readonly freshLeft: number;
-  /** No recipe in the week is good as a lunch box, so the lunch boxes are not in the sum. */
-  readonly lacksLunchboxDish: boolean;
 }
 
-/** Counts what weeks of these recipes cost. Reads the rows only once. */
+/** Counts what weeks of these recipes cost. Reads the rows only once for each number of lunch boxes. */
 export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes, store }: Pick<SuggestionRequest, "portions" | "lunchboxes" | "store">): (week: readonly PlannableRecipe[]) => WeekKronor {
   const { wareOf, count } = wareList(store);
-  const needsOf = (recipe: PlannableRecipe, eaten: number): readonly Need[] =>
-    itemsIn(recipe, eaten).flatMap((item) => {
+  const needsOf = (recipe: PlannableRecipe, extra: number): readonly Need[] =>
+    itemsIn(recipe, portions + extra).flatMap((item) => {
       const purchase = ownPurchaseIn(item, store);
       if (!purchase) return [];
       const { price, packs: used } = packsUsed(purchase);
       const packs = [used, ...productsFor(item, store).map((product) => packsNeeded(item, product).needed)];
       return [{ ware: wareOf(item, price), packs, freshPacks: freshWares.has(item.name) && !item.hasUnmeasured ? used : 0 }];
     });
-  const dishes = new Map(recipes.map((recipe) => [recipe, { id: recipe.id, isSuitable: recipe.tags.includes("matlåda"), needs: needsOf(recipe, portions), withLunchboxes: needsOf(recipe, portions + lunchboxes) }]));
-
+  /** By the number of lunch boxes. All the wares are in the first one, so count is right before the others are read. */
+  const dishOf = (recipe: PlannableRecipe) => {
+    const known = [needsOf(recipe, 0)];
+    return { id: recipe.id, isSuitable: recipe.tags.includes("matlåda"), needsWith: (extra: number) => (known[extra] ??= needsOf(recipe, extra)) };
+  };
+  const dishes = new Map(recipes.map((recipe) => [recipe, dishOf(recipe)]));
   const sumOf = sumsIn(count());
 
   return (week) => {
-    // A suggested week is saved by id, and then the first suitable dish gets the lunch boxes.
+    // A suggested week is saved by id, and the lunch boxes are spread in the order of the week.
     const chosen = week.flatMap((recipe) => dishes.get(recipe) ?? []).sort((a, b) => (a.id < b.id ? -1 : 1));
-    const { inDish, withoutDish } = lunchboxesIn(lunchboxes, chosen);
-    return { ...sumOf(chosen.map(({ id, needs, withLunchboxes }) => (inDish.has(id) ? withLunchboxes : needs))), lacksLunchboxDish: withoutDish > 0 };
+    const { inDish } = lunchboxesIn(lunchboxes, chosen);
+    return sumOf(chosen.map(({ id, needsWith }) => needsWith(inDish.get(id) ?? 0)));
   };
 }

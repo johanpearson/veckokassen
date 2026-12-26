@@ -1,12 +1,12 @@
 import { byPrice } from "./by-price.ts";
 import { byKind, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
-import { lunchboxesIn } from "./lunchboxes.ts";
+import { type LunchboxDish, lunchboxesIn } from "./lunchboxes.ts";
 import { type FreshNeeds, freshNeeds, reuseAfter } from "./opened-wares.ts";
 
 type Recipes = readonly PlannableRecipe[];
 
 /** How much each recipe uses of what a week opens, in kronor. Reads the rows only once for each number of portions. */
-function reuseIn({ portions, lunchboxes }: SuggestionRequest) {
+function reuseIn({ portions, lunchboxes, inWeek = [] }: SuggestionRequest) {
   const known = new Map<string, FreshNeeds>();
   const needsOf = (recipe: PlannableRecipe, extra: number): FreshNeeds => {
     const key = `${extra} ${recipe.id}`;
@@ -14,12 +14,19 @@ function reuseIn({ portions, lunchboxes }: SuggestionRequest) {
     known.set(key, needs);
     return needs;
   };
-  return (week: Recipes) => {
-    // As in weekKronor: the first suitable dish by id gets the lunch boxes.
-    const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
-    const { inDish, withoutDish } = lunchboxesIn(lunchboxes, dishes);
-    const reuse = reuseAfter(week.map((recipe) => needsOf(recipe, inDish.get(recipe.id) ?? 0)));
-    return (recipe: PlannableRecipe) => reuse(needsOf(recipe, recipe.tags.includes("matlåda") ? withoutDish : 0));
+  /** New ones come after those that are in the week already, by id as in weekKronor. */
+  const inOrder = (recipes: Recipes): readonly LunchboxDish[] => {
+    const added = recipes.filter(({ id }) => !inWeek.some((dish) => dish.id === id));
+    return [
+      ...inWeek.filter((dish) => recipes.some(({ id }) => id === dish.id)),
+      ...added.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1)),
+    ];
+  };
+  return (week: Recipes) => (recipe: PlannableRecipe) => {
+    // The recipe takes its share of the lunch boxes from the others.
+    const { inDish } = lunchboxesIn(lunchboxes, inOrder([...week, recipe]));
+    const needs = (each: PlannableRecipe) => needsOf(each, inDish.get(each.id) ?? 0);
+    return reuseAfter(week.map(needs))(needs(recipe));
   };
 }
 

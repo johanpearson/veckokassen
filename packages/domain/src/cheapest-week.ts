@@ -8,7 +8,7 @@ import { weekKronor } from "./week-kronor.ts";
 type Week = readonly PlannableRecipe[];
 
 /** Each is more than all that comes after it, and the last but one is more than any week costs. What is left over only decides between weeks with the same sum. */
-const [sameMainWare, withoutStyle, withoutLunchboxDish, withoutPrice, leftOver] = [1e9, 1e8, 1e7, 1e6, 1e-4];
+const [sameMainWare, withoutStyle, withoutPrice, leftOver] = [1e9, 1e8, 1e6, 1e-4];
 
 /** The lower the better: different main wares first, then the chosen style, a sum that has everything in it, the lowest sum, and the least left over. */
 function scoring(recipes: Week, request: SuggestionRequest) {
@@ -17,8 +17,8 @@ function scoring(recipes: Week, request: SuggestionRequest) {
     recipes.map((recipe) => [recipe, (hasWishedStyle(recipe, request.styles) ? 0 : withoutStyle) + (recipeCost(recipe, request.portions).withoutPrice > 0 ? withoutPrice : 0)]),
   );
   return (week: Week): number => {
-    const { kronor, freshLeft, lacksLunchboxDish } = kronorOf(week);
-    const start = tooManyOfSame(week) * sameMainWare + kronor + freshLeft * leftOver + (lacksLunchboxDish ? withoutLunchboxDish : 0);
+    const { kronor, freshLeft } = kronorOf(week);
+    const start = tooManyOfSame(week) * sameMainWare + kronor + freshLeft * leftOver;
     return week.reduce((sum, recipe) => sum + (penalties.get(recipe) ?? 0), start);
   };
 }

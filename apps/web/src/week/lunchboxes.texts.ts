@@ -1,5 +1,4 @@
 import type { LunchboxDish, Lunchboxes } from "@veckokassen/domain";
-import { tagsTexts } from "../recipes/tags.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 
 /** "1 från Lax och 3 från Chili" */
@@ -8,11 +7,8 @@ const count = (lunchboxes: number) => `${lunchboxes} ${lunchboxes === 1 ? "matl�
 
 const title = "Matlådor";
 
-function whatToDo(dishes: readonly LunchboxDish[]): string {
-  if (dishes.length === 0) return "Välj först recept till veckan.";
-  if (dishes.some(({ isSuitable }) => isSuitable)) return `Öppna ${title} och välj en.`;
-  return `Ingen vald rätt är märkt ${tagsTexts.names.matlåda}. Byt en rätt, eller öppna ${title} och välj en ändå.`;
-}
+/** Lunch boxes are only without a dish when the week is empty, or when somebody has chosen for every dish. */
+const whatToDo = (dishes: readonly LunchboxDish[]) => (dishes.length === 0 ? "Välj först recept till veckan." : `Öppna ${title} och välj en.`);
 
 export const lunchboxesTexts = {
   title,

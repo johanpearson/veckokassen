@@ -38,12 +38,11 @@ function withRecipes({ from, to, kronor }: CheaperSwap, recipes: readonly SavedR
 /** How the week's shopping list fits the budget. */
 export function budgetOf({ week, recipes, swappedOut }: Asked): WeekBudget {
   const { plan, recipeIds } = week;
-  const { cost, lunchboxesWithoutDish } = weekList(week, recipes);
+  const { cost } = weekList(week, recipes);
   const left = plan.budget - cost.toBuy;
-  const kronorFor = (ids: readonly string[]) => {
-    const list = weekList({ ...week, recipeIds: ids }, recipes);
-    return list.lunchboxesWithoutDish > lunchboxesWithoutDish ? undefined : list.cost.toBuy;
-  };
+  // A recipe that comes back to the week has no chosen lunch boxes.
+  const dishes = week.dishes.filter(({ id }) => recipeIds.includes(id));
+  const kronorFor = (ids: readonly string[]) => weekList({ ...week, recipeIds: ids, dishes }, recipes).cost.toBuy;
   const swaps = left < 0 ? cheaperSwaps(requestWithout({ week, recipes, swappedOut: swappedOut.filter((id) => !recipeIds.includes(id)), seed: 0 }), { week: recipeIds, kronorFor }) : [];
   return { kronor: cost.toBuy, left, withoutPrice: cost.withoutPrice, swaps: swaps.flatMap((swap) => withRecipes(swap, recipes)) };
 }

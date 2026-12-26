@@ -34,7 +34,7 @@ describe.each<PriceLevel>(["budget", "cheapest"])("BR-5-C med %s", (priceLevel) 
 
   test("följer Byt samma ordning", () => {
     const recipes = [recipe("i veckan", ["ris"]), ...eaten, ...others];
-    const swap = (taken: readonly string[]) => replacementFor(requestOf({ recipes, priceLevel, inWeek: ["i veckan"] }), { recipeId: "i veckan", isInWeek: true, taken });
+    const swap = (taken: readonly string[]) => replacementFor(requestOf({ recipes, priceLevel, inWeek: [{ id: "i veckan", isSuitable: false }] }), { recipeId: "i veckan", isInWeek: true, taken });
     expect(inOrder.map((_, index) => swap(inOrder.slice(0, index)))).toEqual(inOrder);
   });
 

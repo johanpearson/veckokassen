@@ -25,7 +25,7 @@ function fittingFor(request: SuggestionRequest, { recipeId, isInWeek, taken }: S
 
 /** The id of the best recipe to change to. In the week it is not a third one with the same main ware, if there are others. */
 export function replacementFor(request: SuggestionRequest, swap: Swap): string | undefined {
-  const others = request.recipes.filter(({ id }) => id !== swap.recipeId && request.inWeek?.includes(id));
+  const others = request.recipes.filter(({ id }) => id !== swap.recipeId && request.inWeek?.some((dish) => dish.id === id));
   const tooMany = (recipe: PlannableRecipe) => (swap.isInWeek ? tooManyOfSame([...others, recipe]) : 0);
   const fitting = fittingFor(request, swap);
   const after = bestAfter(request)(others, fitting);

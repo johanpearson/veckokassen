@@ -11,7 +11,7 @@ const fetched = (id: string, change: Partial<AnyRecipe> = {}): AnyRecipe => ({
   ingredients: [{ status: "clear", original: "2 dl ris", item: "ris", amount: 2, unit: "dl" }], tags: ["vego"] satisfies RecipeTag[], hearts: [], ...change,
 });
 const asked = (recipes: readonly AnyRecipe[], change: Partial<WeekPlan> = {}, recentWeeks: readonly (readonly string[])[] = []) =>
-  questionFor({ week: { name: "2026-W53", plan: { ...plan, ...change }, recipeIds: [], recentWeeks, exclusions: { allergies: ["mjölk"], dislikes: [], isChangeLost: false } }, recipes, swappedOut: [], now });
+  questionFor({ week: { name: "2026-W53", plan: { ...plan, ...change }, recipeIds: [], dishes: [], recentWeeks, exclusions: { allergies: ["mjölk"], dislikes: [], isChangeLost: false } }, recipes, swappedOut: [], now });
 const typesOf = (...given: Parameters<typeof asked>) => asked(...given)?.types;
 const some = (count: number, change: Partial<AnyRecipe> = {}) => Array.from({ length: count }, (_, index) => fetched(`${change.addedAt ?? ""} ${String(change.tags)} ${index}`, change));
 const old = { addedAt: "2026-12-10T12:00:00Z" };
@@ -22,7 +22,7 @@ test("BR-11-A högst tre mattyper söks, och bara sådana som får vara med", ()
 });
 
 test("BR-11-A mattyperna turas om från vecka till vecka", () => {
-  const typesIn = (name: string) => questionFor({ week: { name, plan, recipeIds: [], recentWeeks: [], exclusions: { allergies: [], dislikes: [], isChangeLost: false } }, recipes: [], swappedOut: [], now })?.types ?? [];
+  const typesIn = (name: string) => questionFor({ week: { name, plan, recipeIds: [], dishes: [], recentWeeks: [], exclusions: { allergies: [], dislikes: [], isChangeLost: false } }, recipes: [], swappedOut: [], now })?.types ?? [];
   expect(new Set(["2026-W50", "2026-W51", "2026-W52"].flatMap(typesIn)).size).toBe(5);
 });
 

@@ -18,6 +18,8 @@ function suggested(changes: Partial<SuggestionRequest>) {
   if (answer === "tooFew") throw new Error("Ingen vecka");
   return answer;
 }
+/** In the week, where nobody has chosen any lunch boxes. */
+const chosen = (...ids: string[]) => ids.map((id) => ({ id, isSuitable: false }));
 const seeds = Array.from({ length: 30 }, (_, seed) => seed);
 /** It has the chosen style, so it always comes first. */
 const first = (...rows: string[]) => recipe("först", rows, { tags: ["vego", "enkel"] });
@@ -49,12 +51,25 @@ describe("SYN-5-A öppnade färskvaror", () => {
     expect(second([first("1 dl crème fraiche"), recipe("delvis", ["1 dl crème fraiche", "crème fraiche"]), recipe("annat", ["2 dl ris"])])).toEqual(["annat", "delvis"]);
   });
 
-  test("räknar med matlådorna", () => {
-    const boxes = recipe("först", ["0.5 dl crème fraiche"], { tags: ["vego", "enkel", "matlåda"] });
-    // With two lunch boxes the first dish uses 1 dl and with six 2 dl, so nothing is left.
-    const recipes = [boxes, recipe("samma", ["1 dl crème fraiche"]), recipe("annat", ["2 dl ris"])];
+  test("BR-3-B räknar med matlådorna, som sprids på båda rätterna", () => {
+    // A lunch box each gives the first dish 1.5 dl, and two each 2 dl, so nothing is left. All four in the first dish would leave 1 dl.
+    const recipes = [first("1 dl crème fraiche"), recipe("samma", ["1 dl crème fraiche"]), recipe("annat", ["2 dl ris"])];
     expect(second(recipes, { lunchboxes: 2 })).toEqual(["samma"]);
-    expect(second(recipes, { lunchboxes: 6 })).toEqual(["annat", "samma"]);
+    expect(second(recipes, { lunchboxes: 4 })).toEqual(["annat", "samma"]);
+  });
+
+  test("BR-3-B räknar med de matlådor som någon har valt i veckan, och med veckans ordning", () => {
+    const recipes = [recipe("a", ["1 dl crème fraiche"]), recipe("b", ["1 dl gräddfil"]), recipe("mer crème", ["1 dl crème fraiche"]), recipe("mer gräddfil", ["1 dl gräddfil"])];
+    const firstOther = (changes: Partial<SuggestionRequest>) => [...new Set(seeds.map((seed) => replacementFor(requestOf({ recipes, seed, ...changes }), { recipeId: "bort", isInWeek: false, taken: ["a", "b"] })))];
+    const answers = [
+      // The one with two lunch boxes uses its whole package.
+      { lunchboxes: 2, inWeek: [{ id: "a", isSuitable: false, chosen: 2 }, { id: "b", isSuitable: false, chosen: 0 }] },
+      { lunchboxes: 2, inWeek: [{ id: "a", isSuitable: false, chosen: 0 }, { id: "b", isSuitable: false, chosen: 2 }] },
+      // The only one goes to the first in the week, which then has less left.
+      { lunchboxes: 1, inWeek: chosen("a", "b") },
+      { lunchboxes: 1, inWeek: chosen("b", "a") },
+    ].map(firstOther);
+    expect(answers).toEqual([["mer gräddfil"], ["mer crème"], ["mer gräddfil"], ["mer crème"]]);
   });
 
   test("förslagen att byta till använder det som veckan öppnar", () => {
@@ -65,7 +80,7 @@ describe("SYN-5-A öppnade färskvaror", () => {
   test("ett recept som redan ligger i veckan räknas", () => {
     const recipes = [recipe("ligger där", ["1 dl crème fraiche"]), recipe("samma", ["1 dl crème fraiche"]), recipe("annat 1", ["2 dl ris"]), recipe("annat 2", ["2 dl ris"])];
     for (const seed of seeds) {
-      const { week } = suggested({ recipes, seed, inWeek: ["ligger där"], dinners: 1 });
+      const { week } = suggested({ recipes, seed, inWeek: chosen("ligger där"), dinners: 1 });
       expect(["ligger där", "samma"]).toContain(week[0]);
     }
   });
@@ -73,9 +88,9 @@ describe("SYN-5-A öppnade färskvaror", () => {
   test("är något valt till veckan räknas bara det, och bara en gång", () => {
     const recipes = [first("400 g laxfilé"), recipe("vald", ["1 dl crème fraiche"]), recipe("till det valda", ["1 dl crème fraiche"]), recipe("till det föreslagna", ["100 g laxfilé"]), recipe("annat", ["2 dl ris"])];
     for (const seed of seeds) {
-      const { others } = suggested({ recipes, seed, inWeek: ["vald"], dinners: 1 });
+      const { others } = suggested({ recipes, seed, inWeek: chosen("vald"), dinners: 1 });
       expect(others[0]).toBe("till det valda");
-      expect(suggested({ recipes: recipes.slice(1), seed, inWeek: ["vald"], dinners: 1 }).week).toEqual(["till det valda"]);
+      expect(suggested({ recipes: recipes.slice(1), seed, inWeek: chosen("vald"), dinners: 1 }).week).toEqual(["till det valda"]);
     }
   });
 
@@ -105,7 +120,7 @@ describe("SYN-5-A öppnade färskvaror", () => {
   test("Byt tar samma hänsyn", () => {
     const recipes = [recipe("kvar", ["1 dl crème fraiche"]), recipe("bort", ["1 dl gräddfil"]), recipe("samma", ["1 dl crème fraiche"]), recipe("som det bortbytta", ["2 dl gräddfil"]), recipe("annat", ["2 dl ris"])];
     for (const seed of seeds) {
-      const request = requestOf({ recipes, seed, inWeek: ["kvar", "bort"] });
+      const request = requestOf({ recipes, seed, inWeek: chosen("kvar", "bort") });
       for (const isInWeek of [true, false]) expect(replacementFor(request, { recipeId: "bort", isInWeek, taken: ["kvar"] })).toBe("samma");
     }
   });
@@ -152,7 +167,7 @@ describe("SYN-5-B veckan blir inte enformig", () => {
     const recipes = [...some(5, "laxfilé", "fisk"), ...some(1, "räkor", "fisk"), ...some(1, "torskfilé", "fisk", { isReserve: true })];
     const swap = { recipeId: "räkor 0", isInWeek: true };
     for (const seed of seeds) {
-      const request = requestOf({ recipes, seed, inWeek: ["laxfilé 0", "laxfilé 1", "räkor 0"] });
+      const request = requestOf({ recipes, seed, inWeek: chosen("laxfilé 0", "laxfilé 1", "räkor 0") });
       expect(replacementFor(request, { ...swap, taken: ["laxfilé 0", "laxfilé 1"] })).toBe("torskfilé 0");
       expect(replacementFor(request, { ...swap, taken: ["laxfilé 0", "laxfilé 1", "torskfilé 0"] })).toMatch(/^laxfilé/);
     }

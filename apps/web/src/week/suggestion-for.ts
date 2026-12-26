@@ -4,6 +4,7 @@ import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { ListStore } from "../shopping/list-stores";
+import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
 import { type PricedWeek, storeForEmpty, storeIn } from "./week-store";
 
@@ -26,7 +27,7 @@ export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }:
   JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
-  readonly week: Pick<LoadedWeek, "recipeIds" | "recentWeeks" | "plan" | "exclusions">;
+  readonly week: Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly seed: number;
   /** Those that somebody has changed from. */
@@ -45,7 +46,7 @@ export function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<Loaded
   return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
 }
 
-const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
+const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
   recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
   dinners: plan.dinners,
   frequencies: plan,
@@ -55,7 +56,7 @@ const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds }, recipe
   priceLevel: plan.priceLevel,
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
-  inWeek: recipeIds,
+  inWeek: dishesIn({ recipeIds, dishes }, recipes),
 });
 
 /** Without those that somebody has changed from. */

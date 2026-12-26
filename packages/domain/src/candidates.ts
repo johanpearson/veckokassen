@@ -2,6 +2,7 @@ import { canBeSuggested } from "./can-be-suggested.ts";
 import { exclusionOf, type Exclusions, type RecipeContents } from "./exclusion.ts";
 import { type Frequencies, limitedTypes } from "./frequency.ts";
 import { type MaybeLastResort, rememberedWeeks } from "./last-resort.ts";
+import type { LunchboxDish } from "./lunchboxes.ts";
 import { rankIn } from "./rank-in.ts";
 import { byPrice, type PriceLevel } from "./by-price.ts";
 import type { RecipeToBuy } from "./recipe-cost.ts";
@@ -34,8 +35,8 @@ export interface SuggestionRequest {
   /** For one dinner, without lunch boxes. */
   readonly portions: number;
   readonly lunchboxes: number;
-  /** The ids of those that are in the week already. The suggestions use up what they open. */
-  readonly inWeek?: readonly string[];
+  /** Those that are in the week already, in its order. The suggestions use up what they open. */
+  readonly inWeek?: readonly LunchboxDish[];
 }
 
 /** Without a kind of food nobody knows what to count the recipe as. */
