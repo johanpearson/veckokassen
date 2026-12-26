@@ -26,3 +26,7 @@ test("BR-6-C utan ett enda hämtat pris, utan butiker eller med en tom lista fö
   expect(storeChoice(items)).toBeUndefined();
   expect(storeChoice([], [storeWith("a", 50, true)])).toBeUndefined();
 });
+
+test("BR-6-A har hushållet rättat ett pris skiljer sig butikerna åt, även utan ett enda hämtat", () => {
+  expect(namesIn(storeWith("a", undefined), { ...storeWith("b", undefined), correctedPrices: { smör: 50 } })).toEqual(["b", "a"]);
+});

@@ -1307,6 +1307,26 @@ dialog .text-button {
   font: 600 13px/1 var(--font-family);
 }
 
+/* Yellow is for the store's campaigns. */
+.shopping label em.corrected {
+  background: var(--color-field);
+}
+
+.correct-price {
+  display: grid;
+  gap: 12px;
+  padding: 0 20px 12px;
+}
+
+.correct-price > .mark {
+  justify-self: start;
+  padding: 0 16px;
+}
+
+.correct-price > output {
+  font: var(--font-label);
+}
+
 .shopping input:checked ~ :is(span, strong) {
   color: var(--color-muted);
 }

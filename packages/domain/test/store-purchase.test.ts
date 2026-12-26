@@ -140,8 +140,8 @@ test("BR-6-B av flera produkter för samma vara används den som ger lägst summ
 const list = itemsOf(["smör", 250, "g"], ["mjölk", 1, "l"], ["drakfrukt", 1, "st"]);
 test("BR-7-B summan i en butik är summan av raderna, och säger hur många som är uppskattade", () => {
   // Our own estimate for milk is 15 kr.
-  expect(costIn(list, store(priceOf("smör", { price: 50 })))).toEqual({ toBuy: 65, used: 40, withoutPrice: 1, estimated: 1, fetched: 1 });
-  expect(costIn(list)).toEqual({ toBuy: 75, used: 45, withoutPrice: 1, estimated: 2, fetched: 0 });
+  expect(costIn(list, store(priceOf("smör", { price: 50 })))).toEqual({ toBuy: 65, used: 40, withoutPrice: 1, estimated: 1, corrected: 0, fetched: 1 });
+  expect(costIn(list)).toEqual({ toBuy: 75, used: 45, withoutPrice: 1, estimated: 2, corrected: 0, fetched: 0 });
 });
 
 test("BR-6-A butiken där hela listan blir billigast kommer först, och priser från olika butiker blandas aldrig", () => {

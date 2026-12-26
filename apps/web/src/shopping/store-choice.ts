@@ -6,10 +6,10 @@ export interface StoreChoice extends StoreSum<ListStore> {
   readonly others: readonly StoreSum<ListStore>[];
 }
 
-/** The store that the household has chosen for the week, or else the cheapest. undefined when no store has a price for the list, since they would all cost the same. */
+/** The store that the household has chosen for the week, or else the cheapest. undefined when the list only has our own estimates, since the stores would all cost the same. */
 export function storeChoice(items: readonly ShoppingItem[], stores: readonly ListStore[] = []): StoreChoice | undefined {
   const sums = cheapestFirst(items, stores);
-  const hasPrices = sums.some(({ cost }) => cost.fetched > 0);
+  const hasPrices = sums.some(({ cost }) => cost.fetched + cost.corrected > 0);
   const chosen = sums.find(({ store }) => store.isForWeek) ?? (hasPrices ? sums[0] : undefined);
   return chosen && items.length > 0 ? { ...chosen, others: sums.filter((other) => other !== chosen) } : undefined;
 }

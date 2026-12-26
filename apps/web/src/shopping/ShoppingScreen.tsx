@@ -3,6 +3,7 @@ import { WeekProblem } from "../week/WeekProblem";
 import { AboutList } from "./AboutList";
 import { AboutPrices } from "./AboutPrices";
 import { byPlace } from "./by-place";
+import { CorrectPrice } from "./CorrectPrice";
 import { NoListYet } from "./NoListYet";
 import { ShoppingItems } from "./ShoppingItems";
 import { ShoppingTop } from "./ShoppingTop";
@@ -17,7 +18,8 @@ export function ShoppingScreen({ week }: { week: Week }) {
   const { list, marks, outcome, hasNetwork, change } = useShoppingList(name);
   const { toBuy, atHome } = byPlace(list?.items ?? [], marks);
   const choosing = useChoosingStore(name);
-  const { choice, cost } = listPrices(toBuy.map(({ item }) => item), list?.stores);
+  const items = toBuy.map(({ item }) => item);
+  const { choice, cost } = listPrices(items, list?.stores);
   return (
     <div className="page">
       <ShoppingTop week={week} cost={cost} budget={list?.budget} choice={choice} choosing={choosing} />
@@ -35,6 +37,7 @@ export function ShoppingScreen({ week }: { week: Week }) {
         ) : (
           <NoListYet isUnreachable={outcome === "unreachable"} />
         )}
+        <CorrectPrice items={items} choice={choice} list={list} />
         <Sources hasPrimat={choice !== undefined} list={list} />
       </main>
       <AboutPrices cost={cost} atHome={atHome} />

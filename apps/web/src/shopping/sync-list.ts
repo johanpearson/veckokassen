@@ -2,13 +2,14 @@ import type { StoreKey } from "@veckokassen/price-sources";
 import { isFromReceptApi } from "../recipes/receptapi";
 import { allRecipes } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
+import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
 import { itemsFor } from "../week/week-items";
 import { loadPlan } from "../week/week-plan";
 import { loadDishes } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
 import { type ListStore, loadListStores } from "./list-stores";
-import { keepList, phoneList, settle } from "./phone-list";
+import { keepList, keepPaidPrice, phoneList, settle } from "./phone-list";
 
 export type Outcome = "done" | "refused" | "unreachable";
 
@@ -70,6 +71,16 @@ export async function chooseStore(week: string, store: StoreKey): Promise<boolea
     const list = phoneList().lists[week];
     const withChoice = (each: ListStore) => ({ ...each, isForWeek: keyOf(each) === keyOf(store) });
     if (list?.stores) keepList(week, { ...list, stores: list.stores.map(withChoice) });
+    return true;
+  });
+}
+
+/** In turn, like the choice of store. false when it was not saved. */
+export async function correctPrice(paid: PaidPrice): Promise<boolean> {
+  if (!navigator.onLine) return false;
+  return inTurn(async () => {
+    if (!(await savePaidPrice(paid))) return false;
+    keepPaidPrice(paid);
     return true;
   });
 }

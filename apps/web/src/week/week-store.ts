@@ -38,6 +38,6 @@ interface EmptyWeek {
 
 /** Where to shop for a week that has no recipes yet: where the list is cheapest when the week is planned for that store. */
 export function storeForEmpty({ week, recipes, planIn }: EmptyWeek): ListStore | undefined {
-  const lists = week.stores.filter(({ prices }) => prices.length > 0).map((store) => weekList({ ...week, recipeIds: planIn(store) }, recipes));
+  const lists = week.stores.filter(({ prices, correctedPrices }) => prices.length > 0 || correctedPrices).map((store) => weekList({ ...week, recipeIds: planIn(store) }, recipes));
   return lists.toSorted((a, b) => a.cost.toBuy - b.cost.toBuy)[0]?.store;
 }

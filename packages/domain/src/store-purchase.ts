@@ -15,30 +15,44 @@ export interface StoreWithPrices {
   readonly hasCard: boolean;
   /** Only what holds today. */
   readonly prices: readonly WarePrice[];
+  /** What the household has paid there, in kronor for one of our own packages, by the name of the ware. Phones can have lists from before it existed. */
+  readonly correctedPrices?: Readonly<Record<string, number>> | null;
 }
 
 export interface StorePurchase extends Purchase {
-  /** Our own estimate, the store's price, or the store's price in a campaign. */
-  readonly kind: "estimated" | "fetched" | "offer";
+  /** Our own estimate, what the household has paid, the store's price, or the store's price in a campaign. */
+  readonly kind: "estimated" | "corrected" | "fetched" | "offer";
 }
 
 export interface StoreCost extends Cost {
   /** How many of the prices that are our own estimates. */
   readonly estimated: number;
+  /** How many that are what the household has paid. */
+  readonly corrected: number;
   /** How many that are the store's, with or without a campaign. */
   readonly fetched: number;
 }
 
 /** What to buy to have enough, at the store's prices when they are known. Without a store it is our own estimate. */
 export function purchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
-  const estimate = purchaseOf(item);
-  if (!estimate) return undefined;
+  const own = ownPurchaseIn(item, store);
+  if (!own) return undefined;
   const known = productsFor(item, store).flatMap(({ pack, packsPer, paidFor }) => {
     const { packs, needed } = packsNeeded(item, { packsPer });
     const paid = paidFor(packs);
     return paid ? [{ packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, kind: paid.isOffer ? ("offer" as const) : ("fetched" as const) }] : [];
   });
-  return cheapest(known) ?? { ...estimate, kind: "estimated" };
+  return cheapest(known) ?? own;
+}
+
+/** At what the household has paid in the store, or else at our own estimate. For when the store's price is not known. */
+export function ownPurchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
+  const estimate = purchaseOf(item);
+  if (!estimate) return undefined;
+  const paid = store?.correctedPrices?.[item.name];
+  if (paid === undefined) return { ...estimate, kind: "estimated" };
+  const kronor = estimate.packs * paid;
+  return { ...estimate, kronor, used: (estimate.used * kronor) / estimate.kronor, kind: "corrected" };
 }
 
 /** A product in the store that can be compared with our own package. */
@@ -111,8 +125,8 @@ function packOf({ amount, unit: word }: ProductPrice): Quantity | undefined {
 export function costIn(items: readonly ShoppingItem[], store?: StoreWithPrices): StoreCost {
   const purchases = items.map((item) => purchaseIn(item, store));
   const sum = sumOf(purchases);
-  const estimated = purchases.filter((purchase) => purchase?.kind === "estimated").length;
-  return { ...sum, estimated, fetched: items.length - sum.withoutPrice - estimated };
+  const countOf = (kind: StorePurchase["kind"]) => purchases.filter((purchase) => purchase?.kind === kind).length;
+  return { ...sum, estimated: countOf("estimated"), corrected: countOf("corrected"), fetched: countOf("fetched") + countOf("offer") };
 }
 
 export interface StoreSum<S> {
@@ -128,6 +142,6 @@ export const cheapestFirst = <S extends StoreWithPrices>(items: readonly Shoppin
   stores
     .map((store) => {
       const cost = costIn(items, store);
-      return { store, cost, isUncertain: cost.estimated > cost.fetched };
+      return { store, cost, isUncertain: cost.estimated > cost.fetched + cost.corrected };
     })
     .sort((a, b) => a.cost.toBuy - b.cost.toBuy || a.cost.estimated - b.cost.estimated);

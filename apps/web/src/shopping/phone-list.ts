@@ -1,7 +1,9 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
+import { keyOf } from "../stores/store";
 import type { ListStore } from "./list-stores";
 import type { Mark, Marks, Quantities } from "./checked-items";
+import type { PaidPrice } from "./save-paid-price";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
 // Phones have the old shape when the shape of Saved changes. Make a new field optional, or change the name and lose what waits to be sent.
@@ -70,6 +72,16 @@ function save(change: Partial<Saved>) {
 /** Only two weeks can be opened, this one and the next. */
 export const keepList = (week: string, list: FetchedList) =>
   save({ lists: Object.fromEntries(Object.entries({ ...phoneList().lists, [week]: list }).sort().slice(-2)) });
+
+/** The price holds in every week. */
+export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
+  const withPrice = (each: ListStore): ListStore => {
+    if (keyOf(each) !== keyOf(store)) return each;
+    const { [ware]: _before, ...others } = each.correctedPrices ?? {};
+    return { ...each, correctedPrices: kronor === undefined ? others : { ...others, [ware]: kronor } };
+  };
+  for (const [week, list] of Object.entries(phoneList().lists)) if (list.stores) keepList(week, { ...list, stores: list.stores.map(withPrice) });
+}
 
 /** When the account signs out. */
 export function forgetPhoneList() {
