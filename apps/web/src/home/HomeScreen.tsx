@@ -1,6 +1,7 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Tabs } from "../navigation/Tabs";
 import { ClearedWeek } from "../week/ClearedWeek";
+import { forgetChosenDay } from "../week/day-to-fill";
 import { weekOf } from "../week/iso-week";
 import { AboutWeek } from "./AboutWeek";
 import { EmptyWeek } from "./EmptyWeek";
@@ -13,6 +14,7 @@ export function HomeScreen() {
   const today = useToday();
   const week = useHomeWeek(weekOf(today));
   const cleared = useRef<HTMLDivElement>(null);
+  useEffect(forgetChosenDay, []);
   const about = (
     <>
       <AboutWeek week={week} />
@@ -23,12 +25,12 @@ export function HomeScreen() {
   return (
     <div className="page">
       {week.dishes?.length ? (
-        <PlannedWeek week={week} dishes={week.dishes} today={today} about={about} onClear={() => cleared.current?.focus({ preventScroll: true })} />
+        <PlannedWeek week={week} dishes={week.dishes} date={today} about={about} onChange={() => cleared.current?.focus({ preventScroll: true })} />
       ) : (
-        <EmptyWeek week={week} about={about} />
+        <EmptyWeek week={week} today={today} about={about} />
       )}
       <div className="week-bottom">
-        <ClearedWeek ref={cleared} week={week} />
+        <ClearedWeek ref={cleared} week={week} latest={week.latest} />
         <Tabs shown="home" />
       </div>
     </div>

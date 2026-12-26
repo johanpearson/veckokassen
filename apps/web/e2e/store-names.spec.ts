@@ -3,9 +3,9 @@ import { expect, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe } from "./choose-recipe";
-import { goTo, newYearsDay, openList, title } from "./open-list";
+import { goTo, monday, openList, title } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 /** Made up. The first and the last are saved without their chain, the way Primat names some stores. */
 const saved = [

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { createAccountWithHousehold, signIn, tabs } from "./accounts";
-import { newYearsDay } from "./open-list";
+import { monday } from "./open-list";
 
 let account: { email: string };
 test.beforeAll(async () => {
@@ -20,7 +20,7 @@ test("BR-13-B Planera har inga axe-fel", async ({ page }) => {
 
 test("BR-13-A Planera ser likadan ut som senast godkända skärmbild", async ({ page }) => {
   // The title has the number of the week.
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await page.goto("planera");
   await expect(tabs(page)).toBeVisible();
   await expect(page.getByRole("group", { name: "Vuxna" })).toBeVisible();

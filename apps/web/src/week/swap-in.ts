@@ -2,6 +2,7 @@ import type { AnyRecipe, SavedRecipe } from "../recipes/saved-recipes";
 import { replacementIn, type Suggestion } from "./suggestion-for";
 import { saveSwappedOut, swappedOut } from "./swapped-out";
 import type { Week } from "./use-week";
+import { dayOf } from "./week-days";
 
 export interface LatestSwap {
   readonly from: SavedRecipe;
@@ -44,7 +45,10 @@ export function swapIn({ suggestion, week, recipes, seed, from, target, onFailur
     saveSwappedOut({ week, recipe: from, isSwappedOut: false });
     onFailure(latest);
   };
-  if (week.recipeIds.includes(from.id) && !week.replaceWith(withSwap(week.recipeIds, latest), undo)) return "busy";
+  const { recipeIds, dishes } = week;
+  // The other recipe gets the same day.
+  const swapped = () => withSwap(recipeIds, latest).map((each) => ({ id: each, day: dayOf(dishes, each === to.id ? from.id : each) }));
+  if (recipeIds.includes(from.id) && !week.replaceWith(swapped(), undo)) return "busy";
   saveSwappedOut({ week, recipe: from, isSwappedOut: true });
   return latest;
 }

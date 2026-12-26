@@ -4,9 +4,9 @@ import { askReceptApi } from "../../../supabase/functions/fraga-receptapi/ask-re
 import { databaseFor } from "../../../supabase/functions/fraga-receptapi/database";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { chooseRecipe } from "./choose-recipe";
-import { goTo, newYearsDay } from "./open-list";
+import { goTo, monday } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const attribution = "Data från ReceptAPI – receptapi.se";
 const titles = (page: Page) => page.getByRole("main").locator("li h2");
@@ -183,7 +183,7 @@ test("BR-2-A, BR-8-A fyller någon annan veckan medan recepten hämtas blir den 
   await expectNoAxeErrors(page);
 
   const family = await browser.newPage();
-  await family.clock.setFixedTime(newYearsDay);
+  await family.clock.setFixedTime(monday);
   await openSuggestions(family, await createAccountInHouseholdOf(account));
   await expect(count(family)).toHaveText("7 av 7 valda");
   await family.waitForLoadState("networkidle");

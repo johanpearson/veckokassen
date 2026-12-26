@@ -59,3 +59,6 @@ export { wishedStyles } from "./style-wish.ts";
 export type { StyleWishes, WishedStyle } from "./style-wish.ts";
 export { usedUp } from "./opened-wares.ts";
 export { rememberedWeeks, type WeeksAgo } from "./last-resort.ts";
+export { layOutWeek } from "./lay-out-week.ts";
+export type { DishToPlace } from "./lay-out-week.ts";
+export { forDaysLeft } from "./for-days-left.ts";

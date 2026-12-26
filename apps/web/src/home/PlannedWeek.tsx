@@ -1,55 +1,66 @@
 import type { ReactNode } from "react";
-import { plateOf } from "../recipes/plate-of";
-import type { SavedRecipe } from "../recipes/saved-recipes";
 import { Sources } from "../shopping/Sources";
 import { daysSinceMonday, nextWeekAfter } from "../week/iso-week";
 import { rememberWeek } from "../week/last-shown-week";
 import { weekTexts } from "../week/week.texts";
-import { planUrl, weekUrl } from "../week/week-url";
+import { planUrl } from "../week/week-url";
 import { ChangeWeek } from "./ChangeWeek";
 import { DayRow } from "./DayRow";
+import { DishMenu } from "./DishMenu";
+import { EmptyDayMenu } from "./EmptyDayMenu";
 import { homeTexts } from "./home.texts";
-import { HomeTop } from "./HomeTop";
+import type { HomeDish } from "./home-dishes";
+import { icons } from "./icons";
 import { LeftToBuy } from "./LeftToBuy";
+import { TodayTop } from "./TodayTop";
 import type { HomeWeek } from "./use-home-week";
 
 interface PlannedWeekProps {
   week: HomeWeek;
-  /** Fills the days from Monday, in this order. */
-  dishes: readonly SavedRecipe[];
-  today: Date;
+  dishes: readonly HomeDish[];
+  date: Date;
   about: ReactNode;
-  onClear: () => void;
+  /** What was pressed can disappear, so the focus must go somewhere else. */
+  onChange: () => void;
 }
 
-export function PlannedWeek({ week, dishes, today, about, onClear }: PlannedWeekProps) {
-  const day = daysSinceMonday(today);
-  const dish = dishes[day];
-  const daysLeft = weekTexts.days.slice(day + 1);
+export function PlannedWeek({ week, dishes, date, about, onChange }: PlannedWeekProps) {
+  const today = daysSinceMonday(date) + 1;
+  const menu = { week, onChange, className: "day-row" };
+  const rowFor = (name: string, dish: HomeDish) => (
+    <li key={dish.id}>
+      <DishMenu {...menu} dish={dish} today={today}>
+        <DayRow name={name} dish={dish} title={dish.title} text={homeTexts.facts(dish)} icon={icons.more} />
+      </DishMenu>
+    </li>
+  );
+  const daysLeft = weekTexts.days.map((name, index) => ({ name, day: index + 1 })).filter(({ day }) => day > today);
   return (
     <>
-      <HomeTop label={homeTexts.today(today)} title={dish?.title ?? homeTexts.noDinnerToday} plate={dish && plateOf(dish)}>
-        {dish && (
-          <>
-            <p>{weekTexts.facts({ recipe: dish, lunchboxes: undefined, price: undefined })}</p>
-            <a href={`${weekUrl(week.name)}/${dish.id}`}>{homeTexts.showRecipe}</a>
-          </>
-        )}
-      </HomeTop>
+      <TodayTop week={week} date={date} today={today} onChange={onChange} />
       <main className="content home">
         <LeftToBuy week={week} />
         {about}
         <div className="home-heading">
           <h2>{homeTexts.rest}</h2>
-          <ChangeWeek week={week} onClear={onClear} />
+          <ChangeWeek week={week} onClear={onChange} />
         </div>
         {daysLeft.length === 0 && <p>{homeTexts.lastDay}</p>}
         <ul className="day-list">
-          {daysLeft.map((name, index) => (
-            <DayRow key={name} name={name} dish={dishes[day + 1 + index]} week={week.name} isFull={dishes.length >= (week.list?.dinners ?? 7)} />
-          ))}
+          {daysLeft.map(({ name, day }) => {
+            const dish = dishes.find((each) => each.day === day);
+            if (dish) return rowFor(name, dish);
+            return (
+              <li key={name}>
+                <EmptyDayMenu {...menu} day={day}>
+                  <DayRow name={name} title={homeTexts.noDinner} text={homeTexts.add} icon={icons.plus} />
+                </EmptyDayMenu>
+              </li>
+            );
+          })}
+          {dishes.filter(({ day }) => day === null).map((dish) => rowFor(homeTexts.withoutDay, dish))}
         </ul>
-        <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(today))}>
+        <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(date))}>
           {homeTexts.planNext}
         </a>
         <Sources hasPrimat={week.hasStorePrices} list={week.list} />

@@ -4,9 +4,9 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { clickAndSave } from "./check-item";
 import { call, chooseRecipe, planWeek, thisWeek } from "./choose-recipe";
-import { goTo, newYearsDay, openList } from "./open-list";
+import { goTo, monday, openList } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 const field = (page: Page) => page.getByLabel("Budget, kr per vecka");

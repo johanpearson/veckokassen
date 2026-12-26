@@ -3,7 +3,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold } from "./accounts";
 import { addStore } from "./add-store";
 import { chooseRecipe } from "./choose-recipe";
-import { newYearsDay, openList } from "./open-list";
+import { monday, openList } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const widths = [390, 360];
@@ -31,7 +31,7 @@ const letters = (text: Locator) =>
   });
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g laxfilé", "600 g fläskfilé", "500 g kidneybönor i chilisås med rökt paprika", "1 l mjölk"]);
   const beans = { ware: "kidneybönor i chilisås med rökt paprika", size: [500, "g"], price: 32 } as const;

@@ -27,3 +27,9 @@ export function weekBefore(week: string): string {
   // 4 January is always in the first week.
   return weekOf(new Date(year, 0, 4 + (number - 2) * 7));
 }
+
+/** 1 is Monday. Only this week can have days that have passed. */
+export const firstDayToPlan = ({ week, today }: { readonly week: string; readonly today: Date }) => (week === weekOf(today) ? daysSinceMonday(today) + 1 : 1);
+
+/** On the weekend it is time for the next week. */
+export const weekToPlan = (today: Date) => (daysSinceMonday(today) >= 5 ? nextWeekAfter(today) : weekOf(today));

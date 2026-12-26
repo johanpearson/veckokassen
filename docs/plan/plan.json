@@ -3228,11 +3228,12 @@
   {
    "id": "WeekRecipe",
    "name": "WeekRecipe",
-   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar sprids en i taget på rätterna som ingen har valt för, de som är märkta matlåda först. week är ISO-veckan, till exempel 2026-W53.",
+   "description": "Ett valt recept i hushållets vecka. En rad per recept i stället för en lista, så att två kan välja samtidigt och ett borttaget recept försvinner ur veckan. lunchboxes är matlådorna som någon har valt att ta från rätten. Tomt betyder att appen väljer: de lådor som är kvar sprids en i taget på rätterna som ingen har valt för, de som är märkta matlåda först. week är ISO-veckan, till exempel 2026-W53. day är veckodagen, 1 är måndag. Två rätter kan inte ha samma dag. Tomt betyder att rätten inte fick plats på någon dag, och då visar Hem den efter söndag.",
    "satisfies": [
     "BR-2-B",
     "BR-3-A",
-    "BR-8-C"
+    "BR-8-C",
+    "BR-15-B"
    ],
    "fields": [
     {
@@ -3249,6 +3250,11 @@
      "name": "recipe_id",
      "type": "uuid",
      "required": true
+    },
+    {
+     "name": "day",
+     "type": "int?",
+     "required": false
     },
     {
      "name": "lunchboxes",

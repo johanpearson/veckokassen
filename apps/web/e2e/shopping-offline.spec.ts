@@ -4,7 +4,7 @@ import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, 
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
-import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const basket = (page: Page) => page.getByRole("status");
@@ -12,13 +12,13 @@ const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const rows = ["1 st gul lök", "600 g drakfrukt", "salt"];
 const allRows = ["gul lök 1 kg", "salt", "drakfrukt 600 g"];
-const offlineNotice = "Du är utan nät. Listan hämtades 1 januari kl. 12:00. Det du ändrar sparas i mobilen och skickas när nätet är tillbaka.";
+const offlineNotice = "Du är utan nät. Listan hämtades 28 december kl. 12:00. Det du ändrar sparas i mobilen och skickas när nätet är tillbaka.";
 const unreachableNotice = offlineNotice.replace("Du är utan nät.", "Vi når inte servern.").replace("nätet är tillbaka", "vi når den igen");
 
 const notice = (page: Page) => page.getByRole("alert");
 const savedOnPhone = (page: Page) => page.evaluate(() => Object.keys(localStorage));
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 async function openListWithRecipe(page: Page) {
   const account = await createAccountWithHousehold();
@@ -31,7 +31,7 @@ async function openListWithRecipe(page: Page) {
 /** From Hem, as when the app is opened from the home screen. */
 async function openAppAgain(context: BrowserContext) {
   const page = await context.newPage();
-  await page.clock.setFixedTime(new Date(2021, 0, 2, 9));
+  await page.clock.setFixedTime(new Date(2020, 11, 29, 9));
   await page.goto("");
   await openTab(page, "Lista");
   return page;
@@ -126,7 +126,7 @@ test("BR-8 ändringar av olika varor finns kvar båda, och för samma vara gäll
 });
 
 test("BR-7 när servern inte svarar är varan ändå avbockad, och skickas av sig själv när servern är tillbaka", async ({ page }) => {
-  await page.clock.install({ time: newYearsDay });
+  await page.clock.install({ time: monday });
   await openListWithRecipe(page);
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 503 }));
   await box(page, "salt").click();

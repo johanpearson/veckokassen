@@ -4,9 +4,9 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe, planWeek } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const row = (page: Page, name: string) => page.locator(".choose-list li").filter({ hasText: name });
 const names = (page: Page) => page.locator(".choose-list h2");

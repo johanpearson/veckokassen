@@ -102,7 +102,8 @@ h1 {
   outline-offset: -3px;
 }
 
-:is(.tab-bar, .day-list, .left-to-buy) svg {
+:is(.tab-bar, .day-row, .top-more, .left-to-buy) > svg,
+.tab-bar svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -650,12 +651,12 @@ dialog.sheet::backdrop {
   padding-bottom: 26px;
 }
 
-.home-top p {
+.home-top > p {
   margin: 0;
   font: var(--font-support);
 }
 
-.home-top p:first-of-type {
+.home-top > p:first-of-type {
   position: relative;
   min-height: 44px;
   font: var(--font-label);
@@ -663,7 +664,7 @@ dialog.sheet::backdrop {
 }
 
 /* The text is under the plate, never on it. */
-.has-plate p:first-of-type {
+.has-plate > p:first-of-type {
   margin-bottom: 176px;
 }
 
@@ -672,24 +673,46 @@ dialog.sheet::backdrop {
   overflow-wrap: anywhere;
 }
 
-.home-top .plate {
+.home-top > .plate {
   position: absolute;
   top: calc(env(safe-area-inset-top) - 24px);
   right: -44px;
   width: 264px;
 }
 
-.home-top a {
+.top-buttons {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.top-button {
   display: grid;
   place-items: center;
   min-height: 46px;
-  margin-top: 8px;
   padding: 0 22px;
+  border: 0;
   border-radius: 28px;
   background: var(--color-bg);
   color: var(--color-ink);
   font: var(--font-label);
   text-decoration: none;
+}
+
+.home-top > .top-button {
+  margin-top: 8px;
+}
+
+.top-more {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
 }
 
 .home {
@@ -744,39 +767,61 @@ dialog.sheet::backdrop {
   list-style: none;
 }
 
-.day-list a {
+:is(.day-row, .recipe-row) {
   display: grid;
   grid-template-columns: 34px 58px minmax(0, 1fr) 24px;
   gap: 14px;
   align-items: center;
+  width: 100%;
   min-height: 56px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--color-line);
+  border: 0;
+  background: none;
   color: inherit;
-  text-decoration: none;
+  font: inherit;
+  text-align: left;
 }
 
-.day-list a > span:first-child {
+.day-row {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet li > .recipe-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  padding: 10px 0;
+  font: inherit;
+}
+
+.sheet li > .two-lines {
+  display: grid;
+  align-content: center;
+  padding: 8px 0;
+  text-align: left;
+}
+
+.day {
   font-weight: 600;
 }
 
-.day-list strong {
+:is(.day-row, .recipe-row) strong {
   display: block;
   overflow-wrap: anywhere;
   font-weight: 600;
   line-height: 1.25;
 }
 
-.day-list div {
+.day-plate {
+  display: block;
   aspect-ratio: 1;
 }
 
-.day-list div:empty {
+.day-plate:empty {
   border: 2px dashed var(--color-control);
   border-radius: 50%;
 }
 
-.day-list svg:last-child {
+.day-row > svg {
   color: var(--color-control);
 }
 

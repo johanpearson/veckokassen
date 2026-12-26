@@ -1,15 +1,23 @@
 import type { ChildAge, Frequency } from "@veckokassen/domain";
 import type { WeekPlan } from "../week/week-plan";
-import { weekNumber } from "../week/week.texts";
+import { weekNumber, weekTexts } from "../week/week.texts";
 
 const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
+
+const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const planTexts = {
   home: "Hem",
   /** On two lines, as in the design. */
-  title: (week: { readonly name: string }, plan?: WeekPlan) => {
+  title: (week: { readonly name: string }, plan?: Pick<WeekPlan, "dinners">) => {
     const number = `Vecka ${weekNumber(week)}`;
     return plan ? `${number},\n${numbers[plan.dinners]} ${plan.dinners === 1 ? "middag" : "middagar"}` : number;
+  },
+  /** "Fem dagar är kvar, onsdag till söndag." */
+  daysLeft: (firstDay: number) => {
+    if (firstDay === 1) return "Sju dagar att planera.";
+    const days = weekTexts.fullDays.slice(firstDay - 1);
+    return days.length === 1 ? "En dag är kvar, söndag." : `${capitalized(numbers[days.length] ?? "")} dagar är kvar, ${days[0]?.toLowerCase()} till söndag.`;
   },
   isFilledIn: "Förra veckans val är ifyllda.",
   adults: "Vuxna",

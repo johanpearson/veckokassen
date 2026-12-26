@@ -2,10 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe } from "./choose-recipe";
-import { goTo, newYearsDay, title } from "./open-list";
+import { goTo, monday, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
-test.beforeEach(({ page }) => page.clock.setFixedTime(newYearsDay));
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const value = (page: Page, name: string) => page.getByRole("group", { name, exact: true }).getByRole("status");
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -23,7 +23,7 @@ const openPlan = async (page: Page, account: Account) => {
 };
 const openPlanOnAnotherPhone = async (browser: Browser, account: Account) => {
   const page = await browser.newPage();
-  await page.clock.setFixedTime(newYearsDay);
+  await page.clock.setFixedTime(monday);
   await openPlan(page, account);
   return page;
 };
@@ -243,7 +243,7 @@ test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det",
   await expect(items(page)).toHaveText(["600 gdrakfrukt"]);
 });
 
-test("BR-1-A antalet middagar styr hur många recept veckan rymmer och veckans rad", async ({ page }) => {
+test("BR-1-A antalet middagar styr hur många recept veckan rymmer, och veckans rad visar alla dagar", async ({ page }) => {
   const account = await createAccountWithHousehold();
   for (const name of ["Aaa 1", "Aaa 2", "Aaa 3"]) await chooseRecipe(account, name, ["salt"]);
   await openPlan(page, account);
@@ -252,7 +252,7 @@ test("BR-1-A antalet middagar styr hur många recept veckan rymmer och veckans r
   const count = page.getByRole("contentinfo").getByRole("status");
   const days = page.getByRole("list", { name: "Valda recept" }).getByRole("listitem");
   await expect(count).toHaveText("3 av 3 valda");
-  await expect(days).toHaveText([/^Mån Aaa/, /^Tis Aaa/, /^Ons Aaa/]);
+  await expect(days).toHaveText([/^Mån Aaa/, /^Tis Aaa/, /^Ons Aaa/, "Tor Inget valt", "Fre Inget valt", "Lör Inget valt", "Sön Inget valt"]);
   await page.getByRole("button", { name: /^Välj / }).first().click();
   await expect(page.getByRole("alert")).toHaveText("Veckan är full. Ta bort ett recept först.");
 
@@ -261,7 +261,7 @@ test("BR-1-A antalet middagar styr hur många recept veckan rymmer och veckans r
   await pressAndSave(page, "Färre: Middagar");
   await goTo(page, "Hitta recept");
   await expect(count).toHaveText("3 av 2 valda");
-  await expect(days).toHaveCount(3);
+  await expect(days.filter({ hasText: "Aaa" })).toHaveCount(3);
 });
 
 test("BR-13-A Planera med barn ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

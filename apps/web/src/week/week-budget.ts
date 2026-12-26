@@ -23,7 +23,7 @@ export interface WeekBudget {
 }
 
 interface Asked {
-  readonly week: Omit<LoadedWeek, "problem">;
+  readonly week: Omit<LoadedWeek, "problem" | "firstDay">;
   /** Also those that the household leaves out, since one can be in the week already. */
   readonly recipes: readonly AnyRecipe[];
   /** One can have been chosen again. */

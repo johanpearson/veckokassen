@@ -47,8 +47,8 @@ async function loadItems(week: string) {
   const [dishes, plan, recipes] = await Promise.all([loadDishes(week), loadPlan(week), allRecipes.load()]);
   if (recipes === "unreachable") return recipes;
   if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
-  const chosen = dishes.flatMap(({ id }) => recipes.find((recipe) => recipe.id === id) ?? []);
-  return { ...itemsFor({ recipes, dishes, plan }), ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, dinners: plan.dinners, hasReceptApi: chosen.some(isFromReceptApi) };
+  const chosen = dishes.flatMap(({ id, day }) => recipes.filter((recipe) => recipe.id === id).map((recipe) => ({ ...recipe, day })));
+  return { ...itemsFor({ recipes, dishes, plan }), ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
 }
 
 async function fetchList(week: string): Promise<Outcome> {

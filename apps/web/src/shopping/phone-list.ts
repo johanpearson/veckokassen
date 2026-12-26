@@ -10,6 +10,11 @@ import type { PaidPrice } from "./save-paid-price";
 // Phones have the old shape when the shape of Saved changes. Make a new field optional, or change the name and lose what waits to be sent.
 const storageKey = "veckokassen-list";
 
+export interface DishOnPhone extends SavedRecipe {
+  /** 1 is Monday. null when the week has more dishes than days. Phones can have dishes from before it existed. */
+  readonly day?: number | null | undefined;
+}
+
 /** A week's list as it was when it was fetched. */
 export interface FetchedList extends Marks {
   readonly fetchedAt: number;
@@ -18,10 +23,8 @@ export interface FetchedList extends Marks {
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */
   readonly budget?: number;
-  /** The week's recipes, in the order they were chosen. Phones can have lists from before it existed. */
-  readonly dishes?: readonly SavedRecipe[];
-  /** How many the household has planned. Phones can have lists from before it existed. */
-  readonly dinners?: number;
+  /** The week's recipes, in the order of the days. Phones can have lists from before it existed. */
+  readonly dishes?: readonly DishOnPhone[];
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
   /** Those that the household compares, with the prices that were fetched last. Phones can have lists from before it existed. */
