@@ -459,7 +459,7 @@
      "id": "BR-17-B",
      "given": "en okänd streckkod",
      "when": "den skannas",
-     "then": "väljer användaren varan, och hushållet minns kopplingen"
+     "then": "väljer användaren en vara på listan eller skriver vad det är med fritext, och hushållet minns kopplingen"
     },
     {
      "id": "BR-17-C",
