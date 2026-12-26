@@ -4,6 +4,7 @@ import { weekLunchboxes } from "../week/week-lunchboxes";
 import type { SavedRecipe } from "./saved-recipes";
 import { quantityText } from "./quantity.texts";
 import { recipeTexts } from "./recipe.texts";
+import { WeekPortions } from "./WeekPortions";
 
 export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week: Week }) {
   const { plan } = week;
@@ -15,7 +16,7 @@ export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week:
   return (
     <section>
       <h2>{recipeTexts.ingredients}</h2>
-      <p className="support">{plan ? recipeTexts.portionsFor(week, { eaters: plan, lunchboxes }, recipe) : recipeTexts.ownPortions(recipe)}</p>
+      {plan ? <WeekPortions recipe={recipe} week={week} eaters={plan} lunchboxes={lunchboxes} /> : <p className="support">{recipeTexts.ownPortions(recipe)}</p>}
       <ul className="ingredients">
         {needed.map((row, index) => {
           if (row.status === "skipped" && areHeadings[index]) {

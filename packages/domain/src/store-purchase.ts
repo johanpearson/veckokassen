@@ -1,5 +1,5 @@
 import { inBaseUnit, type Quantity } from "./added-quantities.ts";
-import { cheapest, paidFor, type ProductPrice } from "./deals.ts";
+import { cheapest, paying, type ProductPrice } from "./deals.ts";
 import { type Unit, unitFor } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf } from "./purchase.ts";
@@ -31,30 +31,45 @@ export interface StoreCost extends Cost {
 
 /** What to buy to have enough, at the store's prices when they are known. Without a store it is our own estimate. */
 export function purchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
-  const price = estimatedPrices.get(item.name);
   const estimate = purchaseOf(item);
-  if (!price || !estimate) return undefined;
-  const products = store?.prices.filter(({ ware }) => ware === item.name) ?? [];
-  const known = products.flatMap((product) => purchaseOfProduct({ item, price, product, hasCard: store?.hasCard ?? false }) ?? []);
+  if (!estimate) return undefined;
+  const known = productsFor(item, store).flatMap(({ pack, packsPer, paidFor }) => {
+    const { packs, needed } = packsNeeded(item, { packsPer });
+    const paid = paidFor(packs);
+    return paid ? [{ packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, kind: paid.isOffer ? ("offer" as const) : ("fetched" as const) }] : [];
+  });
   return cheapest(known) ?? { ...estimate, kind: "estimated" };
 }
 
-interface Wanted {
-  readonly item: ShoppingItem;
-  readonly price: Price;
-  readonly product: ProductPrice;
-  readonly hasCard: boolean;
+/** A product in the store that can be compared with our own package. */
+export interface ComparedProduct extends Pick<Price, "pack" | "packsPer"> {
+  /** undefined when the household cannot get any of the prices. */
+  readonly paidFor: ReturnType<typeof paying>;
 }
 
-/** undefined when the package cannot be compared with ours, or when the household cannot get any of the prices. */
-function purchaseOfProduct({ item, price, product, hasCard }: Wanted): StorePurchase | undefined {
+function compared(product: WarePrice, hasCard: boolean): ComparedProduct | undefined {
+  const price = estimatedPrices.get(product.ware);
   const pack = packOf(product);
-  const size = pack && sizeOf(inBaseUnit(pack), price);
-  if (!pack || !size) return undefined;
-  const { packs, needed } = packsNeeded(item, { packsPer: packsPerIn(size, price) });
-  const paid = paidFor(packs, product, { hasCard });
-  return paid && { packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, kind: paid.isOffer ? "offer" : "fetched" };
+  const size = price && pack && sizeOf(inBaseUnit(pack), price);
+  return size && { pack, packsPer: packsPerIn(size, price), paidFor: paying(product, { hasCard }) };
 }
+
+/** Reads each store only once, since the planner prices every recipe. */
+const known = new WeakMap<StoreWithPrices, ReadonlyMap<string, readonly ComparedProduct[]>>();
+function productsIn(store: StoreWithPrices) {
+  const before = known.get(store);
+  if (before) return before;
+  const products = new Map<string, ComparedProduct[]>();
+  for (const price of store.prices) {
+    const product = compared(price, store.hasCard);
+    if (product) products.set(price.ware, [...(products.get(price.ware) ?? []), product]);
+  }
+  known.set(store, products);
+  return products;
+}
+
+/** What the ware can be bought as in the store. */
+export const productsFor = ({ name }: Pick<ShoppingItem, "name">, store?: StoreWithPrices): readonly ComparedProduct[] => (store && productsIn(store).get(name)) ?? [];
 
 /** A weight or a volume, after inBaseUnit. */
 const isMeasured = (unit: Unit) => unit === "g" || unit === "ml";

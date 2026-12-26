@@ -85,16 +85,18 @@ export interface Paid {
 
 export const cheapest = <T extends Pick<Paid, "kronor">>(all: readonly T[]) => all.reduce<T | undefined>((best, each) => (best && best.kronor <= each.kronor ? best : each), undefined);
 
-/** The lowest price for exactly so many, never for more to get a lower one. undefined when nobody knows what all of them cost. */
-export function paidFor(packs: number, product: ProductPrice, { hasCard }: { readonly hasCard: boolean }): Paid | undefined {
+/** Reads the store's own words only once, since the planner asks for very many weeks. */
+export function paying(product: ProductPrice, { hasCard }: { readonly hasCard: boolean }) {
   const deals = dealsIn(product, hasCard);
   const single = cheapest(deals.filter(({ count, most }) => count === 1 && most === Infinity));
-  return cheapest(
-    deals.flatMap(({ kronor, count, most, isOffer }) => {
-      const inDeal = Math.floor(Math.min(packs, most) / count) * count;
-      const others = packs - inDeal;
-      if (others === 0) return [{ kronor: packs * kronor, isOffer }];
-      return single ? [{ kronor: inDeal * kronor + others * single.kronor, isOffer: (isOffer && inDeal > 0) || single.isOffer }] : [];
-    }),
-  );
+  /** The lowest price for exactly so many, never for more to get a lower one. undefined when nobody knows what all of them cost. */
+  return (packs: number): Paid | undefined =>
+    cheapest(
+      deals.flatMap(({ kronor, count, most, isOffer }) => {
+        const inDeal = Math.floor(Math.min(packs, most) / count) * count;
+        const others = packs - inDeal;
+        if (others === 0) return [{ kronor: packs * kronor, isOffer }];
+        return single ? [{ kronor: inDeal * kronor + others * single.kronor, isOffer: (isOffer && inDeal > 0) || single.isOffer }] : [];
+      }),
+    );
 }

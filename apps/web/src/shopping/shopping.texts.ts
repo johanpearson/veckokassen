@@ -3,7 +3,7 @@ import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
-import { weekNumber } from "../week/week.texts";
+import { namesOf, weekNumber } from "../week/week.texts";
 import type { FetchedList } from "./phone-list";
 import type { StoreChoice } from "./store-choice";
 
@@ -57,11 +57,8 @@ export const shoppingTexts = {
   haveItFor: ({ name }: ShoppingItem, quantity: string) => `Hemma: ${name} ${quantity}`.trim(),
   putBack: "Lägg tillbaka",
   putBackFor: (item: ShoppingItem) => `Lägg tillbaka ${item.name} ${quantityOf(item)}`.trim(),
-  /** "Ris och spiskummin har ni hemma." More than three names would fill the bar. */
-  atHome: (items: readonly ShoppingItem[]) => {
-    const names = items.length > 3 ? `${items.length} varor` : list.format(items.map(({ name }) => name));
-    return `${names.charAt(0).toUpperCase()}${names.slice(1)} har ni hemma.`;
-  },
+  /** "Ris och spiskummin har ni hemma." */
+  atHome: (items: readonly ShoppingItem[]) => `${namesOf(items.map(({ name }) => name))} har ni hemma.`,
   estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
   shopAt: ({ store }: Sum) => `Handla på ${store.name}`,
   otherStores: "Byt butik för veckan",

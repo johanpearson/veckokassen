@@ -1,10 +1,8 @@
-import { type CheaperSwap, cheaperSwaps, costOf } from "@veckokassen/domain";
+import { type CheaperSwap, cheaperSwaps } from "@veckokassen/domain";
 import type { AnyRecipe, SavedRecipe } from "../recipes/saved-recipes";
-import { byPlace } from "../shopping/by-place";
 import { requestWithout } from "./suggestion-for";
-import { itemsFor } from "./week-items";
-import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
+import { weekList } from "./week-store";
 
 export interface CheaperRecipe {
   readonly from: SavedRecipe;
@@ -14,7 +12,7 @@ export interface CheaperRecipe {
 }
 
 export interface WeekBudget {
-  /** What the shopping list says without the stores' prices. */
+  /** What the shopping list says. */
   readonly kronor: number;
   /** Below 0 when the week costs more than the budget. */
   readonly left: number;
@@ -39,17 +37,13 @@ function withRecipes({ from, to, kronor }: CheaperSwap, recipes: readonly SavedR
 
 /** How the week's shopping list fits the budget. */
 export function budgetOf({ week, recipes, swappedOut }: Asked): WeekBudget {
-  const { plan, recipeIds, dishes, atHome } = week;
-  const listFor = (ids: readonly string[]) => {
-    const { items, lunchboxesWithoutDish } = itemsFor({ recipes, dishes: dishesIn({ recipeIds: ids, dishes }, recipes), plan });
-    return { ...costOf(byPlace(items, { checked: {}, atHome }).toBuy.map(({ item }) => item)), lunchboxesWithoutDish };
-  };
-  const { toBuy, withoutPrice, lunchboxesWithoutDish } = listFor(recipeIds);
-  const left = plan.budget - toBuy;
+  const { plan, recipeIds } = week;
+  const { cost, lunchboxesWithoutDish } = weekList(week, recipes);
+  const left = plan.budget - cost.toBuy;
   const kronorFor = (ids: readonly string[]) => {
-    const list = listFor(ids);
-    return list.lunchboxesWithoutDish > lunchboxesWithoutDish ? undefined : list.toBuy;
+    const list = weekList({ ...week, recipeIds: ids }, recipes);
+    return list.lunchboxesWithoutDish > lunchboxesWithoutDish ? undefined : list.cost.toBuy;
   };
   const swaps = left < 0 ? cheaperSwaps(requestWithout({ week, recipes, swappedOut: swappedOut.filter((id) => !recipeIds.includes(id)), seed: 0 }), { week: recipeIds, kronorFor }) : [];
-  return { kronor: toBuy, left, withoutPrice, swaps: swaps.flatMap((swap) => withRecipes(swap, recipes)) };
+  return { kronor: cost.toBuy, left, withoutPrice: cost.withoutPrice, swaps: swaps.flatMap((swap) => withRecipes(swap, recipes)) };
 }

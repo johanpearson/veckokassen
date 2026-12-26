@@ -27,6 +27,7 @@ function fittingFor(request: SuggestionRequest, { recipeId, isInWeek, taken }: S
 export function replacementFor(request: SuggestionRequest, swap: Swap): string | undefined {
   const others = request.recipes.filter(({ id }) => id !== swap.recipeId && request.inWeek?.includes(id));
   const tooMany = (recipe: PlannableRecipe) => (swap.isInWeek ? tooManyOfSame([...others, recipe]) : 0);
-  const after = bestAfter(request)(others);
-  return fittingFor(request, swap).toSorted((a, b) => tooMany(a) - tooMany(b) || after(a, b))[0]?.id;
+  const fitting = fittingFor(request, swap);
+  const after = bestAfter(request)(others, fitting);
+  return fitting.toSorted((a, b) => tooMany(a) - tooMany(b) || after(a, b))[0]?.id;
 }

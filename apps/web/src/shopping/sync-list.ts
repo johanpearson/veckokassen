@@ -55,7 +55,7 @@ async function fetchList(week: string): Promise<Outcome> {
   const { stores: before, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
   // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
   keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before }) });
-  const stores = await loadListStores(week, list.items);
+  const stores = await loadListStores(week, list.items.map(({ name }) => name));
   if (stores === "unreachable") return stores;
   keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
   return "done";

@@ -39,25 +39,32 @@ function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
   return (suggested: Recipes) => (already.length > 0 ? already : suggested);
 }
 
+/** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise. */
+function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
+  const exactly = { isReserve: varied.filter(({ isReserve }) => isReserve).length, wasLastWeek: varied.filter(({ wasLastWeek }) => wasLastWeek).length };
+  const recipes = request.priceLevel === "cheapest" ? cheapestWeek(possible, { ...request, exactly }, varied) : varied;
+  return recipes.toSorted(bestFirst({ ...request, recipes }));
+}
+
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
-  const { dinners, isCheapest } = request;
+  const { dinners, priceLevel } = request;
   // Only those that fit in some week that follows the choices.
   const possible = possibleNext(candidatesFor(request), [], request);
   if (possible.length === 0) return "tooFew";
   const opening = openingIn(request);
   const bestAfterWeek = bestAfter(request);
-  /** Best first. A heart does not make a recipe cheaper. */
-  const sorted = (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek(opening(week), isCheapest ? undefined : (recipe) => hasPlace(recipe, place)));
+  /** Best first. When the price matters, a heart only decides between those that cost about as much. */
+  const sorted = (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek(opening(week), candidates, priceLevel === "any" ? (recipe) => hasPlace(recipe, place) : undefined));
 
   const canFollow = inBestWeek(possible, request);
   const fill = (chosen: Recipes): Recipes => {
-    const next = chosen.length < dinners ? sorted(without(possible, chosen), chosen, chosen.length).find(canFollow(chosen)) : undefined;
+    // Those that cannot follow are left out first, so that a fish is only compared with other fish when the week must have one.
+    const [next] = chosen.length < dinners ? sorted(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
     return next ? fill([...chosen, next]) : chosen;
   };
   const varied = fill([]);
-  const exactly = { isReserve: varied.filter(({ isReserve }) => isReserve).length, wasLastWeek: varied.filter(({ wasLastWeek }) => wasLastWeek).length };
-  const week = isCheapest ? cheapestWeek(possible, { ...request, exactly }, varied).toSorted(bestFirst(request)) : varied;
+  const week = priceLevel === "any" ? varied : pricedWeek(varied, possible, request);
 
   const addOthers = (chosen: Recipes): Recipes => {
     const [next] = chosen.length < mostSuggested ? sorted(othersAfter(possible, chosen), week, chosen.length) : [];

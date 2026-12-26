@@ -946,6 +946,16 @@ dialog .text-button {
   line-height: 1.15;
 }
 
+/* A campaign, as in docs/design/screens/2-valj-recept.png. */
+.choose-list .offer {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 5px 7px;
+  border-radius: 3px;
+  background: var(--color-deal);
+  font: 600 13px/1.2 var(--font-family);
+}
+
 /* Byt is under the name, away from the button that chooses: beside the plate of 84 px and its gap of 14 px, in the room that the link leaves at the bottom. */
 .choose-list .swappable {
   display: grid;

@@ -1,7 +1,10 @@
-import { expect, test } from "vitest";
+import type { ProductPrice } from "@veckokassen/domain";
+import { describe, expect, test } from "vitest";
 import type { AnyRecipe } from "../recipes/saved-recipes";
-import { choicesOf, limitsFor, suggestionFor } from "./suggestion-for";
+import type { ListStore } from "../shopping/list-stores";
+import { choicesOf, limitsFor, replacementIn, suggestionFor } from "./suggestion-for";
 import type { WeekPlan } from "./week-plan";
+import { storeIn } from "./week-store";
 
 const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
@@ -15,7 +18,7 @@ const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   tags: ["vego"],
   hearts: [],
 }));
-const week = { recipeIds: [], lastWeekIds: [], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
+const week = { recipeIds: [] as readonly string[], dishes: [], lastWeekIds: [], atHome: {}, stores: [] as readonly ListStore[], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
 const suggested = (swappedOut: readonly string[]) => suggestionFor({ name: "2026-W53", week, recipes, seed: 1, swappedOut }).suggestion;
 
 test("BR-2-C det bortbytta föreslås inte igen", () => {
@@ -39,7 +42,8 @@ test("BR-5-B så billigt som möjligt visar det billigaste per portion först, o
 test("BR-5-B ett byte mellan budget och så billigt som möjligt ger nya förslag, men inte ett nytt belopp", () => {
   const choicesWith = (change: Partial<WeekPlan>) => choicesOf({ ...week, plan: { ...plan, ...change } });
   expect(choicesWith({ priceLevel: "cheapest" })).not.toBe(choicesWith({ priceLevel: "budget" }));
-  expect(choicesWith({ priceLevel: "budget", budget: 500 })).toBe(choicesWith({}));
+  expect(choicesWith({ priceLevel: "budget", budget: 500 })).toBe(choicesWith({ priceLevel: "budget" }));
+  expect(choicesWith({ priceLevel: "budget" })).not.toBe(choicesWith({}));
 });
 
 test("BR-2-D alla recept som passar visas, även när veckan redan har recept som inte gör det", () => {
@@ -64,4 +68,58 @@ test("BR-11-A ett recept ur startpaketet är kvar i veckan, men inget annat ur d
     expect(recipeIds[0]).toBe("fisk 1");
     expect(recipeIds.slice(1).toSorted()).toEqual(own.map(({ id }) => id).toSorted());
   }
+});
+
+/** Made up, for 100 g. */
+const facts: ProductPrice = { amount: 100, unit: "g", price: null, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null };
+const storeWith = (name: string, prices: Readonly<Record<string, number>>, isForWeek = false): ListStore =>
+  ({ chain: "ica", storeId: name, name, hasCard: false, isForWeek, prices: Object.entries(prices).map(([ware, price]) => ({ ...facts, ware, price })) });
+const dish = (item: string): AnyRecipe => ({ ...recipes[0]!, id: item, servings: 2, ingredients: [{ status: "clear", original: "", item, amount: 100, unit: "g" }] });
+const bank = ["laxfilé", "nötfärs", "räkor"].map(dish);
+const [fishShop, meatShop] = [storeWith("fisk", { laxfilé: 10, nötfärs: 90, räkor: 50 }), storeWith("kött", { laxfilé: 90, nötfärs: 20, räkor: 50 })];
+
+describe.each(["budget", "cheapest"] as const)("BR-5-C med %s", (priceLevel) => {
+  const priced = { ...week, plan: { ...plan, dinners: 1, priceLevel } };
+  const askedFor = (change: Partial<typeof priced>) => ({ name: "2026-W53", week: { ...priced, ...change }, recipes: bank, seed: 1, swappedOut: [] });
+  const idsFor = (change: Partial<typeof priced>) => suggestionFor(askedFor(change)).suggestion.recipeIds;
+
+  test("planeras en tom vecka i den butik där listan blir billigast, i vilken ordning butikerna än kommer", () => {
+    for (const stores of [[fishShop, meatShop], [meatShop, fishShop]]) {
+      expect(idsFor({ stores })).toEqual(["laxfilé", "räkor", "nötfärs"]);
+      expect(storeIn({ ...priced, stores, recipeIds: ["laxfilé"] }, { recipes: bank })?.name).toBe("fisk");
+    }
+  });
+
+  test("visas en tom vecka med priserna från den butik som den planerades för, även när de billigaste förslagen kostar mindre i en annan", () => {
+    const fish = ["laxfilé", "räkor"].map((ware): AnyRecipe => ({ ...dish(ware), tags: ["fisk"] }));
+    const recipesWithFish = [...fish, ...["nötfärs", "fläskfilé"].map((ware): AnyRecipe => ({ ...dish(ware), tags: ["nöt"] }))];
+    const stores = [storeWith("båda", { laxfilé: 40, räkor: 45, nötfärs: 10, fläskfilé: 30 }), storeWith("bara kött", { laxfilé: 90, räkor: 90, nötfärs: 20, fläskfilé: 10 })];
+    const empty = { ...priced, stores, plan: { ...priced.plan, dinners: 2, fisk: 1 as const } };
+    const { suggestion } = suggestionFor({ ...askedFor({}), week: empty, recipes: recipesWithFish });
+    expect(suggestion.recipeIds.slice(0, 2)).toEqual(["nötfärs", "fläskfilé"]);
+    expect(storeIn(empty, { recipes: recipesWithFish, suggestion })?.name).toBe("båda");
+  });
+
+  test("gäller den butik som är vald för veckan, även när en annan är billigare", () => {
+    expect(idsFor({ stores: [fishShop, { ...meatShop, isForWeek: true }] })).toEqual(["nötfärs", "räkor", "laxfilé"]);
+  });
+
+  test("gäller listans butik när veckan redan har recept, och Byt följer den", () => {
+    const stores = [fishShop, meatShop];
+    expect(idsFor({ stores, recipeIds: ["nötfärs"] })).toEqual(["nötfärs", "räkor", "laxfilé"]);
+    expect(replacementIn({ ...askedFor({ stores, recipeIds: ["nötfärs"] }), recipeId: "nötfärs", suggestion: { recipeIds: [], storeId: undefined } })).toBe("räkor");
+    expect(replacementIn({ ...askedFor({ stores, recipeIds: ["laxfilé"] }), recipeId: "räkor", suggestion: { recipeIds: [], storeId: undefined } })).toBe("nötfärs");
+  });
+
+  test("ger en annan vald butik nya förslag", () => {
+    const choices = (stores: readonly ListStore[]) => choicesOf({ ...priced, stores });
+    expect(choices([fishShop, { ...meatShop, isForWeek: true }])).not.toBe(choices([fishShop, meatShop]));
+  });
+});
+
+test("BR-5-C med spelar ingen roll påverkar butikernas priser inte förslagen", () => {
+  const idsWith = (stores: readonly ListStore[]) => suggestionFor({ name: "2026-W53", week: { ...week, stores, plan: { ...plan, dinners: 1 } }, recipes: bank, seed: 1, swappedOut: [] }).suggestion.recipeIds;
+  expect(idsWith([fishShop])).toEqual(idsWith([]));
+  expect(idsWith([{ ...meatShop, isForWeek: true }])).toEqual(idsWith([]));
+  expect(choicesOf({ ...week, stores: [{ ...meatShop, isForWeek: true }] })).toBe(choicesOf(week));
 });

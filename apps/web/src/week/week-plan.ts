@@ -1,4 +1,4 @@
-import type { Eaters, Frequencies, StyleWishes } from "@veckokassen/domain";
+import type { Eaters, Frequencies, PriceLevel, StyleWishes } from "@veckokassen/domain";
 import { oneAtATime } from "../account/in-turn";
 import { answerOf, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
@@ -7,8 +7,8 @@ import { timeLimit } from "../account/time-limit";
 export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
   readonly dinners: number;
   readonly lunchboxes: number;
-  /** "budget" is the sum below, "cheapest" is as cheap as possible, and with "any" the price does not matter. */
-  readonly priceLevel: "budget" | "cheapest" | "any";
+  /** "budget" is the sum below. */
+  readonly priceLevel: PriceLevel;
   /** In whole kronor for the week. Kept when something else than "budget" is chosen. */
   readonly budget: number;
 }
