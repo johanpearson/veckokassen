@@ -62,14 +62,14 @@ test("BR-6-A en annan butik kan väljas för hela hushållet, bara den veckan, o
   await openShop(page, account);
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Handla på Lidl Exempel");
   await page.getByRole("checkbox", { name: /^potatis/ }).click();
-  await expect(page.getByRole("status")).toHaveText("1 av 7 i korgen");
+  await expect(page.getByRole("status").filter({ hasText: "i korgen" })).toHaveText("1 av 7 i korgen");
   await others(page).filter({ hasText: "ICA" }).click();
   await expect(title(page)).toHaveText("Handla på ICA Exempel");
   await expect(title(page)).toBeFocused();
   await expect(row(page, "potatis")).toHaveText("potatis 2 kg ca 28 kr");
   await expect(row(page, "crème")).toHaveText("crème fraiche 2 dl 12 kr");
   // The size of the package is another, but the recipes need as much as before.
-  await expect(page.getByRole("status")).toHaveText("1 av 7 i korgen");
+  await expect(page.getByRole("status").filter({ hasText: "i korgen" })).toHaveText("1 av 7 i korgen");
   await page.reload();
   for (const phone of [page, family]) await expect(title(phone)).toHaveText("Handla på ICA Exempel");
   await expectNoAxeErrors(page);

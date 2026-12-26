@@ -2,13 +2,14 @@ import type { StoreKey } from "@veckokassen/price-sources";
 import { isFromReceptApi } from "../recipes/receptapi";
 import { allRecipes } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
+import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
 import { itemsFor } from "../week/week-items";
 import { loadPlan } from "../week/week-plan";
 import { loadDishes } from "../week/week-recipes";
 import { loadMarks, saveMark } from "./checked-items";
 import { type ListStore, loadListStores } from "./list-stores";
-import { keepList, phoneList, settle } from "./phone-list";
+import { keepList, keepPaidPrice, phoneList, settle } from "./phone-list";
 
 export type Outcome = "done" | "refused" | "unreachable";
 
@@ -72,6 +73,16 @@ export async function chooseStore(week: string, store: StoreKey): Promise<boolea
     if (list?.stores) keepList(week, { ...list, stores: list.stores.map(withChoice) });
     return true;
   });
+}
+
+/** Does not wait for its turn, so that a fetch that hangs does not keep the person waiting. false when it was not saved. */
+export async function correctPrice(paid: PaidPrice): Promise<boolean> {
+  if (!navigator.onLine) return false;
+  if (!(await savePaidPrice(paid))) return false;
+  keepPaidPrice(paid);
+  // Again after a fetch that has started, since its prices can be from before.
+  void inTurn(async () => keepPaidPrice(paid));
+  return true;
 }
 
 /** Sends the changes that the database does not have yet. */

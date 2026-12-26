@@ -7,6 +7,7 @@ import { readPrices } from "./read-prices.ts";
  *
  * "1 dl = 85 g" also gives spoons, since a deciliter is always the same number of them.
  * Stores often give the weight of a piece, a pot or a can. Ours is approximate, and for beans, corn and tuna without the brine.
+ * What a household has paid is saved for the package here. If a package changes, a migration must remove its rows in corrected_prices.
  * Without a conversion, an amount in another measure gets no price. That is better than a guess.
  */
 export const estimatedPrices = readPrices(`

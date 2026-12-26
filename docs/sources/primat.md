@@ -37,7 +37,7 @@ Provet sökte 20 varor hos ICA, City Gross och Lidl. Inget sparades.
 2. Priserna ligger i Supabase bakom inloggning, aldrig i repot, i tester eller i byggda filer.
 3. Nyckeln ligger bara i Supabase eller GitHub Secrets. Johan skapar den själv på primat.nu, eftersom den hör till en mejladress.
 4. Vi läser aldrig sidorna på primat.nu med ett program.
-5. Saknas ett pris används det uppskattade (BR-6-C).
+5. Saknas ett pris används det som hushållet själv har rättat, annars det uppskattade (BR-6-C).
 6. Sökningen efter varor använder högst 1 500 av dagens 2 000 rader. Databasen räknar 8 rader per sökning innan de hämtas, så i verkligheten blir det färre. Priserna räknas i samma summa och går först måndag och torsdag, och de extra dagarna om en butik väntar på kampanjer. De får använda högst 1 900 rader, eftersom Primat svarar 429 över 2 000.
 7. Svarar Primat med 401, 403, 429 eller något annat mellan 400 och 499 räknas det som ett nej. Då stoppas alla frågor tills Johan öppnar igen, se [SETUP.md](../SETUP.md). Undantagen är 400, 404 och 422, som betyder att just den frågan var fel.
 

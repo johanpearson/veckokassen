@@ -47,6 +47,8 @@ select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week
 insert into public.stores (chain, store_id, name, is_whole) values ('ica', 'test-1', 'ICA Exempel', true);
 insert into public.week_stores (week, chain, store_id) values ('2026-W53', 'ica', 'test-1');
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_stores'), ('a2', 'week_stores')$$, 'BR-6-A en vald butik ändrar listan för hela hushållet');
+insert into public.corrected_prices (ware, chain, store_id, kronor) values ('salt', 'ica', 'test-1', 12);
+select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'corrected_prices'), ('a2', 'corrected_prices')$$, 'BR-6-C ett rättat pris ändrar listan för hela hushållet');
 delete from public.recipes where id = 'cccccccc-0000-0000-0000-000000000000';
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_recipes'), ('a2', 'week_recipes')$$, 'BR-8 ett borttaget recept försvinner ur listan');
 

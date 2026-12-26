@@ -1,16 +1,16 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { lunchboxesIn } from "./lunchboxes.ts";
 import { packsUsed } from "./packs-used.ts";
-import { packsNeeded, purchaseOf } from "./purchase.ts";
+import { packsNeeded } from "./purchase.ts";
 import { freshWares } from "./fresh-wares.ts";
 import { itemsIn } from "./recipe-cost.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
-import { type ComparedProduct, productsFor, type StoreWithPrices } from "./store-purchase.ts";
+import { type ComparedProduct, ownPurchaseIn, productsFor, type StoreWithPrices } from "./store-purchase.ts";
 
 interface Ware {
   /** Where its packages start in the list of all packages. Much faster than its name, and the planner compares very many weeks. */
   readonly first: number;
-  /** Our own estimate for one package. */
+  /** For one of our own packages, what the household has paid or else our own estimate. */
   readonly price: number;
   /** For so many of each of the store's packages, in the same order as in Need. Infinity when the household cannot get any of the prices. */
   readonly kronorFor: readonly ((packs: number) => number)[];
@@ -95,7 +95,7 @@ export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunc
   const { wareOf, count } = wareList(store);
   const needsOf = (recipe: PlannableRecipe, eaten: number): readonly Need[] =>
     itemsIn(recipe, eaten).flatMap((item) => {
-      const purchase = purchaseOf(item);
+      const purchase = ownPurchaseIn(item, store);
       if (!purchase) return [];
       const { price, packs: used } = packsUsed(purchase);
       const packs = [used, ...productsFor(item, store).map((product) => packsNeeded(item, product).needed)];

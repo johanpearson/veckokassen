@@ -39,6 +39,11 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
+/** Before the price, for those that are not just the store's or our own. */
+const labels: Partial<Record<StorePurchase["kind"], string>> = { offer: "Extrapris", corrected: "Ert pris" };
+
+const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "inga priser är uppskattade" : "alla priser är hämtade");
+
 /** The whole list in one store. */
 type Sum = Pick<StoreChoice, "store" | "cost">;
 
@@ -63,18 +68,22 @@ export const shoppingTexts = {
   shopAt: ({ store }: Sum) => `Handla på ${store.name}`,
   otherStores: "Byt butik för veckan",
   sumIn: ({ store, cost }: Sum) => `${store.name} ${kronorText(cost.toBuy)}`,
-  estimatedIn: ({ cost }: Pick<Sum, "cost">) => (cost.estimated === 0 ? "alla priser är hämtade" : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`),
+  estimatedIn: ({ cost }: Pick<Sum, "cost">) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`),
   uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => store.name))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
   about: "ca",
   isEstimated: "är vårt uppskattade pris.",
-  fetched: ({ estimated }: StoreCost) => (estimated > 0 ? "Priser utan ca är butikens." : "Priserna är butikens."),
+  isCorrected: "Ert pris är vad ni har betalat i butiken.",
+  fetched: ({ estimated, corrected }: StoreCost) => {
+    if (corrected > 0) return "Övriga priser är butikens.";
+    return estimated > 0 ? "Priser utan ca är butikens." : "Priserna är butikens.";
+  },
   whyMore: ({ toBuy, used }: Cost) => (toBuy - used < 1 ? "" : `Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`),
   /** In the packages of the store that the purchase is from. */
   quantityToBuy: quantityIn,
   price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
-  offer: "Extrapris",
+  labels,
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
   saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {

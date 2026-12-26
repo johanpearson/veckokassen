@@ -2843,6 +2843,52 @@
     ]
   },
   {
+    "id": "CorrectedPrice",
+    "name": "CorrectedPrice",
+    "description": "Vad hushållet har betalat för en förpackning av en vara i en butik. Används när butikens pris saknas och går före det uppskattade. Gäller alla veckor tills någon rättar igen eller tar bort det.",
+    "satisfies": [
+      "BR-6-C",
+      "BR-8-C"
+    ],
+    "fields": [
+      {
+        "name": "household_id",
+        "type": "uuid",
+        "required": true
+      },
+      {
+        "name": "ware",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "chain",
+        "type": "enum",
+        "required": true
+      },
+      {
+        "name": "store_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "kronor",
+        "type": "numeric",
+        "required": true
+      }
+    ],
+    "relations": [
+      {
+        "to": "Household",
+        "cardinality": "n..1"
+      },
+      {
+        "to": "Store",
+        "cardinality": "n..1"
+      }
+    ]
+  },
+  {
    "id": "RemovedRecipe",
    "name": "RemovedRecipe",
    "description": "Namnet på ett recept som låg i veckan när ReceptAPI tog bort det. Allt annat om receptet är raderat. Bara databasen skriver här.",

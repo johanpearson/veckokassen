@@ -90,6 +90,11 @@ describe.each(["budget", "cheapest"] as const)("BR-5-C med %s", (priceLevel) => 
     }
   });
 
+  test("planeras en tom vecka även efter en butik där hushållet bara har rättat priser", () => {
+    const stores = [meatShop, { ...storeWith("rättad", {}), correctedPrices: { laxfilé: 1 } }];
+    expect(idsFor({ stores })[0]).toBe("laxfilé");
+  });
+
   test("visas en tom vecka med priserna från den butik som den planerades för, även när de billigaste förslagen kostar mindre i en annan", () => {
     const fish = ["laxfilé", "räkor"].map((ware): AnyRecipe => ({ ...dish(ware), tags: ["fisk"] }));
     const recipesWithFish = [...fish, ...["nötfärs", "fläskfilé"].map((ware): AnyRecipe => ({ ...dish(ware), tags: ["nöt"] }))];
