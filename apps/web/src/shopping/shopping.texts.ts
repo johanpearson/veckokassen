@@ -1,6 +1,7 @@
 import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
+import { storeName } from "../stores/store-name";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { namesOf, weekNumber } from "../week/week.texts";
@@ -77,11 +78,11 @@ export const shoppingTexts = {
   /** "Ris och spiskummin har ni hemma." */
   atHome: (items: readonly ShoppingItem[]) => `${namesOf(items.map(({ name }) => name))} har ni hemma.`,
   estimatedFor: (week: Week) => `uppskattat för vecka ${weekNumber(week)}`,
-  shopAt: ({ store }: Sum) => `Handla på ${store.name}`,
+  shopAt: ({ store }: Sum) => `Handla på ${storeName(store)}`,
   otherStores: "Byt butik för veckan",
-  sumIn: ({ store, cost }: Sum) => `${store.name} ${kronorText(cost.toBuy)}`,
+  sumIn: ({ store, cost }: Sum) => `${storeName(store)} ${kronorText(cost.toBuy)}`,
   estimatedIn: ({ cost }: Pick<Sum, "cost">) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`),
-  uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => store.name))}.`,
+  uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => storeName(store)))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
   about: "ca",

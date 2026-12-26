@@ -1,8 +1,7 @@
-import type { Chain } from "@veckokassen/price-sources";
 import type { Problem } from "./ask-primat";
 import type { Store } from "./store";
+import { chainNames, storeName } from "./store-name";
 
-const chainNames: Record<Chain, string> = { ica: "ICA", citygross: "City Gross", lidl: "Lidl", coop: "Coop" };
 /** "28 december" */
 const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
@@ -35,7 +34,7 @@ export const storesTexts = {
   about: ({ chain, km, isWhole }: Store) => [chainNames[chain], km !== undefined && `${decimal.format(km)} km`, isWhole ? "hela sortimentet" : "mest erbjudanden"].filter(Boolean).join(", "),
   pricesFetched: ({ pricesFetchedAt }: Store) => (pricesFetchedAt ? `Priser hämtade ${day.format(new Date(pricesFetchedAt))}` : "Inga priser hämtade än"),
   card: "Vi har medlemskort",
-  cardIn: (store: Store) => `Vi har medlemskort i ${store.name}`,
+  cardIn: (store: Store) => `Vi har medlemskort i ${storeName(store)}`,
   toWares: "Koppla varorna",
   attribution: "Prisdata från primat.nu",
   problems,

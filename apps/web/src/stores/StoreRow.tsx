@@ -1,4 +1,5 @@
 import type { Store } from "./store";
+import { storeName } from "./store-name";
 import { storesTexts } from "./stores.texts";
 
 interface StoreRowProps {
@@ -12,7 +13,7 @@ export function StoreRow({ store, onChange }: StoreRowProps) {
       <label className="tick">
         <input type="checkbox" checked={store.isChosen} onChange={({ target }) => onChange({ isChosen: target.checked })} />
         <span>
-          {store.name}
+          {storeName(store)}
           <span className="support">{storesTexts.about(store)}</span>
           {store.isChosen && <span className="support">{storesTexts.pricesFetched(store)}</span>}
         </span>

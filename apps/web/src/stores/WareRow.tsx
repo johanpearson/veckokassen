@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { keyOf } from "./store";
+import { storeName } from "./store-name";
 import { tabOf } from "./tab-of";
 import { toSave } from "./to-save";
 import type { Link, WareLinks } from "./ware-links";
@@ -40,7 +41,7 @@ export function WareRow({ ware, onSave }: WareRowProps) {
           <dl>
             {links.map((link) => (
               <div key={keyOf(link.store)}>
-                <dt>{link.store.name}</dt>
+                <dt>{storeName(link.store)}</dt>
                 <dd>{waresTexts.product(link)}</dd>
               </div>
             ))}
