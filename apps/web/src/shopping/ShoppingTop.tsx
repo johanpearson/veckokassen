@@ -9,6 +9,8 @@ export function ShoppingTop({ choosing, ...sum }: Sum & { choosing: ChoosingStor
   const sheet = useRef<HTMLDialogElement>(null);
   const choose = async (store: ListStore) => {
     sheet.current?.close();
+    // Or the week would be tied to a store that was only suggested.
+    if (store === sum.choice?.store) return;
     // Says which store it is now.
     if (await choosing.choose(store)) heading.current?.focus();
   };

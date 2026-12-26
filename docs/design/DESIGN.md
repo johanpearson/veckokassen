@@ -16,7 +16,7 @@ Familjen Grotesk (OFL), egen kopia via `@fontsource/familjen-grotesk`. Vikter 40
 |---|---|---|
 | Totalpris | 56 px, spärrning -0,04em | 700 |
 | Sidrubrik | 34-40 px, radhöjd 1-1,05 | 600 |
-| Sektionsrubrik | 19-21 px | 600 |
+| Sektionsrubrik | 18-21 px | 600 |
 | Brödtext, rader | 16-18 px | 400-500 |
 | Stödtext | minst 13 px | 400-600 |
 

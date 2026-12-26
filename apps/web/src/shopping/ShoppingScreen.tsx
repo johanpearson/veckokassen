@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Latest, type LatestChange } from "../design/Latest";
+import { Latest } from "../design/Latest";
 import { Tabs } from "../navigation/Tabs";
 import type { Week } from "../week/use-week";
 import { WeekProblem } from "../week/WeekProblem";
@@ -8,6 +8,7 @@ import { AboutList } from "./AboutList";
 import { AboutPrices } from "./AboutPrices";
 import { BasketBar } from "./BasketBar";
 import { budgetLeft } from "./budget-left";
+import { ifStillTrue, type LatestOnList } from "./latest-on-list";
 import { NoListYet } from "./NoListYet";
 import { ShoppingItems } from "./ShoppingItems";
 import { ShoppingTop } from "./ShoppingTop";
@@ -20,7 +21,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const { name, problem } = week;
   const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, change } = useShoppingList(name);
   const choosing = useChoosingStore(name);
-  const [latest, setLatest] = useState<LatestChange>();
+  const [latest, setLatest] = useState<LatestOnList>();
   const { choice, cost } = listPrices(toBuy.map(({ item }) => item), list?.stores);
   return (
     <div className="page">
@@ -43,7 +44,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       </main>
       <AboutPrices hasEstimates={cost.estimated > 0} hasPrimat={choice !== undefined} list={list} />
       <div className="week-bottom">
-        <Latest latest={latest} />
+        <Latest latest={ifStillTrue(latest, atHome)} />
         <Tabs shown="list" />
       </div>
     </div>

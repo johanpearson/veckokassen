@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { createAccountWithHousehold, openTab } from "./accounts";
+import { createAccountInHouseholdOf, createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { haveIt, openMenu, openSum, openWeeks, sheet } from "./list-sheets";
-import { monday, openList, title } from "./open-list";
+import { monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const top = (page: Page) => page.getByRole("banner");
@@ -61,6 +61,27 @@ test("BR-7-C, BR-6-A ett tryck på summan öppnar jämförelsen, hur säkra pris
   await expect(stores).toHaveCount(0);
   await expect(title(page)).toHaveText("City Gross Exempel");
   await expect(title(page)).toBeFocused();
+});
+
+test("BR-6-A ett tryck på butiken som redan visas ändrar inget, så listan följer fortfarande den billigaste", async ({ page, context }) => {
+  await openIca(page);
+  await context.setOffline(true);
+  await (await openSum(page)).getByRole("button", { name: /^ICA Exempel/ }).click();
+  await expect(sheet(page)).toHaveCount(0);
+  await page.waitForTimeout(300);
+  await expect(top(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("BR-8-B menyn följer listan när någon annan ändrar veckan, och Ångra försvinner när varan är tillbaka", async ({ page, browser }) => {
+  const account = await openIca(page);
+  const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "ICA Exempel");
+  await openMenu(page, "potatis");
+  await chooseRecipe(account, "Aaa två", ["1 kg potatis"]);
+  await sheet(page, "Potatis 3 × 1 kg").getByRole("button", { name: /^Har hemma/ }).click();
+  await expect(page.getByText("Potatis finns hemma", { exact: true })).toBeVisible();
+  await family.getByRole("button", { name: /^Lägg tillbaka potatis/ }).click();
+  await expect(more(page, "potatis")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ångra" })).toHaveCount(0);
 });
 
 test("BR-7-C går veckan över budget syns det utan att öppna något", async ({ page }) => {
