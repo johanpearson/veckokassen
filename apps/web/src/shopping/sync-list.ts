@@ -62,14 +62,17 @@ async function fetchList(week: string): Promise<Outcome> {
 }
 
 /** In turn, or a list from before the choice could arrive after it. false when it was not saved. */
-export const chooseStore = (week: string, store: StoreKey) =>
-  inTurn(async () => {
+export async function chooseStore(week: string, store: StoreKey): Promise<boolean> {
+  // Known at once, but the turn can have to wait for a fetch that hangs.
+  if (!navigator.onLine) return false;
+  return inTurn(async () => {
     if (!(await saveWeekStore(week, store))) return false;
     const list = phoneList().lists[week];
     const withChoice = (each: ListStore) => ({ ...each, isForWeek: keyOf(each) === keyOf(store) });
     if (list?.stores) keepList(week, { ...list, stores: list.stores.map(withChoice) });
     return true;
   });
+}
 
 /** Sends the changes that the database does not have yet. */
 export const sendWaiting = shared(sendAll);

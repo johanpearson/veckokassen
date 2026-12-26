@@ -30,7 +30,8 @@ const quantitiesIn = (rows: readonly Row[]): Quantities => Object.fromEntries(ro
 
 export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
   if (!navigator.onLine) return "unreachable";
-  const asked = checkedItems().select("item, quantity, at_home").eq("week", week);
+  // The list tries again by itself. The client's own tries would keep a new change waiting for 7 seconds.
+  const asked = checkedItems().select("item, quantity, at_home").eq("week", week).retry(false);
   const result = await orAfter(15, undefined, asked.overrideTypes<Row[], { merge: false }>());
   if (!result?.data) return "unreachable";
   return { checked: quantitiesIn(result.data.filter((row) => !row.at_home)), atHome: quantitiesIn(result.data.filter((row) => row.at_home)) };

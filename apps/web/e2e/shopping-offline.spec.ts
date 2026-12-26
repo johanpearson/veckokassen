@@ -141,6 +141,19 @@ test("BR-7 när servern inte svarar är varan ändå avbockad, och skickas av si
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
 });
 
+test("BR-7 när servern slutar svara mitt i en hämtning säger listan det genast", async ({ page }) => {
+  await openListWithRecipe(page);
+  const marks = "**/rest/v1/checked_items*";
+  await page.route(marks, (route) => route.fulfill({ status: 503 }));
+  const fetching = page.waitForRequest(marks);
+  // The app fetches the list again when the network is back.
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await fetching;
+  await box(page, "salt").click();
+  // Sooner than the client's own new tries, which take 7 seconds.
+  await expect(notice(page)).toHaveText(unreachableNotice, { timeout: 3000 });
+});
+
 test("BR-9-A listan går att läsa när Supabase har pausat projektet och inloggningen behöver förnyas", async ({ page }) => {
   await openListWithRecipe(page);
   await expireSession(page);
