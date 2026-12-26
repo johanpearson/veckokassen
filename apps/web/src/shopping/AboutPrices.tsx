@@ -11,7 +11,7 @@ export function AboutPrices({ cost, atHome }: AboutPricesProps) {
   if (cost.toBuy === 0 && atHome.length === 0) return null;
   const texts = [cost.corrected > 0 && shoppingTexts.isCorrected, cost.fetched > 0 && shoppingTexts.fetched(cost), cost.toBuy > 0 && shoppingTexts.whyMore(cost), atHome.length > 0 && shoppingTexts.atHome(atHome)];
   return (
-    <footer className="bottom-bar support">
+    <footer className="about-prices support">
       {cost.estimated > 0 && (
         <>
           <strong>{shoppingTexts.about}</strong> {shoppingTexts.isEstimated}{" "}

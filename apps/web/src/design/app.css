@@ -496,12 +496,16 @@ a.text-button {
   line-height: 1.15;
 }
 
-.bottom-bar {
-  position: sticky;
-  bottom: 0;
+.bottom-bar,
+.about-prices {
   padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-line);
   background: var(--color-bg);
+}
+
+.bottom-bar {
+  position: sticky;
+  bottom: 0;
 }
 
 .add-row {
@@ -1125,12 +1129,15 @@ dialog .text-button {
 
 .shopping-top div {
   display: flex;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
 }
 
 .shopping-top h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font: var(--font-section);
   letter-spacing: 0;
 }
@@ -1165,9 +1172,23 @@ dialog .text-button {
   letter-spacing: var(--tracking-total);
 }
 
-.shopping-total span {
-  max-width: 11ch;
-  text-align: right;
+/* As wide as what the sum leaves, or the whole row when that is less than 11ch. */
+.shopping-total > span {
+  flex: 1 1 11ch;
+  container-type: inline-size;
+}
+
+.shopping-total span span {
+  display: block;
+}
+
+/* Beside the sum. A row of its own is at least 320px, on a screen of 360px. */
+@container (max-width: 312px) {
+  .shopping-total span span {
+    max-width: 11ch;
+    margin-left: auto;
+    text-align: right;
+  }
 }
 
 .budget-left {
@@ -1296,13 +1317,18 @@ dialog .text-button {
   flex: 1;
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 12px;
-  align-items: center;
-  min-height: 48px;
-  padding: 4px 0;
+  align-items: baseline;
+  padding: 11px 0;
   cursor: pointer;
 }
 
+/* The button stays in line with the price, however long the name is. */
+.shopping li:has(label) {
+  align-items: baseline;
+}
+
 .shopping :is(input, svg) {
+  align-self: start;
   grid-row: 1;
   grid-column: 1;
 }
@@ -1323,6 +1349,8 @@ dialog .text-button {
 
 .shopping svg {
   justify-self: center;
+  /* The middle of the box, which is 26px high. */
+  margin-top: 5px;
   fill: none;
   stroke: var(--color-bg);
   stroke-linecap: round;
@@ -1356,15 +1384,6 @@ dialog .text-button {
   background: var(--color-deal);
   color: var(--color-ink);
   font: 600 13px/1 var(--font-family);
-}
-
-/* The button stays beside the price, however long the name is. */
-.shopping li:has(small) {
-  align-items: flex-start;
-}
-
-.shopping label:has(small) {
-  padding: 11px 0;
 }
 
 /* Its own line, so that a long name has the whole width and the price stays where it is. */

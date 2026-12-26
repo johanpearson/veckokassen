@@ -21,7 +21,9 @@ export function ShoppingSum({ week, cost, budget, hasStore }: ShoppingSumProps) 
         <p className="shopping-week">{shoppingTexts.week(week)}</p>
       ) : (
         <p className="shopping-total">
-          <strong>{kronorText(cost.toBuy)}</strong> <span>{hasStore ? shoppingTexts.estimatedIn({ cost }) : shoppingTexts.estimatedFor(week)}</span>
+          <strong>{kronorText(cost.toBuy)}</strong> <span>
+            <span>{hasStore ? shoppingTexts.estimatedIn({ cost }) : shoppingTexts.estimatedFor(week)}</span>
+          </span>
         </p>
       )}
       {left !== undefined && <p className="budget-left">{left < 0 ? budgetTexts.over({ left }) : budgetTexts.left({ left })}</p>}

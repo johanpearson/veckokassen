@@ -38,9 +38,7 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   for (const text of rows) await expect(row(page, text.replace(/ \d.*/u, ""))).toHaveText(text);
   await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris. Priser utan ca är butikens.");
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toHaveAttribute("href", "https://primat.nu");
-  // The bar at the bottom would cover the middle of a full page.
-  await page.setViewportSize({ width: 390, height: 1200 });
-  await expect(page).toHaveScreenshot("shopping-stores.png");
+  await expect(page).toHaveScreenshot("shopping-stores.png", { fullPage: true });
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

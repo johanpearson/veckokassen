@@ -66,9 +66,7 @@ test("BR-7 listan går att läsa utan nät även när appen har stängts, och s�
   await expect(notice(reopened)).toHaveText(offlineNotice);
   await expectNoAxeErrors(reopened);
   await reopened.evaluate(() => (document.activeElement as HTMLElement).blur());
-  // The bar at the bottom would cover the middle of a full page.
-  await reopened.setViewportSize({ width: 390, height: 1500 });
-  await expect(reopened).toHaveScreenshot("shopping-offline.png");
+  await expect(reopened).toHaveScreenshot("shopping-offline.png", { fullPage: true });
 });
 
 test("BR-7 listan går att läsa utan nät även när inloggningen behöver förnyas", async ({ page, context }) => {
