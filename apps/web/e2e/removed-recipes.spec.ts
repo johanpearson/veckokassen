@@ -59,7 +59,7 @@ test("BR-11-A ett recept som ReceptAPI har tagit bort försvinner från listan, 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vad blir det vecka 1?");
   await expect(page.getByText("finns inte längre")).toHaveCount(0);
 
-  await page.goto("");
+  await page.goto("familj");
   await expect(checked(page)).toHaveText(/^Vi kontrollerade senast \d+ \p{L}+ om/u);
 });
 
@@ -72,9 +72,9 @@ for (const { name, checkedAt, text } of [
   },
   { name: "säger att kontrollen inte har gjorts än", checkedAt: null, text: "Vi har inte kontrollerat än om ReceptAPI har tagit bort några recept." },
 ]) {
-  test(`BR-11-A startsidan ${name}`, async ({ page }) => {
+  test(`BR-11-A Hushåll ${name}`, async ({ page }) => {
     await page.route("**/rpc/receptapi_removals_check", (route) => route.fulfill({ json: [{ checked_at: checkedAt }], headers: { "access-control-allow-origin": "*" } }));
-    await signIn(page, await createAccountWithHousehold());
+    await signIn(page, await createAccountWithHousehold(), "familj");
     await expect(checked(page)).toHaveText(text);
     await expectNoAxeErrors(page);
   });
@@ -82,7 +82,7 @@ for (const { name, checkedAt, text } of [
 
 test("BR-11-A den som inte har något från ReceptAPI ser inget om kontrollen", async ({ page }) => {
   const answered = page.waitForResponse("**/rpc/receptapi_removals_check");
-  await signIn(page, await createAccountWithHousehold());
+  await signIn(page, await createAccountWithHousehold(), "familj");
   expect(await (await answered).json()).toEqual([]);
   await expect(checked(page)).toHaveCount(0);
 });

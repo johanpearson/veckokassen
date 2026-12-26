@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
 import { type LoadedPlan, loadPlan, savePlan, type WeekPlan } from "../week/week-plan";
-import type { homeTexts } from "./home.texts";
+import type { planTexts } from "./plan.texts";
 
 type Change = Partial<WeekPlan>;
 
@@ -10,7 +10,7 @@ interface PlanState {
   readonly saved?: LoadedPlan;
   /** On their way to the database. */
   readonly changes: readonly Change[];
-  readonly problem?: keyof typeof homeTexts.problems | undefined;
+  readonly problem?: keyof typeof planTexts.problems | undefined;
 }
 
 const nothingYet: PlanState = { changes: [] };

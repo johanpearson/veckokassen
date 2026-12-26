@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccount, createAccountWithHousehold, createHousehold, newEmail, password, signIn } from "./accounts";
+import { callSupabase, createAccount, createAccountWithHousehold, createHousehold, newEmail, openTab, password, signIn, tabs } from "./accounts";
 
 const fillIn = async (page: Page, email: string, secret: string) => {
   await page.getByLabel("E-postadress").fill(email);
@@ -16,6 +16,7 @@ const expireToken = (page: Page) =>
 const signOutForGood = async (page: Page) => {
   // The app reloads the page itself, after "Logga in" is already shown. Two reloads at once stop each other.
   const reloadedByApp = page.waitForEvent("load");
+  await openTab(page, "Hushåll");
   await page.getByRole("button", { name: "Logga ut" }).click();
   await reloadedByApp;
   await expect(page.getByRole("heading")).toHaveText("Logga in");
@@ -35,7 +36,7 @@ test("BR-8-C skapa konto, få ett hushåll med skriptet och se det i appen", asy
   await expect(page.getByText("Ditt konto hör inte till något hushåll än.")).toBeVisible();
   createHousehold({ id: await page.getByTestId("account-id").innerText() });
   await page.getByRole("button", { name: "Försök igen" }).click();
-  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
+  await expect(tabs(page)).toBeVisible();
 });
 
 test("BR-8-C inloggningen finns kvar när appen öppnas igen, tills man loggar ut", async ({ page, context }) => {
@@ -44,7 +45,7 @@ test("BR-8-C inloggningen finns kvar när appen öppnas igen, tills man loggar u
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto("");
-  await expect(reopened.getByText("Ditt hushåll: 1 person")).toBeVisible();
+  await expect(tabs(reopened)).toBeVisible();
   await signOutForGood(reopened);
 });
 
@@ -58,10 +59,10 @@ test("BR-8-C inloggningen finns kvar utan nät, även när den behöver förnyas
   const offline = await context.newPage();
   await offline.goto("");
   await expect(offline.getByRole("heading")).toHaveText(/^Vecka \d+/);
-  await expect(offline.getByText("Vi når inte hushållet.")).toBeVisible();
+  await expect(offline.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.");
   await context.setOffline(false);
   await offline.getByRole("button", { name: "Försök igen" }).click();
-  await expect(offline.getByText("Ditt hushåll: 1 person")).toBeVisible();
+  await expect(tabs(offline)).toBeVisible();
 });
 
 test("BR-8-C när servern inte svarar säger appen det, och det går att logga ut", async ({ page }) => {
@@ -69,7 +70,8 @@ test("BR-8-C när servern inte svarar säger appen det, och det går att logga u
   await expireToken(page);
   await page.route("**/auth/v1/token*", () => new Promise(() => {}));
   await page.reload();
-  await expect(page.getByText("Vi når inte hushållet.")).toBeVisible({ timeout: 12_000 });
+  await openTab(page, "Hushåll");
+  await expect(page.getByText("Vi når inte hushållet.")).toBeVisible({ timeout: 17_000 });
   await signOutForGood(page);
 });
 
@@ -80,7 +82,7 @@ test("BR-8-C en länk kan inte byta konto", async ({ page }) => {
   const other = await createAccount();
   await page.goto("about:blank");
   await page.goto(`#access_token=${other.token}&refresh_token=${other.refreshToken}&expires_in=3600&token_type=bearer&type=signup`);
-  await expect(page.getByText("Ditt hushåll: 1 person")).toBeVisible();
+  await expect(tabs(page)).toBeVisible();
   expect(await stored()).toBe(before);
 });
 

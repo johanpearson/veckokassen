@@ -4,7 +4,6 @@ import { siteOf } from "./site-of";
 
 export const recipesTexts = {
   title: "Våra recept",
-  week: "Veckan",
   linkLabel: "Hittat något gott på nätet? Klistra in länken.",
   fetch: "Hämta",
   noLink: "Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.",
@@ -29,7 +28,7 @@ export const recipesTexts = {
   minutes: (minutes: number) => `${minutes} min`,
   servings: (servings: number) => `${servings.toLocaleString("sv-SE")} ${servings === 1 ? "portion" : "portioner"}`,
   errors: {
-    signedOut: "Vi känner inte igen din inloggning. Gå till Veckan, logga ut och logga in igen.",
+    signedOut: "Vi känner inte igen din inloggning. Gå till Hushåll, logga ut och logga in igen.",
     noHousehold: "Kontot hör inte till något hushåll. Be den som startade hushållet att lägga till dig.",
     invalidLink: "Länken går inte att använda. Kopiera hela adressen från sidan. Den ska börja med https://.",
     noRecipe: "Vi hittade inget recept på sidan. Prova en annan länk, eller tryck på Skriv ett eget recept längst ner.",

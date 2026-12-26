@@ -56,8 +56,13 @@ export async function fillAndSignIn(page: Page, account: { email: string }) {
   await page.getByRole("button", { name: "Logga in" }).click();
 }
 
-export async function signIn(page: Page, account: { email: string }) {
-  await page.goto("");
+/** The way between the main screens. Only for an account with a household. */
+export const tabs = (page: Page) => page.getByRole("navigation", { name: "Flikar" });
+export const openTab = (page: Page, name: "Hem" | "Recept" | "Lista" | "Hushåll") => tabs(page).getByRole("link", { name }).click();
+
+/** At Planera, where most of the tests start. */
+export async function signIn(page: Page, account: { email: string }, path = "planera") {
+  await page.goto(path);
   await fillAndSignIn(page, account);
-  await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Logga ut" }).or(tabs(page)).first()).toBeVisible();
 }

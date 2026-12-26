@@ -1,5 +1,6 @@
 import { RetryButton } from "../account/RetryButton";
-import { goTo } from "../navigation/navigation";
+import { goTo, pathAbove } from "../navigation/navigation";
+import { Tabs } from "../navigation/Tabs";
 import type { Week } from "../week/use-week";
 import { WeekButton } from "../week/WeekButton";
 import { isOwn } from "./is-own";
@@ -16,34 +17,37 @@ import { useRecipe } from "./use-recipe";
 interface RecipeScreenProps {
   id: string;
   isEditing: boolean;
-  /** The list that the recipe was opened from. */
-  listUrl: string;
+  recipeUrl: string;
   week: Week;
 }
 
-export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps) {
+export function RecipeScreen({ id, isEditing, recipeUrl, week }: RecipeScreenProps) {
   const { recipe, setRecipe, load } = useRecipe(id, week);
   const showSaved = () => {
     setRecipe("loading");
     load();
-    goTo({ path: `${listUrl}/${id}` });
+    goTo({ path: recipeUrl });
   };
 
+  const backTo = pathAbove();
   if (typeof recipe === "string") {
     return (
-      <main className="page content">
-        <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
-        {recipe === "unreachable" && <RetryButton className="text-button" />}
-        <a className="source" href={listUrl}>
-          {recipeTexts.back(listUrl)}
-        </a>
-      </main>
+      <div className="page">
+        <main className="content">
+          <h1 className="recipe-title">{recipeTexts[recipe]}</h1>
+          {recipe === "unreachable" && <RetryButton className="text-button" />}
+          <a className="source" href={backTo}>
+            {recipeTexts.back(backTo)}
+          </a>
+        </main>
+        <Tabs shown="recipes" />
+      </div>
     );
   }
-  if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={`${listUrl}/${id}`} onSaved={showSaved} />;
+  if (isEditing && isOwn(recipe)) return <OwnRecipeScreen recipe={recipe} backTo={recipeUrl} onSaved={showSaved} />;
   return (
     <div className="page">
-      <RecipeField recipe={recipe} listUrl={listUrl} />
+      <RecipeField recipe={recipe} backTo={backTo} />
       <main className="content recipe">
         <div>
           <h1 className="recipe-title">{recipe.title}</h1>
@@ -66,8 +70,9 @@ export function RecipeScreen({ id, isEditing, listUrl, week }: RecipeScreenProps
           </a>
         )}
         <ReceptApiLinkFor recipes={[recipe]} />
-        {isOwn(recipe) && <OwnRecipeActions id={id} listUrl={listUrl} />}
+        {isOwn(recipe) && <OwnRecipeActions changeUrl={`${recipeUrl}/andra`} id={id} backTo={backTo} />}
       </main>
+      <Tabs shown="recipes" />
     </div>
   );
 }

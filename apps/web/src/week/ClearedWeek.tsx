@@ -3,7 +3,7 @@ import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
 interface ClearedWeekProps {
-  week: Week;
+  week: Pick<Week, "recipeIds" | "clearing">;
   /** Gets the focus from a pressed button, since that disappears. */
   ref: RefObject<HTMLDivElement | null>;
 }

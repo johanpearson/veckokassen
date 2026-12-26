@@ -1,13 +1,12 @@
 import type { Weeks } from "../week/WeekSwitch";
 import { AllergyPicker } from "./AllergyPicker";
 import { DislikeForm } from "./DislikeForm";
-import { ExcludedInWeeks } from "./ExcludedInWeeks";
+import { ExclusionWarnings } from "./ExclusionWarnings";
 import { exclusionsTexts } from "./exclusions.texts";
 import type { ExclusionChoices } from "./use-exclusions";
 
 /** What the household leaves out. The same in every week. */
 export function ExcludeChoices({ exclusions, problem, change, ...weeks }: ExclusionChoices & Weeks) {
-  const isAnythingExcluded = exclusions && exclusions.allergies.length + exclusions.dislikes.length > 0;
   return (
     <>
       {exclusions ? (
@@ -22,8 +21,7 @@ export function ExcludeChoices({ exclusions, problem, change, ...weeks }: Exclus
       ) : (
         !problem && <p>{exclusionsTexts.loading}</p>
       )}
-      {problem && <p role="alert">{exclusionsTexts.problems[problem]}</p>}
-      {isAnythingExcluded && <ExcludedInWeeks exclusions={exclusions} {...weeks} />}
+      <ExclusionWarnings exclusions={exclusions} problem={problem} {...weeks} />
     </>
   );
 }

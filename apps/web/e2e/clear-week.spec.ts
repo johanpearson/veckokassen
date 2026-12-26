@@ -172,7 +172,7 @@ test("BR-2-E veckan fylls inte av sig själv efteråt, inte heller via inköpsli
     await answered;
     await route.continue();
   });
-  await goTo(page, "Veckan");
+  await goTo(page, "Planera");
   await goTo(page, "Hitta recept");
   await press(page, "Rensa veckan");
   await expect(cleared(page)).toBeVisible();

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { createAccountWithHousehold } from "./accounts";
+import { createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe } from "./choose-recipe";
 import { goTo, newYearsDay, openList, title } from "./open-list";
@@ -50,6 +50,7 @@ test("BR-6-A inköpslistan visar kedjans namn i rubriken, jämförelsen och när
 test("BR-6-A Våra butiker och Koppla varorna visar kedjans namn på sparade butiker, utan en ny sökning", async ({ page }) => {
   await openList(page, await householdWithSavedStores(), "Handla på City Gross Exempelstad");
   await page.goto("");
+  await openTab(page, "Hushåll");
   await goTo(page, "Våra butiker");
   await expect(title(page)).toHaveText("Våra butiker");
   for (const name of shown) {

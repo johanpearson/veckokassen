@@ -8,7 +8,7 @@ import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
 import { type PricedWeek, storeForEmpty, storeIn } from "./week-store";
 
-/** What Välj recept shows, until the screen is opened again from Veckan. */
+/** What Välj recept shows, until the screen is opened again from Planera. */
 export interface Suggestion {
   readonly week: string;
   /** The choices that it follows. */

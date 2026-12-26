@@ -1,4 +1,4 @@
-import { homeTexts } from "../home/home.texts";
+import { planTexts } from "../plan/plan.texts";
 import type { Member } from "./family";
 import type { Refusal } from "./join";
 
@@ -7,12 +7,13 @@ const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 
 export const familyTexts = {
   title: "Vårt hushåll",
-  home: "Veckan",
+  stores: "Våra butiker",
+  version: `Version ${import.meta.env.VITE_COMMIT}`,
   loading: "Hämtar hushållet.",
   unreachable: "Vi når inte hushållet. Kontrollera nätet och försök igen.",
   members: "Medlemmar",
   /** We have no names. The address is never shown, since nobody has checked that it is theirs. */
-  member: ({ ageGroup }: Member, number: number) => (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${homeTexts.ages[ageGroup]}`),
+  member: ({ ageGroup }: Member, number: number) => (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${planTexts.ages[ageGroup]}`),
   about: ({ accountId, isOwner }: Member, me: string | undefined) => {
     if (accountId === null) return "Inget konto";
     if (accountId === me) return isOwner ? "Du, startade hushållet" : "Du";
@@ -58,6 +59,6 @@ export const familyTexts = {
     signIn: "Du är inbjuden till ett hushåll. Skapa ett konto eller logga in, så kommer du tillbaka till inbjudan.",
     hasHousehold: "Du har redan ett hushåll",
     explanation: "Ett konto kan bara vara med i ett hushåll.",
-    toWeek: "Till Veckan",
+    toHome: "Till Hem",
   },
 };

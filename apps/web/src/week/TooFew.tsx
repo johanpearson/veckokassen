@@ -6,6 +6,7 @@ import { limitsFor } from "./suggestion-for";
 import { swappedOut } from "./swapped-out";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
+import { planUrl } from "./week-url";
 
 interface TooFewProps {
   /** When the suggestions were made. */
@@ -43,7 +44,7 @@ export function TooFew({ count: countBefore, recipes, week, easingRef }: TooFewP
       ) : (
         hasAllergies && <p>{easingTexts.onlyAllergies}</p>
       )}
-      <a className="text-button" href={import.meta.env.BASE_URL}>
+      <a className="text-button" href={planUrl}>
         {weekTexts.changeChoices}
       </a>
     </div>

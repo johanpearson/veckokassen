@@ -1,12 +1,12 @@
 import { RetryButton } from "../account/RetryButton";
+import type { Household } from "../account/household";
 import { Page } from "../design/Page";
-import type { ShownHousehold } from "../home/HouseholdStatus";
 import { familyTexts } from "./family.texts";
 
 const texts = familyTexts.invited;
 
 /** For an account that opens an invite. Without a household, NoHouseholdScreen is shown instead. */
-export function InvitedScreen({ household }: { household: ShownHousehold }) {
+export function InvitedScreen({ household }: { household: Exclude<Household, { kind: "none" }> }) {
   if (household.kind !== "found") {
     return (
       <Page title={texts.title}>
@@ -19,7 +19,7 @@ export function InvitedScreen({ household }: { household: ShownHousehold }) {
     <Page title={texts.hasHousehold}>
       <p>{texts.explanation}</p>
       <a className="main-button" href={import.meta.env.BASE_URL}>
-        {texts.toWeek}
+        {texts.toHome}
       </a>
     </Page>
   );

@@ -17,6 +17,11 @@ body,
   height: 100%;
 }
 
+/* What gets the focus is not under the tabs. */
+html {
+  scroll-padding-bottom: calc(var(--tab-height) + 8px + env(safe-area-inset-bottom));
+}
+
 body {
   margin: 0;
   background: var(--color-bg);
@@ -62,6 +67,53 @@ h1 {
   margin: 0 auto;
 }
 
+/* The bottom of every screen of a household. What else stays at the bottom is above it. */
+.tab-bar {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--color-line);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-bg);
+}
+
+.tab-bar a {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  /* An even height, or the text is between two pixels. */
+  gap: 4px;
+  height: var(--tab-height);
+  color: var(--color-muted);
+  font: var(--font-support);
+  font-weight: 500;
+  line-height: 18px;
+  text-decoration: none;
+}
+
+.tab-bar [aria-current] {
+  color: var(--color-beet);
+  font-weight: 700;
+}
+
+.tab-bar :focus-visible {
+  outline-offset: -3px;
+}
+
+:is(.tab-bar, .day-list, .left-to-buy) svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.tab-bar [aria-current] .fill {
+  fill: currentColor;
+}
+
 .top-field {
   padding: calc(16px + env(safe-area-inset-top)) 20px 24px;
   background: var(--color-beet);
@@ -82,6 +134,8 @@ h1 {
 }
 
 .top-bar a {
+  justify-content: flex-end;
+  min-width: 44px;
   display: flex;
   align-items: center;
   height: 44px;
@@ -505,7 +559,8 @@ a.text-button {
 
 .bottom-bar {
   position: sticky;
-  bottom: 0;
+  bottom: calc(var(--tab-height) + 1px + env(safe-area-inset-bottom));
+  padding-bottom: 14px;
 }
 
 .add-row {
@@ -541,6 +596,201 @@ dialog[open] {
 /* Last to look at but first in the code, so that it gets the focus instead of the button that removes. */
 dialog .text-button {
   order: 1;
+}
+
+/* Comes up from the bottom, as wide as the page. */
+dialog.sheet {
+  width: min(480px, 100%);
+  max-width: none;
+  max-height: 88%;
+  margin: auto auto 0;
+  padding: 0;
+  border-radius: 18px 18px 0 0;
+}
+
+dialog.sheet::backdrop {
+  background: var(--backdrop);
+}
+
+.sheet > div {
+  display: grid;
+  gap: 14px;
+  padding: 22px 20px calc(12px + env(safe-area-inset-bottom));
+}
+
+.sheet ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet li {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.sheet li > * {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.top-field.home-top {
+  position: relative;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  overflow: hidden;
+  padding-bottom: 26px;
+}
+
+.home-top p {
+  margin: 0;
+  font: var(--font-support);
+}
+
+.home-top p:first-of-type {
+  position: relative;
+  min-height: 44px;
+  font: var(--font-label);
+  line-height: 44px;
+}
+
+/* The text is under the plate, never on it. */
+.has-plate p:first-of-type {
+  margin-bottom: 176px;
+}
+
+.home-top h1 {
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.home-top .plate {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) - 24px);
+  right: -44px;
+  width: 264px;
+}
+
+.home-top a {
+  display: grid;
+  place-items: center;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 0 22px;
+  border-radius: 28px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+.home {
+  gap: 12px;
+}
+
+.home .main-button {
+  margin-top: 6px;
+}
+
+.left-to-buy {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 72px;
+  margin: -24px -20px 12px;
+  padding: 16px 20px;
+  background: var(--color-deal);
+  color: var(--color-ink);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.left-to-buy strong {
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.left-to-buy span {
+  flex: 1;
+}
+
+.home-heading {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.home-heading > .text-button {
+  min-width: 44px;
+  text-align: right;
+  padding: 0;
+}
+
+.day-list {
+  margin: -12px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.day-list a {
+  display: grid;
+  grid-template-columns: 34px 58px minmax(0, 1fr) 24px;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.day-list a > span:first-child {
+  font-weight: 600;
+}
+
+.day-list strong {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.day-list div {
+  aspect-ratio: 1;
+}
+
+.day-list div:empty {
+  border: 2px dashed var(--color-control);
+  border-radius: 50%;
+}
+
+.day-list svg:last-child {
+  color: var(--color-control);
+}
+
+.outline-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 100%;
+  height: 54px;
+  border: 2px solid var(--color-beet);
+  border-radius: 28px;
+  color: var(--color-beet);
+  font: var(--font-button);
+  text-decoration: none;
 }
 
 .choose-top {
@@ -1087,7 +1337,7 @@ dialog .text-button {
   gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  padding: 14px 20px;
   background: var(--color-ink);
   color: var(--color-bg);
 }

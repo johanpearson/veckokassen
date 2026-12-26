@@ -23,9 +23,9 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    1. Öppna appen och skapa ditt konto. Appen visar ditt konto-id.
    2. Öppna SQL Editor i Supabase och klistra in [create-household.sql](../supabase/scripts/create-household.sql).
    3. Byt `DITT-KONTO-ID` mot ditt id och kör.
-   4. Välj Försök igen i appen. Den visar "Ditt hushåll: 1 person".
+   4. Välj Försök igen i appen. Den öppnas på Hem, och under fliken Hushåll är du den enda medlemmen.
 
-   Resten av familjen bjuder du in i appen: tryck på **Vårt hushåll** på startsidan och sedan på **Bjud in**.
+   Resten av familjen bjuder du in i appen: tryck på fliken **Hushåll** och sedan på **Bjud in**.
 
 8. **ReceptAPI, bara om källan ska användas:**
    1. Skaffa en gratisnyckel på receptapi.se.
@@ -37,14 +37,14 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    Källan är avstängd från början. Så slår du på den första gången:
    1. Öppna Actions i GitHub, välj Radera borttagna recept och tryck på Run workflow. Den ska bli grön. Då fungerar nyckeln till databasen.
    2. Slå på källan med raden nedan och hämta recept genom att öppna Hitta recept för en tom vecka.
-   3. Kör Radera borttagna recept igen. Först nu frågar jobbet ReceptAPI. Den ska bli grön, och startsidan ska visa dagens datum. Blir den röd: stäng av källan och skicka svaret, till exempel `failed`, till Claude.
+   3. Kör Radera borttagna recept igen. Först nu frågar jobbet ReceptAPI. Den ska bli grön, och Hushåll i appen ska visa dagens datum. Blir den röd: stäng av källan och skicka svaret, till exempel `failed`, till Claude.
 
    Kör i SQL Editor:
    - Slå på: `update private.receptapi set is_on = true where is_only_row;`
    - Stäng av: `update private.receptapi set is_on = false where is_only_row;`
    - Ta bort hämtade recept som ingen har valt: `select private.remove_unchosen_recipes(interval '0 days');` Annars ligger de kvar bland förslagen i upp till 30 dagar.
 
-   Jobbet Radera borttagna recept körs varje natt och frågar ReceptAPI minst en gång i veckan vad de har tagit bort. Misslyckas det blir det rött i GitHub och försöker igen nästa natt. Startsidan visar när det senast lyckades, och säger till om det är mer än åtta dagar sedan. GitHub kan stänga av jobbet om ingen ändrar i repot på länge, och då blir inget rött. Slå på det igen under Actions. Villkoren ger oss 30 dagar. Går det inte att rätta i tid, radera allt med raden nedan. Jobbet fortsätter även när källan är avstängd, så länge något därifrån är sparat.
+   Jobbet Radera borttagna recept körs varje natt och frågar ReceptAPI minst en gång i veckan vad de har tagit bort. Misslyckas det blir det rött i GitHub och försöker igen nästa natt. Hushåll i appen visar när det senast lyckades, och säger till om det är mer än åtta dagar sedan. GitHub kan stänga av jobbet om ingen ändrar i repot på länge, och då blir inget rött. Slå på det igen under Actions. Villkoren ger oss 30 dagar. Går det inte att rätta i tid, radera allt med raden nedan. Jobbet fortsätter även när källan är avstängd, så länge något därifrån är sparat.
 
    Upphör nyckeln, eller vill du sluta med ReceptAPI: `select private.remove_everything_from_receptapi();` Det stänger av källan och raderar alla recept därifrån i alla hushåll, även hjärtan och anteckningar på dem. Det går inte att ångra. Kör raden en gång till efter en minut, så att inget som höll på att hämtas blir kvar. Den ska då svara 0. Startpaketet och era egna recept är kvar.
 

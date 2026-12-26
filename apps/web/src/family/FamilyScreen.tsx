@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
+import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
+import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
+import { storesUrl } from "../stores/stores-url";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
 import { Invites } from "./Invites";
 import { MemberList } from "./MemberList";
+import { RemovalsCheck } from "./RemovalsCheck";
 
 export function FamilyScreen() {
   const [family, setFamily] = useState<Family>();
@@ -18,7 +22,7 @@ export function FamilyScreen() {
   useEffect(() => whenShown(load), [load]);
 
   return (
-    <Page title={familyTexts.title} link={<a href={import.meta.env.BASE_URL}>{familyTexts.home}</a>}>
+    <Page title={familyTexts.title} tabs={<Tabs shown="family" />}>
       {isUnreachable && (
         <>
           <p role="alert">{familyTexts.unreachable}</p>
@@ -35,6 +39,12 @@ export function FamilyScreen() {
       ) : (
         !isUnreachable && <p>{familyTexts.loading}</p>
       )}
+      <a className="source" href={storesUrl}>
+        {familyTexts.stores}
+      </a>
+      <RemovalsCheck />
+      <p className="support">{familyTexts.version}</p>
+      <SignOutButton />
     </Page>
   );
 }

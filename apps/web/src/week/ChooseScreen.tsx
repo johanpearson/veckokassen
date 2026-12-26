@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { goTo } from "../navigation/navigation";
+import { Tabs } from "../navigation/Tabs";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
 import { allRecipes } from "../recipes/saved-recipes";
 import { ChoosableRecipes } from "./ChoosableRecipes";
@@ -15,7 +16,7 @@ import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
 import { type Weeks, WeekSwitch } from "./WeekSwitch";
 import { weekTexts } from "./week.texts";
-import { shoppingUrl, weekUrl } from "./week-url";
+import { planUrl, shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const cleared = useRef<HTMLDivElement>(null);
@@ -26,7 +27,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
       <header className="choose-top">
         <div className="choose-title">
           <h1 className="recipe-title">{weekTexts.title(week)}</h1>
-          <a href={import.meta.env.BASE_URL}>{weekTexts.home}</a>
+          <a href={planUrl}>{weekTexts.toPlan}</a>
         </div>
         <WeekSwitch {...weeks} shown={week.name} onChange={(name) => goTo({ path: weekUrl(name), isReplacing: true })} />
       </header>
@@ -53,6 +54,7 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
           <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
           <WeekProblem problem={week.problem} />
         </footer>
+        <Tabs shown="home" />
       </div>
     </div>
   );

@@ -7,7 +7,14 @@ import { removeRecipe } from "./remove-recipe";
 
 const texts = recipeTexts.removal;
 
-export function OwnRecipeActions({ id, listUrl }: { id: string; listUrl: string }) {
+interface OwnRecipeActionsProps {
+  id: string;
+  changeUrl: string;
+  /** The screen above. */
+  backTo: string;
+}
+
+export function OwnRecipeActions({ id, changeUrl, backTo }: OwnRecipeActionsProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [status, setStatus] = useState<"removing" | "failed">();
   const isRemoving = status === "removing";
@@ -15,7 +22,7 @@ export function OwnRecipeActions({ id, listUrl }: { id: string; listUrl: string 
   const remove = async () => {
     if (isRemoving) return;
     setStatus("removing");
-    if (await removeRecipe(id)) goTo({ path: listUrl });
+    if (await removeRecipe(id)) goTo({ path: backTo });
     else setStatus("failed");
   };
 
@@ -24,7 +31,7 @@ export function OwnRecipeActions({ id, listUrl }: { id: string; listUrl: string 
 
   return (
     <>
-      <a className="text-button" href={`${listUrl}/${id}/andra`}>
+      <a className="text-button" href={changeUrl}>
         {recipeTexts.change}
       </a>
       <button type="button" className="text-button" onClick={() => dialog.current?.showModal()}>

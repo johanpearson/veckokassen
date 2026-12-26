@@ -1,5 +1,5 @@
 import { type StyleWishes as Wishes, wishedStyles } from "@veckokassen/domain";
-import { homeTexts } from "./home.texts";
+import { planTexts } from "./plan.texts";
 
 interface StyleWishesProps {
   wishes: Wishes;
@@ -10,11 +10,11 @@ interface StyleWishesProps {
 export function StyleWishes({ wishes, onChange }: StyleWishesProps) {
   return (
     <fieldset className="tags style-wishes">
-      <legend>{homeTexts.gladly}</legend>
+      <legend>{planTexts.gladly}</legend>
       <div className="chips">
         {wishedStyles.map((style) => (
           <button key={style} type="button" aria-pressed={wishes[style]} onClick={() => onChange({ [style]: !wishes[style] })}>
-            {homeTexts.styles[style]}
+            {planTexts.styles[style]}
           </button>
         ))}
       </div>

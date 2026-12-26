@@ -1,10 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
-import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn } from "./accounts";
+import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, openTab } from "./accounts";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
 import { goTo, newYearsDay, openList, openListOnAnotherPhone, title } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const basket = (page: Page) => page.getByRole("status");
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
@@ -27,13 +28,12 @@ async function openListWithRecipe(page: Page) {
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   return account;
 }
-/** From the start page, as when the app is opened from the home screen. */
+/** From Hem, as when the app is opened from the home screen. */
 async function openAppAgain(context: BrowserContext) {
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(2021, 0, 2, 9));
   await page.goto("");
-  await goTo(page, "Hitta recept");
-  await goTo(page, "Till inköpslistan");
+  await openTab(page, "Lista");
   return page;
 }
 
@@ -43,8 +43,7 @@ const expireSession = (page: Page) =>
     localStorage.setItem(key, JSON.stringify({ ...JSON.parse(localStorage.getItem(key) ?? "{}"), expires_at: 1 }));
   });
 async function pressSignOut(page: Page) {
-  await goTo(page, "Recepten");
-  await goTo(page, "Veckan");
+  await openTab(page, "Hushåll");
   await page.getByRole("button", { name: "Logga ut" }).click();
 }
 async function expectSignedOutAndEmpty(page: Page) {
@@ -66,7 +65,8 @@ test("BR-7 listan går att läsa utan nät även när appen har stängts, och s�
   await expect(notice(reopened)).toHaveText(offlineNotice);
   await expectNoAxeErrors(reopened);
   await reopened.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(reopened).toHaveScreenshot("shopping-offline.png", { fullPage: true });
+  await showWholePage(reopened);
+  await expect(reopened).toHaveScreenshot("shopping-offline.png");
 });
 
 test("BR-7 listan går att läsa utan nät även när inloggningen behöver förnyas", async ({ page, context }) => {
@@ -263,7 +263,6 @@ test("BR-8-C den som loggar in efter någon annan ser inte den förras lista och
   await chooseRecipe(other, "Aaa ett", ["salt"]);
   await page.goto("");
   await fillAndSignIn(page, other);
-  await goTo(page, "Hitta recept");
-  await goTo(page, "Till inköpslistan");
+  await openTab(page, "Lista");
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
 });

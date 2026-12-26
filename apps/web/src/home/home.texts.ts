@@ -1,41 +1,32 @@
-import type { ChildAge, Frequency } from "@veckokassen/domain";
-import type { WeekPlan } from "../week/week-plan";
-import { weekNumber } from "../week/week.texts";
+import type { ItemToBuy } from "../shopping/by-place";
+import type { FetchedList } from "../shopping/phone-list";
+import { fetchedTime } from "../shopping/shopping.texts";
 
-const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
+const weekday = new Intl.DateTimeFormat("sv-SE", { weekday: "long" });
 
 export const homeTexts = {
-  ourRecipes: "Våra recept",
-  family: "Vårt hushåll",
-  stores: "Våra butiker",
-  /** On two lines, as in the design. */
-  title: (week: { readonly name: string }, plan?: WeekPlan) => {
-    const number = `Vecka ${weekNumber(week)}`;
-    return plan ? `${number},\n${numbers[plan.dinners]} ${plan.dinners === 1 ? "middag" : "middagar"}` : number;
+  today: (date: Date) => `I dag, ${weekday.format(date)}`,
+  loading: "Hämtar veckan.",
+  unreachable: "Vi når inte veckan. Kontrollera nätet och försök igen.",
+  old: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => `${hasNetwork ? "Vi når inte servern." : "Du är utan nät."} Veckan hämtades ${fetchedTime.format(fetchedAt)}.`,
+  noDinnerToday: "Ingen middag planerad",
+  showRecipe: "Visa receptet",
+  left: (items: readonly ItemToBuy[]) => {
+    if (items.length === 0) return "Allt är handlat";
+    return items.length === 1 ? "1 vara kvar att handla" : `${items.length} varor kvar att handla`;
   },
-  isFilledIn: "Förra veckans val är ifyllda.",
-  adults: "Vuxna",
-  children: "Barn",
-  dinners: "Middagar",
-  lunchboxes: "Matlådor",
-  childAge: (index: number, children: readonly ChildAge[]) => (children.length === 1 ? "Barnets ålder" : `Ålder, barn ${index + 1}`),
-  ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
-  howOften: "Hur ofta?",
-  frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
-  gladly: "Gärna",
-  styles: { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" },
-  price: "Pris",
-  priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },
-  budget: "Budget, kr per vecka",
-  wrongBudget: "Skriv ett belopp i hela kronor, från 1 till 99 999.",
-  loadingPlan: "Hämtar valen.",
-  problems: {
-    unreachable: "Vi når inte valen. Kontrollera nätet och försök igen.",
-    failed: "Valet sparades inte. Kontrollera nätet och försök igen.",
+  rest: "Resten av veckan",
+  lastDay: "I dag är veckans sista dag.",
+  noDinner: "Ingen middag",
+  add: "Lägg till en rätt",
+  change: "Ändra",
+  changeWeek: "Ändra veckan",
+  swap: "Byt recept",
+  planNext: "Planera nästa vecka",
+  empty: {
+    title: "Vad vill ni äta i veckan?",
+    explanation: "Välj hur många middagar ni vill ha, så föreslår vi recept.",
+    plan: "Planera veckan",
+    list: "Skriv en inköpslista",
   },
-  loading: "Hämtar hushållet.",
-  unreachable: "Vi når inte hushållet. Kontrollera nätet och försök igen.",
-  household: (people: number) => `Ditt hushåll: ${people} ${people === 1 ? "person" : "personer"}`,
-  version: (commit: string) => `Version ${commit}`,
-  findRecipes: "Hitta recept",
 };

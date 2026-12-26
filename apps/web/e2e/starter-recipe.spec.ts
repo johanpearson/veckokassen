@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, runSql, signIn } from "./accounts";
 import { newYearsDay } from "./open-list";
+import { showWholePage } from "./whole-page";
 
 const id = "00000000-0000-4000-8000-000000000001";
 const migrations = new URL("../../../supabase/migrations/", import.meta.url).pathname;
@@ -32,7 +33,8 @@ test("BR-11-A receptet kommer från Veckokassen och visar stegen i stället för
   await expect(page.getByRole("link", { name: /Läs stegen/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Ändra receptet" })).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(page).toHaveScreenshot("starter-recipe.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("starter-recipe.png");
 });
 
 test("BR-11-A hjärtat och anteckningarna är kvar när startpaketet läses in igen", async ({ page }) => {
