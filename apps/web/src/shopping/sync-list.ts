@@ -52,12 +52,12 @@ async function loadItems(week: string) {
 async function fetchList(week: string): Promise<Outcome> {
   const [list, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
   if (list === "unreachable" || marks === "unreachable") return "unreachable";
-  const fetched = { fetchedAt: Date.now(), ...list, ...marks };
-  // Shown with the last prices meanwhile, so that the list never waits for them.
-  const stores = phoneList().lists[week]?.stores;
-  keepList(week, { ...fetched, ...(stores && { stores }) });
-  // Without an answer nobody knows which prices still hold, so then there are only our own.
-  keepList(week, { ...fetched, stores: (await loadListStores(week, list.items)) ?? [] });
+  const { stores: before, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
+  // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
+  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before }) });
+  const stores = await loadListStores(week, list.items);
+  if (stores === "unreachable") return stores;
+  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
   return "done";
 }
 

@@ -1,6 +1,6 @@
 import type { ShoppingItem, StoreWithPrices } from "@veckokassen/domain";
 import type { StoreKey } from "@veckokassen/price-sources";
-import { answerOf, supabase } from "../account/supabase";
+import { orAfter, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
 
 /** A store that the household compares, with its prices for the list. */
@@ -10,7 +10,11 @@ export interface ListStore extends StoreKey, StoreWithPrices {
   readonly isForWeek: boolean;
 }
 
-/** undefined when we can't reach them. */
-export function loadListStores(week: string, items: readonly ShoppingItem[]): Promise<readonly ListStore[] | null | undefined> {
-  return answerOf(supabase.rpc("prices_for_list", { week, wares: items.map(({ name }) => name) }).abortSignal(timeLimit()));
+/** None when the database refused. Then nobody knows which prices still hold, so there are only our own estimates. */
+export async function loadListStores(week: string, items: readonly ShoppingItem[]): Promise<readonly ListStore[] | "unreachable"> {
+  if (!navigator.onLine) return "unreachable";
+  const asked = supabase.rpc("prices_for_list", { week, wares: items.map(({ name }) => name) }).abortSignal(timeLimit());
+  const result = await orAfter(15, undefined, asked);
+  // Without an answer the status is 0.
+  return result?.status ? (result.data ?? []) : "unreachable";
 }

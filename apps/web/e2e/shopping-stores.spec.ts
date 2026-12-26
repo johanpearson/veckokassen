@@ -113,3 +113,13 @@ test("BR-6-C när priserna inte går att hämta visas listan ändå, med uppskat
   await page.reload();
   await expect(title(page)).toHaveText("Handla på Lidl Exempel");
 });
+
+test("BR-6-A försvinner nätet medan priserna hämtas finns de senaste kvar, och listan säger att den är gammal", async ({ page }) => {
+  await openShop(page, await householdWithStores());
+  await expect(top(page)).toContainText("221 kr");
+  await page.route("**/rest/v1/rpc/prices_for_list*", (route) => route.abort());
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("Vi når inte servern. Listan hämtades 1 januari kl. 12:00.");
+  await expect(title(page)).toHaveText("Handla på Lidl Exempel");
+  await expect(top(page)).toContainText("221 kr");
+});
