@@ -1,12 +1,12 @@
-import { estimatedWares, type LunchboxDish, type RecipeTag } from "@veckokassen/domain";
+import { estimatedWares, type LunchboxDish, type RecipeTag, rememberedWeeks } from "@veckokassen/domain";
 import { pendingSaves } from "../account/pending-saves";
-import { orAfter, supabase } from "../account/supabase";
+import { answerOf, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
 import { type LoadedExclusions, loadExclusions } from "../exclusions/exclusions";
 import { loadAtHome } from "../shopping/at-home";
 import type { Quantities } from "../shopping/checked-items";
 import { type ListStore, loadListStores } from "../shopping/list-stores";
-import { weekBefore } from "./iso-week";
+import { weeksBefore } from "./iso-week";
 import { loadPlan, type WeekPlan } from "./week-plan";
 
 const saves = pendingSaves();
@@ -18,8 +18,8 @@ export interface LoadedWeek {
   readonly recipeIds: readonly string[];
   /** The same recipes, for the lunch boxes. One that was added on this phone just now can be missing, see dishesIn. */
   readonly dishes: readonly LunchboxDish[];
-  /** What the household had the week before. */
-  readonly lastWeekIds: readonly string[];
+  /** What the household had in each of the four weeks before, the latest first. */
+  readonly recentWeeks: readonly (readonly string[])[];
   readonly plan: WeekPlan;
   readonly exclusions: LoadedExclusions;
   /** What the household does not need to buy, as on the shopping list. */
@@ -38,13 +38,13 @@ export async function loadWeek(week: string): Promise<LoadedWeek | "unreachable"
 }
 
 async function loadChosen(week: string): Promise<Omit<LoadedWeek, "atHome" | "stores"> | "unreachable"> {
-  const [recipes, choices] = await Promise.all([loadBothWeeks([week, weekBefore(week)]), loadChoices(week)]);
+  const [recipes, choices] = await Promise.all([loadRecipes([week, weeksBefore(week, rememberedWeeks.length)]), loadChoices(week)]);
   return recipes === "unreachable" || choices === "unreachable" ? "unreachable" : { ...recipes, ...choices };
 }
 
-async function loadBothWeeks([week, before]: readonly [string, string]): Promise<Pick<LoadedWeek, "recipeIds" | "dishes" | "lastWeekIds"> | "unreachable"> {
-  const [dishes, lastWeekIds] = await Promise.all([loadDishes(week), loadRecipeIds(before)]);
-  return dishes === "unreachable" || lastWeekIds === "unreachable" ? "unreachable" : { recipeIds: idsOf(dishes), dishes, lastWeekIds };
+async function loadRecipes([week, before]: readonly [string, readonly string[]]): Promise<Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks"> | "unreachable"> {
+  const [dishes, recentWeeks] = await Promise.all([loadDishes(week), loadRecentWeeks(before)]);
+  return dishes === "unreachable" || recentWeeks === "unreachable" ? "unreachable" : { recipeIds: idsOf(dishes), dishes, recentWeeks };
 }
 
 /** What is chosen on the start screen. */
@@ -62,11 +62,16 @@ interface DishRow {
 
 /** In the order they were chosen. Without tags nobody has said that it is a good lunch box, and the app never guesses that, see suggestedTags. */
 export async function loadDishes(week: string): Promise<LunchboxDish[] | "unreachable"> {
-  await saves.finished();
-  if (!navigator.onLine) return "unreachable";
   const asked = weekRecipes().select("id:recipe_id, lunchboxes, recipe:recipes(tags)").eq("week", week).order("added_at").order("recipe_id");
-  const result = await orAfter(15, undefined, asked.overrideTypes<DishRow[], { merge: false }>());
-  return result?.data?.map(({ id, lunchboxes, recipe }) => ({ id, chosen: lunchboxes ?? undefined, isSuitable: recipe.tags?.includes("matlåda") ?? false })) ?? "unreachable";
+  await saves.finished();
+  const rows = await answerOf(asked.overrideTypes<DishRow[], { merge: false }>());
+  return rows?.map(({ id, lunchboxes, recipe }) => ({ id, chosen: lunchboxes ?? undefined, isSuitable: recipe.tags?.includes("matlåda") ?? false })) ?? "unreachable";
+}
+
+async function loadRecentWeeks(weeks: readonly string[]): Promise<readonly (readonly string[])[] | "unreachable"> {
+  await saves.finished();
+  const rows = await answerOf(weekRecipes().select("id:recipe_id, week").in("week", weeks).overrideTypes<{ id: string; week: string }[], { merge: false }>());
+  return rows ? weeks.map((week) => rows.filter((row) => row.week === week).map(({ id }) => id)) : "unreachable";
 }
 
 const idsOf = (dishes: readonly LunchboxDish[]) => dishes.map(({ id }) => id);

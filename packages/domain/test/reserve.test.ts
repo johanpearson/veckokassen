@@ -3,7 +3,7 @@ import { bestFirst, cheaperSwaps, countedTypes, type Frequencies, type Plannable
 
 const recipe = (id: string, changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({
   id, tags: ["vego"], minutes: 45, servings: 2, ingredients: [{ status: "clear", original: "ris", item: "ris", amount: 2, unit: "dl" }],
-  statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes,
+  statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes,
 });
 /** "eget 1", "eget 2" and so on. */
 const some = (name: string, count: number, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${name} ${index + 1}`, changes));
@@ -37,13 +37,13 @@ test.each(levels)("BR-11-A finns bara reserven räcker den till veckan och tio f
 });
 
 test.each(levels)("BR-2-A hellre reserven än förra veckans recept: %j", (level) => {
-  const { week } = suggested({ ...level, recipes: [...some("eget", 5), ...some("förra", 7, { wasLastWeek: true }), ...reserve(9)] });
+  const { week } = suggested({ ...level, recipes: [...some("eget", 5), ...some("förra", 7, { weeksAgo: 1 }), ...reserve(9)] });
   expect(week.filter((id) => id.startsWith("förra"))).toEqual([]);
   expect(reservesIn(week)).toBe(2);
 });
 
 test("BR-2-C Byt ger ett recept ur reserven bara när inget annat av samma mattyp är kvar", () => {
-  const request = requestOf({ recipes: [...reserve(9), ...some("eget", 2), ...some("förra", 2, { wasLastWeek: true })] });
+  const request = requestOf({ recipes: [...reserve(9), ...some("eget", 2), ...some("förra", 2, { weeksAgo: 1 })] });
   const swap = { recipeId: "eget 1", isInWeek: true };
   expect(replacementFor(request, { ...swap, taken: [] })).toBe("eget 2");
   expect(replacementFor(request, { ...swap, taken: ["eget 2"] })).toMatch(/^reserv/);
@@ -58,7 +58,7 @@ test("BR-5-A ett billigare byte tas ur reserven bara när inget annat sänker su
 });
 
 test("BR-2-B reserven kommer efter de andra men före förra veckans", () => {
-  const recipes = [...some("förra", 1, { wasLastWeek: true }), ...reserve(1, { tags: ["vego", "enkel"] }), ...some("eget", 1)];
+  const recipes = [...some("förra", 1, { weeksAgo: 1 }), ...reserve(1, { tags: ["vego", "enkel"] }), ...some("eget", 1)];
   expect(recipes.toSorted(bestFirst(requestOf({ recipes, styles: { ...styles, enkel: true } }))).map(({ id }) => id)).toEqual(["eget 1", "reserv 1", "förra 1"]);
 });
 
@@ -70,8 +70,8 @@ function weeksOf(recipes: readonly PlannableRecipe[], count: number): PlannableR
   return recipes.flatMap((first, index) => weeksOf(recipes.slice(index + 1), count - 1).map((others) => [first, ...others]));
 }
 const followsAll = (week: readonly PlannableRecipe[], frequencies: Frequencies) => typeCounts(week, frequencies).every(({ count, wanted }) => count === wanted);
-/** From last week, and then from the reserve. The first number matters the most. */
-const lastResorts = (week: readonly PlannableRecipe[]) => week.filter(({ wasLastWeek }) => wasLastWeek).length * 100 + week.filter(({ isReserve }) => isReserve).length;
+/** From the latest weeks, and then from the reserve. The first number matters the most. */
+const lastResorts = (week: readonly PlannableRecipe[]) => week.reduce((sum, { weeksAgo }) => sum + (weeksAgo ? 10 ** (5 - weeksAgo) : 0), 0) + week.filter(({ isReserve }) => isReserve).length;
 
 function randomFrom(start: number) {
   let state = start;
@@ -79,11 +79,11 @@ function randomFrom(start: number) {
   return { below, oneOf: <T>(all: readonly T[]) => all[below(all.length)] as T };
 }
 
-test("BR-11-A med 1 000 slumpade val har veckan så få recept från förra veckan som det går, och sedan ur reserven, BR-1-B och följer hur ofta", () => {
+test("BR-11-A med 1 000 slumpade val har veckan så få recept från de senaste veckorna som det går, det senaste minst, och sedan ur reserven, BR-1-B och följer hur ofta", () => {
   const { below, oneOf } = randomFrom(103);
   let mixed = 0;
   for (let seed = 0; seed < 1000; seed += 1) {
-    const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, wasLastWeek: below(4) === 0 }));
+    const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const) }));
     const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 1, 2, null, null, null])])) as unknown as Frequencies;
     const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, priceLevel: below(2) === 0 ? "cheapest" : "any" });
     const possible = weeksOf(recipes, request.dinners).filter((week) => followsAll(week, frequencies));

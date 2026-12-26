@@ -2,6 +2,7 @@ import { bestAfter } from "./best-after.ts";
 import { bestFirst, candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { cheapestWeek } from "./cheapest-week.ts";
 import { inBestWeek } from "./in-best-week.ts";
+import { lastResorts, lastResortsOf } from "./last-resort.ts";
 import { possibleNext } from "./possible-next.ts";
 
 type Recipes = readonly PlannableRecipe[];
@@ -41,7 +42,7 @@ function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
 
 /** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise. */
 function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
-  const exactly = { isReserve: varied.filter(({ isReserve }) => isReserve).length, wasLastWeek: varied.filter(({ wasLastWeek }) => wasLastWeek).length };
+  const exactly = Object.fromEntries(lastResorts.map((kind) => [kind, varied.filter((recipe) => lastResortsOf(recipe).includes(kind)).length]));
   const recipes = request.priceLevel === "cheapest" ? cheapestWeek(possible, { ...request, exactly }, varied) : varied;
   return recipes.toSorted(bestFirst({ ...request, recipes }));
 }

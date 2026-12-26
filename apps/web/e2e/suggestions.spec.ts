@@ -207,6 +207,26 @@ test("BR-2-A det som låg i förra veckan föreslås inte igen, BR-1-A nästa ve
   expect((await savedWeek(account, nextWeek)).filter((id) => last.includes(id))).toEqual([]);
 });
 
+test("BR-5-C med budget väljs inte det billigaste om ni åt det för fyra veckor sedan, men väl efter fem", async ({ page, browser }) => {
+  for (const { eaten, expected } of [{ eaten: "2020-W49", expected: "Dyrare ris" }, { eaten: "2020-W48", expected: "Billigt ris" }]) {
+    const account = await createAccountWithHousehold();
+    const saveRice = async (name: string, amount: number) => {
+      const id = randomUUID();
+      const ingredients = [{ original: `${amount} dl ris`, status: "clear", item: "ris", amount, unit: "dl" }];
+      await call(account, "rpc/save_own_recipe", { id, title: name, minutes: 20, servings: 2, own_steps: null, ingredients, tags: ["vego"] });
+      return id;
+    };
+    await saveRice("Dyrare ris", 4);
+    await call(account, "week_recipes", { week: eaten, recipe_id: await saveRice("Billigt ris", 1) });
+    await planWeek(account, { dinners: 1, priceLevel: "budget" });
+    const phone = expected === "Dyrare ris" ? page : await browser.newPage();
+    await phone.clock.setFixedTime(newYearsDay);
+    await openSuggestions(phone, account);
+    await expect(count(phone)).toHaveText("1 av 1 valda");
+    await expect(titles(phone).first()).toHaveText(expected);
+  }
+});
+
 test("BR-2-A en vecka som inte gick att spara tas tillbaka och appen säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await page.route("**/rest/v1/week_recipes*", (route) => (route.request().method() === "POST" ? route.fulfill({ status: 400 }) : route.continue()));

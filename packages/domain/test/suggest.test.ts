@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { type CountedType, countedTypes, limitsOf, type Frequencies, type PlannableRecipe, type RecipeTag, replacementFor, type StyleWishes, suggest, type SuggestionRequest, type Swap, typeCounts, wishedStyles } from "../src/index.ts";
 
 const row = (item: string): PlannableRecipe["ingredients"][number] => ({ status: "clear", original: item, item, amount: null, unit: null });
-const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
+const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags, minutes: 45, servings: 4, ingredients: [row("ris")], statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 /** "fisk 1", "fisk 2" and so on. */
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${tag} ${index + 1}`, [tag], changes));
 
@@ -104,19 +104,19 @@ describe("BR-12-A hjärtmärkta recept", () => {
 
 describe("BR-2-A recept från förra veckan", () => {
   test("föreslås inte när andra räcker, inte ens med hjärta", () => {
-    const recipes = [...many(7, "vego", { wasLastWeek: true, isSaved: true }), ...many(12, "nöt")];
+    const recipes = [...many(7, "vego", { weeksAgo: 1, isSaved: true }), ...many(12, "nöt")];
     expect(countOf(suggested({ recipes }).all, "vego")).toBe(0);
   });
 
   test("kommer efter de andra när de behövs", () => {
-    const recipes = [...many(7, "vego", { wasLastWeek: true, isSaved: true }), ...many(8, "nöt")];
+    const recipes = [...many(7, "vego", { weeksAgo: 1, isSaved: true }), ...many(8, "nöt")];
     const { week, others } = suggested({ recipes });
     expect(countOf(week, "vego")).toBe(0);
     expect(others.map((id) => id.split(" ")[0])).toEqual(["nöt", "vego", "vego", "vego", "vego"]);
   });
 
   test("används när veckan inte går ihop annars", () => {
-    const recipes = [...many(2, "fisk", { wasLastWeek: true }), ...many(12, "nöt")];
+    const recipes = [...many(2, "fisk", { weeksAgo: 1 }), ...many(12, "nöt")];
     expect(countOf(suggested({ recipes, frequencies: { fisk: 2 } }).week, "fisk")).toBe(2);
   });
 });
@@ -155,7 +155,7 @@ describe("BR-1-C recept med vald stil", () => {
   });
 
   test("kommer efter de andra när de låg i förra veckan", () => {
-    const recipes = [...many(12, "nöt"), ...styled(9, ["vego", "enkel"], { wasLastWeek: true })];
+    const recipes = [...many(12, "nöt"), ...styled(9, ["vego", "enkel"], { weeksAgo: 1 })];
     expect(countOf(suggested({ recipes, styles: { enkel: true } }).all, "stil")).toBe(0);
   });
 });
@@ -195,7 +195,7 @@ describe("BR-2-C byt", () => {
   });
 
   test("tar den valda stilen först, och förra veckans recept sist", () => {
-    const recipes = [recipe("gammalt", ["vego"]), recipe("förra", ["vego", "enkel"], { wasLastWeek: true }), ...many(5, "vego"), recipe("enkelt", ["vego", "enkel"])];
+    const recipes = [recipe("gammalt", ["vego"]), recipe("förra", ["vego", "enkel"], { weeksAgo: 1 }), ...many(5, "vego"), recipe("enkelt", ["vego", "enkel"])];
     const wishes: Wishes = { recipes, dinners: 1, styles: { enkel: true } };
     expect(swapped({ ...wishes, recipeId: "gammalt" })).toBe("enkelt");
     expect(swapped({ ...wishes, recipeId: "gammalt", taken: ["enkelt"] })).toMatch(/^vego/);
@@ -287,7 +287,7 @@ test("BR-1-B, BR-1-C, SYN-3-A, V1 med 1 000 slumpade val följs varje frekvens o
   for (let seed = 0; seed < 1000; seed += 1) {
     const pool = Array.from({ length: 5 + below(14) }, (_, index) => {
       const ware = oneOf(wares);
-      return { has: ware.has as readonly string[], recipe: recipe(`${index}`, [...oneOf(kinds), ...oneOf([[], ["enkel"], ["långkok", "matlåda"]] as const)], { minutes: oneOf([20, 45]), ingredients: [row(ware.item)], isSaved: below(3) === 0, isReserve: below(3) === 0, wasLastWeek: below(4) === 0 }) };
+      return { has: ware.has as readonly string[], recipe: recipe(`${index}`, [...oneOf(kinds), ...oneOf([[], ["enkel"], ["långkok", "matlåda"]] as const)], { minutes: oneOf([20, 45]), ingredients: [row(ware.item)], isSaved: below(3) === 0, isReserve: below(3) === 0, weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const) }) };
     });
     const frequencies = randomFrequencies(oneOf);
     const exclusions = { allergies: oneOf([[], [], ["mjölk"], ["jordnötter", "ägg"]] as const), dislikes: oneOf([[], [], ["morot"]]) };
@@ -324,7 +324,7 @@ test("BR-2-C med 1 000 slumpade val följer veckan fortfarande valen när ett re
   const { below, oneOf } = randomFrom(56);
   let swaps = 0;
   for (let seed = 0; seed < 1000; seed += 1) {
-    const recipes = Array.from({ length: 20 }, (_, index) => recipe(`${index}`, oneOf(kinds), { wasLastWeek: below(4) === 0 }));
+    const recipes = Array.from({ length: 20 }, (_, index) => recipe(`${index}`, oneOf(kinds), { weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const) }));
     const frequencies = randomFrequencies(oneOf);
     const request = requestOf({ recipes, dinners: 1 + below(7), frequencies, seed });
     const answer = suggest(request);

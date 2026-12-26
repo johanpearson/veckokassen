@@ -1,6 +1,7 @@
 import { canBeSuggested } from "./can-be-suggested.ts";
 import { exclusionOf, type Exclusions, type RecipeContents } from "./exclusion.ts";
 import { type Frequencies, limitedTypes } from "./frequency.ts";
+import { type MaybeLastResort, rememberedWeeks } from "./last-resort.ts";
 import { rankIn } from "./rank-in.ts";
 import { byPrice, type PriceLevel } from "./by-price.ts";
 import type { RecipeToBuy } from "./recipe-cost.ts";
@@ -9,7 +10,7 @@ import type { StoreWithPrices } from "./store-purchase.ts";
 import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 import { hasFoodType } from "./tag-choice.ts";
 
-export interface PlannableRecipe extends RecipeToBuy, Pick<RecipeContents, "statedAllergies"> {
+export interface PlannableRecipe extends RecipeToBuy, MaybeLastResort, Pick<RecipeContents, "statedAllergies"> {
   readonly id: string;
   readonly tags: readonly RecipeTag[];
   readonly minutes: number;
@@ -17,9 +18,6 @@ export interface PlannableRecipe extends RecipeToBuy, Pick<RecipeContents, "stat
   readonly isSaved: boolean;
   /** Fetched from the web lately, so nobody has had time to choose it. */
   readonly isNew: boolean;
-  /** Only for when the others are too few: from the starter pack, and nobody in the household has given it a heart. */
-  readonly isReserve: boolean;
-  readonly wasLastWeek: boolean;
 }
 
 export interface SuggestionRequest {
@@ -46,9 +44,9 @@ const follows = ({ frequencies, exclusions }: SuggestionRequest) => (recipe: Pla
 
 export type Compare = (a: PlannableRecipe, b: PlannableRecipe) => number;
 
-/** Those with a chosen style, then the others, then the reserve, and last week's after them all. */
+/** Those with a chosen style, then the others, then the reserve, and after them all those that the household had lately, last week's at the end. */
 export const byKind = ({ styles }: SuggestionRequest): Compare => {
-  const place = (recipe: PlannableRecipe) => (recipe.wasLastWeek ? 4 : 0) + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
+  const place = (recipe: PlannableRecipe) => (recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * 4 + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
   return (a, b) => place(a) - place(b);
 };
 

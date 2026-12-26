@@ -21,7 +21,7 @@ const recipe = (id: string, rows: [item: string, amount: number, unit: "g" | "dl
   ...change,
 });
 const recipes = [recipe("lite smör", [["smör", 100, "g"]]), recipe("mycket smör", [["smör", 300, "g"]]), recipe("ris", [["ris", 2, "dl"]]), recipe("okänt", [["drakfrukt", 1, "st"]])];
-const week = { recipeIds: ["lite smör", "mycket smör"], dishes: [], lastWeekIds: [], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false }, atHome: {}, stores: [] as readonly ListStore[] };
+const week = { recipeIds: ["lite smör", "mycket smör"], dishes: [], recentWeeks: [], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false }, atHome: {}, stores: [] as readonly ListStore[] };
 const kronorOf = (change: Partial<typeof week>, swappedOut: readonly string[] = []) => budgetOf({ week: { ...week, ...change }, recipes, swappedOut });
 
 test("BR-5-A summan är listans, så ett paket som två rätter delar räknas en gång", () => {

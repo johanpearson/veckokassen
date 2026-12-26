@@ -12,7 +12,7 @@ const enoughNew = 3;
 const maxTypes = 3;
 
 interface Asked {
-  readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions">;
+  readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "recentWeeks" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly swappedOut: readonly string[];
   readonly now: number;
@@ -36,8 +36,8 @@ interface Missing {
 }
 
 function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
-  const { plan, lastWeekIds } = week;
-  const others = recipes.filter((recipe) => !isReserve(recipe) && !lastWeekIds.includes(recipe.id));
+  const { plan, recentWeeks } = week;
+  const others = recipes.filter((recipe) => !isReserve(recipe) && !recentWeeks[0]?.includes(recipe.id));
   const candidates = candidatesFor(requestWithout({ week, recipes: others, seed: 0, swappedOut }));
   const free = candidates.filter((recipe) => limitedTypes(recipe, plan).length === 0);
   const usable = freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => !free.includes(recipe));

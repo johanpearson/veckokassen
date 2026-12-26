@@ -167,18 +167,23 @@ test("BR-2-B appen som har legat öppen över söndagen visar den nya veckan", a
   await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
 });
 
-test("BR-2-B när veckan inte går att nå säger appen det och går inte att ändra", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await page.route("**/rest/v1/week_recipes*", (route) => route.fulfill({ status: 500 }));
-  await signIn(page, account);
-  await page.getByRole("link", { name: "Hitta recept" }).click();
-  await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
-  await expectNoAxeErrors(page);
-  await page.unroute("**/rest/v1/week_recipes*");
-  await press(page, "Försök igen");
-  await expect(count(page)).toHaveText("7 av 7 valda");
-});
+for (const [name, requests] of [
+  ["BR-2-B när veckan inte går att nå säger appen det och går inte att ändra", /\/rest\/v1\/week_recipes/u],
+  ["BR-5-C går bara de tidigare veckorna inte att hämta säger appen det också, i stället för att föreslå det ni nyss åt", /\/rest\/v1\/week_recipes\?.*week=in\./u],
+] as const) {
+  test(name, async ({ page }) => {
+    const account = await createAccountWithHousehold();
+    await page.route(requests, (route) => route.fulfill({ status: 500 }));
+    await signIn(page, account);
+    await page.getByRole("link", { name: "Hitta recept" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
+    await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
+    await expectNoAxeErrors(page);
+    await page.unroute(requests);
+    await press(page, "Försök igen");
+    await expect(count(page)).toHaveText("7 av 7 valda");
+  });
+}
 
 test("BR-2-B ett åttonde recept får inte plats", async ({ page }) => {
   const account = await createAccountWithHousehold();

@@ -7,7 +7,7 @@ function row(original: string) {
   return { status: "clear" as const, original, item, amount: amount ? Number(amount) : null, unit: unitNames.find((unit) => unit === word) ?? null };
 }
 /** For two portions. */
-const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, wasLastWeek: false, ...changes });
+const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe => ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest => ({
@@ -86,7 +86,7 @@ describe("BR-5-B så billigt som möjligt", () => {
       recipe("dyr fisk", ["500 g laxfilé"], { tags: ["fisk"] }),
       recipe("dyrare fisk", ["1 kg laxfilé"], { tags: ["fisk"] }),
       recipe("enkel", ["500 g nötfärs"], { tags: ["vego", "enkel"] }),
-      recipe("förra", ["1 g salt"], { wasLastWeek: true }),
+      recipe("förra", ["1 g salt"], { weeksAgo: 1 }),
       lentils,
     ];
     const styles = { snabb: false, enkel: true, långkok: false, matlåda: false };
@@ -178,7 +178,7 @@ describe("BR-5-A byten som sänker mest", () => {
       recipe("annan mattyp", known),
       beef("två mattyper", { tags: ["nöt", "fläsk"] }),
       beef("ogillat", { ingredients: [row("1 g kummin")] }),
-      beef("förra", { wasLastWeek: true }),
+      beef("förra", { weeksAgo: 1 }),
       beef("okänt", { ingredients: [row("1 st drakfrukt")] }),
       beef("utan lådor"),
       beef("billig"),
@@ -186,6 +186,11 @@ describe("BR-5-A byten som sänker mest", () => {
     const kronorFor = (week: readonly string[]) => (week.includes("utan lådor") ? undefined : priced({ dyr: 100, billig: 50 })(week));
     const request = requestOf({ recipes, priceLevel: "any", frequencies: { ...free, nöt: 1, fläsk: 1 }, exclusions: { allergies: [], dislikes: ["kummin"] } });
     expect(cheaperSwaps(request, { week: ["dyr"], kronorFor })).toEqual([{ from: "dyr", to: "billig", kronor: 50 }]);
+  });
+
+  test("kan vara från för två veckor sedan, så att den som är över budget inte blir utan byten", () => {
+    const recipes = [beef("dyr"), beef("för två sedan", { weeksAgo: 2 })];
+    expect(cheaperSwaps(requestOf({ recipes }), { week: ["dyr"], kronorFor: priced({ dyr: 100, "för två sedan": 50 }) })).toEqual([{ from: "dyr", to: "för två sedan", kronor: 50 }]);
   });
 
   test("får byta mattyp när den är fri, och bort från en som hushållet inte vill ha", () => {

@@ -22,7 +22,7 @@ function useLimits({ recipes, week }: Pick<TooFewProps, "recipes" | "week">) {
   // As text, so that it is the same until something is swapped.
   const swapped = swappedOut(week).join();
   return useMemo(
-    () => plan && limitsFor({ week: { plan, exclusions, recipeIds: [], lastWeekIds: [] }, recipes, swappedOut: swapped.split(",") }),
+    () => plan && limitsFor({ week: { plan, exclusions, recipeIds: [], recentWeeks: [] }, recipes, swappedOut: swapped.split(",") }),
     [plan, exclusions, recipes, swapped],
   );
 }

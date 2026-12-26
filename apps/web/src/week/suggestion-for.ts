@@ -1,4 +1,4 @@
-import { bestFirst, countedTypes, fewestPromised, type Limits, limitsOf, portionsFor, replacementFor, suggest, type SuggestionRequest, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -26,7 +26,7 @@ export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }:
   JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
-  readonly week: Pick<LoadedWeek, "recipeIds" | "lastWeekIds" | "plan" | "exclusions">;
+  readonly week: Pick<LoadedWeek, "recipeIds" | "recentWeeks" | "plan" | "exclusions">;
   readonly recipes: readonly AnyRecipe[];
   readonly seed: number;
   /** Those that somebody has changed from. */
@@ -39,8 +39,14 @@ export interface Asked extends Wanted {
   readonly week: Wanted["week"] & PricedWeek;
 }
 
-const requestFor = ({ week: { plan, exclusions, lastWeekIds, recipeIds }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), wasLastWeek: lastWeekIds.includes(recipe.id) })),
+/** When the price decides, the same recipes would come every other week if only last week counted. Without it the seed gives others. */
+function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<LoadedWeek, "plan" | "recentWeeks">): WeeksAgo | undefined {
+  const counted = plan.priceLevel === "any" ? rememberedWeeks.slice(0, 1) : rememberedWeeks;
+  return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
+}
+
+const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
@@ -100,9 +106,10 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
   const { name, week, seed } = asked;
   const { request, week: weekIds, others } = planFor(asked);
   const count = weekIds.length + others.length;
-  const reserve = new Set(request.recipes.filter((recipe) => recipe.isReserve).map(({ id }) => id));
+  const places = new Map(request.recipes.map((recipe) => [recipe.id, recipe.weeksAgo ? 2 : Number(recipe.isReserve)]));
+  const placeOf = (id: string) => places.get(id) ?? 0;
   // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
-  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => Number(reserve.has(a)) - Number(reserve.has(b)));
+  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => placeOf(a) - placeOf(b));
   const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   // When the price does not matter, the week is planned without a store.
