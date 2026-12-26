@@ -46,7 +46,7 @@ language sql stable security invoker set search_path = '' as $$
             -- Not a campaign that ends before the Monday of the week.
             and (price.offer_ends_on is null or price.offer_ends_on >= to_date(prices_for_list.week, 'IYYY"-W"IW'))
       ), '[]'),
-      (select jsonb_object_agg(paid.ware, paid.kronor) from public.corrected_prices as paid where paid.chain = store.chain and paid.store_id = store.store_id and paid.ware = any (prices_for_list.wares))
+      coalesce((select jsonb_object_agg(paid.ware, paid.kronor) from public.corrected_prices as paid where paid.chain = store.chain and paid.store_id = store.store_id and paid.ware = any (prices_for_list.wares)), '{}')
     from public.stores as store
     where store.is_chosen
     order by store.name, store.chain, store.store_id

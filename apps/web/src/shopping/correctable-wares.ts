@@ -1,4 +1,4 @@
-import { purchaseIn, purchaseOf, type Quantity, type ShoppingItem } from "@veckokassen/domain";
+import { purchaseIn, purchaseOf, type Quantity, type ShoppingItem, type StorePurchase } from "@veckokassen/domain";
 import type { ListStore } from "./list-stores";
 
 export interface CorrectableWare {
@@ -10,7 +10,7 @@ export interface CorrectableWare {
   readonly paid: number | undefined;
 }
 
-const own: ReadonlySet<string | undefined> = new Set(["estimated", "corrected"]);
+const own: ReadonlySet<StorePurchase["kind"] | undefined> = new Set(["estimated", "corrected"]);
 
 /** What the list has no price from the store for. A wrong price from the store is most often the wrong product, and that is put right under Koppla varorna. */
 export const correctableWares = (items: readonly ShoppingItem[], store: ListStore): readonly CorrectableWare[] =>

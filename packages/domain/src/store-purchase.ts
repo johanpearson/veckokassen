@@ -16,7 +16,7 @@ export interface StoreWithPrices {
   /** Only what holds today. */
   readonly prices: readonly WarePrice[];
   /** What the household has paid there, in kronor for one of our own packages, by the name of the ware. Phones can have lists from before it existed. */
-  readonly correctedPrices?: Readonly<Record<string, number>> | null;
+  readonly correctedPrices?: Readonly<Record<string, number>>;
 }
 
 export interface StorePurchase extends Purchase {

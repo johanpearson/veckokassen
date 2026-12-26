@@ -32,10 +32,10 @@ insert into public.corrected_prices (ware, chain, store_id, kronor) values ('sm�
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 insert into public.stores (chain, store_id, name, is_whole) values ('lidl', 'test-1', 'Lidl Exempel', false), ('coop', 'test-2', 'Coop Exempel', false);
 select is_empty('select * from public.corrected_prices', 'BR-8-C det andra hushållets priser syns inte');
-select results_eq($$select * from pg_temp.told('2026-W53', array['smör'])$$, $$values ('coop', null::jsonb), ('lidl', null)$$, 'BR-8-C listan får inte det andra hushållets priser i samma butik');
+select results_eq($$select * from pg_temp.told('2026-W53', array['smör'])$$, $$values ('coop', '{}'::jsonb), ('lidl', '{}')$$, 'BR-8-C listan får inte det andra hushållets priser i samma butik');
 
 select lives_ok($$insert into public.corrected_prices (ware, chain, store_id, kronor) values ('smör', 'lidl', 'test-1', 49.9), ('mjölk', 'lidl', 'test-1', 14)$$, 'BR-6-C ett pris sparas');
-select results_eq($$select * from pg_temp.told('2026-W53', array['smör', 'ost'])$$, $$values ('coop', null::jsonb), ('lidl', '{"smör": 49.90}')$$, 'BR-6-C priset gäller bara den butiken, och listan får bara de varor den frågar om');
+select results_eq($$select * from pg_temp.told('2026-W53', array['smör', 'ost'])$$, $$values ('coop', '{}'::jsonb), ('lidl', '{"smör": 49.90}')$$, 'BR-6-C priset gäller bara den butiken, och listan får bara de varor den frågar om');
 select results_eq($$select prices from pg_temp.told('2027-W01', array['smör']) where store = 'lidl'$$, $$values ('{"smör": 49.90}'::jsonb)$$, 'BR-6-C priset gäller även kommande veckor');
 
 select throws_ok(format($$insert into public.corrected_prices (ware, chain, store_id, kronor) values ('ost', 'lidl', 'test-1', %s)$$, kronor), '23514', null, 'BR-6-C ett orimligt belopp sparas inte: ' || kronor)

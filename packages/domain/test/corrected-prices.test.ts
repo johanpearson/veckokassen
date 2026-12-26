@@ -35,7 +35,7 @@ test("BR-6-C ett rättat pris gäller bara sin vara, och ger inget pris där mä
 test("BR-6-A rättade priser räknas för sig, och inte som uppskattade när skillnaden bedöms", () => {
   const list = itemsOf(["smör", 500, "g"], ["mjölk", 1, "l"]);
   expect(costIn(list, store({ smör: 50 }))).toEqual({ toBuy: 65, used: 65, withoutPrice: 0, estimated: 1, corrected: 1, fetched: 0 });
-  expect(cheapestFirst(list, [store({ smör: 50 }), store(null)]).map(({ isUncertain }) => isUncertain)).toEqual([false, true]);
+  expect(cheapestFirst(list, [store({ smör: 50 }), store({})]).map(({ isUncertain }) => isUncertain)).toEqual([false, true]);
 });
 
 test("BR-5-B veckans summa i förslagen räknar med det rättade priset, som listan", () => {

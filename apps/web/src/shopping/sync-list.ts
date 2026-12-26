@@ -75,14 +75,14 @@ export async function chooseStore(week: string, store: StoreKey): Promise<boolea
   });
 }
 
-/** In turn, like the choice of store. false when it was not saved. */
+/** Does not wait for its turn, so that a fetch that hangs does not keep the person waiting. false when it was not saved. */
 export async function correctPrice(paid: PaidPrice): Promise<boolean> {
   if (!navigator.onLine) return false;
-  return inTurn(async () => {
-    if (!(await savePaidPrice(paid))) return false;
-    keepPaidPrice(paid);
-    return true;
-  });
+  if (!(await savePaidPrice(paid))) return false;
+  keepPaidPrice(paid);
+  // Again after a fetch that has started, since its prices can be from before.
+  void inTurn(async () => keepPaidPrice(paid));
+  return true;
 }
 
 /** Sends the changes that the database does not have yet. */

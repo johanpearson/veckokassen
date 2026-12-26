@@ -23,8 +23,9 @@ export function CorrectPriceDialog({ items, stores, onSaved, onClose }: CorrectP
     const isSaved = await correctPrice(paid);
     setIsBusy(false);
     if (isSaved) {
-      onSaved(paid);
+      // First, since a screen reader does not hear what is behind the dialog.
       dialog.current?.close();
+      onSaved(paid);
     }
     return isSaved;
   };

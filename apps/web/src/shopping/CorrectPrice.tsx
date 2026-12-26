@@ -23,9 +23,10 @@ export function CorrectPrice({ items, choice, list }: CorrectPriceProps) {
     setSaved(undefined);
     setOpened({ items, stores });
   };
+  if (stores.length === 0) return null;
   return (
     <div className="correct-price">
-      {saved && <output>{saved}</output>}
+      <output>{saved}</output>
       {stores.some((store) => correctableWares(items, store).length > 0) && (
         <button type="button" className="mark" onClick={open}>
           {correctPriceTexts.title}

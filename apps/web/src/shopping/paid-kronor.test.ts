@@ -11,6 +11,6 @@ test.each([
   expect(paidKronor(text)).toBe(kronor);
 });
 
-test.each(["", "0", "0,00", "-5", "1000,01", "10,999", "1e2", "tio", "10 20,5,1"])("BR-6-C beloppet %j stoppas", (text) => {
+test.each(["", "0", "0,00", "-5", "1000,01", "10,999", "1e2", "tio", "5 kr 50", "5 50", "10 20,5,1"])("BR-6-C beloppet %j stoppas", (text) => {
   expect(paidKronor(text)).toBeUndefined();
 });

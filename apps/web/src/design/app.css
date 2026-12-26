@@ -1314,7 +1314,6 @@ dialog .text-button {
 
 .correct-price {
   display: grid;
-  gap: 12px;
   padding: 0 20px 12px;
 }
 
@@ -1323,7 +1322,8 @@ dialog .text-button {
   padding: 0 16px;
 }
 
-.correct-price > output {
+.correct-price > output:not(:empty) {
+  margin-bottom: 12px;
   font: var(--font-label);
 }
 
