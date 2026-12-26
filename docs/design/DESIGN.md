@@ -2,6 +2,8 @@
 
 Godkänd 23 december 2026. Bilderna i `screens/` är facit. Exakta mått, texter och tallrikarnas ritkod finns i `source/*.dc.html`. Källfilerna är ett designformat, inte React: läs av värden, kopiera inte strukturen. Recept, priser och `exempel.se` är påhittade.
 
+**Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan). Tills en skärm är ombyggd gäller den gamla bilden.
+
 ## Känslan
 
 Självsäker, snabb och matglad. Stor typografi, tydliga färgfält, mycket vitt. Maten står för färgen.
@@ -56,6 +58,13 @@ Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det g
 - Rundning: 10 px på fält, helt rund på knappar, 3 px på prislappar.
 - Tryckytor minst 44 px. Huvudknapp 54-56 px, längst ner.
 - Respektera `safe-area-inset`.
+
+Från etapp 4:
+
+- Fast flikrad längst ner: Hem, Recept, Lista, Hushåll. Vald flik är `beet` med fylld ikon.
+- Hem har dagens tallrik stor och delvis utanför fältet. Texten ligger under tallriken, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
+- Val för en rad och jämförelser öppnas i ett ark nerifrån. Det går att stänga med knapp, Escape och tryck utanför.
+- Bekräftelser visas ovanför flikraden, med Ångra när något har tagits bort.
 
 ## Rörelse
 

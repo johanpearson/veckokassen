@@ -15,7 +15,7 @@
      "id": "BR-1-A",
      "given": "att hushållet är nytt",
      "when": "användaren anger vuxna, barn, dagar och måltider",
-     "then": "sparas valen och används som förval nästa vecka"
+     "then": "sparas valen som hushållets standardval och är ifyllda varje gång veckan planeras. En ändring för en vecka gäller bara den veckan"
     },
     {
      "id": "BR-1-B",
@@ -61,6 +61,12 @@
      "given": "att för få recept passar",
      "when": "förslagen skapas",
      "then": "förklarar appen vilket val som begränsar och vad som kan lättas"
+    },
+    {
+     "id": "BR-2-E",
+     "given": "en vecka med valda recept",
+     "when": "användaren rensar veckan",
+     "then": "försvinner recepten och deras varor för hela hushållet, och det går att ångra direkt"
     }
    ]
   },
@@ -76,6 +82,12 @@
      "given": "att matlådor är valda",
      "when": "ett recept väljs som matlådekälla",
      "then": "räknas extra portioner in i ingredienserna"
+    },
+    {
+     "id": "BR-3-B",
+     "given": "att ingen har valt vilka rätter matlådorna kommer från",
+     "when": "appen fördelar dem",
+     "then": "får varje rätt högst en låda per omgång, och rätter som passar som matlåda går först"
     }
    ]
   },
@@ -169,6 +181,12 @@
      "given": "ett pris som gäller vid köp av flera",
      "when": "priset räknas ut",
      "then": "används det bara om listan ändå behöver så många, och appen föreslår aldrig att köpa fler"
+    },
+    {
+     "id": "BR-6-F",
+     "given": "en säker träff i en butik med hela sortimentet",
+     "when": "ingen i hushållet har svarat för varan",
+     "then": "används butikens pris utan att någon godkänner det. Hushållets eget svar går alltid före"
     }
    ]
   },
@@ -190,6 +208,12 @@
      "given": "en skapad lista",
      "when": "den visas",
      "then": "är den grupperad och visar pris per vara och totalt"
+    },
+    {
+     "id": "BR-7-C",
+     "given": "en lista med priser",
+     "when": "den öppnas",
+     "then": "syns bara butik, summa, hur mycket som är i korgen och varorna. Jämförelsen och förklaringarna öppnas med ett tryck"
     }
    ]
   },
@@ -318,6 +342,240 @@
     {
      "id": "BR-13-B",
      "text": "All text klarar kontrast 4,5:1 och alla knappar är minst 44 px."
+    }
+   ]
+  },
+  {
+   "id": "BR-14",
+   "title": "Som en riktig mobilapp",
+   "statement": "Appen ska ha fasta flikar och en startsida som visar veckan i stället för inställningar.",
+   "normative_strength": "must",
+   "verification_note": "E2E: gå mellan flikarna, öppna appen med en planerad och en tom vecka.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-14-A",
+     "text": "Flikarna Hem, Recept, Lista och Hushåll syns längst ner på varje huvudskärm."
+    },
+    {
+     "id": "BR-14-B",
+     "given": "en planerad vecka",
+     "when": "Hem öppnas",
+     "then": "syns dagens middag, resten av veckan och hur mycket som är kvar att handla"
+    },
+    {
+     "id": "BR-14-C",
+     "given": "en tom vecka",
+     "when": "Hem öppnas",
+     "then": "går det att börja planera eller skriva en inköpslista"
+    },
+    {
+     "id": "BR-14-D",
+     "given": "en person som mest handlar",
+     "when": "hen väljer Lista i sin profil",
+     "then": "öppnas appen på listan tills hen ändrar valet"
+    }
+   ]
+  },
+  {
+   "id": "BR-15",
+   "title": "Rätter på dagar",
+   "statement": "Varje rätt ska ha en dag som går att ändra.",
+   "normative_strength": "must",
+   "verification_note": "Enhetstest på placeringen, E2E där en rätt flyttas.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-15-A",
+     "given": "valda recept",
+     "when": "veckan läggs ut",
+     "then": "ligger fisk tidigt, snabba rätter på vardagar och långkok på helgen när det går"
+    },
+    {
+     "id": "BR-15-B",
+     "given": "en utlagd vecka",
+     "when": "användaren flyttar en rätt eller tömmer en dag",
+     "then": "ser hela hushållet ändringen"
+    },
+    {
+     "id": "BR-15-C",
+     "given": "att veckan har börjat",
+     "when": "den planeras",
+     "then": "räknas bara dagarna som är kvar. På lördag och söndag är nästa vecka förvald"
+    }
+   ]
+  },
+  {
+   "id": "BR-16",
+   "title": "Egna varor och flera listor",
+   "statement": "Hushållet ska kunna använda appen som en vanlig delad inköpslista.",
+   "normative_strength": "must",
+   "verification_note": "E2E med två webbläsare utan planerad vecka.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-16-A",
+     "given": "ett hushåll utan planerad vecka",
+     "when": "någon skriver en vara",
+     "then": "syns den på listan hos alla i hushållet, även utan nät på mobilen där den skrevs"
+    },
+    {
+     "id": "BR-16-B",
+     "given": "en egen vara",
+     "when": "veckan byts",
+     "then": "ligger varan kvar tills den är avbockad, och en avbockad försvinner från listan nästa dag"
+    },
+    {
+     "id": "BR-16-C",
+     "given": "en egen vara som också finns i ett recept",
+     "when": "listan visas",
+     "then": "är det en rad, och mängder läggs bara ihop när det är säkert"
+    },
+    {
+     "id": "BR-16-D",
+     "given": "listan Mat",
+     "when": "någon skapar en lista till",
+     "then": "har den bara egna varor, delas i hushållet och räknas inte in i matens summa"
+    },
+    {
+     "id": "BR-16-E",
+     "given": "en vara på listan",
+     "when": "någon tar bort den",
+     "then": "räknas den inte som köpt, och det går att ångra"
+    }
+   ]
+  },
+  {
+   "id": "BR-17",
+   "title": "Skanna i butiken",
+   "statement": "En vara ska kunna strykas genom att streckkoden skannas.",
+   "normative_strength": "should",
+   "verification_note": "Enhetstest på matchningen, manuellt prov på en Android-mobil i butik.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-17-A",
+     "given": "en känd streckkod för en vara på listan",
+     "when": "den skannas",
+     "then": "bockas raden av, även utan nät, och butikens pris visas om det finns"
+    },
+    {
+     "id": "BR-17-B",
+     "given": "en okänd streckkod",
+     "when": "den skannas",
+     "then": "väljer användaren en vara på listan eller skriver vad det är med fritext, och hushållet minns kopplingen"
+    },
+    {
+     "id": "BR-17-C",
+     "given": "en vara som inte står på listan",
+     "when": "den skannas",
+     "then": "frågar appen om den ska läggas till som köpt"
+    },
+    {
+     "id": "BR-17-D",
+     "text": "På mobiler där webbläsaren inte kan läsa streckkoder syns inte skanningen."
+    }
+   ]
+  },
+  {
+   "id": "BR-18",
+   "title": "Köper ofta",
+   "statement": "Hushållet ska kunna bevaka varor och få veta när de är nedsatta.",
+   "normative_strength": "should",
+   "verification_note": "Enhetstest på urvalet, prov med en riktig notis på en mobil.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-18-A",
+     "given": "en bevakad vara",
+     "when": "den har en kampanj i en vald butik",
+     "then": "syns det på Hem"
+    },
+    {
+     "id": "BR-18-B",
+     "given": "att en person har slagit på notiser",
+     "when": "priser hämtas och bevakade varor är nedsatta",
+     "then": "får personen högst en notis per hämtning, med alla varorna samlade. Notiser är avstängda från början"
+    },
+    {
+     "id": "BR-18-C",
+     "given": "en ny bevakning",
+     "when": "användaren inte väljer något annat",
+     "then": "räknas alla märken. Det går att välja bara ett märke"
+    },
+    {
+     "id": "BR-18-D",
+     "given": "några månaders historik",
+     "when": "hushållet köper en vara regelbundet",
+     "then": "föreslår appen att bevaka den"
+    }
+   ]
+  },
+  {
+   "id": "BR-19",
+   "title": "Profil och konto",
+   "statement": "Var och en ska kunna sköta sin egen profil och lämna appen.",
+   "normative_strength": "must",
+   "verification_note": "E2E på namn och lösenord, databastest på vad som raderas.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-19-A",
+     "text": "Man kan ange ett namn som hushållet ser, och byta lösenord."
+    },
+    {
+     "id": "BR-19-B",
+     "given": "en medlem",
+     "when": "hen lämnar hushållet eller tas bort av ägaren",
+     "then": "ser hen inget av hushållets data efteråt"
+    },
+    {
+     "id": "BR-19-C",
+     "given": "en person som raderar sitt konto",
+     "when": "hen är ägare och inte ensam",
+     "then": "måste någon annan först bli ägare. Är hen ensam raderas hela hushållet efter en varning"
+    },
+    {
+     "id": "BR-19-D",
+     "text": "När kontot skapas, och i profilen, står det vad som sparas och att den som driver appen kan komma åt databasen."
+    }
+   ]
+  },
+  {
+   "id": "BR-20",
+   "title": "Historik och statistik",
+   "statement": "Hushållet ska se vad maten kostar och vad de äter.",
+   "normative_strength": "should",
+   "verification_note": "Databastest på historiken, E2E på översikten.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-20-A",
+     "given": "en vara",
+     "when": "den bockas av",
+     "then": "sparas vara, datum, butik och priset som visades. Ändras avbockningen ändras historiken, och den raderas efter 12 månader"
+    },
+    {
+     "id": "BR-20-B",
+     "text": "Hushåll visar uppskattad matkostnad per vecka, de vanligaste rätterna och fördelningen mellan mattyper."
+    }
+   ]
+  },
+  {
+   "id": "BR-21",
+   "title": "Nya hushåll",
+   "statement": "Den som driver appen ska kunna bjuda in nya hushåll och styra vilka som får butikernas priser.",
+   "normative_strength": "should",
+   "verification_note": "Databastest: bara den som driver appen kan bjuda in hushåll och ändra priser.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-21-A",
+     "given": "en inbjudan till ett nytt hushåll",
+     "when": "någon använder den",
+     "then": "skapas ett hushåll där personen är ägare. Inbjudan gäller en gång"
+    },
+    {
+     "id": "BR-21-B",
+     "given": "ett nytt hushåll",
+     "when": "det skapas",
+     "then": "har det bara uppskattade priser tills den som driver appen slår på butikernas"
+    },
+    {
+     "id": "BR-21-C",
+     "text": "Adminvyn visar namn, antal medlemmar och prisval, men inte vad hushållen planerar eller handlar."
     }
    ]
   }

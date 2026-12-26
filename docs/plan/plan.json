@@ -95,11 +95,11 @@
    ]
   }
  ],
- "start": "val",
+ "start": "hem",
  "nav": [
   {
-   "label": "Vecka",
-   "goto": "val"
+   "label": "Hem",
+   "goto": "hem"
   },
   {
    "label": "Recept",
@@ -110,11 +110,395 @@
    "goto": "lista"
   },
   {
-   "label": "Familj",
+   "label": "Hushåll",
    "goto": "familj"
   }
  ],
  "screens": [
+  {
+   "device": "mobile",
+   "id": "hem",
+   "title": "Hem",
+   "group": "Planera",
+   "satisfies": [
+    "BR-14",
+    "BR-15"
+   ],
+   "description": "Startsidan, med dagens middag överst. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Hem",
+     "level": 1
+    },
+    {
+     "id": "hem-idag",
+     "type": "list",
+     "title": "I dag, onsdag",
+     "items": [
+      {
+       "title": "Ugnslax med dill och potatis",
+       "subtitle": "35 min, exempel.se",
+       "goto": "recept"
+      }
+     ],
+     "satisfies": [
+      "BR-14-B"
+     ]
+    },
+    {
+     "id": "hem-handla",
+     "type": "button",
+     "label": "792 kr, 8 varor kvar att handla",
+     "satisfies": [
+      "BR-14-B"
+     ],
+     "goto": "lista"
+    },
+    {
+     "id": "hem-dagar",
+     "type": "list",
+     "title": "Resten av veckan",
+     "items": [
+      {
+       "title": "Torsdag: ingen middag",
+       "subtitle": "Lägg till en rätt"
+      },
+      {
+       "title": "Fredag: Pasta med ärtor och citron",
+       "subtitle": "Flytta, byt eller ta bort"
+      }
+     ],
+     "satisfies": [
+      "BR-15-A",
+      "BR-15-B"
+     ]
+    },
+    {
+     "id": "hem-rensa",
+     "type": "button",
+     "label": "Rensa veckan",
+     "satisfies": [
+      "BR-2-E"
+     ],
+     "toast": "Veckan är rensad. Ångra"
+    },
+    {
+     "id": "hem-nedsatt",
+     "type": "list",
+     "title": "Nedsatt på ICA",
+     "items": [
+      {
+       "title": "Kaffe 49 kr",
+       "subtitle": "Ni köper det ofta",
+       "goto": "koperofta"
+      }
+     ],
+     "satisfies": [
+      "BR-18-A"
+     ]
+    },
+    {
+     "id": "hem-planera",
+     "type": "button",
+     "label": "Planera veckan",
+     "satisfies": [
+      "BR-14-C",
+      "BR-15-C"
+     ],
+     "goto": "val"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "skanna",
+   "title": "Skanna",
+   "group": "Handla",
+   "satisfies": [
+    "BR-17"
+   ],
+   "description": "Öppnas från listan. Knappen syns bara där webbläsaren kan läsa streckkoder. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Skanna",
+     "level": 1
+    },
+    {
+     "id": "sk-kand",
+     "type": "button",
+     "label": "En vara på listan",
+     "satisfies": [
+      "BR-17-A"
+     ],
+     "toast": "Laxfilé, 89 kr, ligger i korgen"
+    },
+    {
+     "id": "sk-fritext",
+     "type": "input",
+     "label": "Okänd kod: skriv vad det är",
+     "placeholder": "Till exempel knäckebröd",
+     "satisfies": [
+      "BR-17-B"
+     ]
+    },
+    {
+     "id": "sk-valj",
+     "type": "list",
+     "title": "Eller välj från listan",
+     "items": [
+      {
+       "title": "Citron"
+      },
+      {
+       "title": "Mjölk"
+      }
+     ],
+     "satisfies": [
+      "BR-17-B"
+     ]
+    },
+    {
+     "id": "sk-ny",
+     "type": "button",
+     "label": "Lägg till som köpt",
+     "satisfies": [
+      "BR-17-C"
+     ],
+     "goto": "lista"
+    },
+    {
+     "id": "sk-stod",
+     "type": "text",
+     "text": "Går koder inte att läsa på mobilen syns inte skanningen.",
+     "satisfies": [
+      "BR-17-D"
+     ]
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "standardval",
+   "title": "Standardval",
+   "group": "Familj",
+   "satisfies": [
+    "BR-1"
+   ],
+   "description": "Hushållets förval: personer, middagar, matlådor, hur ofta, stil, pris och uteslutet. Samma fält som i Planera veckan. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Standardval",
+     "level": 1
+    },
+    {
+     "id": "sv-val",
+     "type": "list",
+     "title": "Gäller hela hushållet",
+     "items": [
+      {
+       "title": "2 vuxna, 1 barn, 5 middagar, 4 matlådor"
+      },
+      {
+       "title": "Fisk 2, vego 2, nöt 1"
+      },
+      {
+       "title": "Så billigt som möjligt"
+      }
+     ],
+     "satisfies": [
+      "BR-1-A"
+     ]
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "koperofta",
+   "title": "Köper ofta",
+   "group": "Familj",
+   "satisfies": [
+    "BR-18"
+   ],
+   "description": "Bevakade varor för hushållet. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Köper ofta",
+     "level": 1
+    },
+    {
+     "id": "ko-varor",
+     "type": "list",
+     "title": "Bevakade varor",
+     "items": [
+      {
+       "title": "Kaffe",
+       "subtitle": "Alla märken, extrapris på ICA"
+      },
+      {
+       "title": "Blöjor",
+       "subtitle": "Bara ett märke"
+      }
+     ],
+     "satisfies": [
+      "BR-18-C"
+     ]
+    },
+    {
+     "id": "ko-forslag",
+     "type": "list",
+     "title": "Ni köper ofta de här också",
+     "items": [
+      {
+       "title": "Havremjölk",
+       "subtitle": "Köpt 6 av de senaste 8 veckorna"
+      }
+     ],
+     "satisfies": [
+      "BR-18-D"
+     ]
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "profil",
+   "title": "Min profil",
+   "group": "Familj",
+   "satisfies": [
+    "BR-19",
+    "BR-14-D"
+   ],
+   "description": "Bara för den inloggade. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Min profil",
+     "level": 1
+    },
+    {
+     "id": "pr-namn",
+     "type": "input",
+     "label": "Namn",
+     "value": "Alex",
+     "satisfies": [
+      "BR-19-A"
+     ]
+    },
+    {
+     "id": "pr-start",
+     "type": "radio",
+     "label": "Öppna appen på",
+     "options": [
+      "Hem",
+      "Lista"
+     ],
+     "value": "Hem",
+     "satisfies": [
+      "BR-14-D"
+     ]
+    },
+    {
+     "id": "pr-notis",
+     "type": "toggle",
+     "label": "Notiser om nedsatta varor",
+     "checked": false,
+     "satisfies": [
+      "BR-18-B"
+     ]
+    },
+    {
+     "id": "pr-losen",
+     "type": "button",
+     "label": "Byt lösenord",
+     "satisfies": [
+      "BR-19-A"
+     ]
+    },
+    {
+     "id": "pr-data",
+     "type": "button",
+     "label": "Om dina uppgifter",
+     "satisfies": [
+      "BR-19-D"
+     ]
+    },
+    {
+     "id": "pr-lamna",
+     "type": "button",
+     "label": "Lämna hushållet eller radera kontot",
+     "satisfies": [
+      "BR-19-B",
+      "BR-19-C"
+     ]
+    },
+    {
+     "id": "pr-admin",
+     "type": "button",
+     "label": "Hushåll i appen",
+     "satisfies": [
+      "BR-21"
+     ],
+     "goto": "admin"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "admin",
+   "title": "Hushåll i appen",
+   "group": "Familj",
+   "satisfies": [
+    "BR-21"
+   ],
+   "description": "Bara för den som driver appen. Utseendet: docs/design/source/etapp-4.html.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Hushåll i appen",
+     "level": 1
+    },
+    {
+     "id": "ad-hushall",
+     "type": "list",
+     "title": "Hushåll",
+     "items": [
+      {
+       "title": "Vårt hushåll",
+       "subtitle": "3 personer"
+      },
+      {
+       "title": "Familjen Exempel",
+       "subtitle": "2 personer"
+      }
+     ],
+     "satisfies": [
+      "BR-21-C"
+     ]
+    },
+    {
+     "id": "ad-pris",
+     "type": "toggle",
+     "label": "Butikernas priser för Familjen Exempel",
+     "checked": false,
+     "satisfies": [
+      "BR-21-B"
+     ]
+    },
+    {
+     "id": "ad-bjud",
+     "type": "button",
+     "label": "Bjud in ett nytt hushåll",
+     "satisfies": [
+      "BR-21-A"
+     ],
+     "toast": "Länken gäller en gång"
+    }
+   ]
+  },
   {
    "device": "mobile",
    "id": "val",
@@ -978,6 +1362,50 @@
    ],
    "elements": [
     {
+     "id": "li-ny",
+     "type": "input",
+     "label": "Lägg till en vara",
+     "satisfies": [
+      "BR-16-A",
+      "BR-16-B",
+      "BR-16-C"
+     ]
+    },
+    {
+     "id": "li-listor",
+     "type": "button",
+     "label": "Ny lista",
+     "satisfies": [
+      "BR-16-D"
+     ]
+    },
+    {
+     "id": "li-skanna",
+     "type": "button",
+     "label": "Skanna streckkod",
+     "satisfies": [
+      "BR-17"
+     ],
+     "goto": "skanna"
+    },
+    {
+     "id": "li-bort",
+     "type": "button",
+     "label": "Ta bort från listan",
+     "satisfies": [
+      "BR-16-E"
+     ],
+     "toast": "Citron är borttagen, inte köpt. Ångra"
+    },
+    {
+     "id": "li-jamfor",
+     "type": "button",
+     "label": "Jämför butiker",
+     "satisfies": [
+      "BR-7-C"
+     ]
+    },
+    {
      "type": "heading",
      "text": "Handla på Lidl",
      "level": 1
@@ -1421,6 +1849,48 @@
     "BR-8"
    ],
    "elements": [
+    {
+     "id": "fa-stat",
+     "type": "list",
+     "title": "Mat per vecka",
+     "items": [
+      {
+       "title": "Vecka 1: 792 kr"
+      },
+      {
+       "title": "Linsbolognese 5 gånger"
+      },
+      {
+       "title": "Fisk 22 %, vego 34 %"
+      }
+     ],
+     "satisfies": [
+      "BR-20-A",
+      "BR-20-B"
+     ]
+    },
+    {
+     "id": "fa-inst",
+     "type": "list",
+     "title": "Inställningar",
+     "items": [
+      {
+       "title": "Standardval",
+       "goto": "standardval"
+      },
+      {
+       "title": "Köper ofta",
+       "goto": "koperofta"
+      },
+      {
+       "title": "Min profil",
+       "goto": "profil"
+      }
+     ],
+     "satisfies": [
+      "BR-14-A"
+     ]
+    },
     {
      "type": "heading",
      "text": "Vårt hushåll",
@@ -3380,6 +3850,48 @@
    "satisfies": [
     "BR-13"
    ]
+  },
+  {
+   "id": "D-app",
+   "title": "Flikar och en startsida med veckan",
+   "status": "accepted",
+   "context": "Appen öppnas i dag på valen för veckan, som en inställningssida.",
+   "rationale": "Johan sa ja 26 december 2026. Hem, Recept, Lista och Hushåll. Valen blir hushållets standardval och ett steg i planeringen. Han godkände [skissen för etapp 4](https://claude.ai/artifact/DfeuwnLxePkAGeMafCcPpU) samma dag. Den finns också i docs/design/source/etapp-4.html.",
+   "satisfies": [
+    "BR-14",
+    "BR-15"
+   ]
+  },
+  {
+   "id": "D-listor",
+   "title": "Egna varor hör till hushållet, inte till en vecka",
+   "status": "accepted",
+   "context": "Listan räknas ut från veckans recept, så egna varor behöver en egen plats.",
+   "rationale": "Johan sa ja 26 december 2026. Listan Mat har recepten och egna varor. Andra listor har bara egna varor. Historiken sparas vid avbockningen, eftersom hämtade priser raderas.",
+   "satisfies": [
+    "BR-16",
+    "BR-20"
+   ]
+  },
+  {
+   "id": "D-auto",
+   "title": "Säkra träffar kopplas av appen",
+   "status": "accepted",
+   "context": "Hushållet måste i dag godkänna varje vara innan butikens pris används.",
+   "rationale": "Johan sa ja 26 december 2026. I provet i #78 var 19 av 20 träffar rätt i ICA och City Gross. Gäller bara butiker med hela sortimentet. Hushållets eget svar går före.",
+   "satisfies": [
+    "BR-6-F"
+   ]
+  },
+  {
+   "id": "D-vanner",
+   "title": "Vänner bjuds in av den som driver appen",
+   "status": "accepted",
+   "context": "Hushåll skapas i dag för hand i Supabase. Alla hushåll delar på gratisnivåerna hos ReceptAPI och Primat.",
+   "rationale": "Johan sa ja 26 december 2026: högst omkring fem hushåll och inga andra gränser. Butikernas priser är avstängda för nya hushåll, eftersom Primat inte har bekräftat att gratisnivån räcker för fler än familjen.",
+   "satisfies": [
+    "BR-21"
+   ]
   }
  ],
  "open_questions": [
@@ -3473,6 +3985,16 @@
     "BR-11"
    ],
    "answer": "ReceptAPI, godkänd 24 december 2026. Recept från Köket, Arla och ICA får komma därifrån, men hämtas inte direkt från sajterna. Startpaket och egna länkar finns kvar."
+  },
+  {
+   "id": "Q-skiss",
+   "question": "Är skissen för etapp 4 rätt?",
+   "priority": "low",
+   "answer": "Ja, med fritext när en skannad kod är okänd.",
+   "related": [
+    "BR-14",
+    "BR-7-C"
+   ]
   }
  ],
  "risks": [
@@ -3623,7 +4145,23 @@
   },
   {
    "id": "M4",
-   "title": "4. Mål och näring",
+   "title": "4. Som en riktig app",
+   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner och sist förslag ur historiken.",
+   "includes": [
+    "hem",
+    "val",
+    "standardval",
+    "lista",
+    "skanna",
+    "koperofta",
+    "familj",
+    "profil",
+    "admin"
+   ]
+  },
+  {
+   "id": "M5",
+   "title": "5. Mål och näring",
    "description": "Import från Livsmedelsverket, kalorier, makron och portioner per person.",
    "includes": [
     "mal",
