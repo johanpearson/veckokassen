@@ -1,5 +1,5 @@
-import { estimatedWares, suggestedProduct } from "@veckokassen/domain";
-import { type primat, Refused, rowsPerSearch } from "@veckokassen/price-sources";
+import { estimatedWares, shoppingList, suggestedProduct } from "@veckokassen/domain";
+import { Failed, type primat, Refused, rowsPerSearch } from "@veckokassen/price-sources";
 import type { Database, WareToSearch } from "./primat-database.ts";
 
 export interface Visit {
@@ -9,10 +9,17 @@ export interface Visit {
   readonly pause: () => Promise<unknown>;
 }
 
+/** What the week's recipes need first, also what our own price list lacks, and then the rest of the price list. */
+export async function waresLeft(database: Database) {
+  const households = await database.ingredientsToSearch();
+  const first = Object.fromEntries(households.map(({ household_id, ingredients }) => [household_id, shoppingList(ingredients).map(({ name }) => name)]));
+  return database.waresToSearch(estimatedWares, first);
+}
+
 /** Some of what is left. The app and the nightly job ask again until nothing is. */
 export async function searchWares(visit: Visit) {
   const { database } = visit;
-  const todo = await database.waresToSearch(estimatedWares);
+  const todo = await waresLeft(database);
   let left = todo[0]?.left_to_search ?? 0;
   if (left === 0) return { left };
   const before = left;
@@ -31,7 +38,7 @@ async function* savedSearches({ source, database, pause }: Visit, todo: readonly
     const { ware, chain, store_id: storeId } = next;
     if (broken.has(`${chain}:${storeId}`)) continue;
     await pause();
-    const hits = await source.search({ ware, chain, storeId }).catch(unlessRefused);
+    const hits = await source.search({ ware, chain, storeId }).catch((error: unknown) => noHitsFor(ware, error));
     if (hits) {
       // One at a time, since the rows are already paid for if the next one fails.
       await database.saveSearch(next, hits, suggestedProduct(ware, hits));
@@ -40,9 +47,13 @@ async function* savedSearches({ source, database, pause }: Visit, todo: readonly
   }
 }
 
+/** A recipe can call something anything. It is searched first, so it would be in the way of the others every night. */
+const cannotBeSearched = (ware: string, error: unknown) => !estimatedWares.includes(ware) && error instanceof Failed && error.isWrongQuestion;
+
 /** A store that does not answer must not stop the others. A refusal is for all of them. */
-function unlessRefused(error: unknown): undefined {
+function noHitsFor(ware: string, error: unknown): readonly [] | undefined {
   if (error instanceof Refused) throw error;
+  return cannotBeSearched(ware, error) ? [] : undefined;
 }
 
 /** Returns why the visit ended early. A refusal is saved, so that nobody tries to get past it. */

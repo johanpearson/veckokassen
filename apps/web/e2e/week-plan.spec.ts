@@ -212,7 +212,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   // 2 + 0.4 portions: 600 / 4 * 2.4 + 300 / 2 * 2.4 = 360 + 360.
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
-  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 720 g"], { ignoreCase: true });
+  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt Receptet anger ingen mängd.", "Drakfrukt 720 g"], { ignoreCase: true });
   await goTo(page, "Recepten");
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner")).toBeVisible();
@@ -228,7 +228,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
   // 2.7 portions: 405 + 405.
-  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt", "Drakfrukt 810 g"], { ignoreCase: true });
+  await expect(itemsToBuy(page)).toHaveText([/^gul lök 1 kg/i, "Salt Receptet anger ingen mängd.", "Drakfrukt 810 g"], { ignoreCase: true });
 });
 
 test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det", async ({ page }) => {

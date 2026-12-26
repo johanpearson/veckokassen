@@ -2,6 +2,7 @@ import { estimatedWares } from "@veckokassen/domain";
 import { RetryButton } from "../account/RetryButton";
 import { Page } from "../design/Page";
 import { Attribution } from "./Attribution";
+import { searchesOfPriceList } from "./searches-of-price-list";
 import { SearchWares } from "./SearchWares";
 import { storesUrl } from "./stores-url";
 import { useWares } from "./use-wares";
@@ -22,7 +23,7 @@ export function WaresScreen() {
       {stores?.length === 0 && <p>{waresTexts.noStores}</p>}
       {stores && stores.length > 0 && (
         <>
-          <SearchWares done={wares.reduce((sum, { links }) => sum + links.length, 0)} all={stores.length * estimatedWares.length} onFound={load} />
+          <SearchWares done={searchesOfPriceList(wares)} all={stores.length * estimatedWares.length} onFound={load} />
           <WareList wares={wares} onSave={save} />
           <Attribution />
         </>

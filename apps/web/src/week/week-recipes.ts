@@ -31,7 +31,7 @@ export interface LoadedWeek {
 
 /** The household's recipes and choices for the week. */
 export async function loadWeek(week: string): Promise<LoadedWeek | "unreachable"> {
-  const [chosen, atHome, stores] = await Promise.all([loadChosen(week), loadAtHome(week), loadListStores(week, estimatedWares)]);
+  const [chosen, atHome, stores] = await Promise.all([loadChosen(week), loadAtHome(week), loadListStores(week, estimatedWares, { withSearched: true })]);
   if (chosen === "unreachable" || atHome === "unreachable") return "unreachable";
   // Without the prices the week still works, with our own estimates.
   return { ...chosen, atHome, stores: stores === "unreachable" ? [] : stores };

@@ -238,3 +238,49 @@ test.each([
 ] as const)("BR-6-B 1 st i butiken är en hel förpackning av %s", (ware, amount, unit) => {
   expect(inStoreFor20([ware, amount, unit], { amount: 1, unit: "st" })).toMatchObject([{ packs: 1, kronor: 20, kind: "fetched" }]);
 });
+
+const unknown = (...needs: readonly (readonly [amount: number, unit: Unit])[]) => itemsOf(...needs.map(([amount, unit]) => ["drakfrukt", amount, unit] as const));
+const fruit = (facts: Partial<ProductPrice>) => store(priceOf("drakfrukt", { price: 20, ...facts }));
+
+test.each([
+  ["en del av förpackningen", [[300, "g"]], { amount: 500, unit: "g" }, { packs: 1, pack: { amount: 500, unit: "g" }, kronor: 20, used: 12 }],
+  ["flera förpackningar", [[1.2, "kg"]], { amount: 500, unit: "g" }, { packs: 3, kronor: 60, used: 48 }],
+  ["matskedar och centiliter", [[2, "msk"]], { amount: 25, unit: "cl" }, { packs: 1, kronor: 20 }],
+  ["stycken i ett paket", [[6, "st"]], { amount: 4, unit: "st" }, { packs: 2, kronor: 40 }],
+  ["en av en", [[1, "st"]], { amount: 1, unit: "st" }, { packs: 1, kronor: 20 }],
+  ["hela burkar", [[2, "burk"]], { amount: 1, unit: "burk" }, { packs: 2, kronor: 40 }],
+] as const)("BR-6-B en vara som saknas i prislistan får butikens pris när mängderna går att jämföra: %s", (_name, needs, size, purchase) => {
+  expect(unknown(...needs).map((item) => purchaseIn(item, fruit(size)))).toMatchObject([{ ...purchase, kind: "fetched" }]);
+});
+
+test.each([
+  ["stycken mot vikt", [[2, "st"]], { amount: 500, unit: "g" }],
+  ["volym mot vikt", [[2, "dl"]], { amount: 500, unit: "g" }],
+  ["bara en del går att jämföra", [[300, "g"], [1, "st"]], { amount: 500, unit: "g" }],
+  ["butiken anger ingen storlek", [[300, "g"]], { amount: null, unit: null }],
+  ["1 st kan vara en hel påse", [[4, "st"]], { amount: 1, unit: "st" }],
+  ["hushållet kan inte få priset", [[300, "g"]], { amount: 500, unit: "g", price: null, memberPrice: 10 }],
+] as const)("BR-6-C en vara som saknas i prislistan får inget pris när det skulle vara en gissning: %s", (_name, needs, size) => {
+  const items = unknown(...needs);
+  expect(items.map((item) => purchaseIn(item, fruit(size)))).toEqual([undefined]);
+  expect(costIn(items, fruit(size))).toMatchObject({ toBuy: 0, withoutPrice: 1 });
+});
+
+test("BR-6-B en kampanj gäller även en vara som saknas i prislistan", () => {
+  expect(unknown([500, "g"]).map((item) => purchaseIn(item, fruit(campaign)))).toMatchObject([{ kind: "offer", kronor: 40 }]);
+});
+
+test("BR-7-B en vara utan mängd saknar inget pris, men en vara som behöver mer än mängden kan sakna ett", () => {
+  expect(costIn(itemsOf(["salt", null, null], ["drakfrukt", null, null]))).toMatchObject({ toBuy: 0, withoutPrice: 0 });
+  expect(costIn(itemsOf(["drakfrukt", 1, "st"], ["drakfrukt", null, null]))).toMatchObject({ withoutPrice: 1 });
+});
+
+test("BR-6-A en butik ser inte billigare ut för att den saknar ett pris", () => {
+  const butter40 = priceOf("smör", { price: 40 });
+  const hasAll = store(butter40, priceOf("drakfrukt", { amount: 1, unit: "st", price: 30 }));
+  const lacksOne = store(priceOf("smör", { price: 45 }));
+  const sums = cheapestFirst(list, [lacksOne, hasAll]);
+  expect(sums.map(({ store: { prices }, cost }) => [prices.length, cost.toBuy, cost.withoutPrice])).toEqual([[2, 85, 0], [1, 60, 1]]);
+  // When the rest costs the same, the one that says the most comes first.
+  expect(cheapestFirst(list, [store(butter40), hasAll])[0]?.store).toBe(hasAll);
+});

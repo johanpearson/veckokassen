@@ -2,7 +2,7 @@ import { inBaseUnit, type Quantity } from "./added-quantities.ts";
 import { cheapest, type Paid, paying, type ProductPrice, type Terms } from "./deals.ts";
 import { type Unit, unitFor } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
-import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf } from "./purchase.ts";
+import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf, itemsWithAmount } from "./purchase.ts";
 import type { Price } from "./read-prices.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
 import type { StoreProduct } from "./suggested-product.ts";
@@ -12,7 +12,7 @@ export type NamedProduct = Pick<StoreProduct, "name" | "brand">;
 
 /** Phones can have lists from before the name and the brand were there. */
 export interface WarePrice extends ProductPrice, Partial<NamedProduct> {
-  /** The name in prices.ts. A ware can have several products. */
+  /** The name on the list. It does not have to be in prices.ts. A ware can have several products. */
   readonly ware: string;
 }
 
@@ -48,16 +48,14 @@ export interface StoreCost extends Cost {
   readonly fetched: number;
 }
 
-/** What to buy to have enough, at the store's prices when they are known. Without a store it is our own estimate. */
+/** What to buy to have enough, at the store's prices when they are known. Without a store it is our own estimate. undefined when neither can be compared with what the recipes need. */
 export function purchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
-  const own = ownPurchaseIn(item, store);
-  if (!own) return undefined;
   const known = productsFor(item, store).flatMap(({ pack, packsPer, paidFor, product }) => {
     const { packs, needed } = packsNeeded(item, { packsPer });
-    const paid = paidFor(packs);
+    const paid = packs > 0 ? paidFor(packs) : undefined;
     return paid ? [{ packs, pack, kronor: paid.kronor, used: (paid.kronor * needed) / packs, ...kindOf(paid, product) }] : [];
   });
-  return cheapest(known) ?? own;
+  return cheapest(known) ?? ownPurchaseIn(item, store);
 }
 
 function kindOf({ offers }: Paid, product: NamedProduct | undefined): Pick<OrdinaryPurchase, "kind"> | Omit<OfferPurchase, keyof Purchase> {
@@ -75,7 +73,7 @@ export function ownPurchaseIn(item: ShoppingItem, store?: StoreWithPrices): Stor
   return { ...estimate, kronor, used: (estimate.used * kronor) / estimate.kronor, kind: "corrected" };
 }
 
-/** A product in the store that can be compared with our own package. */
+/** A product in the store that can be compared with our own package, or with what the recipes need when we have none. */
 export interface ComparedProduct extends Pick<Price, "pack" | "packsPer"> {
   /** undefined when the household cannot get any of the prices. */
   readonly paidFor: ReturnType<typeof paying>;
@@ -84,10 +82,21 @@ export interface ComparedProduct extends Pick<Price, "pack" | "packsPer"> {
 
 function compared(product: WarePrice, hasCard: boolean): ComparedProduct | undefined {
   const { name, brand = null } = product;
-  const price = estimatedPrices.get(product.ware);
   const pack = packOf(product);
-  const size = price && pack && sizeOf(inBaseUnit(pack), price);
-  return size && { pack, packsPer: packsPerIn(size, price), paidFor: paying(product, { hasCard }), product: name === undefined ? undefined : { name, brand } };
+  if (!pack) return undefined;
+  const paidFor = paying(product, { hasCard });
+  const named = { pack, product: name === undefined ? undefined : { name, brand } };
+  const price = estimatedPrices.get(product.ware);
+  if (!price) return { ...named, ...withoutOurs(inBaseUnit(pack), paidFor) };
+  const size = sizeOf(inBaseUnit(pack), price);
+  return size && { ...named, packsPer: packsPerIn(size, price), paidFor };
+}
+
+/** For a ware that is not in prices.ts. Without our conversions, only the same measure can be compared. */
+function withoutOurs({ amount, unit }: Quantity, paidFor: ComparedProduct["paidFor"]): Pick<ComparedProduct, "packsPer" | "paidFor"> {
+  // Stores call a whole bag one piece too. One is enough either way, but nobody knows how many bags four pieces are.
+  const isAnySize = amount === 1 && unit === "st";
+  return { packsPer: new Map([[unit, 1 / amount]]), paidFor: isAnySize ? (packs) => (packs === 1 ? paidFor(packs) : undefined) : paidFor };
 }
 
 /** Reads each store only once, since the planner prices every recipe. */
@@ -145,7 +154,7 @@ function packOf({ amount, unit: word }: ProductPrice): Quantity | undefined {
 }
 
 export function costIn(items: readonly ShoppingItem[], store?: StoreWithPrices): StoreCost {
-  const purchases = items.map((item) => purchaseIn(item, store));
+  const purchases = itemsWithAmount(items).map((item) => purchaseIn(item, store));
   const sum = sumOf(purchases);
   const countOf = (kind: StorePurchase["kind"]) => purchases.filter((purchase) => purchase?.kind === kind).length;
   return { ...sum, estimated: countOf("estimated"), corrected: countOf("corrected"), fetched: countOf("fetched") + countOf("offer") };
@@ -159,11 +168,14 @@ export interface StoreSum<S> {
   readonly isUncertain: boolean;
 }
 
-/** The whole list in each store. The first one is the store to suggest. */
-export const cheapestFirst = <S extends StoreWithPrices>(items: readonly ShoppingItem[], stores: readonly S[]): readonly StoreSum<S>[] =>
-  stores
+/** The whole list in each store. The first one is the store to suggest. Compares only what has a price in all of them, or a store would look cheaper because it lacks one. */
+export function cheapestFirst<S extends StoreWithPrices>(items: readonly ShoppingItem[], stores: readonly S[]): readonly StoreSum<S>[] {
+  const inAll = items.filter((item) => stores.every((store) => purchaseIn(item, store)));
+  return stores
     .map((store) => {
       const cost = costIn(items, store);
-      return { store, cost, isUncertain: cost.estimated > cost.fetched + cost.corrected };
+      return { comparableKronor: costIn(inAll, store).toBuy, sum: { store, cost, isUncertain: cost.estimated > cost.fetched + cost.corrected } };
     })
-    .sort((a, b) => a.cost.toBuy - b.cost.toBuy || a.cost.estimated - b.cost.estimated);
+    .sort((a, b) => a.comparableKronor - b.comparableKronor || a.sum.cost.withoutPrice - b.sum.cost.withoutPrice || a.sum.cost.estimated - b.sum.cost.estimated)
+    .map(({ sum }) => sum);
+}

@@ -1,7 +1,6 @@
-import { estimatedWares } from "@veckokassen/domain";
 import { type Connection, primat } from "@veckokassen/price-sources";
 import type { Database } from "../_shared/primat-database.ts";
-import { searchWares, type Visit } from "../_shared/search-wares.ts";
+import { searchWares, type Visit, waresLeft } from "../_shared/search-wares.ts";
 
 interface Surroundings extends Omit<Connection, "key">, Pick<Visit, "pause"> {
   readonly key: string | undefined;
@@ -20,6 +19,6 @@ export async function searchAtNight({ key, database, fetch, pause }: Surrounding
 
 /** The key is only missed when there is something to search. */
 async function withoutKey(database: Database) {
-  const [next] = await database.waresToSearch(estimatedWares);
+  const [next] = await waresLeft(database);
   return next ? { left: next.left_to_search, problem: "noKey" } : { left: 0 };
 }

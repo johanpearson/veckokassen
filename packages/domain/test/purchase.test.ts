@@ -57,9 +57,9 @@ test.each([
   expect(purchases(...rows)).toEqual([undefined]);
 });
 
-test("BR-7-B summan är summan av raderna, och varor utan pris räknas för sig", () => {
+test("BR-7-B summan är summan av raderna, och varor utan pris räknas för sig, men inte de utan mängd", () => {
   // 28 + 18 kr for whole packages. 28 * 1 / 2 + 18 kr for what the recipes use.
-  expect(costOf(listOf("1 kg potatis", "1 st gurka", "2 st drakfrukt", "salt"), prices)).toEqual({ toBuy: 46, used: 32, withoutPrice: 2 });
+  expect(costOf(listOf("1 kg potatis", "1 st gurka", "2 st drakfrukt", "salt"), prices)).toEqual({ toBuy: 46, used: 32, withoutPrice: 1 });
   expect(costOf([], prices)).toEqual({ toBuy: 0, used: 0, withoutPrice: 0 });
 });
 

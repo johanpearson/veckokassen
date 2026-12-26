@@ -30,8 +30,11 @@ export interface WareLinks {
   readonly links: readonly Link[];
 }
 
+/** Those of our own price list first, in its order, and then the others from the recipes. */
+const waresIn = (stores: readonly StoreWithWares[]) => new Set([...estimatedWares, ...stores.flatMap(({ wares }) => wares.map(({ ware }) => ware)).sort((a, b) => a.localeCompare(b, "sv"))]);
+
 export const linksIn = (stores: readonly StoreWithWares[]): WareLinks[] =>
-  estimatedWares.map((ware) => ({ ware, links: linksFor(ware, stores) })).filter(({ links }) => links.length > 0);
+  [...waresIn(stores)].map((ware) => ({ ware, links: linksFor(ware, stores) })).filter(({ links }) => links.length > 0);
 
 function linksFor(ware: string, stores: readonly StoreWithWares[]): Link[] {
   const found = stores.flatMap(({ wares, ...store }) => wares.filter((other) => other.ware === ware).map(({ hits, isReviewed, product }) => ({ store, hits, isReviewed, isAutomatic: !isReviewed && product !== null, product })));
