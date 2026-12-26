@@ -20,7 +20,7 @@ const dishes = [{ id: "måndag", day: 1, isSuitable: true }, { id: "onsdag", day
 const plan = { adults: 2, children: [], lunchboxes: 0 };
 const amounts = (firstDay: number, lunchboxes = 0) => itemsFor({ recipes, dishes, plan: { ...plan, lunchboxes }, firstDay }).items.map(({ name, quantities }) => [name, quantities[0]?.amount]);
 
-test("BR-7-A, BR-15-C en rätt vars dag har passerat ger inga varor, och en vara som behövs senare har mängden som då behövs", () => {
+test("BR-7-A, BR-15-D en rätt vars dag har passerat ger inga varor, och en vara som behövs senare har mängden som då behövs", () => {
   expect(amounts(1)).toEqual(expect.arrayContaining([["ris", 500], ["lax", 400], ["salt", 5]]));
   expect(amounts(2)).toEqual(expect.arrayContaining([["ris", 300], ["salt", 5]]));
   expect(amounts(2)).toHaveLength(2);

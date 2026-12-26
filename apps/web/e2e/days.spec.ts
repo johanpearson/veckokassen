@@ -247,7 +247,7 @@ test("BR-13-A arken på Hem ser ut som senast godkända skärmbild, utan axe-fel
   await expectToFit();
 });
 
-test("BR-7-A, BR-15-C Lista och Hem räknar bara rätter från i dag, och det som redan är köpt är fortfarande köpt", async ({ page, context }) => {
+test("BR-7-A, BR-15-D Lista och Hem räknar bara rätter från i dag, och det som redan är köpt är fortfarande köpt", async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   // Butter is 60 kr for 500 g and rice 28 kr for 1 kg.
   await chooseRecipe(account, "Måndagsrätt", ["400 g smör", "2 dl ris"]);

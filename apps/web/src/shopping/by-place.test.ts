@@ -8,7 +8,7 @@ const rice = (amount: number): ShoppingItem => ({ name: "ris", group: "pantry", 
 const list = { items: [rice(3)], itemsFromDay: [[rice(3)], [rice(2)], [rice(1)], []] };
 const isChecked = (firstDay: number, bought: number) => byPlace(itemsLeft(list, firstDay), { checked: { ris: shoppingTexts.quantity(rice(bought)) } }).toBuy.map((each) => each.isChecked);
 
-test("BR-7-A, BR-15-C det som är köpt till hela veckan är fortfarande köpt när en dag har passerat", () => {
+test("BR-7-A, BR-15-D det som är köpt till hela veckan är fortfarande köpt när en dag har passerat", () => {
   expect(isChecked(1, 3)).toEqual([true]);
   expect(isChecked(3, 3)).toEqual([true]);
   expect(isChecked(3, 2)).toEqual([true]);
