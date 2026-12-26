@@ -1,5 +1,6 @@
-import { addedQuantities, type Quantity } from "./added-quantities.ts";
+import { addedQuantities, inBaseUnit, type Quantity } from "./added-quantities.ts";
 import type { Unit } from "./ingredient-words.ts";
+import { estimatedPrices } from "./prices.ts";
 import { type Product, productFor, shopGroups } from "./products.ts";
 
 /** An ingredient as a recipe has it. Both are null when there is no amount. */
@@ -18,7 +19,7 @@ export interface ShoppingItem extends Product {
 
 /** What to buy for the recipes, in the order of the shop. */
 export function shoppingList(rows: readonly ShoppingRow[]): readonly ShoppingItem[] {
-  const needs = rows.flatMap((row) => namesIn(row).map((name) => ({ product: toBuy(name), quantity: quantityOf(row) })));
+  const needs = withoutChoices(rows.flatMap((row) => namesIn(row).map((name) => ({ alternatives: alternativesIn(name, row.unit), name, quantity: quantityOf(row) }))));
   const products = new Map(needs.map(({ product }) => [product.name, product]));
   return [...products.values()].sort(inShopOrder).map((product) => {
     const quantities = needs.filter((need) => need.product.name === product.name).map(({ quantity }) => quantity);
@@ -36,12 +37,41 @@ function namesIn({ item, amount }: ShoppingRow): readonly string[] {
   return (amount ? [name] : name.split(" och ")).filter((each) => !isTapWater(each));
 }
 
-/** Alternatives, as in "smör eller margarin", stay as they are written. They are found where the first known one is. */
-function toBuy(name: string): Product {
-  const known = productFor(name);
-  if (known) return known;
-  const alternative = name.split(" eller ").map(productFor).find(Boolean);
-  return { name, group: alternative?.group ?? "other" };
+const freshHerbs = new Set(["basilika", "dill", "gräslök", "koriander", "persilja"]);
+/** How fresh herbs are measured. A spoon can be of dried ones. */
+const freshUnits = new Set<Unit | null>(["kruka", "knippe", "g", "hg", "kg"]);
+
+function productOf(name: string, unit: Unit | null): Product {
+  const exact = freshHerbs.has(name) && freshUnits.has(unit) ? `färsk ${name}` : name;
+  return productFor(exact) ?? { name, group: "other" };
+}
+
+/** Only the thing itself when there is nothing to choose between. */
+const alternativesIn = (name: string, unit: Unit | null) => name.split(" eller ").map((each) => productOf(each, unit));
+
+interface Wanted {
+  readonly name: string;
+  readonly alternatives: readonly Product[];
+  readonly quantity: Quantity | undefined;
+}
+type Need = Pick<Wanted, "quantity"> & { readonly product: Product };
+
+/** What is bought anyway is enough for "smör eller margarin". Otherwise it stays as it is written, where the first known one is found. */
+function withoutChoices(wanted: readonly Wanted[]): readonly Need[] {
+  const certain = wanted.flatMap(({ alternatives: [product, ...others], quantity }) => (product && others.length === 0 ? [{ product, quantity }] : []));
+  return wanted.map(({ name, alternatives, quantity }) => {
+    const group = alternatives.find((each) => each.group !== "other")?.group ?? "other";
+    const asWritten = alternatives.length === 1 ? alternatives[0] : undefined;
+    return { product: asWritten ?? alternatives.find((each) => canAddTo(each, quantity, certain)) ?? { name, group }, quantity };
+  });
+}
+
+/** Not "2 skivor" to "140 g", since the whole ware would lose its price. */
+function canAddTo({ name }: Product, quantity: Quantity | undefined, certain: readonly Need[]): boolean {
+  const same = certain.filter(({ product }) => product.name === name);
+  if (!quantity) return same.length > 0;
+  const { unit } = inBaseUnit(quantity);
+  return same.some((need) => estimatedPrices.get(name)?.packsPer.has(unit) || (need.quantity && inBaseUnit(need.quantity).unit === unit));
 }
 
 const quantityOf = ({ amount, unit }: ShoppingRow): Quantity | undefined => (amount && unit ? { amount, unit } : undefined);

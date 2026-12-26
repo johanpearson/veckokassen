@@ -12,7 +12,8 @@ export interface Visit {
 /** What the week's recipes need first, also what our own price list lacks, and then the rest of the price list. */
 export async function waresLeft(database: Database) {
   const households = await database.ingredientsToSearch();
-  const first = Object.fromEntries(households.map(({ household_id, ingredients }) => [household_id, shoppingList(ingredients).map(({ name }) => name)]));
+  // One row at a time, since the list puts alternatives together only in the weeks when one of them is bought anyway.
+  const first = Object.fromEntries(households.map(({ household_id, ingredients }) => [household_id, ingredients.flatMap((row) => shoppingList([row])).map(({ name }) => name)]));
   return database.waresToSearch(estimatedWares, first);
 }
 

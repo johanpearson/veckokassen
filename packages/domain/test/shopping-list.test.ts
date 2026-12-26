@@ -25,6 +25,9 @@ test.each([
   [["1 st paprika", "2 st paprikor"], ["paprika | 3 st"]],
   [["1 st schalottenlök", "2 st schalottenlökar"], ["schalottenlök | 3 st"]],
   [["1 dl Ris", "2 dl  ris "], ["ris | 3 dl"]],
+  [["1 msk kallpressad olivolja", "2 msk olivolja"], ["olivolja | 3 msk"]],
+  [["20 g dill", "20 g färsk dill"], ["färsk dill | 40 g"]],
+  [["1 kruka persilja", "1 kruka färsk persilja"], ["färsk persilja | 2 kruka"]],
 ])("BR-7-A samma vara blir en rad: %j", (rows, expected) => {
   expect(writtenList(...rows)).toEqual(expected);
 });
@@ -33,6 +36,9 @@ test.each([
   ["olika lök", ["1 st gul lök", "1 st rödlök"]],
   ["färsk och malen", ["1 kruka koriander", "1 tsk mald koriander"]],
   ["en ört som kan vara torkad och en färsk", ["1 tsk koriander", "1 dl färsk koriander"]],
+  ["en ört utan mängd, som kan vara torkad", ["dill", "20 g färsk dill"]],
+  ["ingefära som kan vara malen", ["1 msk ingefära", "100 g färsk ingefära"]],
+  ["olika soja", ["1 msk soja", "1 msk japansk soja"]],
   ["olika ris", ["2 dl jasminris", "2 dl risottoris"]],
 ])("BR-7-A olika varor slås inte ihop: %s", (_name, rows) => {
   expect(listOf(...rows)).toHaveLength(2);
@@ -82,8 +88,26 @@ test("BR-7-A vatten är inte med, men det som kan vara något annat är det", ()
   expect(writtenList("5 dl vatten eller buljong", "1 l mineralvatten")).toEqual(["mineralvatten | 1 l", "vatten eller buljong | 5 dl"]);
 });
 
-test("BR-7-A alternativ blir en egen rad, i den första kända varans grupp", () => {
-  expect(listOf("2 msk smör eller margarin", "1 msk smör").map(({ name, group }) => [name, group])).toEqual([["smör", "dairy"], ["smör eller margarin", "dairy"]]);
+test("BR-7-A alternativ blir en egen rad när inget av dem ändå ska köpas, i den första kända varans grupp", () => {
+  expect(listOf("2 msk smör eller margarin", "1 msk olja").map(({ name, group }) => [name, group])).toEqual([["smör eller margarin", "dairy"], ["olja", "pantry"]]);
+  expect(writtenList("1 msk smör eller margarin", "1 msk smör eller olja")).toEqual(["smör eller margarin | 1 msk", "smör eller olja | 1 msk"]);
+});
+
+test.each([
+  [["2 msk smör eller margarin", "1 msk smör"], ["smör | 3 msk"]],
+  [["96 g pancetta eller bacon", "140 g bacon"], ["bacon | 236 g"]],
+  [["1 st gul lök", "1 st lök eller gula lökar"], ["gul lök | 2 st"]],
+  [["1 dl drakfrukt", "1 dl ris eller drakfrukt"], ["drakfrukt | 2 dl"]],
+  [["1 kruka persilja eller dill", "20 g dill"], ["färsk dill | 20 g | 1 kruka"]],
+  [["smör eller margarin", "50 g smör"], ["smör | 50 g | mer"]],
+])("BR-7-A alternativ läggs ihop med det av dem som ändå ska köpas: %j", (rows, expected) => {
+  expect(writtenList(...rows)).toEqual(expected);
+  expect(writtenList(...rows.toReversed())).toEqual(expected);
+});
+
+test("BR-7-B alternativ i ett mått som inte går att räkna om får en egen rad, så att varan behåller sitt pris", () => {
+  expect(writtenList("140 g bacon", "2 skiva pancetta eller bacon")).toEqual(["bacon | 140 g", "pancetta eller bacon | 2 skiva"]);
+  expect(writtenList("50 g smör", "1 msk smör eller margarin")).toEqual(["smör | 50 g | 1 msk"]);
 });
 
 test("BR-7-B varorna kommer i butikens ordning och sedan i bokstavsordning", () => {
