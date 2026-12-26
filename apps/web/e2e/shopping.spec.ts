@@ -19,12 +19,12 @@ test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butik
   await chooseRecipe(account, "Aaa två", ["2 st gula lökar", "1 kg potatis", "1 tsk salt", "2 msk smör", "drakfrukt"]);
   await chooseRecipe(account, "Aaa nästa vecka", ["1 kg morötter"], { week: "2021-W01" });
   await openList(page, account);
-  await expect(items(page)).toHaveText(["Gul lök 1 kg ca 15 kr", "Potatis 2 kg ca 28 kr", "Smör 500 g ca 60 kr", "Salt 1 kg ca 14 kr", "Svartpeppar", "Drakfrukt 1 st och lite till"], { ignoreCase: true });
+  await expect(items(page)).toHaveText(["Gul lök 1 kg ca 15 kr", "Potatis 2 kg ca 28 kr", "Smör 500 g ca 60 kr", "Salt 1 kg ca 14 kr", "Svartpeppar Receptet anger ingen mängd.", "Drakfrukt 1 st och lite till"], { ignoreCase: true });
   await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Frukt och grönt", "Mejeri och ägg", "Skafferi och frys", "Övrigt"]);
   await expect(basket(page)).toHaveText("0 av 6 i korgen");
   // The sum of the rows.
   await expect(page.getByRole("banner")).toContainText("117 kr");
-  await expect(page.getByRole("banner")).toContainText("2 varor saknar pris och är inte med i summan.");
+  await expect(page.getByRole("banner")).toContainText("1 vara saknar pris och är inte med i summan.");
   await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris. Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna.");
 });
 

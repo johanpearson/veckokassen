@@ -10,10 +10,15 @@ export interface ListStore extends StoreKey, StoreWithPrices {
   readonly isForWeek: boolean;
 }
 
+interface Asked {
+  /** Also the prices of everything else that the household has searched, for when the recipes are not known yet. */
+  readonly withSearched?: boolean;
+}
+
 /** None when the database refused. Then nobody knows which prices still hold, so there are only our own estimates. */
-export async function loadListStores(week: string, wares: readonly string[]): Promise<readonly ListStore[] | "unreachable"> {
+export async function loadListStores(week: string, wares: readonly string[], { withSearched = false }: Asked = {}): Promise<readonly ListStore[] | "unreachable"> {
   if (!navigator.onLine) return "unreachable";
-  const asked = supabase.rpc("prices_for_list", { week, wares }).abortSignal(timeLimit());
+  const asked = supabase.rpc("prices_for_list", { week, wares, with_searched: withSearched }).abortSignal(timeLimit());
   const result = await orAfter(15, undefined, asked);
   // Without an answer the status is 0.
   return result?.status ? (result.data ?? []) : "unreachable";

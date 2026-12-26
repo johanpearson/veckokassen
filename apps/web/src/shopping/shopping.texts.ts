@@ -57,6 +57,9 @@ function offerText({ product, terms }: OfferPurchase): string {
 
 const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "inga priser är uppskattade" : "alla priser är hämtade");
 
+const itemsWithoutPrice = (count: number) => (count === 1 ? "1 vara saknar pris" : `${count} varor saknar pris`);
+const estimatesIn = (cost: StoreCost) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`);
+
 /** The whole list in one store. */
 type Sum = Pick<StoreChoice, "store" | "cost">;
 
@@ -81,10 +84,13 @@ export const shoppingTexts = {
   shopAt: ({ store }: Sum) => `Handla på ${storeName(store)}`,
   otherStores: "Byt butik för veckan",
   sumIn: ({ store, cost }: Sum) => `${storeName(store)} ${kronorText(cost.toBuy)}`,
-  estimatedIn: ({ cost }: Pick<Sum, "cost">) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`),
+  estimatedIn: ({ cost }: Pick<Sum, "cost">) => estimatesIn(cost),
+  /** For a store that is not chosen, since the prices that it lacks can make its sum lower. */
+  aboutSumIn: ({ cost }: Pick<Sum, "cost">) => [estimatesIn(cost), cost.withoutPrice > 0 && itemsWithoutPrice(cost.withoutPrice)].filter(Boolean).join(", "),
   uncertain: (stores: readonly Sum[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => storeName(store)))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
-  withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris och är inte med i summan." : `${withoutPrice} varor saknar pris och är inte med i summan.`),
+  withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(withoutPrice)} och är inte med i summan.`,
+  noAmount: "Receptet anger ingen mängd.",
   about: "ca",
   isEstimated: "är vårt uppskattade pris.",
   isCorrected: "Ert pris är vad ni har betalat i butiken.",

@@ -52,6 +52,7 @@ Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet
 - **Andra märken när appen har kopplat.** En automatisk koppling ger bara en hylla när ingen har godkänt något för varan i kedjan, och aldrig i butiker med mest erbjudanden.
 - **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken. En sådan kampanj används inte för ett annat märke, men texten sparas om varan är kopplad.
 - **Slutdatum.** Primat kallar det kampanjens sista dag men säger inte vilken tidszon det har. Vi använder dagen som den är skriven, och kampanjen gäller hela den dagen.
+- **Varor från recepten.** Tillagt 26 december 2026 i #126. Kvällsjobbet söker varorna i den här och nästa veckas recept före resten av prislistan, även de som vi inte har ett eget pris på. Då skickas varans namn i receptet till Primat, men inget om hushållet eller receptet. Sökningarna ryms i samma 1 500 rader. Säkra och godkända träffar slås sedan upp med de andra varorna.
 
 ## Risker
 

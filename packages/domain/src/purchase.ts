@@ -42,9 +42,12 @@ export interface Cost {
   readonly withoutPrice: number;
 }
 
-export const costOf = (items: readonly ShoppingItem[], prices = estimatedPrices): Cost => sumOf(items.map((item) => purchaseOf(item, prices)));
+export const costOf = (items: readonly ShoppingItem[], prices = estimatedPrices): Cost => sumOf(itemsWithAmount(items).map((item) => purchaseOf(item, prices)));
 
-/** One for each item, undefined for those without a price. */
+/** The others are a pinch of salt or the like, which costs next to nothing, so their price is not missed. */
+export const itemsWithAmount = (items: readonly ShoppingItem[]) => items.filter(({ quantities }) => quantities.length > 0);
+
+/** One for each item with an amount, undefined for those without a price. */
 export function sumOf(purchases: readonly (Purchase | undefined)[]): Cost {
   const priced = purchases.filter((purchase) => purchase !== undefined);
   return {

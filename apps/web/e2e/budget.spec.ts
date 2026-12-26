@@ -108,7 +108,7 @@ test("BR-5-A en vecka över budget visar hur mycket och bytena som sänker mest,
   await expectToWorkOnPhones(page);
 
   await button(page, "Byt Aaa smör mot Aac gratis").click();
-  await expect(budget).toHaveText("Veckan kostar ca 28 kr. Det är ca 42 kr kvar av budgeten.1 vara saknar pris och är inte med i summan.");
+  await expect(budget).toHaveText("Veckan kostar ca 28 kr. Det är ca 42 kr kvar av budgeten.");
   await expect(button(page, "Ta bort Aac gratis")).toBeVisible();
   await expect(titles(page).filter({ hasText: "Aaa smör" })).toHaveCount(0);
   await goTo(page, "Till inköpslistan");

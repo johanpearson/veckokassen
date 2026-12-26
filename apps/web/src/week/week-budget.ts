@@ -7,7 +7,7 @@ import { weekList } from "./week-store";
 export interface CheaperRecipe {
   readonly from: SavedRecipe;
   readonly to: SavedRecipe;
-  /** How much less the shopping list costs. */
+  /** How much less the shopping list costs in the same store. */
   readonly kronor: number;
 }
 
@@ -38,11 +38,12 @@ function withRecipes({ from, to, kronor }: CheaperSwap, recipes: readonly SavedR
 /** How the week's shopping list fits the budget. */
 export function budgetOf({ week, recipes, swappedOut }: Asked): WeekBudget {
   const { plan, recipeIds } = week;
-  const { cost } = weekList(week, recipes);
+  const { store, cost } = weekList(week, recipes);
   const left = plan.budget - cost.toBuy;
   // A recipe that comes back to the week has no chosen lunch boxes.
   const dishes = week.dishes.filter(({ id }) => recipeIds.includes(id));
-  const kronorFor = (ids: readonly string[]) => weekList({ ...week, recipeIds: ids, dishes }, recipes).cost.toBuy;
+  // In the same store. Another one could look cheaper only because it lacks a price.
+  const kronorFor = (ids: readonly string[]) => weekList({ ...week, stores: store ? [store] : [], recipeIds: ids, dishes }, recipes).cost.toBuy;
   const swaps = left < 0 ? cheaperSwaps(requestWithout({ week, recipes, swappedOut: swappedOut.filter((id) => !recipeIds.includes(id)), seed: 0 }), { week: recipeIds, kronorFor }) : [];
   return { kronor: cost.toBuy, left, withoutPrice: cost.withoutPrice, swaps: swaps.flatMap((swap) => withRecipes(swap, recipes)) };
 }
