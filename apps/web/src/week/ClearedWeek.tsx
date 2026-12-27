@@ -1,11 +1,7 @@
 import type { RefObject } from "react";
+import { Latest, type LatestChange } from "../design/Latest";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
-
-export interface LatestChange {
-  readonly text: string;
-  readonly undo?: (() => void) | undefined;
-}
 
 interface ClearedWeekProps {
   week: Pick<Week, "recipeIds" | "clearing">;
@@ -27,14 +23,5 @@ export function ClearedWeek({ week, latest = clearedText(week), ref }: ClearedWe
     ref.current?.focus({ preventScroll: true });
     latest?.undo?.();
   };
-  return (
-    <div ref={ref} className="cleared-week" tabIndex={-1}>
-      <output>{latest?.text}</output>
-      {latest?.undo && (
-        <button type="button" className="text-button" disabled={week.clearing.isBusy} onClick={undo}>
-          {weekTexts.undo}
-        </button>
-      )}
-    </div>
-  );
+  return <Latest ref={ref} latest={latest && { ...latest, undo: latest.undo && undo }} isBusy={week.clearing.isBusy} />;
 }

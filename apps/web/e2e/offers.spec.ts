@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe, planWeek } from "./choose-recipe";
+import { goToRecipes, openSum } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
@@ -57,18 +58,18 @@ test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, f�
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 
   await goTo(page, "Till inköpslistan");
-  await expect(title(page)).toHaveText("Handla på Lidl Exempel");
+  await expect(title(page)).toHaveText("Lidl Exempel");
   await expect(page.getByRole("banner")).toContainText("170 kr");
-  await expect(page.getByRole("banner")).toContainText("Ca 130 kr kvar av budgeten");
+  await expect(await openSum(page)).toContainText("Ca 130 kr kvar av budgeten");
 });
 
 test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recepten, och receptet visar samma pris", async ({ page }) => {
   await openWeek(page, await householdWithCampaigns("budget"));
   await expect(budget(page)).toContainText("ca 170 kr");
   await goTo(page, "Till inköpslistan");
-  await page.getByRole("button", { name: /City Gross/ }).click();
-  await expect(title(page)).toHaveText("Handla på City Gross Exempel");
-  await goTo(page, "Recepten");
+  await (await openSum(page)).getByRole("button", { name: /City Gross/ }).click();
+  await expect(title(page)).toHaveText("City Gross Exempel");
+  await goToRecipes(page);
   // 150 + 150 + 65.
   await expect(budget(page)).toContainText("Ca 65 kr över budget");
   await expect(names(page).first()).toHaveText("Nötfärsbiffar");

@@ -4,7 +4,7 @@ import { shoppingTexts } from "./shopping.texts";
 
 interface AtHomeItemsProps {
   items: readonly ShoppingItem[];
-  buttonRef: (item: ShoppingItem) => RefCallback<HTMLButtonElement>;
+  buttonRef: (item: ShoppingItem) => RefCallback<HTMLElement>;
   onPutBack: (item: ShoppingItem) => void;
 }
 

@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe } from "./choose-recipe";
+import { openMenu, openSum } from "./list-sheets";
 import { goTo, monday, openList, title } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
@@ -32,15 +33,15 @@ async function expectAccessible(page: Page) {
 }
 
 test("BR-6-A inköpslistan visar kedjans namn i rubriken, jämförelsen och när ett pris rättas", async ({ page }) => {
-  await openList(page, await householdWithSavedStores(), "Handla på City Gross Exempelstad");
-  const others = page.getByRole("list", { name: "Byt butik för veckan" });
-  for (const name of shown.slice(1)) await expect(others.getByRole("button", { name: new RegExp(`^${name} \\d`) })).toBeVisible();
-  await expect(page.getByRole("banner")).toContainText(/uppskattade för (?=.*ICA Supermarket Exempelstad)(?=.*Coop Exempelby)/);
+  await openList(page, await householdWithSavedStores(), "City Gross Exempelstad");
+  const stores = await openSum(page);
+  for (const name of shown) await expect(stores.getByRole("button", { name: new RegExp(`^${name} `) })).toBeVisible();
+  await expect(stores).toContainText(/uppskattade för (?=.*ICA Supermarket Exempelstad)(?=.*Coop Exempelby)/);
   await expectAccessible(page);
   await expect(page).toHaveScreenshot("store-names.png");
-  await page.getByRole("button", { name: "Rätta ett pris" }).click();
-  const dialog = page.getByRole("dialog", { name: "Rätta ett pris" });
-  await dialog.getByLabel("Vara").selectOption("Smör");
+  await page.keyboard.press("Escape");
+  await (await openMenu(page, "smör")).getByRole("button", { name: /^Rätta priset/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Rätta priset på smör" });
   await expect(dialog).toContainText("500 g på City Gross Exempelstad.");
   await dialog.getByLabel("Vad kostade 500 g?").fill("50");
   await dialog.getByRole("button", { name: "Spara" }).click();
@@ -48,7 +49,7 @@ test("BR-6-A inköpslistan visar kedjans namn i rubriken, jämförelsen och när
 });
 
 test("BR-6-A Våra butiker och Koppla varorna visar kedjans namn på sparade butiker, utan en ny sökning", async ({ page }) => {
-  await openList(page, await householdWithSavedStores(), "Handla på City Gross Exempelstad");
+  await openList(page, await householdWithSavedStores(), "City Gross Exempelstad");
   await page.goto("");
   await openTab(page, "Hushåll");
   await goTo(page, "Våra butiker");

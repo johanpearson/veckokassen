@@ -37,7 +37,7 @@ test("BR-8-B, V5 en avbockning syns på den andra mobilen inom 2 sekunder, åt b
   await expect(box(family, "drakfrukt 600 g")).toBeChecked(live);
   await box(family, "drakfrukt 600 g").click();
   await expect(box(page, "drakfrukt 600 g")).not.toBeChecked(live);
-  await expect(page.getByRole("status")).toHaveText("1 av 3 i korgen");
+  await expect(page.getByRole("main").getByRole("status")).toHaveText("1 av 3 i korgen");
 });
 
 test("BR-8-B listan ändras på den andra mobilen inom 2 sekunder när veckans recept eller antal som äter ändras", async ({ page, browser }) => {

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type FetchedList, phoneList } from "../shopping/phone-list";
-import type { LatestChange } from "../week/ClearedWeek";
+import type { LatestChange } from "../design/Latest";
 import { type ShowDishes, useClearing } from "../week/use-clearing";
 import type { Week } from "../week/use-week";
 import { dishChanges, type Result } from "./dish-changes";
