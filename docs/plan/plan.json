@@ -270,6 +270,23 @@
      "goto": "lista"
     },
     {
+     "id": "sk-fel",
+     "type": "button",
+     "label": "Fel vara",
+     "satisfies": [
+      "BR-17-B"
+     ],
+     "toast": "Avbockningen tas bort, och appen frågar vad varan är"
+    },
+    {
+     "id": "sk-butikens",
+     "type": "text",
+     "text": "Butikens egen kod. Bocka av varan på listan i stället.",
+     "satisfies": [
+      "BR-17-B"
+     ]
+    },
+    {
      "id": "sk-stod",
      "type": "text",
      "text": "Går koder inte att läsa på mobilen syns inte skanningen.",
@@ -2337,6 +2354,16 @@
    ]
   },
   {
+   "id": "streckkoder-rpc",
+   "kind": "rpc",
+   "group": "Supabase",
+   "summary": "known_barcodes()",
+   "description": "Varorna som varje känd kod kan vara, till exempel {\"7310000000031\": [\"matfett\", \"smör\"]}. Hushållets eget svar går före det som är kopplat i butikerna. Mobilen sparar svaret, så att skanning fungerar utan nät. Går det inte att hämta behåller mobilen det den har.",
+   "satisfies": [
+    "BR-17-A"
+   ]
+  },
+  {
    "id": "profil-rpc",
    "kind": "rpc",
    "group": "Supabase",
@@ -3528,6 +3555,38 @@
      "name": "purchase",
      "type": "json",
      "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "Barcode",
+   "name": "Barcode",
+   "description": "Vad hushållet har sagt att en streckkod är. Sparas utan inledande nollor. Koder från Koppla varorna ligger kvar i StoreWare och kopieras inte hit. Butikens egna koder, till exempel för lösvikt, sparas aldrig, eftersom de kan vara en annan vara i en annan butik.",
+   "satisfies": [
+    "BR-17-B",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "code",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "ware",
+     "type": "text",
+     "required": true
     }
    ],
    "relations": [

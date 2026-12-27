@@ -1,11 +1,12 @@
 import { ownWare } from "@veckokassen/domain";
+import { loadCodes } from "./barcodes";
 import { loadMarks } from "./checked-items";
 import { loadListStores } from "./list-stores";
 import { loadItems } from "./load-items";
 import { isOnList } from "./on-list";
 import { loadOwnItems } from "./own-items";
 import { loadOwnLists } from "./own-lists";
-import { type FetchedList, keepList, keepOwn, ownNow, phoneList } from "./phone-list";
+import { type FetchedList, keepList, keepOwn, ownNow, phoneList, save } from "./phone-list";
 
 type Fetched = "done" | "unreachable";
 
@@ -14,6 +15,12 @@ async function fetchOwn(): Promise<Fetched> {
   if (own === "unreachable" || ownLists === "unreachable") return "unreachable";
   keepOwn({ own, ownLists });
   return "done";
+}
+
+/** The list works without them, so nobody has to know when it fails. The phone keeps those it has. */
+async function fetchCodes() {
+  const codes = await loadCodes();
+  if (codes) save({ codes });
 }
 
 /** For the recipes and for what the household has written on Mat. */
@@ -32,6 +39,8 @@ async function fetchList(week: string): Promise<Fetched> {
   const stores = await loadListStores(week, waresIn(list));
   if (stores === "unreachable") return stores;
   keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
+  // Last, so that the prices never wait for them.
+  await fetchCodes();
   return "done";
 }
 
