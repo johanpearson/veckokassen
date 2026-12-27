@@ -93,7 +93,7 @@ delete from public.purchases;
 insert into public.own_items (household_id, id, text, place, marked_on, purchase) values
   ('aaaaaaaa-0000-0000-0000-000000000000', gen_random_uuid(), 'kaffe', 'basket', current_date - 8, pg_temp.bought('kaffe', 50, current_date - 8));
 do $$ begin execute (select command from cron.job where active and jobname = 'radera-avbockade-egna-varor'); end $$;
-select is_empty($$select * from public.own_items where text = 'kaffe'$$, 'BR-16-B den egna varan raderas efter en vecka');
+select is_empty($$select * from public.own_items where household_id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-16-B den egna varan raderas efter en vecka');
 select results_eq('select item from public.purchases', $$values ('kaffe')$$, 'BR-20-A köpet finns kvar när den egna varan raderas');
 
 insert into public.checked_items (household_id, week, item, quantity, purchase) values
