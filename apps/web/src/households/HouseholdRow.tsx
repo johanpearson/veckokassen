@@ -16,7 +16,7 @@ export function HouseholdRow({ household, reload }: HouseholdRowProps) {
   const change = async () => {
     if (chosen !== undefined) return;
     setChosen(!hasStorePrices);
-    const isSaved = await saveStorePrices(household, !hasStorePrices);
+    const isSaved = await saveStorePrices({ ...household, hasStorePrices: !hasStorePrices });
     if (isSaved) await reload();
     setIsFailed(!isSaved);
     setChosen(undefined);

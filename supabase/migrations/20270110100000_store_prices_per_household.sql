@@ -30,7 +30,7 @@ begin
 end
 $$;
 
--- false when the household is not there any longer. Its phones are told, so that a list that is open changes at once.
+-- false when the household is not there any longer. Its phones are told, so that a list that is open changes at once. See household-changes.ts.
 create function public.set_store_prices(household uuid, is_on boolean) returns boolean
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -39,7 +39,7 @@ begin
   end if;
   update public.households as changed set has_store_prices = set_store_prices.is_on where changed.id = set_store_prices.household;
   if not found then return false; end if;
-  perform realtime.send('{}', 'households', user_id::text, true)
+  perform realtime.send('{}', 'has_store_prices', user_id::text, true)
     from public.members where household_id = set_store_prices.household and user_id is not null;
   return true;
 end

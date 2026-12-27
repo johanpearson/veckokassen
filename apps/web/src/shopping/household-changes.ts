@@ -23,6 +23,8 @@ const parts = new Map<string, Changed>([
   ["own_items", "own_items"],
   ["lists", "own_items"],
 ]);
+/** "members" is only sent to those who are no longer in the household. The app then starts without it, or with or without the stores' prices. */
+const startsAgain = new Set(["members", "has_store_prices"]);
 const changedBy = (event: string): Changed => parts.get(event) ?? "anything";
 
 async function connect(onChange: OnChange) {
@@ -32,8 +34,7 @@ async function connect(onChange: OnChange) {
   await realtime.setAuth();
   realtime
     .channel(account, { config: { private: true, broadcast: { replication_ready: true } } })
-    // "members" is only sent to those who are no longer in the household. The app then starts without it.
-    .on("broadcast", { event: "*" }, ({ event }) => (event === "members" ? location.reload() : onChange(changedBy(event))))
+    .on("broadcast", { event: "*" }, ({ event }) => (startsAgain.has(event) ? location.reload() : onChange(changedBy(event))))
     // Later than "SUBSCRIBED", which can come before the database's messages get through. Also each time it has connected again by itself.
     .on("system", {}, () => onChange("anything"))
     .subscribe();

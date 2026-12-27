@@ -74,7 +74,7 @@ select is_empty($$select * from public.stores where chain = 'lidl'$$, 'BR-21-C d
 -- What Bo has done above.
 select from pg_temp.told();
 select is(public.set_store_prices('bbbbbbbb-0000-0000-0000-000000000000', true), true, 'BR-21-B den som driver appen slår på');
-select results_eq('select * from pg_temp.told()', $$values ('0b', 'households'), ('b2', 'households')$$, 'BR-21-B hushållets mobiler får veta det');
+select results_eq('select * from pg_temp.told()', $$values ('0b', 'has_store_prices'), ('b2', 'has_store_prices')$$, 'BR-21-B hushållets mobiler får veta det');
 select is(public.set_store_prices('dddddddd-0000-0000-0000-000000000000', true), false, 'BR-21-B ett hushåll som inte finns längre går inte att ändra');
 select throws_ok($$select public.set_store_prices('bbbbbbbb-0000-0000-0000-000000000000', null)$$, '23502', null, 'BR-21-B det måste vara på eller av');
 
@@ -89,7 +89,7 @@ select lives_ok('select public.release_primat()', 'besöket är klart');
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select is(public.set_store_prices('bbbbbbbb-0000-0000-0000-000000000000', false), true, 'BR-21-B den som driver appen slår av');
-select results_eq('select * from pg_temp.told()', $$values ('0b', 'households'), ('b2', 'households')$$, 'BR-21-B mobilerna får veta även det');
+select results_eq('select * from pg_temp.told()', $$values ('0b', 'has_store_prices'), ('b2', 'has_store_prices')$$, 'BR-21-B mobilerna får veta även det');
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000b2');
 select is_empty('select * from public.store_prices', 'BR-21-B avslaget försvinner priserna direkt för alla i hushållet');
 select results_eq('select ware, kronor from public.corrected_prices', $$values ('smör', 52::numeric)$$, 'BR-21-B hushållets egna priser är kvar');

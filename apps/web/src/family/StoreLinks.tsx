@@ -1,4 +1,4 @@
-import { useStorePrices } from "../account/store-prices";
+import { useHasStorePrices } from "../account/store-prices";
 import { RowContent } from "../design/RowContent";
 import { storesTexts } from "../stores/stores.texts";
 import { storesUrl } from "../stores/stores-url";
@@ -8,7 +8,7 @@ import { familyTexts } from "./family.texts";
 
 /** What needs the stores' prices, or that the household does not have them. */
 export function StoreLinks() {
-  if (!useStorePrices()) {
+  if (!useHasStorePrices()) {
     return (
       <div className="link-row">
         <span>

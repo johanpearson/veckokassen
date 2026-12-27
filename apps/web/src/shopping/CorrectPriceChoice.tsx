@@ -1,4 +1,4 @@
-import { useStorePrices } from "../account/store-prices";
+import { useHasStorePrices } from "../account/store-prices";
 import { waresUrl } from "../stores/stores-url";
 import { shoppingTexts } from "./shopping.texts";
 
@@ -10,7 +10,7 @@ interface CorrectPriceChoiceProps {
 }
 
 export function CorrectPriceChoice({ canCorrect, hasPrice, onCorrect }: CorrectPriceChoiceProps) {
-  const hasStorePrices = useStorePrices();
+  const hasStorePrices = useHasStorePrices();
   if (canCorrect) {
     return (
       <li>

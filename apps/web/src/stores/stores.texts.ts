@@ -7,7 +7,7 @@ const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 
 const problems: Record<Problem, string> = {
-  off: "Ert hushåll har inte butikernas priser.",
+  off: "Ert hushåll har inte butikernas priser. Den som driver appen kan slå på dem.",
   signedOut: "Vi känner inte igen din inloggning. Logga ut och logga in igen.",
   noHousehold: "Kontot hör inte till något hushåll.",
   noPlace: "Skriv en ort eller ett postnummer.",

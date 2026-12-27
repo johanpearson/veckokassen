@@ -20,4 +20,4 @@ function listen(listener: () => void) {
 }
 
 /** Whether the household has the stores' prices, or only our own estimates. Only decides what is shown, since the database refuses the rest. true until this phone knows. */
-export const useStorePrices = () => useSyncExternalStore(listen, () => localStorage.getItem(storageKey) !== "off");
+export const useHasStorePrices = () => useSyncExternalStore(listen, () => localStorage.getItem(storageKey) !== "off");

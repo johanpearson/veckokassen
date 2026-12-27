@@ -1,11 +1,11 @@
-import { useStorePrices } from "../account/store-prices";
+import { useHasStorePrices } from "../account/store-prices";
 import { noticesTexts } from "./notices.texts";
 import { NoticesSwitch } from "./NoticesSwitch";
 import { canShowNotices, hasKey } from "./phone-notices";
 
 export function NoticesRow() {
   // Without the stores' prices there is nothing to tell.
-  const hasStorePrices = useStorePrices();
+  const hasStorePrices = useHasStorePrices();
   if (!hasKey || !hasStorePrices) return null;
   if (canShowNotices()) return <NoticesSwitch />;
   return (
