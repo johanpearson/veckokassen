@@ -33,9 +33,12 @@ export function PlanScreen() {
         {(plan) => <ChangeForWeek plan={plan} daysLeft={8 - firstDay} onChange={change} />}
       </PlanStatus>
       {choices.problem === "unreachable" && <RetryButton className="text-button" />}
-      <a className="main-button" href={weekUrl(week)}>
-        {planTexts.findRecipes}
-      </a>
+      {/* The choices would move it, and then a press at that moment is lost. */}
+      {(choices.plan || choices.problem) && (
+        <a className="main-button" href={weekUrl(week)}>
+          {planTexts.findRecipes}
+        </a>
+      )}
     </PlainPage>
   );
 }
