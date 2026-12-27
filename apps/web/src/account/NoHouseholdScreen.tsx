@@ -1,6 +1,7 @@
 import { Page } from "../design/Page";
 import { JoinForm } from "../family/JoinForm";
 import { accountTexts } from "./account.texts";
+import { DeleteAccount } from "../leaving/DeleteAccount";
 import { RetryButton } from "./RetryButton";
 import { SignOutButton } from "./SignOutButton";
 
@@ -18,6 +19,7 @@ export function NoHouseholdScreen({ accountId }: { accountId: string }) {
       </p>
       <RetryButton className="text-button" />
       <SignOutButton />
+      <DeleteAccount />
     </Page>
   );
 }

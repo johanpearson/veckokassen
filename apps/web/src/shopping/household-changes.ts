@@ -24,7 +24,8 @@ async function connect(onChange: OnChange) {
   await realtime.setAuth();
   realtime
     .channel(account, { config: { private: true, broadcast: { replication_ready: true } } })
-    .on("broadcast", { event: "*" }, ({ event }) => onChange(event === "checked_items" ? "checked" : "anything"))
+    // "members" is only sent to those who are no longer in the household. The app then starts without it.
+    .on("broadcast", { event: "*" }, ({ event }) => (event === "members" ? location.reload() : onChange(event === "checked_items" ? "checked" : "anything")))
     // Later than "SUBSCRIBED", which can come before the database's messages get through. Also each time it has connected again by itself.
     .on("system", {}, () => onChange("anything"))
     .subscribe();

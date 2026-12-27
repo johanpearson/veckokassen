@@ -40,7 +40,7 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await chooseRecipe(account, "Aaa ett", ["600 g potatis", "salt"]);
   await page.clock.setFixedTime(monday);
   await openFamily(page, account);
-  await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet"]);
+  await expect(members(page)).toHaveText(["Vuxen 1Du, ägare"]);
   const { code, link } = await invite(page);
 
   const phone = await newPhone(browser);
@@ -68,7 +68,8 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await goTo(phone, "Till inköpslistan");
   await pressAndSave(phone, "salt");
   await page.reload();
-  await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet", "Vuxen 2"]);
+  // The text of the closed menu comes after.
+  await expect(members(page)).toHaveText(["Vuxen 1Du, ägare", /^Vuxen 2/]);
   await expect(invites(page)).toHaveCount(0);
   await openTab(page, "Lista");
   await expect(page.getByRole("checkbox", { name: "salt" })).toBeChecked();
@@ -253,7 +254,7 @@ test("BR-13-A Vårt hushåll och sidan för den inbjudna ser ut som senast godk�
   runSql(`insert into public.members (household_id, age_group, portion_factor) select household_id, 'child_1_3', 0.4 from public.members where user_id = '${account.id}'`);
   await openFamily(page, account);
   await press(page, "Bjud in");
-  await expect(members(page)).toHaveText(["Vuxen 1Du, startade hushållet", "Vuxen 2", "Barn, 1-3 årInget konto"]);
+  await expect(members(page)).toHaveText(["Vuxen 1Du, ägare", /^Vuxen 2/, "Barn, 1-3 årInget konto"]);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(page.getByTestId("invite-code")).toBeVisible();
   await showWholePage(page);

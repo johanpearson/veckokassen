@@ -17,8 +17,8 @@ export const familyTexts = {
   member: ({ name, ageGroup }: Member, number: number) => name ?? (ageGroup === "adult" ? `Vuxen ${number}` : `Barn, ${planTexts.ages[ageGroup]}`),
   about: ({ accountId, isOwner }: Member, me: string | undefined) => {
     if (accountId === null) return "Inget konto";
-    if (accountId === me) return isOwner ? "Du, startade hushållet" : "Du";
-    return isOwner ? "Startade hushållet" : "";
+    if (accountId === me) return isOwner ? "Du, ägare" : "Du";
+    return isOwner ? "Ägare" : "";
   },
   invitesTitle: "Bjud in någon",
   explanation: "Den du bjuder in ser och ändrar samma recept, vecka och inköpslista som du. Varje inbjudan gäller för en person.",

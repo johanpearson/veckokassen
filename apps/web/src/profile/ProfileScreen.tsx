@@ -2,6 +2,7 @@ import { SignOutButton } from "../account/SignOutButton";
 import { RowContent } from "../design/RowContent";
 import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
+import { LeaveOrDelete } from "../leaving/LeaveOrDelete";
 import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
 import { AboutData } from "./AboutData";
@@ -27,6 +28,7 @@ export function ProfileScreen() {
         <AboutData />
       </div>
       <SignOutButton />
+      <LeaveOrDelete />
     </PlainPage>
   );
 }

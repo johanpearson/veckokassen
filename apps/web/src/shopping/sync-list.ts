@@ -1,4 +1,5 @@
 import type { StoreKey } from "@veckokassen/price-sources";
+import { knowsHousehold } from "../account/forget-household";
 import { isFromReceptApi } from "../recipes/receptapi";
 import { allRecipes } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
@@ -33,6 +34,7 @@ function shared(work: () => Promise<Outcome>) {
 }
 
 async function sendAll(): Promise<Outcome> {
+  if (phoneList().waiting.length > 0 && !(await knowsHousehold())) return "unreachable";
   let outcome: Outcome = "done";
   for (let mark = phoneList().waiting[0]; mark; mark = phoneList().waiting[0]) {
     const answer = await saveMark(mark);
