@@ -23,7 +23,8 @@ async function usePushService(page: Page, answer: NotificationPermission = "gran
     };
   }, answer);
 }
-const isListening = (page: Page) => page.evaluate(() => localStorage.getItem("test-subscription") !== null);
+/** Not read in the page, which is loaded again after signing out. */
+const isListening = async (page: Page) => (await page.context().storageState()).origins.some(({ localStorage: saved }) => saved.some(({ name }) => name === "test-subscription"));
 async function openProfile(page: Page, account: { email: string }) {
   await signIn(page, account, "familj");
   await goTo(page, "Min profil");
