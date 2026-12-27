@@ -4,10 +4,14 @@ on:
   workflow_call:
 permissions:
   contents: read
+# A new push to a pull request stops the run before it. Deploy calls this file too, and is never stopped.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
-  check:
+  code:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,18 +32,71 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npx code-ratchet --format github
         if: ${{ !cancelled() }}
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - name: Database tests against a local Supabase
         run: npm run test:db
-        if: ${{ !cancelled() }}
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Every part runs to the end, so one push shows every problem.
+      fail-fast: false
+      matrix:
+        # Only this list decides the number of parts.
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-        if: ${{ !cancelled() }}
       # Builds the app first, see apps/web/playwright.config.ts.
-      - run: npm run test:e2e
-        if: ${{ !cancelled() }}
+      - run: npm run test:e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # Expected, actual and diff images when a screenshot test fails.
       - uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
-          name: test-results
+          name: test-results-${{ matrix.part }}
           path: apps/web/test-results
           if-no-files-found: ignore
+  # The rule for main requires this name. It always runs, since GitHub lets a skipped check through.
+  check:
+    needs: [code, database, web]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part is green
+        run: jq --exit-status 'all(.result == "success")' <<< "$NEEDS"
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+      # Deploy looks for this name, to not test the same files again. A pull request tests a merge with main, so only the tree says which files they were.
+      - id: tree
+        if: ${{ github.event_name == 'pull_request' }}
+        run: |
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          echo "$tree" | tee tree.txt
+          echo "id=$tree" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'pull_request' }}
+        with:
+          name: tested-${{ steps.tree.outputs.id }}
+          path: tree.txt
+          retention-days: 7

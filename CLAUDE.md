@@ -65,6 +65,18 @@ Johan startar själv `/grill-me`, `/to-spec`, `/to-tickets` och `/handoff`. För
 
 En Stop-hook kör typecheck, test och code-ratchet och låter dig inte avsluta på rött. Kringgå den inte.
 
+## Var testerna körs
+
+Kör inte alla webbtester lokalt. Det tar flera minuter och CI gör det ändå.
+
+| Var | Vad |
+|---|---|
+| Lokalt, före PR | `npm run lint`, `npm run typecheck`, `npm test`, `npx code-ratchet` och de webbtester som ändringen berör: `npm run test:e2e -- e2e/<fil>.spec.ts`. `npm run test:db` bara om `supabase/` är ändrat |
+| CI, på PR:en | Allt, med webbtesterna delade på flera jobb |
+| Efter merge | Bygge och publicering. Testerna körs bara om samma filer inte redan har en grön `check` |
+
+Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det faller.
+
 ## Säkerhet, extra viktigt eftersom repot är publikt
 
 - Hemligheter ligger bara i GitHub Secrets och Supabase. Aldrig i kod, loggar, tester eller commits. Be aldrig Johan klistra in en hemlighet i chatten.
