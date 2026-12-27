@@ -16,7 +16,6 @@ export function Invites(list: InviteList) {
   };
   return (
     <>
-      <h2>{familyTexts.invitesTitle}</h2>
       <p>{familyTexts.explanation}</p>
       {invites.length > 0 && (
         <ul className="family-list" aria-label={familyTexts.invites}>

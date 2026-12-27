@@ -2,6 +2,8 @@ import { planTexts } from "../plan/plan.texts";
 import type { Member } from "./family";
 import type { Refusal } from "./join";
 
+const list = new Intl.ListFormat("sv");
+
 /** "31 december" */
 const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 
@@ -20,6 +22,14 @@ export const familyTexts = {
     if (accountId === me) return isOwner ? "Du, ägare" : "Du";
     return isOwner ? "Ägare" : "";
   },
+  /** "Alex, Sam och ett barn" */
+  everyone(members: readonly Member[]) {
+    const isShown = ({ name, ageGroup }: Member) => name !== null || ageGroup === "adult";
+    const names = members.flatMap((member, index) => (isShown(member) ? [familyTexts.member(member, index + 1)] : []));
+    const children = members.length - names.length;
+    return list.format([...names, ...(children > 0 ? [children === 1 ? "ett barn" : `${children} barn`] : [])]);
+  },
+  settings: "Inställningar",
   invitesTitle: "Bjud in någon",
   explanation: "Den du bjuder in ser och ändrar samma recept, vecka och inköpslista som du. Varje inbjudan gäller för en person.",
   invites: "Inbjudningar som gäller",

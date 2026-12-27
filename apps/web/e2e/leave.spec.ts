@@ -80,8 +80,10 @@ test("BR-19-B ägaren tar bort en medlem, vars öppna lista försvinner direkt",
   await expect(phone.getByRole("checkbox", { name: "drakfrukt" })).toBeVisible();
 
   await signIn(page, owner, "familj");
+  await press(page, "Bjud in någon");
   await press(page, "Bjud in");
   await expect(page.getByTestId("invite-code")).toBeVisible();
+  await press(page, "Stäng");
   await expect(page.getByRole("button", { name: "Mer för Alex" })).toHaveCount(0);
   await chooseForSam(page, "Ta bort ur hushållet");
   await expect(dialog(page, "Ta bort Sam ur hushållet?")).toContainText("Inbjudningar som ingen har använt slutar gälla.");
@@ -286,13 +288,18 @@ test("BR-19 utan nät säger appen att inget hände", async ({ page, context }) 
 
 const expectToLookAs = async (page: Page, picture: string) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page).toHaveScreenshot(picture, { mask: [page.getByText(/^Version /)] });
+  // Not a mask, which would cover the sheet that is on top of it.
+  await page.getByText(/^Version /).evaluateAll((versions) => versions.forEach((version) => (version.textContent = "Version")));
+  await expect(page).toHaveScreenshot(picture);
   await expectToWorkOnPhones(page);
 };
 
 test("BR-13-A arken för en medlem ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   const { owner } = await createFamily();
   await signIn(page, owner, "familj");
+  // What loads above would move the rest.
+  await expect(page.getByText("Här står rätterna")).toBeVisible();
+  await expect(page.getByText("Bocka av varor")).toBeVisible();
   await openMember(page, "Sam");
   await expectToLookAs(page, "member.png");
   await dialog(page, "Sam").getByRole("button", { name: "Ta bort ur hushållet" }).click();

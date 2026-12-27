@@ -115,4 +115,10 @@
   --food-nut: #D9A95B;
   --food-unknown: #C9BBA6;
   --food-unknown-dark: #A8977F;
+
+  /* The kinds of food on Hushåll, from docs/design/source/etapp-4.html. */
+  --group-fisk: var(--color-salmon);
+  --group-vego: #3F8F3A;
+  --group-kyckling: var(--sauce-curry);
+  --group-kött: var(--sauce-tomato);
 }

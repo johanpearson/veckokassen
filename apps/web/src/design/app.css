@@ -901,6 +901,118 @@ dialog.sheet::backdrop {
   margin-top: 8px;
 }
 
+/* Vårt hushåll, see docs/design/screens/9-hushall.png. */
+.family-top h1 {
+  font-size: 36px;
+}
+
+.top-field.family-top h1 + p {
+  margin-top: 8px;
+  font-weight: 500;
+}
+
+.family-top > .top-button {
+  margin-top: 18px;
+}
+
+h2 + .link-rows {
+  margin-top: 0;
+}
+
+.statistics {
+  margin-bottom: 24px;
+}
+
+.statistics ul {
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.statistics > .support {
+  margin-top: 4px;
+}
+
+.week-costs {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  min-height: 164px;
+}
+
+.week-costs li {
+  display: grid;
+  flex: 1;
+  gap: 5px;
+  color: var(--color-muted);
+  font: var(--font-support);
+  font-weight: 600;
+  text-align: center;
+}
+
+.week-costs strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.week-costs .no-price {
+  color: inherit;
+  font-weight: 400;
+}
+
+.week-costs i {
+  border-radius: 4px 4px 0 0;
+  background: var(--color-plateBlue);
+}
+
+.week-costs li:last-child i {
+  background: var(--color-beet);
+}
+
+.food-shares {
+  display: flex;
+  height: 44px;
+  margin: 12px 0 8px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.food-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.food-key li {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font: var(--font-support);
+  font-weight: 500;
+}
+
+.food-key i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.common-dishes li {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.common-dishes strong {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
 .top-more {
   display: grid;
   place-items: center;
@@ -1169,6 +1281,21 @@ dialog.sheet::backdrop {
 
 .family-list > li > div > .text-button {
   padding: 0;
+}
+
+/* Invites are not something to press, as the rows in other sheets are. */
+.sheet .family-list > li > * {
+  min-height: 0;
+  color: inherit;
+}
+
+.sheet .family-list .support {
+  color: var(--color-muted);
+  font: var(--font-support);
+}
+
+.sheet .family-list .text-button {
+  color: var(--color-beet);
 }
 
 .family-list .invite-code {

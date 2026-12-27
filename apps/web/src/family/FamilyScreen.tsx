@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { RetryButton } from "../account/RetryButton";
 import { Latest, type LatestChange } from "../design/Latest";
-import { Page } from "../design/Page";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
+import { Eaten } from "../statistics/Eaten";
+import { WeekCosts } from "../statistics/WeekCosts";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
 import { FamilyLinks } from "./FamilyLinks";
-import { Invites } from "./Invites";
+import { FamilyStatus } from "./FamilyStatus";
+import { FamilyTop } from "./FamilyTop";
 import { MemberList } from "./MemberList";
 import { RemovalsCheck } from "./RemovalsCheck";
 
@@ -30,34 +31,27 @@ export function FamilyScreen() {
   };
 
   return (
-    <Page
-      title={familyTexts.title}
-      tabs={
-        <div className="week-bottom">
-          <Latest ref={latestRef} latest={latest} />
-          <Tabs shown="family" />
-        </div>
-      }
-    >
-      {isUnreachable && (
-        <>
-          <p role="alert">{familyTexts.unreachable}</p>
-          {/* Loads the app again, and a code that is shown would be lost. */}
-          {!family && <RetryButton className="text-button" />}
-        </>
-      )}
-      {family ? (
-        <>
-          <h2>{familyTexts.members}</h2>
-          <MemberList members={family.members} onChange={showChange} />
-        </>
-      ) : (
-        !isUnreachable && <p>{familyTexts.loading}</p>
-      )}
-      <FamilyLinks />
-      {family && <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />}
-      <RemovalsCheck />
-      <p className="support">{familyTexts.version}</p>
-    </Page>
+    <div className="page">
+      <FamilyTop family={family} setInvites={(invites) => family && setFamily({ ...family, invites })} reload={load} />
+      <main className="content">
+        <FamilyStatus isLoaded={family !== undefined} isUnreachable={isUnreachable} />
+        <WeekCosts />
+        <Eaten />
+        <h2>{familyTexts.settings}</h2>
+        <FamilyLinks />
+        {family && (
+          <>
+            <h2>{familyTexts.members}</h2>
+            <MemberList members={family.members} onChange={showChange} />
+          </>
+        )}
+        <RemovalsCheck />
+        <p className="support">{familyTexts.version}</p>
+      </main>
+      <div className="week-bottom">
+        <Latest ref={latestRef} latest={latest} />
+        <Tabs shown="family" />
+      </div>
+    </div>
   );
 }
