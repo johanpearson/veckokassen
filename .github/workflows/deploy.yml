@@ -9,7 +9,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  # Says yes only when a green CI run of a pull request in this repository had exactly these files. A run from a fork could have changed the tests, so it does not count.
+  # True only if a green CI run of a pull request in this repository had exactly these files. A fork could have changed the tests, so its runs do not count.
   tested:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -34,7 +34,7 @@ jobs:
           echo "Files $tree have no green check, so everything is tested now"
         env:
           GH_TOKEN: ${{ github.token }}
-  # Also when the job above failed: without a yes, everything is tested.
+  # Everything is tested if the job above failed too.
   ci:
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}

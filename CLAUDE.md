@@ -67,12 +67,12 @@ En Stop-hook kör typecheck, test och code-ratchet och låter dig inte avsluta p
 
 ## Var testerna körs
 
-Varje kontroll körs på ett ställe. Kör inte om lokalt det som CI ändå kör.
+Kör inte alla webbtester lokalt. Det tar flera minuter och CI gör det ändå.
 
 | Var | Vad |
 |---|---|
 | Lokalt, före PR | `npm run lint`, `npm run typecheck`, `npm test`, `npx code-ratchet` och de webbtester som ändringen berör: `npm run test:e2e -- e2e/<fil>.spec.ts`. `npm run test:db` bara om `supabase/` är ändrat |
-| Bara i CI, på PR:en | Alla webbtester, delade på flera jobb, och alla databastester |
+| CI, på PR:en | Allt, med webbtesterna delade på flera jobb |
 | Efter merge | Bygge och publicering. Testerna körs bara om samma filer inte redan har en grön `check` |
 
 Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det faller.
