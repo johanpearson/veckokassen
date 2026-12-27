@@ -30,7 +30,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    **Bjuda in andra hushåll:** gör ditt konto till det som driver appen. Gör det innan du bjuder in någon, då finns bara ditt hushåll.
    1. Kör i SQL Editor: `select user_id, name from public.members where is_owner;`. Du ska få en rad, och `user_id` är ditt konto-id. Får du flera rader: ange ditt namn under Min profil och välj raden först när du är säker på vilken som är din.
    2. Klistra in [set-app-runner.sql](../supabase/scripts/set-app-runner.sql), byt `DITT-KONTO-ID` mot ditt id och kör.
-   3. Öppna Min profil i appen. Nu finns raden **Hushåll i appen**, och där bjuder du in.
+   3. Öppna Min profil i appen. Nu finns raden **Hushåll i appen**, och där bjuder du in. Vänta med det tills butikernas priser går att stänga av per hushåll (#142). Tills dess får ett nytt hushåll butikernas priser, och Primat har inte sagt att gratisnivån räcker för fler än er.
 
    Byter du konto: kör `delete from private.app_runners;` och sedan skriptet igen.
 

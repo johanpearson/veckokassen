@@ -110,6 +110,15 @@ delete from public.households where name = 'Familjen Al';
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is(public.create_household(pg_temp.code('good'), 'Igen'), 'used', 'BR-21-A inbjudan går inte att använda igen när hushållet är raderat');
 
+-- Whoever runs the app has left the household.
+reset role;
+delete from public.members where user_id = '00000000-0000-0000-0000-00000000000a';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is(public.runs_app(), false, 'BR-8-C utan hushåll går det inte att driva appen');
+select throws_ok('select * from public.households_in_app()', '42501', null, 'BR-8-C utan hushåll syns inga hushåll');
+select throws_ok('select public.create_household_invite()', '42501', null, 'BR-8-C utan hushåll går det inte att bjuda in');
+select is_empty('select id from public.household_invites', 'BR-8-C utan hushåll syns inga inbjudningar');
+
 -- Signed out.
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok(call, '42501', null, 'BR-21-A en utloggad kan inte köra ' || call) from unnest(array[

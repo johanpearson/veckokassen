@@ -19,6 +19,7 @@ export function NoHouseholdScreen({ accountId }: { accountId: string }) {
       <Page title={newHouseholdTexts.title}>
         <p>{newHouseholdTexts.about}</p>
         <NewHouseholdForm code={code} />
+        <RetryButton className="text-button" />
         <SignOutButton />
         <DeleteAccount />
       </Page>

@@ -1,5 +1,5 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { type Account, acceptInvite, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, letRunApp, newEmail, password, runSql, signIn, tabs } from "./accounts";
+import { type Account, acceptInvite, callFunction, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, letRunApp, newEmail, password, runSql, signIn, tabs } from "./accounts";
 import { goTo, title } from "./open-list";
 import { answerStartTab } from "./start-tab";
 import { expectToWorkOnPhones } from "./works-on-phones";
@@ -40,8 +40,7 @@ const openInvite = async (page: Page, account: { email: string }, link: string) 
   await fillAndSignIn(page, account);
 };
 const newPhone = async (browser: Browser) => (await browser.newContext()).newPage();
-const callFunction = async (account: { token: string }, name: string, body = {}) => callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, account.token);
-const newCode = async (runner: Account) => (await (await callFunction(runner, "create_household_invite")).json()).code;
+const newCode = async (runner: Account) => (await callFunction("create_household_invite", runner)).code;
 /** The database is shared by all tests, so each household has a name of its own. */
 const newName = () => `Familjen ${newEmail().slice(0, 8)}`;
 
@@ -108,8 +107,8 @@ test("BR-21-A en återkallad eller använd inbjudan stoppas, och en vanlig ger i
   await expect(mine).toHaveCount(0);
 
   const used = await newCode(runner);
-  await callFunction(await createAccount(), "create_household", { code: used, name: newName() });
-  const { code: family } = await (await callFunction(runner, "create_invite")).json();
+  await callFunction("create_household", await createAccount(), { code: used, name: newName() });
+  const { code: family } = await callFunction("create_invite", runner);
   const phone = await newPhone(browser);
   await openInvite(phone, await createAccount(), link);
   await expect(phone.getByLabel("Kod")).toHaveValue(code);
@@ -142,6 +141,17 @@ test("BR-21-A den som har startat hushållet fast svaret försvann kommer in vid
 
 test("BR-21-A den som redan har ett hushåll får veta det när länken öppnas", async ({ page }) => {
   await openInvite(page, await createAccountWithHousehold(), "nytt-hushall#00000-00000");
+  await expect(title(page)).toHaveText("Du har redan ett hushåll");
+});
+
+test("BR-21-A den som har fått ett hushåll på en annan mobil kommer till det", async ({ page }) => {
+  const account = await createAccount();
+  await openInvite(page, account, "nytt-hushall#00000-00000");
+  await expect(title(page)).toHaveText("Starta ert hushåll");
+  createHousehold(account);
+  await start(page, "Familjen Al");
+  await expect(page.getByRole("alert")).toHaveText("Ditt konto har redan ett hushåll, så koden användes inte. Tryck på Försök igen för att öppna det.");
+  await press(page, "Försök igen");
   await expect(title(page)).toHaveText("Du har redan ett hushåll");
 });
 
@@ -186,7 +196,17 @@ test("BR-21-C bara den som driver appen ser och öppnar Hushåll i appen", async
   await expect(page.getByText("Den här sidan är bara för den som driver appen.")).toBeVisible();
   await expect(households(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Bjud in ett nytt hushåll" })).toHaveCount(0);
-  for (const name of ["households_in_app", "create_household_invite"]) expect((await callFunction(account, name)).status).toBe(403);
+  for (const name of ["households_in_app", "create_household_invite"]) expect((await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST" }, account.token)).status).toBe(403);
+});
+
+test("BR-21-C den som inte längre driver appen ser inte hushållen när appen visas igen", async ({ page }) => {
+  const runner = await createRunner();
+  await openHouseholds(page, runner);
+  await expect(households(page).first()).toBeVisible();
+  runSql(`delete from private.app_runners where user_id = '${runner.id}'`);
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(page.getByText("Den här sidan är bara för den som driver appen.")).toBeVisible();
+  await expect(households(page)).toHaveCount(0);
 });
 
 test("BR-21-C utan nät säger Hushåll i appen det", async ({ page, context }) => {

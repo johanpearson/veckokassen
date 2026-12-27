@@ -9,10 +9,10 @@ create table private.app_runners (user_id uuid primary key references auth.users
 alter table private.app_runners enable row level security;
 revoke all on private.app_runners from public, anon, authenticated, service_role;
 
--- Whether the caller runs the app. Security definer in all of these, because nobody has a right to the table, to other households or to choose a code.
+-- Whether the caller runs the app. Never without a household, as for everything else. Security definer in all of these, because nobody has a right to the table, to other households or to choose a code.
 create function public.runs_app() returns boolean
 language sql stable security definer set search_path = ''
-as $$ select exists (select from private.app_runners where user_id = auth.uid()) $$;
+as $$ select exists (select from private.app_runners where user_id = auth.uid()) and private.my_household_id() is not null $$;
 
 -- Apart from the invites to a household, so that neither can be used as the other.
 create table public.household_invites (

@@ -33,7 +33,7 @@ function runScript(name: string, account: { id: string }) {
 export const createHousehold = (account: { id: string }) => runScript("create-household", account);
 export const letRunApp = (account: { id: string }) => runScript("set-app-runner", account);
 
-const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
+export const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
 
 export const acceptInvite = async (account: { token: string }, code: string) => expect(await callFunction("accept_invite", account, { code })).toBe("joined");
 

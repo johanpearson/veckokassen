@@ -14,7 +14,7 @@ export async function join(code: string): Promise<"joined" | "new_household" | R
 }
 
 /** The account owns the new household. */
-export async function startHousehold(code: string, name: string): Promise<"created" | Refusal> {
+export async function startHousehold({ code, name }: { code: string; name: string }): Promise<"created" | Refusal> {
   if (code.trim() === "") return "empty";
   if (name.trim() === "") return "noName";
   const answer = await answerOf<unknown>(supabase.rpc("create_household", { code, name }));

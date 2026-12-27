@@ -1,12 +1,13 @@
 import { RetryButton } from "../account/RetryButton";
 import { householdsTexts } from "./households.texts";
+import type { HouseholdsStatus } from "./use-households";
 
-interface HouseholdsStatusProps {
-  status: "loading" | "loaded" | "notYours" | "unreachable";
+interface HouseholdsStatusTextProps {
+  status: HouseholdsStatus;
   isLoaded: boolean;
 }
 
-export function HouseholdsStatus({ status, isLoaded }: HouseholdsStatusProps) {
+export function HouseholdsStatusText({ status, isLoaded }: HouseholdsStatusTextProps) {
   if (status === "loaded") return null;
   if (status === "loading") return <p>{householdsTexts.loading}</p>;
   return (

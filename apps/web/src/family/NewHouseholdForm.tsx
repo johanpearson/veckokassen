@@ -10,7 +10,7 @@ export function NewHouseholdForm({ code }: { code: string }) {
   // The code is already there.
   useEffect(() => name.current?.focus(), []);
   const send = async (field: (name: string) => string) => {
-    const answer = await startHousehold(field("code"), field("household"));
+    const answer = await startHousehold({ code: field("code"), name: field("household") });
     return answer === "created" ? openHousehold() : answer;
   };
   return (
