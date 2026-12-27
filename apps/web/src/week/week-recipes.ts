@@ -5,7 +5,7 @@ import { timeLimit } from "../account/time-limit";
 import { type LoadedExclusions, loadExclusions } from "../exclusions/exclusions";
 import { loadAtHome } from "../shopping/at-home";
 import type { Quantities } from "../shopping/checked-items";
-import { type ListStore, loadListStores } from "../shopping/list-stores";
+import { type ListPrices, loadListPrices } from "../shopping/list-stores";
 import { firstDayToPlan, weeksBefore } from "./iso-week";
 import type { PlacedDish } from "./lay-out";
 import { planLeft } from "./plan-left";
@@ -16,7 +16,8 @@ const saves = pendingSaves();
 
 const weekRecipes = () => supabase.from("week_recipes");
 
-export interface LoadedWeek {
+/** The prices are for every ware that can be priced. No stores when they could not be loaded. */
+export interface LoadedWeek extends ListPrices {
   /** In the order of the days. */
   readonly recipeIds: readonly string[];
   /** The same recipes, for the lunch boxes. One that was added on this phone just now can be missing, see dishesIn. */
@@ -30,20 +31,18 @@ export interface LoadedWeek {
   readonly exclusions: LoadedExclusions;
   /** What the household does not need to buy, as on the shopping list. */
   readonly atHome: Quantities;
-  /** Those that the household compares, with their prices for every ware that can be priced. */
-  readonly stores: readonly ListStore[];
   readonly problem?: "choicesFailed" | undefined;
 }
 
 /** The household's recipes and choices for the week. */
 export async function loadWeek(week: string): Promise<LoadedWeek | "unreachable"> {
-  const [chosen, atHome, stores] = await Promise.all([loadChosen(week), loadAtHome(week), loadListStores(week, estimatedWares, { withSearched: true })]);
+  const [chosen, atHome, prices] = await Promise.all([loadChosen(week), loadAtHome(week), loadListPrices(week, estimatedWares, { withSearched: true })]);
   if (chosen === "unreachable" || atHome === "unreachable") return "unreachable";
   // Without the prices the week still works, with our own estimates.
-  return { ...chosen, atHome, stores: stores === "unreachable" ? [] : stores };
+  return { ...chosen, atHome, ...(prices === "unreachable" ? { stores: [] } : prices) };
 }
 
-async function loadChosen(week: string): Promise<Omit<LoadedWeek, "atHome" | "stores"> | "unreachable"> {
+async function loadChosen(week: string): Promise<Omit<LoadedWeek, "atHome" | keyof ListPrices> | "unreachable"> {
   const [recipes, choices] = await Promise.all([loadRecipes([week, weeksBefore(week, rememberedWeeks.length)]), loadChoices(week)]);
   if (recipes === "unreachable" || choices === "unreachable") return "unreachable";
   const firstDay = firstDayToPlan({ week, today: new Date() });

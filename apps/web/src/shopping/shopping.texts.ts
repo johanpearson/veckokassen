@@ -111,7 +111,7 @@ export const shoppingTexts = {
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(withoutPrice)} och är inte med i summan.`,
   noAmount: "Receptet anger ingen mängd.",
   isEstimated: "ca är vårt uppskattade pris.",
-  isCorrected: "Ert pris är vad ni har betalat i butiken.",
+  isCorrected: "Ert pris är vad ni har betalat.",
   fetched: ({ estimated, corrected }: StoreCost) => {
     if (corrected > 0) return "Övriga priser är butikens.";
     return estimated > 0 ? "Priser utan ca är butikens." : "Priserna är butikens.";

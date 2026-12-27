@@ -1,18 +1,18 @@
 import { type FormEvent, useId, useRef, useState } from "react";
 import type { CorrectableWare } from "./correctable-ware";
 import { correctPriceTexts } from "./correct-price.texts";
-import type { ListStore } from "./list-stores";
+import type { PriceSource } from "./list-stores";
 import { paidKronor } from "./paid-kronor";
 
 interface PaidFormProps {
   ware: CorrectableWare;
-  store: ListStore;
+  source: PriceSource;
   isBusy: boolean;
   /** For one package. undefined takes the price away. false when it was not saved. */
   onSave: (kronor: number | undefined) => Promise<boolean>;
 }
 
-export function PaidForm({ ware, store, isBusy, onSave }: PaidFormProps) {
+export function PaidForm({ ware, source, isBusy, onSave }: PaidFormProps) {
   const [problem, setProblem] = useState<"wrong" | "notSaved">();
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
@@ -30,7 +30,7 @@ export function PaidForm({ ware, store, isBusy, onSave }: PaidFormProps) {
   };
   return (
     <form className="form" onSubmit={submit}>
-      <p>{correctPriceTexts.about(ware, store)}</p>
+      <p>{correctPriceTexts.about(ware, source)}</p>
       <label htmlFor={id}>{correctPriceTexts.whatPaid(ware)}</label>
       <input ref={input} id={id} defaultValue={correctPriceTexts.paid(ware)} inputMode="decimal" autoComplete="off" readOnly={isBusy} aria-invalid={problem === "wrong"} aria-describedby={`${id}-problem`} />
       <p id={`${id}-problem`} role="alert">

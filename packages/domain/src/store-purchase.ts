@@ -22,6 +22,8 @@ export interface StoreWithPrices {
   readonly prices: readonly WarePrice[];
   /** What the household has paid there, in kronor for one of our own packages, by the name of the ware. Phones can have lists from before it existed. */
   readonly correctedPrices?: Readonly<Record<string, number>>;
+  /** The same, but for a price that was corrected without a store. It holds in all of them, instead of our own estimate. */
+  readonly householdPrices?: Readonly<Record<string, number>>;
 }
 
 /** In a campaign, which can be for another brand than the one that is linked. */
@@ -63,11 +65,11 @@ function kindOf({ offers }: Paid, product: NamedProduct | undefined): Pick<Ordin
   return { kind: "offer", product, terms: { count: Math.max(...offers.map(({ count }) => count)), needsCard: offers.some(({ needsCard }) => needsCard) } };
 }
 
-/** At what the household has paid in the store, or else at our own estimate. For when the store's price is not known. */
+/** At what the household has paid in the store or without one, or else at our own estimate. For when the store's price is not known. */
 export function ownPurchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
   const estimate = purchaseOf(item);
   if (!estimate) return undefined;
-  const paid = store?.correctedPrices?.[item.name];
+  const paid = store?.correctedPrices?.[item.name] ?? store?.householdPrices?.[item.name];
   if (paid === undefined) return { ...estimate, kind: "estimated" };
   const kronor = estimate.packs * paid;
   return { ...estimate, kronor, used: (estimate.used * kronor) / estimate.kronor, kind: "corrected" };

@@ -1,15 +1,15 @@
 import type { LatestOnList } from "../shopping/latest-on-list";
 import type { NewPlace } from "../shopping/list-changes";
 import type { ListRow } from "../shopping/list-rows";
-import type { ListStore } from "../shopping/list-stores";
+import type { PriceSource } from "../shopping/list-stores";
 import { rowPurchase } from "../shopping/on-list";
 import type { ScannedRow } from "./after-read";
 import { scanTexts } from "./scan.texts";
 
 export interface Buying {
   /** Whose prices the list shows. */
-  store: ListStore | undefined;
-  onMove: (row: ListRow, place: NewPlace, store: ListStore | undefined) => void;
+  store: PriceSource;
+  onMove: (row: ListRow, place: NewPlace, store: PriceSource) => void;
   onLatest: (latest: LatestOnList | undefined) => void;
 }
 interface Bought extends Pick<ScannedRow, "code" | "row"> {

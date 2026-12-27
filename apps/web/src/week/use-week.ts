@@ -13,7 +13,7 @@ import type { weekTexts } from "./week.texts";
 
 export type WeekState =
   /** Not loaded yet. */
-  | { readonly recipeIds?: undefined; readonly dishes?: undefined; readonly firstDay?: undefined; readonly recentWeeks?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly atHome?: undefined; readonly stores?: undefined; readonly problem?: "unreachable" }
+  | { readonly recipeIds?: undefined; readonly dishes?: undefined; readonly firstDay?: undefined; readonly recentWeeks?: undefined; readonly plan?: undefined; readonly exclusions?: undefined; readonly atHome?: undefined; readonly stores?: undefined; readonly withoutStore?: undefined; readonly problem?: "unreachable" }
   | (Omit<LoadedWeek, "problem"> & { readonly problem?: keyof typeof weekTexts.problems | undefined });
 
 export type Week = WeekState & {

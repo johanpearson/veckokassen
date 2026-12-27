@@ -1,13 +1,11 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
 import type { SavedRecipe } from "../recipes/saved-recipes";
-import { keyOf } from "../stores/store";
 import type { CodeChange, KnownCodes } from "./barcodes";
-import type { ListStore } from "./list-stores";
+import type { ListPrices } from "./list-stores";
 import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
 import type { OwnChange, OwnItem } from "./own-item";
 import { type ListChange, type OwnList, withListChanges } from "./own-list";
-import type { PaidPrice } from "./save-paid-price";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
 // Phones have the old shape when the shape of Saved changes. Make a new field optional, or change the name and lose what waits to be sent.
@@ -18,8 +16,8 @@ export interface DishOnPhone extends SavedRecipe {
   readonly day?: number | null | undefined;
 }
 
-/** A week's list as it was when it was fetched. */
-export interface FetchedList extends Marks {
+/** A week's list as it was when it was fetched, with the prices from then. Phones can have lists from before the prices existed. */
+export interface FetchedList extends Marks, Partial<ListPrices> {
   readonly fetchedAt: number;
   /** For the whole week. */
   readonly items: readonly ShoppingItem[];
@@ -33,8 +31,6 @@ export interface FetchedList extends Marks {
   readonly dishes?: readonly DishOnPhone[];
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
-  /** Those that the household compares, with the prices that were fetched last. Phones can have lists from before it existed. */
-  readonly stores?: readonly ListStore[];
 }
 
 interface Saved {
@@ -107,23 +103,6 @@ export const keepOwn = (own: Required<Pick<Saved, "own" | "ownLists">>) => save(
 /** undefined is Mat. */
 export const showList = (id: string | undefined) => save({ shownList: id });
 export const showMat = () => showList(undefined);
-
-function changeStores(change: (store: ListStore) => ListStore) {
-  for (const [week, list] of Object.entries(phoneList().lists)) if (list.stores) keepList(week, { ...list, stores: list.stores.map(change) });
-}
-
-/** When the household no longer has the stores' prices. Those that it has corrected are its own. */
-export const forgetFetchedPrices = () => changeStores((store) => ({ ...store, prices: [] }));
-
-/** The price holds in every week. */
-export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
-  const withPrice = (each: ListStore): ListStore => {
-    if (keyOf(each) !== keyOf(store)) return each;
-    const { [ware]: _before, ...others } = each.correctedPrices ?? {};
-    return { ...each, correctedPrices: kronor === undefined ? others : { ...others, [ware]: kronor } };
-  };
-  changeStores(withPrice);
-}
 
 /** When the account signs out. */
 export function forgetPhoneList() {

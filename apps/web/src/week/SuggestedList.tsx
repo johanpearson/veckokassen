@@ -50,7 +50,7 @@ export function SuggestedList({ recipes, everyRecipe, suggestion, week, swapping
           </button>
         )}
       </div>
-      {store && (
+      {store?.chain && (
         <div className="from-source">
           <Attribution />
         </div>

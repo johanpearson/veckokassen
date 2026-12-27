@@ -3,7 +3,7 @@ import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
-import type { ListStore } from "../shopping/list-stores";
+import type { PriceSource } from "../shopping/list-stores";
 import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
 import { type PricedWeek, storeForEmpty, storeIn } from "./week-store";
@@ -76,12 +76,12 @@ function cheapestFirst(ids: readonly string[], request: SuggestionRequest): read
 }
 
 interface Plan {
-  readonly request: SuggestionRequest & { readonly store: ListStore | undefined };
+  readonly request: SuggestionRequest & { readonly store: PriceSource | undefined };
   readonly week: readonly string[];
   readonly others: readonly string[];
 }
 
-function planIn(request: SuggestionRequest, store?: ListStore): Plan {
+function planIn(request: SuggestionRequest, store?: PriceSource): Plan {
   const priced = { ...request, store };
   const found = suggest(priced);
   return { request: priced, ...(found === "tooFew" ? { week: [], others: [] } : found) };
@@ -93,13 +93,13 @@ function planFor(asked: Asked): Plan {
   const request = requestWithout(asked);
   if (week.plan.priceLevel === "any") return planIn(request);
   const known = storeIn(week, { recipes });
-  if (known || week.recipeIds.length > 0) return planIn(request, known);
+  if (known || week.recipeIds.length > 0) return planIn(request, known ?? week.withoutStore);
   // The lowest sum of a whole week takes long to find, and by price is near enough to choose a store.
   const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, priceLevel: "budget" }, each).week });
-  const plan = planIn(request, store);
+  const plan = planIn(request, store ?? week.withoutStore);
   // Rare. Then the week is planned for the store that the list will have.
   const listStore = storeIn({ ...week, recipeIds: plan.week }, { recipes });
-  return listStore === store ? plan : planIn(request, listStore);
+  return listStore === store ? plan : planIn(request, listStore ?? week.withoutStore);
 }
 
 /** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
@@ -121,6 +121,6 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
 /** The id of the recipe to change to. undefined when there is none. */
 export function replacementIn({ recipeId, suggestion, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestion: Pick<Suggestion, "recipeIds" | "storeId"> }): string | undefined {
   const { recipeIds } = asked.week;
-  const store = storeIn(asked.week, { recipes: asked.recipes, suggestion });
+  const store = storeIn(asked.week, { recipes: asked.recipes, suggestion }) ?? asked.week.withoutStore;
   return replacementFor({ ...requestFor(asked), store }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
 }

@@ -1,7 +1,7 @@
 import type { ProductPrice, ShoppingItem } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import type { ListStore } from "./list-stores";
-import { storeChoice } from "./store-choice";
+import { listPrices, storeChoice } from "./store-choice";
 
 const items: readonly ShoppingItem[] = [{ name: "smör", group: "dairy", quantities: [{ amount: 500, unit: "g" }], hasUnmeasured: false }];
 const facts: ProductPrice = { amount: 500, unit: "g", price: null, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null };
@@ -29,4 +29,12 @@ test("BR-6-C utan ett enda hämtat pris, utan butiker eller med en tom lista fö
 
 test("BR-6-A har hushållet rättat ett pris skiljer sig butikerna åt, även utan ett enda hämtat", () => {
   expect(namesIn(storeWith("a", undefined), { ...storeWith("b", undefined), correctedPrices: { smör: 50 } })).toEqual(["b", "a"]);
+});
+
+test("BR-6-C ett pris utan butik räknas in i summan, och skiljer inte butikerna åt", () => {
+  const householdPrices = { smör: 40 };
+  const withoutStore = { hasCard: false, prices: [], householdPrices };
+  expect(listPrices(items, { withoutStore })).toMatchObject({ choice: undefined, cost: { toBuy: 40, corrected: 1, estimated: 0 }, prices: { store: withoutStore } });
+  const stores = [storeWith("a", undefined), storeWith("b", undefined)].map((store) => ({ ...store, householdPrices }));
+  expect(listPrices(items, { stores, withoutStore })).toMatchObject({ choice: undefined, cost: { toBuy: 40 } });
 });

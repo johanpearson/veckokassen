@@ -1,5 +1,5 @@
 import type { ListRow } from "./list-rows";
-import type { ListStore } from "./list-stores";
+import type { PriceSource } from "./list-stores";
 import { isOnMat, rowPurchase } from "./on-list";
 import { dayOf } from "./own-item";
 
@@ -15,7 +15,7 @@ export interface BoughtItem {
 }
 
 /** Made at the press, since it can be sent on a later day and at other prices. */
-export function boughtNow(row: ListRow, store: ListStore | undefined): BoughtItem {
+export function boughtNow(row: ListRow, store: PriceSource): BoughtItem {
   const price = rowPurchase(row, store);
   const shown = isOnMat(row) ? store : undefined;
   return { item: row.item.name, bought_on: dayOf(new Date()), chain: shown?.chain ?? null, store_id: shown?.storeId ?? null, kronor: price?.kronor ?? null, is_estimated: price?.kind === "estimated" };

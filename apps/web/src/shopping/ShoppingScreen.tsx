@@ -28,7 +28,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, codes, move, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
   const [latest, setLatest] = useState<LatestOnList>();
   const { tabRef, show, make, remove } = useListActions({ change: changeList, onLatest: setLatest });
-  const { choice, cost, prices } = listPrices(toBuy.map(({ item }) => item), list?.stores);
+  const { choice, cost, prices } = listPrices(toBuy.map(({ item }) => item), list);
   const isEmpty = toBuy.length + atHome.length === 0;
   const about = { list, isDone: isEmpty, outcome, hasNetwork };
   const addWare = (text: string) => {
@@ -40,7 +40,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       {shown ? (
         <OwnListTop list={shown} count={toBuy.length} onRename={(name) => changeList({ id: shown.id, name })} onRemove={() => remove(shown, isEmpty)} />
       ) : (
-        <MatTop week={week.name} list={list} wholeWeek={wholeWeek} cost={cost} choice={choice} />
+        <MatTop week={week.name} list={list} wholeWeek={wholeWeek} cost={cost} choice={choice} store={prices.store} />
       )}
       <main className="shopping-main">
         <ListTabs lists={lists} shown={shown} tabRef={tabRef} onShow={show} onMake={make} />

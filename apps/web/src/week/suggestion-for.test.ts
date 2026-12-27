@@ -105,6 +105,14 @@ describe.each(["budget", "cheapest"] as const)("BR-5-C med %s", (priceLevel) => 
     expect(storeIn(empty, { recipes: recipesWithFish, suggestion })?.name).toBe("båda");
   });
 
+  test("BR-6-C planeras och byts med det pris som hushållet har rättat utan butik", () => {
+    const withoutStore = { hasCard: false, prices: [], householdPrices: { räkor: 1 } };
+    const asked = { ...askedFor({}), week: { ...priced, withoutStore } };
+    expect(idsFor({})[0]).not.toBe("räkor");
+    expect(suggestionFor(asked).suggestion.recipeIds[0]).toBe("räkor");
+    expect(replacementIn({ ...asked, recipeId: "laxfilé", suggestion: { recipeIds: [], storeId: undefined } })).toBe("räkor");
+  });
+
   test("gäller den butik som är vald för veckan, även när en annan är billigare", () => {
     expect(idsFor({ stores: [fishShop, { ...meatShop, isForWeek: true }] })).toEqual(["nötfärs", "räkor", "laxfilé"]);
   });

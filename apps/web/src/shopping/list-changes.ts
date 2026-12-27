@@ -1,6 +1,6 @@
 import type { CodeChange } from "./barcodes";
 import { type ListRow, newRow, type Place } from "./list-rows";
-import type { ListStore } from "./list-stores";
+import type { PriceSource } from "./list-stores";
 import { newOwnItem } from "./new-own-item";
 import { dayOf, type OwnItem } from "./own-item";
 import { type BoughtItem, boughtNow } from "./bought-item";
@@ -26,7 +26,7 @@ interface Asked {
 /** Shown at once, and sent when there is a network. */
 export function listChanges({ week, listId }: Asked, send: () => void) {
   /** The store is the one whose prices are shown. */
-  const move = (row: ListRow, place: NewPlace, store: ListStore | undefined) => {
+  const move = (row: ListRow, place: NewPlace, store: PriceSource) => {
     const { recipe, own } = row;
     // shortcut: Ångra saves the day and price of the undo, and a row for both that is ticked again on a later day loses the household's part. Remember the first tick if the sums ever look wrong.
     const purchase = place === "basket" ? boughtNow(row, store) : undefined;

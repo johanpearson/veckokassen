@@ -9,19 +9,18 @@ import { ItemMenu } from "./ItemMenu";
 import type { LatestOnList } from "./latest-on-list";
 import type { NewPlace } from "./list-changes";
 import type { ListRow } from "./list-rows";
-import type { ListStore } from "./list-stores";
+import type { PriceSource } from "./list-stores";
 import { nextToBuy } from "./next-to-buy";
 import { shoppingTexts } from "./shopping.texts";
 import { useFocus } from "./use-focus";
 import { useItemMenu } from "./use-item-menu";
 
-interface ShoppingItemsProps {
+interface ShoppingItemsProps extends Pick<CorrectPriceFieldsProps, "sources"> {
   toBuy: readonly ListRow[];
-  /** Whose prices to show. When none is suggested, a price can be corrected in all stores. */
-  store: ListStore | undefined;
-  stores: readonly ListStore[];
+  /** Whose prices to show. */
+  store: PriceSource;
   atHome: readonly ListRow[];
-  onMove: (row: ListRow, place: NewPlace, store: ListStore | undefined) => void;
+  onMove: (row: ListRow, place: NewPlace, store: PriceSource) => void;
   onLatest: (latest: LatestOnList | undefined) => void;
   /** What the person needs to know about the list. */
   children: ReactNode;
@@ -29,13 +28,12 @@ interface ShoppingItemsProps {
 
 const boxOf = (key: string) => `box ${key}`;
 
-export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, children }: ShoppingItemsProps) {
+export function ShoppingItems({ toBuy, store, sources, atHome, onMove, onLatest, children }: ShoppingItemsProps) {
   const { menu, openMenu, closeMenu } = useItemMenu(toBuy);
   /** As the list was when it was opened, so that the person never writes a price for another store if the list changes meanwhile. */
-  const [correcting, setCorrecting] = useState<Pick<CorrectPriceFieldsProps, "item" | "stores">>();
+  const [correcting, setCorrecting] = useState<Pick<CorrectPriceFieldsProps, "item" | "sources">>();
   const { refFor, focusOn } = useFocus();
   const buttonRef = ({ key }: ListRow) => refFor(key);
-  const correctable = store ? [store] : stores;
 
   const move = (row: ListRow, place: NewPlace) => onMove(row, place, store);
   const check = (row: ListRow, isNowChecked: boolean) => {
@@ -72,7 +70,7 @@ export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, 
         <ItemGroups toBuy={toBuy} store={store} actions={{ boxRef: ({ key }) => refFor(boxOf(key)), buttonRef, onCheck: check, onMore: more }} />
         <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={(row) => putBack(row, "list")} />
       </div>
-      {menu && <ItemMenu row={menu} stores={correctable} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, stores: correctable })} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
+      {menu && <ItemMenu row={menu} sources={sources} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, sources })} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
       {correcting && <CorrectPriceDialog {...correcting} onSaved={(paid) => onLatest({ text: correctPriceTexts.saved(paid) })} onClose={() => setCorrecting(undefined)} />}
     </>
   );
