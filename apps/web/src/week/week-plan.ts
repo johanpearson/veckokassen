@@ -14,13 +14,17 @@ export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
 }
 
 export interface LoadedPlan extends WeekPlan {
-  /** Nobody had changed anything for this week when it was loaded, so the choices are from an earlier one. */
-  readonly isFromEarlierWeek: boolean;
+  /** The household's usual choices. A week that nobody has changed has the same. */
+  readonly usual: WeekPlan;
   /** The latest change on this phone was not saved. The person can have left the screen before that was known. */
   readonly isChangeLost: boolean;
 }
 
+/** In place of a week, for the household's usual choices. */
+export const usualWeek = "usual";
+
 interface PlanChange {
+  /** Or usualWeek. */
   readonly week: string;
   readonly change: Partial<WeekPlan>;
 }
@@ -34,11 +38,12 @@ const inTurn = oneAtATime();
 const lost = new Set<string>();
 
 async function askForPlan(week: string): Promise<LoadedPlan | "unreachable"> {
-  const asked = supabase.from("week_plans").select("week, preferences").lte("week", week).order("week", { ascending: false }).limit(1).abortSignal(timeLimit());
-  const found = await answerOf(asked.overrideTypes<{ week: string; preferences: Partial<WeekPlan> }[], { merge: false }>());
+  const asked = supabase.from("households").select("defaults, week_plans(preferences)").eq("week_plans.week", week).abortSignal(timeLimit()).single();
+  const found = await answerOf(asked.overrideTypes<{ defaults: Partial<WeekPlan>; week_plans: { preferences: Partial<WeekPlan> }[] }, { merge: false }>());
   if (!found) return "unreachable";
-  const [latest] = found;
-  return { ...defaults, ...latest?.preferences, isFromEarlierWeek: latest !== undefined && latest.week !== week, isChangeLost: lost.has(week) };
+  // Only a week that somebody has changed has choices of its own.
+  const [own] = found.week_plans;
+  return { ...defaults, ...(own?.preferences ?? found.defaults), usual: { ...defaults, ...found.defaults }, isChangeLost: lost.has(week) };
 }
 
 /** Only the answer can have been lost. Then the change is there after all. */
@@ -47,13 +52,17 @@ async function planWith({ week, change }: PlanChange): Promise<WeekPlan | undefi
   return plan !== "unreachable" && JSON.stringify({ ...plan, ...change }) === JSON.stringify(plan) ? plan : undefined;
 }
 
-/** A week without choices of its own has the latest ones before it. */
+/** Then a week can lack what the person has just chosen for every week. */
+export const isUsualChangeLost = () => lost.has(usualWeek);
+
+/** A week without choices of its own has the usual ones. */
 export const loadPlan = (week: string) => inTurn(() => askForPlan(week));
 
 /** Leaves the other choices as they are. Returns all of them, or undefined when the change was not saved. */
 export const savePlan = ({ week, change }: PlanChange): Promise<WeekPlan | undefined> =>
   inTurn(async () => {
-    const saved = await answerOf<Partial<WeekPlan> | null>(supabase.rpc("change_week_plan", { week, change }).abortSignal(timeLimit()));
+    const asked = week === usualWeek ? supabase.rpc("change_usual_plan", { change }) : supabase.rpc("change_week_plan", { week, change });
+    const saved = await answerOf<Partial<WeekPlan> | null>(asked.abortSignal(timeLimit()));
     const plan = saved ? { ...defaults, ...saved } : await planWith({ week, change });
     if (plan) lost.delete(week);
     else lost.add(week);

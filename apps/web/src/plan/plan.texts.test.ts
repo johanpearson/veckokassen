@@ -9,3 +9,13 @@ test.each([
 ])("BR-15-C från dag %i står det %s", (firstDay, text) => {
   expect(planTexts.daysLeft(firstDay)).toBe(text);
 });
+
+const plan = { adults: 2, children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, kyckling: null, nöt: 1, fläsk: null, snabb: true, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 } as const;
+
+test.each([
+  [plan, "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2, nöt 1. Gärna snabbt."],
+  [{ ...plan, adults: 1, children: [], dinners: 1, lunchboxes: 1, fisk: 0, vego: null, nöt: null, matlåda: true, priceLevel: "cheapest" }, "1 vuxen, 1 middag och 1 matlåda. Gånger i veckan: fisk 0. Gärna snabbt, bra matlåda. Så billigt som möjligt."],
+  [{ ...plan, children: [], lunchboxes: 0, fisk: null, vego: null, nöt: null, snabb: false, priceLevel: "budget", budget: 1200 }, "2 vuxna och 5 middagar. Budget 1 200 kr."],
+] as const)("BR-1-A valen sammanfattas kort %#", (choices, text) => {
+  expect(planTexts.summary(choices).replaceAll(/\s/gu, " ")).toBe(text);
+});

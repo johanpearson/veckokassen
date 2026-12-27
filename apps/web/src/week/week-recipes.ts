@@ -10,7 +10,7 @@ import { firstDayToPlan, weeksBefore } from "./iso-week";
 import type { PlacedDish } from "./lay-out";
 import { planLeft } from "./plan-left";
 import type { WeekDish } from "./week-days";
-import { loadPlan, type WeekPlan } from "./week-plan";
+import { isUsualChangeLost, loadPlan, type WeekPlan } from "./week-plan";
 
 const saves = pendingSaves();
 
@@ -55,11 +55,11 @@ async function loadRecipes([week, before]: readonly [string, readonly string[]])
   return dishes === "unreachable" || recentWeeks === "unreachable" ? "unreachable" : { recipeIds: idsOf(dishes), dishes, recentWeeks };
 }
 
-/** What is chosen on Planera. */
+/** What is chosen on Planera and Standardval. */
 async function loadChoices(week: string): Promise<Pick<LoadedWeek, "plan" | "exclusions" | "problem"> | "unreachable"> {
   const [plan, exclusions] = await Promise.all([loadPlan(week), loadExclusions()]);
   if (plan === "unreachable" || exclusions === "unreachable") return "unreachable";
-  return { plan, exclusions, problem: plan.isChangeLost || exclusions.isChangeLost ? "choicesFailed" : undefined };
+  return { plan, exclusions, problem: [plan.isChangeLost, isUsualChangeLost(), exclusions.isChangeLost].includes(true) ? "choicesFailed" : undefined };
 }
 
 interface DishRow {

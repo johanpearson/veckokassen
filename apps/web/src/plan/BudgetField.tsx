@@ -6,7 +6,7 @@ interface BudgetFieldProps {
   onChange: (budget: number) => void;
 }
 
-/** "1 200" is fine too. The database has the same limits, see supabase/migrations/20261225220000_budget.sql. */
+/** "1 200" is fine too. The database has the same limits, see supabase/migrations/20261231120000_usual_choices.sql. */
 function kronorIn(text: string): number | undefined {
   const digits = text.replaceAll(/\s/gu, "");
   return /^[1-9]\d{0,4}$/u.test(digits) ? Number(digits) : undefined;

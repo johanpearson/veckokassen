@@ -21,7 +21,7 @@ async function loadPlanned(weeks: readonly string[]): Promise<readonly PlannedWe
   return weeks.map((name, index) => ({ name, recipes: all.filter(({ id }) => idsOfWeeks[index]?.includes(id)) }));
 }
 
-/** For Hem and Planera, when something is left out. The person may never go to the week again. */
+/** For Hem and Standardval, when something is left out. The person may never go to the week again. */
 export function ExcludedInWeeks({ exclusions, thisWeek, nextWeek }: { exclusions: Exclusions; thisWeek: string; nextWeek: string }) {
   const [planned, setPlanned] = useState<Awaited<ReturnType<typeof loadPlanned>>>([]);
   useEffect(() => whenShown(() => void loadPlanned([thisWeek, nextWeek]).then(setPlanned)), [thisWeek, nextWeek]);

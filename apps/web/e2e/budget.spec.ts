@@ -5,6 +5,7 @@ import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { clickAndSave } from "./check-item";
 import { call, chooseRecipe, planWeek, thisWeek } from "./choose-recipe";
 import { goTo, monday, openList } from "./open-list";
+import { openChoices } from "./plan-screen";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -36,8 +37,9 @@ const expectToWorkOnPhones = async (page: Page) => {
   for (const target of await page.locator("button:visible, a:visible, input:not([type=checkbox]):visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 };
 
-test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll finns kvar efter omladdning och nästa vecka", async ({ page }) => {
+test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll finns kvar efter omladdning, bara den veckan", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
+  await openChoices(page);
   await isChosen(page, "Spelar ingen roll");
   await expect(field(page)).toHaveCount(0);
   await whenSaved(page, () => button(page, "Budget i kronor").click());
@@ -45,27 +47,28 @@ test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll fin
   await field(page).fill("1 200");
   await whenSaved(page, () => field(page).press("Enter"));
   await page.reload();
-  await isChosen(page, "Budget i kronor");
-  await expect(field(page)).toHaveValue("1200");
-  await button(page, "Nästa vecka").click();
+  await expect(page.getByText(/ Budget 1.200 kr\.$/)).toBeVisible();
+  await openChoices(page);
   await isChosen(page, "Budget i kronor");
   await expect(field(page)).toHaveValue("1200");
 
   await whenSaved(page, () => button(page, "Så billigt som möjligt").click());
   await expect(field(page)).toHaveCount(0);
   await page.reload();
-  await button(page, "Nästa vecka").click();
+  await openChoices(page);
   await isChosen(page, "Så billigt som möjligt");
   await whenSaved(page, () => button(page, "Budget i kronor").click());
   await expect(field(page)).toHaveValue("1200");
-  await button(page, "Den här veckan").click();
-  await isChosen(page, "Budget i kronor");
+  await button(page, "Nästa vecka").click();
+  await openChoices(page);
+  await isChosen(page, "Spelar ingen roll");
 });
 
 test("BR-5-A ett belopp som inte går att spara förklaras, och det gamla gäller", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planWeek(account, { priceLevel: "budget", budget: 700 });
   await signIn(page, account);
+  await openChoices(page);
   for (const wrong of ["", "0", "100000", "99,5", "mycket"]) {
     await field(page).fill(wrong);
     await field(page).blur();
@@ -76,6 +79,7 @@ test("BR-5-A ett belopp som inte går att spara förklaras, och det gamla gälle
   await field(page).blur();
   await expect(page.getByRole("alert")).toHaveCount(0);
   await page.reload();
+  await openChoices(page);
   await expect(field(page)).toHaveValue("700");
 });
 
@@ -83,6 +87,7 @@ test("BR-13-A prisvalet ser ut som senast godkända skärmbild, utan axe-fel, oc
   const account = await createAccountWithHousehold();
   await planWeek(account, { priceLevel: "budget" });
   await signIn(page, account);
+  await openChoices(page);
   await expect(page.getByRole("group", { name: "Pris" })).toHaveScreenshot("price.png");
   await expectToWorkOnPhones(page);
 });
