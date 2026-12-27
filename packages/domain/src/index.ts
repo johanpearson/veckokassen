@@ -74,3 +74,5 @@ export { forDaysLeft } from "./for-days-left.ts";
 export { canAddOwn } from "./can-add-own.ts";
 export { readBarcode } from "./barcode.ts";
 export type { Barcode } from "./barcode.ts";
+export { boughtOften, weeksCounted } from "./bought-often.ts";
+export type { OftenBought } from "./bought-often.ts";

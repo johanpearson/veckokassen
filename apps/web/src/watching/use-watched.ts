@@ -1,4 +1,5 @@
 import { useWares } from "../stores/use-wares";
+import { type DeclinedWare, declineWare, undoDecline } from "./declined-wares";
 import { shownWares } from "./shown-wares";
 import { useLoaded } from "./use-loaded";
 import { useStoreSearch } from "./use-store-search";
@@ -14,6 +15,7 @@ export function useWatched() {
 
   return {
     wares: isLoaded ? shownWares(loaded.watched, { wares, stores: stores.length, offers: loaded.offers }) : undefined,
+    suggested: loaded?.suggested ?? [],
     hasStores: stores?.length !== 0,
     isUnreachable: isUnreachable || isWatchedUnreachable,
     searchStatus: status,
@@ -21,6 +23,8 @@ export function useWatched() {
     watch: (ware: WatchedWare) => during(watchWare(ware)),
     choose: (ware: WatchedWare) => during(saveBrand(ware)),
     stop: (ware: WatchedWare) => during(stopWatching(ware)),
+    decline: (ware: DeclinedWare) => during(declineWare(ware)),
+    undoDecline: (ware: DeclinedWare) => during(undoDecline(ware)),
     /** false when it was not saved. */
     link: (reviewed: Parameters<typeof saveLinks>[0]) => during(saveLinks(reviewed)),
   };

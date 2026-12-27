@@ -179,3 +179,73 @@ test("BR-18 går det inte att spara säger appen det, och mer än 30 varor går 
   await press(page, "Bevaka");
   await expect(page.getByRole("alert").last()).toHaveText("Det sparades inte. Kontrollera nätet och försök igen.");
 });
+
+/** The Mondays of this week and the seven before it. */
+const mondays = ["2020-12-28", "2020-12-21", "2020-12-14", "2020-12-07", "2020-11-30", "2020-11-23", "2020-11-16", "2020-11-09"];
+/** As the database saves it when something is ticked off, see purchases.spec.ts. */
+const buy = (account: Account, item: string, days: readonly string[]) =>
+  runSql(
+    `insert into public.purchases (household_id, source, item, bought_on, is_estimated) select household_id, '${item} ' || day, '${item}', day::date, false from public.members, unnest(array['${days.join("','")}']) as day where user_id = '${account.id}'`,
+  );
+const suggested = (page: Page) => page.getByRole("region", { name: "Ni köper ofta de här också" });
+
+test("BR-18-D det som köps ofta föreslås, och ser ut som i skissen", async ({ page }) => {
+  const { account } = await householdWithCoffee();
+  buy(account, "havremjölk", mondays.slice(0, 6));
+  // On Sundays, which end the weeks. The first is before the eight weeks.
+  buy(account, "gul lök", ["2020-11-08", "2020-11-15", "2020-11-22", "2020-11-29", "2020-12-06", "2020-12-13"]);
+  buy(account, "ost", ["2020-11-08", ...mondays.slice(0, 4)]);
+  buy(account, "kaffe", mondays);
+  await openWatched(page, account);
+  await expect(suggested(page).getByRole("listitem")).toHaveText([/^havremjölk\s*Köpt 6 av de senaste 8 veckorna/, /^gul lök\s*Köpt 5 av de senaste 8 veckorna/]);
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("suggested.png");
+  await expectToWorkOnPhones(page);
+});
+
+test("BR-18-D ett förslag bevakas eller avböjs med ett tryck, och ett nej gäller hela hushållet och går att ångra", async ({ page, browser }) => {
+  const account = await createAccountWithHousehold();
+  for (const ware of ["havremjölk", "ost"]) buy(account, ware, mondays);
+  await openWatched(page, account);
+  await press(page, "Nej tack: ost");
+  await latest(page, "Ost föreslås inte igen");
+  await expect(page.locator(".latest")).toBeFocused();
+  await expect(row(page, "ost")).toHaveCount(0);
+  await press(page, "Ångra");
+  await expect(suggested(page).getByRole("listitem")).toHaveCount(2);
+  await press(page, "Nej tack: ost");
+  await expect(suggested(page).getByRole("listitem")).toHaveCount(1);
+
+  await press(page, "Bevaka: havremjölk");
+  await latest(page, "Havremjölk bevakas");
+  await expect(page.getByRole("list", { name: "Varor ni bevakar" }).getByRole("listitem")).toHaveText([/^havremjölk\s*Alla märken/]);
+  await expect(suggested(page)).toHaveCount(0);
+
+  const other = await browser.newPage();
+  await other.clock.setFixedTime(monday);
+  await openWatched(other, await createAccountInHouseholdOf(account));
+  await expect(row(other, "havremjölk")).toBeVisible();
+  await expect(suggested(other)).toHaveCount(0);
+});
+
+test("BR-18-D går svaret inte att spara säger appen det, och förslaget står kvar", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  buy(account, "ost", mondays);
+  await openWatched(page, account);
+  await expect(suggested(page)).toBeVisible();
+  await page.context().setOffline(true);
+  for (const answer of ["Nej tack: ost", "Bevaka: ost"]) {
+    await press(page, answer);
+    await latest(page, "Det sparades inte. Kontrollera nätet och försök igen.");
+    await expect(row(page, "ost")).toBeVisible();
+  }
+});
+
+test("BR-18-D går det inte att se vad hushållet har sagt nej till föreslås inget, och resten av skärmen fungerar", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  buy(account, "ost", mondays);
+  await page.route("**/rest/v1/declined_wares*", (route) => route.fulfill({ status: 400 }));
+  await openWatched(page, account);
+  await expect(page.getByText("Ni bevakar inget än.")).toBeVisible();
+  await expect(suggested(page)).toHaveCount(0);
+});
