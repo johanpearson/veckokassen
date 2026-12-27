@@ -1,10 +1,10 @@
 import { shopGroups, type StoreWithPrices } from "@veckokassen/domain";
-import type { ItemToBuy } from "./by-place";
+import type { ListRow } from "./list-rows";
 import { shoppingTexts } from "./shopping.texts";
 import { type RowActions, ShoppingRow } from "./ShoppingRow";
 
 interface ItemGroupsProps {
-  toBuy: readonly ItemToBuy[];
+  toBuy: readonly ListRow[];
   /** Whose prices to show. */
   store: StoreWithPrices | undefined;
   actions: RowActions;

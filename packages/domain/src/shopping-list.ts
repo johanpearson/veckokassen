@@ -41,7 +41,8 @@ const freshHerbs = new Set(["basilika", "dill", "gräslök", "koriander", "persi
 /** How fresh herbs are measured. A spoon can be of dried ones. */
 const freshUnits = new Set<Unit | null>(["kruka", "knippe", "g", "hg", "kg"]);
 
-function productOf(name: string, unit: Unit | null): Product {
+/** Under the name that the list has for it. */
+export function productOf(name: string, unit: Unit | null): Product {
   const exact = freshHerbs.has(name) && freshUnits.has(unit) ? `färsk ${name}` : name;
   return productFor(exact) ?? { name, group: "other" };
 }
@@ -79,4 +80,4 @@ function canAddTo({ name }: Product, quantity: Quantity | undefined, certain: re
 
 const quantityOf = ({ amount, unit }: ShoppingRow): Quantity | undefined => (amount && unit ? { amount, unit } : undefined);
 
-const inShopOrder = (a: Product, b: Product) => shopGroups.indexOf(a.group) - shopGroups.indexOf(b.group) || a.name.localeCompare(b.name, "sv");
+export const inShopOrder = (a: Product, b: Product) => shopGroups.indexOf(a.group) - shopGroups.indexOf(b.group) || a.name.localeCompare(b.name, "sv");

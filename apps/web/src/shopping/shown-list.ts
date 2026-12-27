@@ -1,7 +1,9 @@
 import { firstDayToPlan } from "../week/iso-week";
 import { byPlace } from "./by-place";
 import { itemsLeft } from "./items-left";
-import { marksNow, type phoneList } from "./phone-list";
+import { listRows } from "./list-rows";
+import { shownOwn } from "./own-item";
+import { marksNow, ownNow, type phoneList } from "./phone-list";
 
 interface Asked {
   readonly week: string;
@@ -14,5 +16,6 @@ export function shownList(saved: ReturnType<typeof phoneList>, { week, today }: 
   const { items = [], itemsFromDay } = list ?? {};
   const marks = marksNow(saved, week);
   const wholeWeek = byPlace({ items, earlier: [] }, marks).toBuy.map(({ item }) => item);
-  return { list, wholeWeek, ...byPlace(itemsLeft({ items, ...(itemsFromDay && { itemsFromDay }) }, firstDayToPlan({ week, today })), marks) };
+  const fromRecipes = byPlace(itemsLeft({ items, ...(itemsFromDay && { itemsFromDay }) }, firstDayToPlan({ week, today })), marks);
+  return { list, wholeWeek, ...listRows(fromRecipes, shownOwn(ownNow(saved), today)) };
 }

@@ -1,16 +1,13 @@
 import type { StoreKey } from "@veckokassen/price-sources";
-import { isFromReceptApi } from "../recipes/receptapi";
-import { allRecipes } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
 import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
-import { itemsFor } from "../week/week-items";
-import { weekTexts } from "../week/week.texts";
-import { loadPlan } from "../week/week-plan";
-import { loadDishes } from "../week/week-recipes";
-import { loadMarks, saveMark } from "./checked-items";
-import { type ListStore, loadListStores } from "./list-stores";
-import { keepList, keepPaidPrice, phoneList, settle } from "./phone-list";
+import { saveMark } from "./checked-items";
+import { listFetchers } from "./fetch-list";
+import type { ListStore } from "./list-stores";
+import { saveOwnChange } from "./own-items";
+import { keepList, keepPaidPrice, phoneList, settle, settleOwn } from "./phone-list";
+import type { Answer } from "./send-change";
 
 export type Outcome = "done" | "refused" | "unreachable";
 
@@ -32,37 +29,27 @@ function shared(work: () => Promise<Outcome>) {
     }));
 }
 
-async function sendAll(): Promise<Outcome> {
+interface Queue<T> {
+  readonly next: () => T | undefined;
+  readonly send: (change: T) => Promise<Answer>;
+  readonly settle: (change: T, isSaved: boolean) => void;
+}
+async function sendQueue<T>({ next, send, settle: settleOne }: Queue<T>): Promise<Outcome> {
   let outcome: Outcome = "done";
-  for (let mark = phoneList().waiting[0]; mark; mark = phoneList().waiting[0]) {
-    const answer = await saveMark(mark);
+  for (let change = next(); change; change = next()) {
+    const answer = await send(change);
     if (answer === "unreachable") return answer;
     if (answer === "refused") outcome = answer;
-    settle(mark, answer === "saved");
+    settleOne(change, answer === "saved");
   }
   return outcome;
 }
 
-/** Without what the household leaves out, since the list is for what is already chosen. */
-async function loadItems(week: string) {
-  const [dishes, plan, recipes] = await Promise.all([loadDishes(week), loadPlan(week), allRecipes.load()]);
-  if (recipes === "unreachable") return recipes;
-  if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
-  const chosen = dishes.flatMap(({ id, day }) => recipes.filter((recipe) => recipe.id === id).map((recipe) => ({ ...recipe, day })));
-  const itemsFromDay = weekTexts.days.map((_, index) => itemsFor({ recipes, dishes, plan, firstDay: index + 1 }).items);
-  return { ...itemsFor({ recipes, dishes, plan }), itemsFromDay, ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
-}
-
-async function fetchList(week: string): Promise<Outcome> {
-  const [list, marks] = await Promise.all([loadItems(week), loadMarks(week)]);
-  if (list === "unreachable" || marks === "unreachable") return "unreachable";
-  const { stores: before, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
-  // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
-  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before }) });
-  const stores = await loadListStores(week, list.items.map(({ name }) => name));
-  if (stores === "unreachable") return stores;
-  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
-  return "done";
+async function sendAll(): Promise<Outcome> {
+  const own = await sendQueue({ next: () => phoneList().waitingOwn?.[0], send: saveOwnChange, settle: settleOwn });
+  if (own === "unreachable") return own;
+  const marks = await sendQueue({ next: () => phoneList().waiting[0], send: saveMark, settle });
+  return marks === "done" ? own : marks;
 }
 
 /** In turn, or a list from before the choice could arrive after it. false when it was not saved. */
@@ -91,23 +78,20 @@ export async function correctPrice(paid: PaidPrice): Promise<boolean> {
 /** Sends the changes that the database does not have yet. */
 export const sendWaiting = shared(sendAll);
 
-export const listRefreshers = (week: string) => ({
-  /** Sends first, so that the fetched list has the phone's own changes. */
-  refreshList: shared(async () => {
-    const sent = await sendAll();
-    if (sent === "unreachable") return sent;
-    const fetched = await fetchList(week);
-    return fetched === "done" ? sent : fetched;
-  }),
-  /** For when nothing else has changed. The recipes are much more to fetch. */
-  refreshChecked: shared(async () => {
-    const marks = await loadMarks(week);
-    if (marks === "unreachable") return marks;
-    const list = phoneList().lists[week];
-    if (list) keepList(week, { ...list, ...marks });
-    return "done";
-  }),
-});
+export function listRefreshers(week: string) {
+  const { fetchList, fetchMarks, fetchOwnAndPrices } = listFetchers(week);
+  return {
+    /** Sends first, so that the fetched list has the phone's own changes. */
+    refreshList: shared(async () => {
+      const sent = await sendAll();
+      if (sent === "unreachable") return sent;
+      const fetched = await fetchList();
+      return fetched === "done" ? sent : fetched;
+    }),
+    refreshChecked: shared(fetchMarks),
+    refreshOwn: shared(fetchOwnAndPrices),
+  };
+}
 
 const events = ["online", "offline"];
 export function onNetworkChange(work: () => void) {

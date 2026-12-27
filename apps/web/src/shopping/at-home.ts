@@ -5,5 +5,7 @@ import { phoneList, withWaiting } from "./phone-list";
 export async function loadAtHome(week: string): Promise<Quantities | "unreachable"> {
   const waiting = phoneList().waiting.filter((mark) => mark.week === week);
   const marks = await loadMarks(week);
-  return marks === "unreachable" ? marks : (withWaiting(marks, waiting).atHome ?? {});
+  if (marks === "unreachable") return marks;
+  const { atHome, removed } = withWaiting(marks, waiting);
+  return { ...atHome, ...removed };
 }

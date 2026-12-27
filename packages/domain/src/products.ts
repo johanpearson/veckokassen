@@ -10,6 +10,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
   produce: `
     auberginer: aubergine
     avokado: avokador
+    bananer: banan
     basilika
     färsk basilika
     broccoli
@@ -76,6 +77,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     torskfilé: torskfiléer`,
   dairy: `
     crème fraiche: creme fraiche, créme fraiche
+    filmjölk: fil
     fast tofu
     fetaost
     gräddfil
@@ -90,6 +92,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     parmesan: parmesanost
     smör
     tzatziki
+    yoghurt
     ägg: äggula, äggulor`,
   pantry: `
     bakpulver
@@ -107,6 +110,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     havssalt
     olja
     peppar
+    flingor
     fisksås
     fryst spenat
     frysta blåbär
@@ -116,11 +120,14 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     grönsaksfond
     gurkmeja
     hamburgerbröd
+    havregryn
     honung: flytande honung
     inlagda rödbetor
     japansk soja
     jasminris
     jordnötssmör
+    juice
+    kaffe
     kalvfond
     kanel
     kapris
@@ -128,6 +135,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     kidneybönor
     kikärtor: kikärter
     kokosmjölk
+    knäckebröd
     krossade tomater
     kryddpeppar
     kryddpepparkorn
@@ -139,6 +147,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     majs
     majsstärkelse
     mald koriander: malen koriander
+    müsli
     olivolja: kallpressad olivolja
     paprikapulver
     pasta
@@ -166,6 +175,7 @@ const known: Readonly<Record<Exclude<ShopGroup, "other">, string>> = {
     svarta bönor
     svarta oliver
     svartpeppar
+    te
     tomatpuré
     tonfisk i vatten
     torkad mejram

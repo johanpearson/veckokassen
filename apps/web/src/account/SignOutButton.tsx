@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
-import { forgetPhoneList, phoneList } from "../shopping/phone-list";
+import { forgetPhoneList, hasWaiting } from "../shopping/phone-list";
 import { accountTexts } from "./account.texts";
 import { signOut } from "./supabase";
 
@@ -13,7 +13,7 @@ export function SignOutButton() {
     void signOut(forgetPhoneList);
   };
   const click = () => {
-    if (phoneList().waiting.length > 0) dialog.current?.showModal();
+    if (hasWaiting()) dialog.current?.showModal();
     else leave();
   };
   return (
