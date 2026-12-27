@@ -35,10 +35,14 @@ const callFunction = async (name: string, { token }: { token: string }, body = {
 
 export const acceptInvite = async (account: { token: string }, code: string) => expect(await callFunction("accept_invite", account, { code })).toBe("joined");
 
+/** The app asks everyone who joins. Here they have already answered. */
+export const chooseStartTab = async (account: { token: string }, tab: "home" | "list") => expect(await callFunction("save_my_start_tab", account, { start_tab: tab })).toBe(true);
+
 export async function createAccountInHouseholdOf(member: { token: string }) {
   const account = await createAccount();
   const { code } = await callFunction("create_invite", member);
   await acceptInvite(account, code);
+  await chooseStartTab(account, "home");
   return account;
 }
 

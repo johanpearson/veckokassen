@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
-import { SignOutButton } from "../account/SignOutButton";
 import { Page } from "../design/Page";
+import { RowContent } from "../design/RowContent";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
+import { profileTexts } from "../profile/profile.texts";
+import { profileUrl } from "../profile/profile-url";
 import { storesUrl } from "../stores/stores-url";
 import { usualUrl } from "../week/week-url";
 import { type Family, loadFamily } from "./family";
@@ -35,20 +37,24 @@ export function FamilyScreen() {
         <>
           <h2>{familyTexts.members}</h2>
           <MemberList members={family.members} />
-          <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />
         </>
       ) : (
         !isUnreachable && <p>{familyTexts.loading}</p>
       )}
-      <a className="source" href={usualUrl}>
-        {familyTexts.usual}
-      </a>
-      <a className="source" href={storesUrl}>
-        {familyTexts.stores}
-      </a>
+      <div className="link-rows">
+        <a className="link-row" href={usualUrl}>
+          <RowContent title={familyTexts.usual} />
+        </a>
+        <a className="link-row" href={storesUrl}>
+          <RowContent title={familyTexts.stores} />
+        </a>
+        <a className="link-row" href={profileUrl}>
+          <RowContent title={profileTexts.title} text={profileTexts.about} />
+        </a>
+      </div>
+      {family && <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />}
       <RemovalsCheck />
       <p className="support">{familyTexts.version}</p>
-      <SignOutButton />
     </Page>
   );
 }

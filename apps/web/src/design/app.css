@@ -102,7 +102,7 @@ h1 {
   outline-offset: -3px;
 }
 
-:is(.tab-bar, .day-row, .top-more, .left-to-buy) > svg,
+:is(.tab-bar, .day-row, .top-more, .left-to-buy, .link-row) > svg,
 .tab-bar svg {
   fill: none;
   stroke: currentColor;
@@ -181,6 +181,52 @@ h1 {
 
 .top-field-blue {
   background: var(--color-plateBlue);
+}
+
+.plain-top + .content > .form {
+  flex: none;
+}
+
+.link-rows + .text-button {
+  align-self: flex-start;
+  padding: 0;
+}
+
+.plain-top + .content > h2 + .switch {
+  margin-top: 2px;
+}
+
+.link-rows {
+  margin: 16px 0;
+}
+
+.link-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+
+.link-row > span {
+  flex: 1;
+}
+
+.link-row strong {
+  display: block;
+  font: var(--font-label);
+}
+
+.link-row > svg {
+  flex: none;
+  color: var(--color-control);
 }
 
 .link-form {
@@ -985,6 +1031,7 @@ dialog.sheet::backdrop {
 }
 
 .family-list strong {
+  overflow-wrap: anywhere;
   font: var(--font-label);
 }
 

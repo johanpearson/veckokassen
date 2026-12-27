@@ -172,6 +172,7 @@ test("BR-8-C ett annat konto ser aldrig recepten från kontot före, även om de
   const other = await context.newPage();
   await other.goto("");
   await openTab(other, "Hushåll");
+  await other.getByRole("link", { name: "Min profil" }).click();
   await other.getByRole("button", { name: "Logga ut" }).click();
   await page.getByLabel("E-postadress").fill((await createAccountWithHousehold()).email);
   await page.getByLabel("Lösenord").fill(password);
