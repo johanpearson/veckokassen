@@ -41,12 +41,13 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
           </div>
         )}
         <ShoppingItems toBuy={toBuy} store={choice?.store} stores={list?.stores ?? []} atHome={atHome} onMove={move} onLatest={setLatest}>
+          {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
           <AboutList week={week} list={list} isDone={toBuy.length + atHome.length === 0} outcome={outcome} hasNetwork={hasNetwork} />
         </ShoppingItems>
       </main>
       <AboutPrices hasEstimates={cost.estimated > 0} hasPrimat={choice !== undefined} list={list} />
       <div className="week-bottom">
-        <Latest latest={ifStillTrue(latest, { toBuy, atHome })} />
+        <Latest latest={ifStillTrue(latest, toBuy)} />
         <Tabs shown="list" />
       </div>
     </div>

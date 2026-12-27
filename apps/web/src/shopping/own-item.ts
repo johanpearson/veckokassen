@@ -12,6 +12,8 @@ export interface OwnChange {
   readonly id: string;
   /** undefined takes it off the list. */
   readonly item?: OwnItem | undefined;
+  /** Written just now. If it is there already it has been sent before, and someone can have bought it since. */
+  readonly isNew?: boolean;
 }
 
 /** The phone's own day. */

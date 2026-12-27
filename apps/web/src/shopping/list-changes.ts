@@ -21,7 +21,7 @@ export function listChanges(week: string, send: () => void) {
   const add = (text: string) => {
     // Made here, so that it is the same item however many times it is sent.
     const id = crypto.randomUUID();
-    addWaitingOwn({ id, item: { id, text, place: null, markedOn: null } });
+    addWaitingOwn({ id, item: { id, text, place: null, markedOn: null }, isNew: true });
     send();
   };
   return { move, add };

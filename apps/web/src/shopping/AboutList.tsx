@@ -25,7 +25,6 @@ export function AboutList({ week, list, isDone, outcome, hasNetwork }: AboutList
   return (
     <>
       {outcome === "unreachable" && <p role="alert">{shoppingTexts.saved(list, hasNetwork)}</p>}
-      {outcome === "refused" && <p role="alert">{shoppingTexts.refused}</p>}
       {isDone && <p>{items.length === 0 ? shoppingTexts.empty(week) : shoppingTexts.nothingLeft}</p>}
       {lunchboxesWithoutDish > 0 && <p>{shoppingTexts.withoutDish(lunchboxesWithoutDish)}</p>}
       {lacksRecipes(list, isDone) && (

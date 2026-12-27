@@ -3,7 +3,7 @@ import { signedInAccount } from "../account/supabase";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
 import type { ListStore } from "./list-stores";
-import type { Mark, Marks, Quantities } from "./checked-items";
+import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
 import type { OwnChange, OwnItem } from "./own-item";
 import type { PaidPrice } from "./save-paid-price";
 
@@ -111,11 +111,6 @@ function without(item: string, quantities: Quantities = {}): Quantities {
   const { [item]: _before, ...others } = quantities;
   return others;
 }
-
-const placeOf = ({ isAtHome, isRemoved }: Mark): keyof Marks => {
-  if (isRemoved) return "removed";
-  return isAtHome ? "atHome" : "checked";
-};
 
 function withMark(marks: Marks, mark: Mark): Required<Marks> {
   const { item, quantity } = mark;

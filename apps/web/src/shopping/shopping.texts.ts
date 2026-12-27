@@ -43,7 +43,7 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
 /** An own ware without an amount and a price is only its name. */
-const rowQuantity = ({ item, isWithoutAmount }: ListRow, purchase: Purchase | undefined = purchaseOf(item)) => (isWithoutAmount && !purchase ? "" : quantityIn(item, purchase));
+const rowQuantity = ({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)) => (item.isAnyPack && !purchase ? "" : quantityIn(item, purchase));
 
 /** Before the price, for those that are not just the store's or our own. */
 const labels: Partial<Record<StorePurchase["kind"], string>> = { offer: "Extrapris", corrected: "Ert pris" };

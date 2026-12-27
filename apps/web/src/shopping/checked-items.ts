@@ -26,23 +26,21 @@ export interface Mark {
   readonly isRemoved?: boolean;
 }
 
-interface Row {
+interface Row extends Pick<Mark, "isAtHome" | "isRemoved"> {
   item: string;
   quantity: string;
-  at_home: boolean;
-  is_removed: boolean;
 }
 const quantitiesIn = (rows: readonly Row[]): Quantities => Object.fromEntries(rows.map(({ item, quantity }) => [item, quantity]));
 
-function placeOf(row: Row): keyof Marks {
-  if (row.is_removed) return "removed";
-  return row.at_home ? "atHome" : "checked";
+export function placeOf({ isAtHome, isRemoved }: Pick<Mark, "isAtHome" | "isRemoved">): keyof Marks {
+  if (isRemoved) return "removed";
+  return isAtHome ? "atHome" : "checked";
 }
 
 export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
   if (!navigator.onLine) return "unreachable";
   // The list tries again by itself. The client's own tries would keep a new change waiting for 7 seconds.
-  const asked = checkedItems().select("item, quantity, at_home, is_removed").eq("week", week).retry(false);
+  const asked = checkedItems().select("item, quantity, isAtHome:at_home, isRemoved:is_removed").eq("week", week).retry(false);
   const result = await orAfter(15, undefined, asked.overrideTypes<Row[], { merge: false }>());
   if (!result?.data) return "unreachable";
   const rowsIn = (place: ReturnType<typeof placeOf>) => quantitiesIn(result.data.filter((row) => placeOf(row) === place));

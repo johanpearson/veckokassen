@@ -23,8 +23,11 @@ interface ItemMenuProps {
 export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, onClose }: ItemMenuProps) {
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => sheet.current?.showModal(), []);
-  const { item } = row;
+  const { item, recipe } = row;
   const purchase = purchaseIn(item, store);
+  // A pinch of salt has no price, and Koppla varorna only has what the recipes need.
+  const canHavePrice = recipe ? item.quantities.length > 0 : purchase !== undefined;
+  const hasPriceToCorrect = stores.length > 0 && canHavePrice;
   const closeAnd = (work: () => void) => () => {
     // First, so that the focus is back on the list.
     sheet.current?.close();
@@ -38,8 +41,7 @@ export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, on
             {shoppingTexts.haveIt} <span className="support">{shoppingTexts.aboutHaveIt}</span>
           </button>
         </li>
-        {/* A pinch of salt has no price. */}
-        {stores.length > 0 && item.quantities.length > 0 && (
+        {hasPriceToCorrect && (
           <li>
             {stores.some((each) => correctableWare(item, each)) ? (
               <button type="button" className="two-lines" onClick={closeAnd(onCorrect)}>

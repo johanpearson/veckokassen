@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ownItem, ownWare, shoppingList, type ShoppingItem, withOwn } from "../src/index.ts";
+import { ownItem, ownWare, purchaseIn, shoppingList, type ShoppingItem, withOwn } from "../src/index.ts";
 
 const recipeItem = (item: string, amount: number | null = null, unit: "l" | "g" | "st" | "dl" | null = null) => {
   const [found] = shoppingList([{ item, amount, unit }]);
@@ -48,4 +48,10 @@ test.each([
 ])("BR-16-C mängder läggs bara ihop när det är säkert: $name", ({ item, text, sum, apart }) => {
   const merged = withOwn(item, [ownWare(text)]);
   expect([amounts(merged.item), amounts({ quantities: merged.apart }), merged.item.name]).toEqual([sum, apart, item.name]);
+});
+
+test("BR-16-B utan mängd räcker en av butikens förpackningar, men ett antal av en okänd vara gissas inte", () => {
+  const store = { hasCard: false, prices: [{ ware: "kaffe", name: "Kaffe", amount: 450, unit: "g", price: 49, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null }] };
+  const priceOf = (text: string) => purchaseIn(ownItem(ownWare(text).product, [ownWare(text)]), store)?.kronor;
+  expect([priceOf("kaffe"), priceOf("3 kaffe")]).toEqual([49, undefined]);
 });

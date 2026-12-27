@@ -51,13 +51,13 @@ export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, 
   const haveIt = (row: ListRow) => {
     const { item } = row;
     focusOn(item.name);
-    onLatest({ text: shoppingTexts.isAtHome(item), atHome: item.name, undo: undoFor(row) });
+    onLatest({ text: shoppingTexts.isAtHome(item), gone: item.name, undo: undoFor(row) });
     onMove(row, "home");
   };
   const remove = (row: ListRow) => {
     const { item } = row;
     focusOn(nextToBuy(toBuy, item.name));
-    onLatest({ text: shoppingTexts.isRemoved(item), removed: item.name, undo: undoFor(row) });
+    onLatest({ text: shoppingTexts.isRemoved(item), gone: item.name, undo: undoFor(row) });
     onMove(row, "removed");
   };
   const more = (row: ListRow) => {

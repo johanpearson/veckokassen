@@ -15,6 +15,8 @@ export interface ShoppingItem extends Product {
   readonly quantities: readonly Quantity[];
   /** Whether a recipe needs it without saying how much, so that the quantities are not all. */
   readonly hasUnmeasured: boolean;
+  /** The household wants it without saying how much, and we have no package of our own. Then one of the store's is right, whatever its size. */
+  readonly isAnyPack?: boolean;
 }
 
 /** What to buy for the recipes, in the order of the shop. With only a part of the week, week has all its rows, so that a ware keeps its name when a day has passed. */

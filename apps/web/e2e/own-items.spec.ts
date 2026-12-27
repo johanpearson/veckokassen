@@ -23,6 +23,11 @@ const saved = async ({ token }: Account): Promise<{ text: string; place: string 
 const remove = async (page: Page, ware: string) => (await openMenu(page, ware)).getByRole("button", { name: /^Ta bort från listan/ }).click();
 const undo = (page: Page) => page.getByRole("button", { name: "Ångra" });
 
+async function openAgainNextDay(page: Page) {
+  await page.clock.setFixedTime(new Date(2020, 11, 29, 8));
+  await page.reload();
+}
+const placesOf = async (account: Account) => (await saved(account)).map(({ place }) => place);
 /** Without a look at the recipes, which would fill the week. */
 async function openEmptyList(page: Page, account: Account) {
   await page.clock.setFixedTime(monday);
@@ -100,6 +105,26 @@ test("BR-16-A säger databasen nej får man veta det", async ({ page }) => {
   await expect(rows(page)).toHaveCount(0);
 });
 
+test("BR-16-A skickas en vara igen ändrar det inte vad någon annan har gjort med den", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const isListening = listening(page);
+  await openEmptyList(page, account);
+  await isListening;
+  // It is saved, but the answer is lost. Then someone else buys it.
+  await page.route("**/rest/v1/own_items*", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    await route.fetch();
+    await callSupabase("/rest/v1/own_items?text=eq.kaffe", { method: "PATCH", body: JSON.stringify({ place: "basket", marked_on: "2020-12-28" }) }, account.token);
+    await route.fulfill({ status: 503 });
+  });
+  await write(page, "kaffe");
+  await expect(page.getByRole("alert")).toContainText("Vi når inte servern.");
+  await page.unroute("**/rest/v1/own_items*");
+  await page.evaluate(() => dispatchEvent(new Event("online")));
+  await expect(box(page, "kaffe")).toBeChecked();
+  expect(await saved(account)).toEqual([{ text: "kaffe", place: "basket", marked_on: "2020-12-28" }]);
+});
+
 test("BR-16-B egna varor syns i båda veckorna och är kvar nästa dag, men inte det som är avbockat", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   await openEmptyList(page, account);
@@ -108,10 +133,9 @@ test("BR-16-B egna varor syns i båda veckorna och är kvar nästa dag, men inte
   await (await openWeeks(page)).getByRole("link", { name: /nästa vecka/ }).click();
   await expect(rows(page)).toHaveText([/^kaffe/i, /^tvål/i]);
   await expect(box(page, "tvål")).toBeChecked();
-  await expect.poll(async () => (await saved(account)).map(({ place }) => place)).toEqual([null, "basket"]);
+  await expect.poll(() => placesOf(account)).toEqual([null, "basket"]);
   // Also on a phone that has not heard anything since yesterday.
-  await page.clock.setFixedTime(new Date(2020, 11, 29, 8));
-  await page.reload();
+  await openAgainNextDay(page);
   await expect(rows(page)).toHaveText([/^kaffe/i]);
   const family = await browser.newPage();
   await family.clock.setFixedTime(new Date(2020, 11, 29, 8));
@@ -144,10 +168,9 @@ test("BR-16-C en egen vara som också finns i ett recept är en rad, och en avbo
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
   await box(page, "mjölk").click();
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
-  await expect.poll(async () => (await saved(account)).map(({ place }) => place)).toEqual(["basket", "basket"]);
+  await expect.poll(() => placesOf(account)).toEqual(["basket", "basket"]);
   // The recipe's part stays in the basket the next day.
-  await page.clock.setFixedTime(new Date(2020, 11, 29, 8));
-  await page.reload();
+  await openAgainNextDay(page);
   await expect(box(page, "mjölk 1 l")).toBeChecked();
   // And when it is needed again, only that is left to buy.
   await write(page, "mjölk");
@@ -186,9 +209,14 @@ test("BR-16-E Ta bort från listan gäller egna varor och receptvaror, räknas i
 });
 
 test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att lägga tillbaka", async ({ page }) => {
-  await openEmptyList(page, await createAccountWithHousehold());
+  const account = await createAccountWithHousehold();
+  await addStore(account, { chain: "ica", name: "ICA Exempel" }, []);
+  await openEmptyList(page, account);
   await write(page, "tandkräm");
-  await (await openMenu(page, "tandkräm")).getByRole("button", { name: /^Har hemma/ }).click();
+  const menu = await openMenu(page, "tandkräm");
+  // Koppla varorna only has what the recipes need.
+  await expect(menu.getByRole("listitem")).toHaveText([/^Har hemma/, /^Ta bort från listan/]);
+  await menu.getByRole("button", { name: /^Har hemma/ }).click();
   await expect(basket(page)).toHaveText("0 av 0 i korgen");
   await page.getByRole("button", { name: "Lägg tillbaka tandkräm" }).click();
   await expect(basket(page)).toHaveText("0 av 1 i korgen");

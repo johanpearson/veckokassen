@@ -13,8 +13,6 @@ export interface ListRow extends ItemToBuy {
   readonly own: readonly OwnItem[];
   /** What the household has written that cannot be added to the recipes for certain. */
   readonly apart: readonly Quantity[];
-  /** Nobody has said how much. */
-  readonly isWithoutAmount: boolean;
 }
 
 interface Part {
@@ -40,9 +38,9 @@ function rowOf(parts: readonly Part[], place: Place): ListRow | undefined {
   const own = parts.flatMap((part) => part.own ?? []);
   const wares = own.map(({ ware }) => ware);
   const shared = { isChecked: place === "basket", recipe, own: own.map(({ item }) => item) };
-  if (recipe) return { ...shared, ...withOwn(recipe, wares), isWithoutAmount: false };
+  if (recipe) return { ...shared, ...withOwn(recipe, wares) };
   const [first] = wares;
-  return first && { ...shared, item: ownItem(first.product, wares), apart: [], isWithoutAmount: wares.every(({ quantity }) => !quantity) };
+  return first && { ...shared, item: ownItem(first.product, wares), apart: [] };
 }
 
 /** One row for each ware, in the order of the shop. */
