@@ -47,11 +47,27 @@ test("BR-13-A Familjen Grotesk laddas från appen själv", async ({ page }) => {
 
 test("BR-13-A layouten håller i 360 px och är högst 480 px bred och centrerad", async ({ page }) => {
   await page.goto("planera");
+  await expect(page.getByRole("link", { name: "Hitta recept" })).toBeVisible();
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await page.setViewportSize({ width: 1280, height: 800 });
   expect(await page.getByRole("banner").boundingBox()).toMatchObject({ x: 400, width: 480 });
   expect(await page.getByRole("link", { name: "Hitta recept" }).boundingBox()).toMatchObject({ x: 420, width: 440 });
+});
+
+test("BR-13-A Hitta recept visas när valen är hämtade, så att den inte flyttar sig under fingret", async ({ page }) => {
+  let answer = () => {};
+  const isTimeToAnswer = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/households?*week_plans*", async (route) => {
+    await isTimeToAnswer;
+    await route.continue();
+  });
+  await page.goto("planera");
+  await expect(page.getByText("Hämtar valen.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Hitta recept" })).toHaveCount(0);
+  answer();
+  await page.getByRole("link", { name: "Hitta recept" }).click();
+  await expect(page.getByRole("link", { name: "Till inköpslistan" })).toBeVisible();
 });
 
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {

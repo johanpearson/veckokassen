@@ -140,6 +140,8 @@ test("BR-6-C på ett nät där hämtningen av listan hänger sparas priset änd�
   answer();
   await fetched;
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  // The app can have asked once more, and the question must not outlive the test.
+  await page.unrouteAll({ behavior: "wait" });
 });
 
 test("BR-6-A, BR-6-C utan hämtade priser väljer man butik, och då skiljer sig summorna åt", async ({ page }) => {

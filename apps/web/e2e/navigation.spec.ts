@@ -182,6 +182,20 @@ test("BR-8-C ett annat konto ser aldrig recepten från kontot före, även om de
   await expect(page.getByRole("link", { name: "Gryta 01" })).toHaveCount(0);
 });
 
+test("BR-8-C utloggning i en annan flik visar inloggningen även när meddelandet kommer före ändringen i lagringen", async ({ page, context }) => {
+  await signIn(page, await createAccountWithHousehold());
+  const other = await context.newPage();
+  // On the same site, but without the app, so that the test decides the order.
+  await other.goto("manifest.webmanifest");
+  // Opened after the app's own channel, so the app has heard it first.
+  await page.evaluate(() => void (new BroadcastChannel("veckokassen-auth").onmessage = () => (document.title = "told")));
+  await other.evaluate(() => new BroadcastChannel("veckokassen-auth").postMessage({ event: "SIGNED_OUT", session: null }));
+  await expect(page).toHaveTitle("told");
+  await expect(tabs(page)).toBeVisible();
+  await other.evaluate(() => localStorage.removeItem("veckokassen-auth"));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Logga in");
+});
+
 test("BR-13-A ett borttaget recept är borta ur listan även när den inte går att hämta, och en gammal lista säger till", async ({ page, context }) => {
   await start(page, { recipes: 2 });
   await openRecipes(page);
