@@ -2,6 +2,9 @@ import type { PlateRecipe } from "@veckokassen/domain";
 import type { ReactNode } from "react";
 import { pageTexts } from "../design/page.texts";
 import { planTexts } from "../plan/plan.texts";
+import { Attribution } from "../stores/Attribution";
+import { WatchedOffers } from "../watching/WatchedOffers";
+import type { StoreOffers } from "../watching/store-offers";
 import { weekToPlan } from "../week/iso-week";
 import { rememberWeek } from "../week/last-shown-week";
 import { showMat } from "../shopping/phone-list";
@@ -24,8 +27,16 @@ const plate: PlateRecipe = {
   ],
 };
 
+interface EmptyWeekProps {
+  week: HomeWeek;
+  today: Date;
+  about: ReactNode;
+  /** On what the household watches. */
+  offers: readonly StoreOffers[];
+}
+
 /** A week without recipes, or one that is not known yet. */
-export function EmptyWeek({ week: { name, dishes }, today, about }: { week: HomeWeek; today: Date; about: ReactNode }) {
+export function EmptyWeek({ week: { name, dishes }, today, about, offers }: EmptyWeekProps) {
   return (
     <>
       {dishes ? <HomeTop label={pageTexts.appName} title={texts.title} plate={plate} /> : <HomeTop label={pageTexts.appName} title={planTexts.week({ name })} />}
@@ -38,6 +49,8 @@ export function EmptyWeek({ week: { name, dishes }, today, about }: { week: Home
         <a className="outline-button" href={shoppingUrl(name)} onClick={showMat}>
           {texts.list}
         </a>
+        <WatchedOffers offers={offers} />
+        {offers.length > 0 && <Attribution />}
       </main>
     </>
   );

@@ -16,6 +16,7 @@ test.each([
   [`vara-recept/${recipe}/andra`, ["", "vara-recept", `vara-recept/${recipe}`]],
   ["butiker", ["", "familj"]],
   ["standardval", ["", "familj"]],
+  ["koper-ofta", ["", "familj"]],
   ["profil", ["", "familj"]],
   ["profil/losenord", ["", "familj", "profil"]],
   ["butiker/varor", ["", "familj", "butiker"]],

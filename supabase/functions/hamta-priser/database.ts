@@ -7,6 +7,8 @@ export interface Link {
   readonly product: StoreProduct;
   /** A household has approved it. Otherwise the app has linked it by itself. */
   readonly isReviewed: boolean;
+  /** The household wants to know about campaigns on it. */
+  readonly isWatched: boolean;
 }
 
 export interface StoreToPrice {
@@ -22,6 +24,8 @@ export interface StoreToPrice {
 export interface PriceToSave extends StorePrice {
   /** Those that a campaign is certain for although nobody has linked it. */
   readonly wares: readonly string[];
+  /** Those that somebody watches and that a campaign is on the shelf of. They give no price on the list, since the name can be of something else. */
+  readonly shelfWares: readonly string[];
 }
 
 export interface Fetch {

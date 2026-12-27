@@ -100,12 +100,12 @@ test("BR-7-C varje vara har en meny med Har hemma och Rätta priset, och Ångra 
   await pressAndSave(page, "salt");
   await openMenu(page, "potatis");
   const menu = sheet(page, "Potatis 2 × 1 kg");
-  await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna", "Ta bort från listan Räknas inte som köpt"]);
+  await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna", "Bevaka priset Läggs under Köper ofta", "Ta bort från listan Räknas inte som köpt"]);
   await press(page, "Stäng");
   await expect(more(page, "potatis")).toBeFocused();
 
   // Without an amount there is no price to correct.
-  await expect((await openMenu(page, "salt")).getByRole("listitem")).toHaveText([/^Har hemma/, /^Ta bort från listan/]);
+  await expect((await openMenu(page, "salt")).getByRole("listitem")).toHaveText([/^Har hemma/, /^Bevaka priset/, /^Ta bort från listan/]);
   await press(page, "Stäng");
   await (await haveIt(page, "salt")).click();
   await expect(basket(page)).toHaveText("0 av 4 i korgen");

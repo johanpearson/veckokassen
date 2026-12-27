@@ -430,11 +430,11 @@ a.text-button {
   font: var(--font-label);
 }
 
-.find-stores {
+:is(.find-stores, .watch-field) {
   flex: none;
 }
 
-.find-stores .mark {
+:is(.find-stores, .watch-field) .mark {
   align-self: auto;
   padding: 0 14px;
 }
@@ -1462,13 +1462,16 @@ dialog.sheet::backdrop {
 }
 
 /* A campaign, as in docs/design/screens/2-valj-recept.png. */
-.choose-list .offer {
+:is(.choose-list, .watched-offers) .offer {
   width: fit-content;
-  margin-top: 6px;
   padding: 5px 7px;
   border-radius: 3px;
   background: var(--color-deal);
   font: 600 13px/1.2 var(--font-family);
+}
+
+.choose-list .offer {
+  margin-top: 6px;
 }
 
 /* Byt is under the name, away from the button that chooses: beside the plate of 84 px and its gap of 14 px, in the room that the link leaves at the bottom. */
@@ -2372,4 +2375,76 @@ html:has(.basket) {
 .plates-row h2 {
   margin: 0;
   font: var(--font-section);
+}
+
+/* Köper ofta, see docs/design/screens/11-koper-ofta.png. */
+.watched:focus {
+  outline: none;
+}
+
+.watched li {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+}
+
+.watched li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.watched h2 {
+  font: var(--font-label);
+}
+
+/* The names of the wares are in lower case. */
+.watched h2::first-letter {
+  text-transform: uppercase;
+}
+
+.watched .text-button {
+  flex: none;
+  padding: 0;
+}
+
+.sheet .ware h3:focus {
+  outline: none;
+}
+
+/* Only the button that closes the sheet goes last. */
+.sheet .ware-buttons .text-button {
+  order: 0;
+}
+
+/* On Hem. */
+.watched-offers {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.watched-offers a {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-line);
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.watched-offers a > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.watched-offers .offer {
+  flex: none;
+}
+
+.watched-offers strong {
+  display: block;
+  font: var(--font-label);
 }

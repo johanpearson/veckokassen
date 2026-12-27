@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Sheet } from "../design/Sheet";
+import { watchedTexts } from "../watching/watched.texts";
 import { CorrectPriceChoice } from "./CorrectPriceChoice";
 import { correctableWare } from "./correctable-ware";
 import type { ListRow } from "./list-rows";
@@ -15,12 +16,13 @@ interface ItemMenuProps {
   store: ListStore | undefined;
   onHaveIt: () => void;
   onCorrect: () => void;
+  onWatch: () => void;
   onRemove: () => void;
   onClose: () => void;
 }
 
 /** What can be done with a ware on the list. */
-export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, onClose }: ItemMenuProps) {
+export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onWatch, onRemove, onClose }: ItemMenuProps) {
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => sheet.current?.showModal(), []);
   const { item, recipe } = row;
@@ -48,6 +50,11 @@ export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, on
             <CorrectPriceChoice canCorrect={stores.some((each) => correctableWare(item, each))} hasPrice={purchase !== undefined} onCorrect={closeAnd(onCorrect)} />
           </li>
         )}
+        <li>
+          <button type="button" className="two-lines" onClick={closeAnd(onWatch)}>
+            {watchedTexts.watchPrice} <span className="support">{watchedTexts.aboutWatchPrice}</span>
+          </button>
+        </li>
         <li>
           <button type="button" className="two-lines" onClick={closeAnd(onRemove)}>
             {shoppingTexts.remove} <span className="support">{shoppingTexts.aboutRemove}</span>

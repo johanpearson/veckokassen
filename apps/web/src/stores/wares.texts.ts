@@ -3,7 +3,7 @@ import type { Tab } from "./tab-of";
 import type { Link, WareLinks } from "./ware-links";
 
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
-const productText = ({ name, brand, amount, unit }: StoreProduct) => [name, brand, amount !== null && unit !== null && `${decimal.format(amount)} ${unit}`].filter(Boolean).join(", ");
+const productText = ({ name, brand, amount, unit }: Pick<StoreProduct, "name" | "brand" | "amount" | "unit">) => [name, brand, amount !== null && unit !== null && `${decimal.format(amount)} ${unit}`].filter(Boolean).join(", ");
 const notLinked = (count: number) => (count === 0 ? "Inte kopplad, inga träffar" : `Inte kopplad, ${count} ${count === 1 ? "träff" : "träffar"}`);
 
 export const waresTexts = {

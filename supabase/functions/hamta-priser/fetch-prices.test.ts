@@ -4,8 +4,8 @@ import { type Database, fetchPrices, type StoreToPrice } from "./fetch-prices.ts
 const key = "hemlig-nyckel";
 const shelf = "Mejeri > Smör";
 const product = (id: string, more = {}) => ({ id, gtin: `0${id}`, name: "Smör", brand: null, amount: 500, unit: "g", isForSale: true, ...more });
-const ica: StoreToPrice = { chain: "ica", store_id: "1", is_whole: true, is_waiting: true, links: [{ ware: "smör", isReviewed: true, product: product("7") }] };
-const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_whole: false, is_waiting: true, links: [{ ware: "smör", isReviewed: true, product: product("5", { gtin: null, category: "Kyla" }) }] };
+const ica: StoreToPrice = { chain: "ica", store_id: "1", is_whole: true, is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("7") }] };
+const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_whole: false, is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("5", { gtin: null, category: "Kyla" }) }] };
 
 /** Made up, with the same fields as https://primat.nu/api/v3/openapi.json. */
 const found = (id: string, category: string, more = {}) => ({ product_id: id, gtin: `0${id}`, name: "Smör", brand: null, category, amount: 500, unit: "g", prices: { regular: 55, effective: 55 }, ...more });
@@ -35,7 +35,7 @@ interface Run {
   answerTo?: AnswerTo;
 }
 
-/** steps has everything that was done, in order. */
+/** steps has everything that was done, in order. saved has the id, the wares and then the shelfWares of each price. */
 async function run({ claim = { status: "free", rows: 1900 }, stores = [ica, lidl], isOnlyWaiting = false, isKeyMissing = false, isSavingBroken = false, answerTo = working }: Run = {}) {
   const steps: string[] = [];
   const saved: Record<string, unknown> = {};
@@ -58,7 +58,7 @@ async function run({ claim = { status: "free", rows: 1900 }, stores = [ica, lidl
       save: async ({ chain, store_id }, { prices, isComplete }) => {
         steps.push(`save ${chain}:${store_id} complete: ${isComplete}`);
         if (isSavingBroken && chain === "ica") throw new Error("the database answered 503");
-        saved[chain] = prices.map(({ id, wares }) => [id, wares]);
+        saved[chain] = prices.map(({ id, wares, shelfWares }) => [id, wares, ...shelfWares]);
       },
     },
   });
@@ -86,7 +86,7 @@ test("BR-6-B en extra dag tas en butik i taget, så att de andras uppslagningar 
 });
 
 test("BR-6-B en extra dag gäller hyllan från en färdig butik i kedjan, utan att den slås upp igen", async () => {
-  const ready: StoreToPrice = { ...ica, is_waiting: false, links: [{ ware: "smör", isReviewed: true, product: product("7", { category: shelf }) }] };
+  const ready: StoreToPrice = { ...ica, is_waiting: false, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("7", { category: shelf }) }] };
   const { steps, saved } = await run({ isOnlyWaiting: true, stores: [{ ...ica, store_id: "2", links: [] }, ready], answerTo: () => Response.json({ data: [campaign({ product_id: "8", name: "Smör Osaltat" })] }) });
   expect(steps).toEqual(["pause", "prices ica:2", "save ica:2 complete: true", "release 1899"]);
   expect(saved).toEqual({ ica: [["8", ["smör"]]] });
@@ -136,9 +136,9 @@ test("BR-6 en butik utan godkända varor kostar inget anrop", async () => {
 });
 
 test("BR-6 många varor delas upp, och samma vara slås bara upp en gång", async () => {
-  const links = Array.from({ length: 101 }, (_, index) => ({ ware: `vara ${index}`, isReviewed: true, product: product(String(index)) }));
+  const links = Array.from({ length: 101 }, (_, index) => ({ ware: `vara ${index}`, isReviewed: true, isWatched: false, product: product(String(index)) }));
   const lookups: number[] = [];
-  await run({ stores: [{ ...ica, links: [...links, { ware: "annat namn", isReviewed: true, product: product("0") }] }], answerTo: ({ body }) => (lookups.push(body?.lookups.length ?? 0), Response.json({ data: [] })) });
+  await run({ stores: [{ ...ica, links: [...links, { ware: "annat namn", isReviewed: true, isWatched: false, product: product("0") }] }], answerTo: ({ body }) => (lookups.push(body?.lookups.length ?? 0), Response.json({ data: [] })) });
   expect(lookups).toEqual([100, 1]);
 });
 
@@ -214,13 +214,13 @@ test("BR-6-B en kampanj som bara gäller online används inte för ett annat mä
 });
 
 /** The app has linked biscuits to butter, so their shelf is wrong. */
-const biscuits = { ware: "smör", isReviewed: false, product: product("9", { name: "Kakor Smör", category: "Kakor" }) };
+const biscuits = { ware: "smör", isReviewed: false, isWatched: false, product: product("9", { name: "Kakor Smör", category: "Kakor" }) };
 const onlyOffers: AnswerTo = (question, call) => (question.path === "batch" ? Response.json({ data: [] }) : working({ ...question, store: "ica:1" }, call));
 
 test("BR-6-F det som appen har kopplat får kampanjer på andra märken, tills hushållet har godkänt något i kedjan", async () => {
-  const automatic = { ...ica, links: [{ ware: "smör", isReviewed: false, product: product("7", { category: shelf }) }] };
+  const automatic = { ...ica, links: [{ ware: "smör", isReviewed: false, isWatched: false, product: product("7", { category: shelf }) }] };
   expect((await run({ stores: [automatic], answerTo: onlyOffers })).saved).toEqual({ ica: [["8", ["smör"]]] });
-  const reviewed = { ...ica, store_id: "2", links: [{ ware: "smör", isReviewed: true, product: product("7", { category: shelf }) }] };
+  const reviewed = { ...ica, store_id: "2", links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("7", { category: shelf }) }] };
   expect((await run({ stores: [{ ...ica, links: [biscuits] }, reviewed], answerTo: onlyOffers })).saved).toEqual({ ica: [["8", ["smör"]]] });
 });
 
@@ -229,4 +229,21 @@ test("BR-6-F det som appen har kopplat ger inga kampanjer i en butik med mest er
   const { steps } = await run({ stores: [{ ...ica, links: [biscuits] }, offers], answerTo: onlyOffers });
   expect(steps).toContain("prices ica:1");
   expect(steps).not.toContain("prices ica:2");
+});
+
+test("BR-18-C på det bevakades hylla sparas alla kampanjer, vad de än heter och utan fler rader, men de ger inget pris på listan", async () => {
+  const stores = [{ ...ica, links: ica.links.map((link) => ({ ...link, isWatched: true })) }];
+  const products = [campaign({ product_id: "8", name: "Smör Osaltat" }), campaign({ product_id: "10", name: "Bregott" }), campaign({ product_id: "9", name: "Kakor Smör", category: "Kakor" })];
+  const answerTo: AnswerTo = (question, call) => (question.path === "batch" ? working(question, call) : Response.json({ data: products }));
+  const watched = await run({ stores, answerTo });
+  expect(watched.saved).toEqual({ ica: [["8", ["smör"], "smör"], ["10", [], "smör"], ["7", []]] });
+  const unwatched = await run({ stores: [ica], answerTo });
+  expect(unwatched.saved).toEqual({ ica: [["8", ["smör"]], ["7", []]] });
+  expect(watched.answer).toEqual(unwatched.answer);
+});
+
+test("BR-18-C bevakas varan i en annan butik i kedjan räknas hyllan även här", async () => {
+  const other: StoreToPrice = { ...ica, store_id: "2", links: [{ ware: "smör", isReviewed: false, isWatched: true, product: product("7", { category: shelf }) }] };
+  const { saved } = await run({ stores: [other, ica], answerTo: (question, call) => (question.path === "batch" ? working(question, call) : Response.json({ data: question.store === "ica:1" ? [campaign({ product_id: "10", name: "Bregott" })] : [] })) });
+  expect(saved).toEqual({ ica: [["10", [], "smör"], ["7", []]] });
 });

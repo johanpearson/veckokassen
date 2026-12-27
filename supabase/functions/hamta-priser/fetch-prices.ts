@@ -1,4 +1,4 @@
-import { waresOf } from "@veckokassen/domain";
+import { shelvesOf, waresOf } from "@veckokassen/domain";
 import { type Connection, Refused, type StorePrice } from "@veckokassen/price-sources";
 import { countedSource } from "./counted-source.ts";
 import type { Database, PriceToSave, StoreToPrice } from "./database.ts";
@@ -105,11 +105,14 @@ async function addOffers(source: Visit["source"], { store, shelves }: StorePrice
 
 const keyOf = ({ chain, store_id: storeId }: StoreToPrice) => ({ chain, storeId });
 
-/** What is linked, and the campaigns on other products that are certain for a ware. */
-function toSave({ linked, shelves }: StorePrices, offers: readonly StorePrice[]): PriceToSave[] {
-  const withWares = (price: StorePrice): PriceToSave => ({ ...price, wares: price.offerPrice === null ? [] : [...new Set(waresOf({ ...price, isForSale: true }, shelves))] });
+/** What is linked, and the campaigns on other products that are certain for a ware or on the shelf of a watched one. */
+function toSave({ linked, shelves, watchedShelves }: StorePrices, offers: readonly StorePrice[]): PriceToSave[] {
+  const withWares = (price: StorePrice): PriceToSave => {
+    if (price.offerPrice === null) return { ...price, wares: [], shelfWares: [] };
+    return { ...price, wares: [...new Set(waresOf({ ...price, isForSale: true }, shelves))], shelfWares: [...new Set(shelvesOf(price, watchedShelves))] };
+  };
   const inStore = offers.filter(({ offerLabel }) => !/endast online/iu.test(offerLabel ?? ""));
-  const certain = inStore.map(withWares).filter(({ wares }) => wares.length > 0);
+  const wanted = inStore.map(withWares).filter(({ wares, shelfWares }) => wares.length + shelfWares.length > 0);
   // The linked last, so that a product that is in both is there once.
-  return [...new Map([...certain, ...linked.map(withWares)].map((price) => [price.id, price])).values()];
+  return [...new Map([...wanted, ...linked.map(withWares)].map((price) => [price.id, price])).values()];
 }

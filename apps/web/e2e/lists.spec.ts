@@ -124,7 +124,7 @@ test("BR-16-D bara Mat har receptvaror, butik, pris och summa, och de andra räk
   await expect(page.getByText(/\d kr/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^Vecka \d+$/ })).toHaveCount(0);
   await expect(page.getByText("ICA Exempel")).toHaveCount(0);
-  await expect((await openMenu(page, "mjölk")).getByRole("listitem")).toHaveText([/^Ta bort från listan/]);
+  await expect((await openMenu(page, "mjölk")).getByRole("listitem")).toHaveText([/^Bevaka priset/, /^Ta bort från listan/]);
   await sheet(page).getByRole("button", { name: /^Ta bort från listan/ }).click();
   await undo(page).click();
   await expect(rows(page)).toHaveCount(1);

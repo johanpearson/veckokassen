@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { watchFromList } from "../watching/watch-from-list";
 import { AtHomeItems } from "./AtHomeItems";
 import { correctPriceTexts } from "./correct-price.texts";
 import { CorrectPriceDialog } from "./CorrectPriceDialog";
@@ -58,6 +59,7 @@ export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, 
     onLatest({ text: shoppingTexts.isRemoved(row.item), gone: row.key, undo: undoFor(row) });
     move(row, "removed");
   };
+  const watch = async ({ item }: ListRow) => onLatest({ text: await watchFromList({ ware: item.name }) });
   const more = (row: ListRow) => {
     onLatest(undefined);
     openMenu(row);
@@ -70,7 +72,7 @@ export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, 
         <ItemGroups toBuy={toBuy} store={store} actions={{ boxRef: ({ key }) => refFor(boxOf(key)), buttonRef, onCheck: check, onMore: more }} />
         <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={(row) => putBack(row, "list")} />
       </div>
-      {menu && <ItemMenu row={menu} stores={correctable} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, stores: correctable })} onRemove={() => remove(menu)} onClose={closeMenu} />}
+      {menu && <ItemMenu row={menu} stores={correctable} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, stores: correctable })} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
       {correcting && <CorrectPriceDialog {...correcting} onSaved={(paid) => onLatest({ text: correctPriceTexts.saved(paid) })} onClose={() => setCorrecting(undefined)} />}
     </>
   );

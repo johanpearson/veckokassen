@@ -2,7 +2,7 @@
 const above: readonly (readonly [RegExp, string])[] = [
   [/^(?:planera|vara-recept|familj|dela|vecka-\d{4}-W\d\d\/inkopslista)$/, ""],
   [/^vecka-\d{4}-W\d\d$/, "planera"],
-  [/^(?:butiker|standardval|profil)$/, "familj"],
+  [/^(?:butiker|standardval|koper-ofta|profil)$/, "familj"],
   [/^((?:butiker|profil|vara-recept|vecka-\d{4}-W\d\d).*)\/[^/]+$/, "$1"],
 ];
 

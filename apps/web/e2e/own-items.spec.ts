@@ -222,7 +222,7 @@ test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att
   await write(page, "tandkräm");
   const menu = await openMenu(page, "tandkräm");
   // Koppla varorna only has what the recipes need.
-  await expect(menu.getByRole("listitem")).toHaveText([/^Har hemma/, /^Ta bort från listan/]);
+  await expect(menu.getByRole("listitem")).toHaveText([/^Har hemma/, /^Bevaka priset/, /^Ta bort från listan/]);
   await menu.getByRole("button", { name: /^Har hemma/ }).click();
   await expect(basket(page)).toHaveText("0 av 0 i korgen");
   await page.getByRole("button", { name: "Lägg tillbaka tandkräm" }).click();
