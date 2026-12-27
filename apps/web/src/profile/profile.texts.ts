@@ -20,7 +20,7 @@ export const profileTexts = {
   },
   data: {
     title: "Om dina uppgifter",
-    text: "Vi sparar din e-postadress, ditt namn och det ni skriver in i appen, till exempel recept, barnens åldrar, allergier, planering och inköp. Den som driver appen kan komma åt databasen, men inte se ditt lösenord.",
+    text: "Vi sparar din e-postadress, ditt namn och det ni skriver in i appen, till exempel recept, barnens åldrar, allergier, planering och inköp. Slår du på notiser sparar vi också mobilens adress för dem. Den som driver appen kan komma åt databasen, men inte se ditt lösenord.",
   },
   password: {
     title: "Byt lösenord",

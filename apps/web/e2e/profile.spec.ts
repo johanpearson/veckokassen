@@ -222,7 +222,7 @@ test("BR-14-D den som startade hushållet får inte frågan", async ({ page }) =
 });
 
 test("BR-19-D samma text om uppgifterna syns i profilen och när kontot skapas", async ({ page }) => {
-  const about = "Vi sparar din e-postadress, ditt namn och det ni skriver in i appen, till exempel recept, barnens åldrar, allergier, planering och inköp. Den som driver appen kan komma åt databasen, men inte se ditt lösenord.";
+  const about = "Vi sparar din e-postadress, ditt namn och det ni skriver in i appen, till exempel recept, barnens åldrar, allergier, planering och inköp. Slår du på notiser sparar vi också mobilens adress för dem. Den som driver appen kan komma åt databasen, men inte se ditt lösenord.";
   await page.goto("");
   await expect(page.getByText(about)).toHaveCount(0);
   await press(page, "Skapa konto");

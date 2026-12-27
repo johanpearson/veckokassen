@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
+import { storeName } from "@veckokassen/price-sources";
 import { kronorText } from "../recipes/price.texts";
-import { storeName } from "../stores/store-name";
 import { budgetTexts } from "../week/budget.texts";
 import { shoppingTexts } from "./shopping.texts";
 import type { Sum } from "./SumSheet";

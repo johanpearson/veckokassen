@@ -33,6 +33,7 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
+          VITE_PUSH_KEY: ${{ vars.VITE_PUSH_KEY }}
       # The artifacts of earlier attempts are still there, and publishing stops when two have the same name.
       - id: name
         run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"

@@ -1,7 +1,7 @@
 import type { ShoppingItem } from "@veckokassen/domain";
 import { useState } from "react";
+import { storeName } from "@veckokassen/price-sources";
 import { keyOf } from "../stores/store";
-import { storeName } from "../stores/store-name";
 import { correctableWare } from "./correctable-ware";
 import { correctPriceTexts } from "./correct-price.texts";
 import type { ListStore } from "./list-stores";

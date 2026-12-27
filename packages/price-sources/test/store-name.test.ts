@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { storeName } from "./store-name";
+import { storeName } from "../src/store-name.ts";
 
 test("BR-6-A kedjan skrivs först när butikens namn saknar den", () => {
   expect(storeName({ chain: "citygross", name: "Exempelstad" })).toBe("City Gross Exempelstad");

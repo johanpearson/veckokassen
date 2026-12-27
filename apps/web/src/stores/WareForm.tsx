@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useState } from "react";
+import { storeName } from "@veckokassen/price-sources";
 import { keyOf } from "./store";
-import { storeName } from "./store-name";
 import { type Link, type WareLinks, withChoice } from "./ware-links";
 import { waresTexts } from "./wares.texts";
 

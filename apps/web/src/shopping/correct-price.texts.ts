@@ -1,6 +1,6 @@
+import { storeName } from "@veckokassen/price-sources";
 import { priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
-import { storeName } from "../stores/store-name";
 import type { CorrectableWare } from "./correctable-ware";
 import type { ListStore } from "./list-stores";
 import type { PaidInStore } from "./CorrectPriceFields";
