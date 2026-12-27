@@ -106,6 +106,23 @@ test("BR-19-B den som togs bort medan mobilen var utan nät mister det sparade n
   await expectOnlySaved(phone, ["veckokassen-auth"]);
 });
 
+test("BR-19-B en lista som hämtas när appen upptäcker att hushållet är borta sparas inte", async ({ page }) => {
+  let answer = () => {};
+  const isAnswered = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/rest/v1/own_items*", async (route) => {
+    await isAnswered;
+    await route.continue();
+  });
+  await signIn(page, await createAccount(), "");
+  await expectNoHousehold(page);
+  const answered = page.waitForResponse("**/rest/v1/own_items*");
+  answer();
+  await (await answered).finished();
+  // Time for the app to save it, since nothing shows that it did not.
+  await page.waitForTimeout(500);
+  expect(await savedOnPhone(page)).toEqual(["veckokassen-auth"]);
+});
+
 test("BR-19-B den som har bytt hushåll på en annan mobil ser inte det förra hushållets lista här", async ({ browser }) => {
   const { member, phone } = await openSavedList(browser);
   await openTab(phone, "Recept");

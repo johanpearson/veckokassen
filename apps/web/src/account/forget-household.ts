@@ -1,4 +1,4 @@
-import { forgetPhoneList } from "../shopping/phone-list";
+import { closePhoneList, forgetPhoneList } from "../shopping/phone-list";
 import { forgetSwappedOut } from "../week/swapped-out";
 import { type Household, loadHousehold } from "./household";
 import { forgetStartTab } from "./start-tab";
@@ -26,7 +26,8 @@ export function forgetFormerHousehold(household: Household): boolean {
   const isFormer = before !== null && before !== id;
   // Phones can have a list from before the household was saved with it.
   if (isFormer || id === null) forgetHousehold();
-  if (id !== null) localStorage.setItem(storageKey, id);
+  if (id === null) closePhoneList();
+  else localStorage.setItem(storageKey, id);
   return isFormer;
 }
 
