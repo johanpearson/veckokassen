@@ -187,7 +187,7 @@ h1 {
   flex: none;
 }
 
-.link-rows + .text-button {
+.link-rows ~ .text-button {
   align-self: flex-start;
   padding: 0;
 }
@@ -1023,11 +1023,26 @@ dialog.sheet::backdrop {
   list-style: none;
 }
 
-.family-list li {
+/* Only the rows themselves, since a row can have a sheet with rows of its own. */
+.family-list > li {
   display: flex;
   flex-direction: column;
   padding: 12px 0;
   border-bottom: 1px solid var(--color-line);
+}
+
+.family-list > .member {
+  flex-direction: row;
+  align-items: center;
+}
+
+.member > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.member > span > * {
+  display: block;
 }
 
 .family-list strong {
@@ -1035,12 +1050,12 @@ dialog.sheet::backdrop {
   font: var(--font-label);
 }
 
-.family-list div {
+.family-list > li > div {
   display: flex;
   gap: 24px;
 }
 
-.family-list .text-button {
+.family-list > li > div > .text-button {
   padding: 0;
 }
 
