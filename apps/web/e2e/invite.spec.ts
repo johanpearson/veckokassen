@@ -16,10 +16,18 @@ const openFamily = async (page: Page, account: { email: string }) => {
   await openTab(page, "Hushåll");
   await expect(title(page)).toHaveText("Vårt hushåll");
 };
+/** The sheet stays open between two invites. */
+const openInvites = async (page: Page) => {
+  if (!(await page.getByRole("dialog").isVisible())) await press(page, "Bjud in någon");
+};
+const createInvite = async (page: Page) => {
+  await openInvites(page);
+  await press(page, "Bjud in");
+};
 /** What the person sends in a chat. */
 const invite = async (page: Page) => {
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
-  await press(page, "Bjud in");
+  await createInvite(page);
   const code = await page.getByTestId("invite-code").innerText();
   await press(page, "Dela länken");
   await expect(page.getByText("Länken och koden är kopierade. Klistra in dem i en chatt.")).toBeVisible();
@@ -93,7 +101,7 @@ test("BR-8-A en okänd, återkallad, använd eller för gammal inbjudan stoppas 
   await press(page, "Återkalla");
   await expect(page.getByText("Inbjudan är återkallad.")).toBeVisible();
   await expect(invites(page)).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Bjud in" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Bjud in", exact: true })).toBeFocused();
 
   const phone = await newPhone(browser);
   await signIn(phone, await createAccount());
@@ -135,6 +143,7 @@ test("BR-8-A den som redan har ett hushåll får veta det, och inbjudan går for
   await goTo(page, "Till Hem");
   await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
   await openTab(page, "Hushåll");
+  await openInvites(page);
   await expect(invites(page)).toHaveCount(1);
   // Only the database's hash is left, so the code cannot be shown again.
   await expect(page.getByTestId("invite-code")).toHaveCount(0);
@@ -177,7 +186,7 @@ test("BR-8-A koden visas även när hushållet inte går att hämta igen", async
   await openFamily(page, await createAccountWithHousehold());
   await expect(members(page)).toHaveCount(1);
   await page.route("**/rest/v1/members*", (route) => route.fulfill({ status: 400 }));
-  await press(page, "Bjud in");
+  await createInvite(page);
   await expect(page.getByTestId("invite-code")).toBeVisible();
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(page.getByRole("alert")).toHaveText("Vi når inte hushållet. Kontrollera nätet och försök igen.");
@@ -194,7 +203,7 @@ test("BR-8-A mobilens egen delning används när den finns, och att stänga den 
     };
   });
   await openFamily(page, await createAccountWithHousehold());
-  await press(page, "Bjud in");
+  await createInvite(page);
   await press(page, "Dela länken");
   await expect(page).toHaveTitle(/\/veckokassen\/inbjudan#[0-9A-Z]{5}-[0-9A-Z]{5}/);
   await expect(page.getByRole("alert")).toHaveCount(0);
@@ -202,10 +211,10 @@ test("BR-8-A mobilens egen delning används när den finns, och att stänga den 
 
 test("BR-8-A utan nät säger appen att inbjudan inte skapades eller återkallades, och att det inte gick att gå med", async ({ page, context, browser }) => {
   await openFamily(page, await createAccountWithHousehold());
-  await press(page, "Bjud in");
+  await createInvite(page);
   await expect(invites(page)).toHaveCount(1);
   await context.setOffline(true);
-  await press(page, "Bjud in");
+  await createInvite(page);
   await expect(page.getByRole("alert")).toHaveText("Inbjudan skapades inte. Kontrollera nätet och försök igen.");
   await press(page, "Återkalla");
   await expect(page.getByRole("alert")).toHaveText("Inbjudan återkallades inte. Kontrollera nätet och försök igen.");
@@ -253,12 +262,17 @@ test("BR-13-A Vårt hushåll och sidan för den inbjudna ser ut som senast godk�
   await createAccountInHouseholdOf(account);
   runSql(`insert into public.members (household_id, age_group, portion_factor) select household_id, 'child_1_3', 0.4 from public.members where user_id = '${account.id}'`);
   await openFamily(page, account);
-  await press(page, "Bjud in");
   await expect(members(page)).toHaveText(["Vuxen 1Du, ägare", /^Vuxen 2/, "Barn, 1-3 årInget konto"]);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page.getByTestId("invite-code")).toBeVisible();
+  await expect(page.getByText("Här står rätterna")).toBeVisible();
+  await expect(page.getByText("Bocka av varor")).toBeVisible();
   await showWholePage(page);
-  await expect(page).toHaveScreenshot("family.png", { mask: [page.getByTestId("invite-code"), page.getByText(/^Gäller till/), page.getByText(/^Version /)] });
+  await expect(page).toHaveScreenshot("family.png", { mask: [page.getByText(/^Version /)] });
+  await expectNoAxeErrors(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await createInvite(page);
+  await expect(page.getByTestId("invite-code")).toBeVisible();
+  await expect(page).toHaveScreenshot("invites.png", { mask: [page.getByTestId("invite-code"), page.getByText(/^Gäller till/)] });
   await expectNoAxeErrors(page);
 
   const phone = await newPhone(browser);
