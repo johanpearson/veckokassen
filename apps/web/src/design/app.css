@@ -2002,6 +2002,12 @@ html:has(.basket) {
     transition: 200ms;
     transition-property: background-color, border-color, color, text-decoration-color;
   }
+
+  .toggle::before,
+  .toggle::after {
+    transition: 150ms;
+    transition-property: background-color, left;
+  }
 }
 
 .week-button {

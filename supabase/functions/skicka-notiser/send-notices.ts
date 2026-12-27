@@ -1,4 +1,4 @@
-import { watchedOffers } from "@veckokassen/domain";
+import { type WatchedOffer, watchedOffers } from "@veckokassen/domain";
 import type { Database, Phone, StoreWithOffers } from "./database.ts";
 import { type News, noticeTexts } from "./notice.texts.ts";
 import type { Subscription } from "./push.ts";
@@ -37,9 +37,11 @@ async function tell(phone: Phone, { database, send }: Surroundings): Promise<"se
   return outcome;
 }
 
-/** Only when the best offer on a ware is new, since the person already knows that the ware is on offer. */
+/** Only the wares that have become cheaper than what the person knows about. */
 function newsIn(store: StoreWithOffers): News[] {
-  const told = new Set<object>(store.offers.filter(({ isTold }) => isTold));
-  const offers = watchedOffers(store.offers, store).filter(({ product }) => !told.has(product));
+  const told = watchedOffers(store.offers.filter(({ isTold }) => isTold), store);
+  const offers = watchedOffers(store.offers, store).filter((offer) => !told.some((known) => known.ware === offer.ware && forOne(known) <= forOne(offer)));
   return offers.length > 0 ? [{ store, offers }] : [];
 }
+
+const forOne = ({ kronor, terms }: WatchedOffer) => kronor / terms.count;

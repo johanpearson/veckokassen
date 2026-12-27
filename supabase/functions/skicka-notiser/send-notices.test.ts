@@ -42,6 +42,7 @@ test.each<[string, StoreWithOffers]>([
   ["mobilen redan vet om kampanjen", ica(offer("kaffe", { isTold: true }))],
   ["kampanjen kräver ett kort som hushållet inte har", ica(offer("kaffe", { offerPrice: 40, memberPrice: 30 }))],
   ["en dyrare kampanj på samma vara är ny", ica(offer("kaffe", { isTold: true }), offer("kaffe", { price: 35, offerPrice: 35 }))],
+  ["en annan sort har samma pris", ica(offer("kaffe"), offer("kaffe", { isTold: true }))],
 ])("BR-18-B ingen notis när %s, men den räknas som känd", async (_, store) => {
   expect((await run([phone("anna", [store])])).steps).toEqual(["told anna"]);
 });

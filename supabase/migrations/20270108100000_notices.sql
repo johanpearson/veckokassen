@@ -38,7 +38,7 @@ create table private.told_offers (
   chain text not null,
   store_id text not null,
   product_id text not null,
-  -- A new end is a new campaign.
+  -- A new end is a new campaign, but not one that was missing before.
   ends_on date,
   -- When it was last on offer.
   told_at timestamptz not null default now(),
@@ -82,7 +82,7 @@ language sql stable security definer set search_path = '' as $$
       select jsonb_agg(jsonb_build_object('chain', store.chain, 'name', store.name, 'hasCard', store."hasCard", 'offers', array(
           select offer || jsonb_build_object('isTold', exists (
               select from private.told_offers as told
-              where told.endpoint = phone.endpoint and told.chain = store.chain and told.store_id = store."storeId" and told.product_id = offer ->> 'id' and told.ends_on is not distinct from (offer ->> 'endsOn')::date
+              where told.endpoint = phone.endpoint and told.chain = store.chain and told.store_id = store."storeId" and told.product_id = offer ->> 'id' and (told.ends_on = (offer ->> 'endsOn')::date) is not false
             ))
             from jsonb_array_elements(store.offers) with ordinality as each (offer, place) order by place
         )) order by store.name, store.chain, store."storeId")

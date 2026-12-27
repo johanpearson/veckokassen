@@ -8,13 +8,17 @@ export const canShowNotices = () => ["PushManager", "Notification"].every((name)
 
 const phones = () => supabase.from("phones");
 
+/** null also when the browser fails, so that nobody is kept from signing out. */
 async function subscription() {
   if (!canShowNotices()) return null;
-  return (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription() ?? null;
+  const asked = navigator.serviceWorker.getRegistration().then((registration) => registration?.pushManager.getSubscription());
+  return (await asked.catch(() => null)) ?? null;
 }
 
 /** The database forgets the phone when the person leaves the household. */
 export async function hasNotices(): Promise<boolean> {
+  // The person can have turned them off in the phone's own settings.
+  if (!canShowNotices() || Notification.permission !== "granted") return false;
   const endpoint = (await subscription())?.endpoint;
   return endpoint !== undefined && (await answerOf(phones().select("endpoint").eq("endpoint", endpoint).maybeSingle())) !== null;
 }
@@ -28,8 +32,11 @@ export async function stopNotices(): Promise<void> {
 async function subscribe(): Promise<boolean> {
   // One from before can belong to another account or another key.
   await stopNotices();
-  const { pushManager } = await navigator.serviceWorker.ready;
-  const { endpoint, keys } = (await pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })).toJSON();
+  const asked = navigator.serviceWorker.ready.then(({ pushManager }) => pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+  // A later answer is never saved, so the phone gets no notices after we have said that it failed.
+  const subscribed = await orAfter(15, undefined, asked);
+  if (!subscribed) return false;
+  const { endpoint, keys } = subscribed.toJSON();
   return (await answerOf(supabase.rpc("save_my_phone", { endpoint, ...keys }))) === true;
 }
 
@@ -37,7 +44,7 @@ async function subscribe(): Promise<boolean> {
 export async function startNotices(): Promise<"on" | "dismissed" | "denied" | "failed"> {
   const permission = await Notification.requestPermission();
   if (permission !== "granted") return permission === "denied" ? "denied" : "dismissed";
-  if (await orAfter(20, false, subscribe().catch(() => false))) return "on";
+  if (await subscribe().catch(() => false)) return "on";
   await stopNotices();
   return "failed";
 }

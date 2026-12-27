@@ -104,6 +104,22 @@ test("BR-18-B tar inloggningen slut av sig själv slutar mobilen också lyssna",
   await expect.poll(() => isListening(page)).toBe(false);
 });
 
+test("BR-18-B stänger man av notiserna i mobilens inställningar är reglaget av", async ({ page }) => {
+  await usePushService(page);
+  await openProfile(page, await createAccountWithHousehold());
+  await turnOn(page);
+  await page.evaluate(() => localStorage.setItem("test-permission", "denied"));
+  await page.reload();
+  await isOn(page, false);
+});
+
+test("BR-18-B det går att logga ut även när webbläsaren inte svarar om notiser", async ({ page }) => {
+  await page.addInitScript(() => (PushManager.prototype.getSubscription = () => Promise.reject(new Error("broken"))));
+  await openProfile(page, await createAccountWithHousehold());
+  await press(page, "Logga ut");
+  await expect(title(page)).toHaveText("Logga in");
+});
+
 test("BR-18-B tas man bort ur hushållet är notiserna avstängda i nästa", async ({ page }) => {
   await usePushService(page);
   const owner = await createAccountWithHousehold();

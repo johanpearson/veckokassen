@@ -83,6 +83,12 @@ select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$,
 select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('1', '{"offerEndsOn": "2999-01-08"}')), true);
 select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array['1 false'])$$, 'BR-18-B en ny kampanj på samma vara är ny');
 
+-- The store gives the end later.
+select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('5')), true);
+select public.save_told('https://fcm.googleapis.com/anna');
+select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('5', '{"offerEndsOn": "2999-01-01"}')), true);
+select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array['5 true'])$$, 'BR-18-B en kampanj som får ett slutdatum är samma');
+
 -- A campaign without an end that is away for one fetch, and one that comes back much later.
 select public.save_told('https://fcm.googleapis.com/anna');
 select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('2')), true);
