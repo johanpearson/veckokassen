@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { signedInEmail } from "../account/supabase";
-import { SubPage } from "../design/SubPage";
+import { PlainPage } from "../design/PlainPage";
 import { Tabs } from "../navigation/Tabs";
 import { changePassword } from "./change-password";
 import { profileUrl } from "./profile-url";
@@ -22,7 +22,7 @@ export function PasswordScreen() {
     setStatus(problem ? { problem } : "changed");
   };
   return (
-    <SubPage title={texts.title} above={{ url: profileUrl, name: profileTexts.title }} tabs={<Tabs shown="family" />}>
+    <PlainPage title={texts.title} back={{ href: profileUrl, name: profileTexts.title }} tabs={<Tabs shown="family" />}>
       <form className="form" noValidate onSubmit={submit}>
         {/* Tells the phone's password manager which account it is. */}
         <input type="email" autoComplete="username" value={signedInEmail() ?? ""} readOnly hidden />
@@ -43,6 +43,6 @@ export function PasswordScreen() {
           {texts.title}
         </button>
       </form>
-    </SubPage>
+    </PlainPage>
   );
 }

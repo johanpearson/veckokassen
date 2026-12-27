@@ -1,6 +1,6 @@
 import { SignOutButton } from "../account/SignOutButton";
 import { RowContent } from "../design/RowContent";
-import { SubPage } from "../design/SubPage";
+import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
 import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
@@ -15,7 +15,7 @@ import { useProfile } from "./use-profile";
 export function ProfileScreen() {
   const { profile, status, changeName, changeStartTab } = useProfile();
   return (
-    <SubPage title={profileTexts.title} above={{ url: familyUrl, name: tabsTexts.family }} tabs={<Tabs shown="family" />}>
+    <PlainPage title={profileTexts.title} back={{ href: familyUrl, name: tabsTexts.family }} tabs={<Tabs shown="family" />}>
       {profile && <NameField name={profile.name ?? ""} onChange={changeName} />}
       <ProfileStatusText status={status} />
       {!profile && !status && <p>{profileTexts.loading}</p>}
@@ -27,6 +27,6 @@ export function ProfileScreen() {
         <AboutData />
       </div>
       <SignOutButton />
-    </SubPage>
+    </PlainPage>
   );
 }

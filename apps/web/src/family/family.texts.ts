@@ -7,6 +7,7 @@ const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 
 export const familyTexts = {
   title: "Vårt hushåll",
+  usual: "Standardval",
   stores: "Våra butiker",
   version: `Version ${import.meta.env.VITE_COMMIT}`,
   loading: "Hämtar hushållet.",

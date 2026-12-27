@@ -1,23 +1,23 @@
 import type { ReactNode } from "react";
 
-interface SubPageProps {
+interface PlainPageProps {
   title: string;
   /** The screen above. */
-  above: { readonly url: string; readonly name: string };
+  back: { readonly href: string; readonly name: string };
   tabs: ReactNode;
   children: ReactNode;
 }
 
-/** The frame of a screen below a tab, without the colored field. */
-export function SubPage({ title, above, tabs, children }: SubPageProps) {
+/** The frame of a screen further down: the way back and the title, without the colored field of Page. */
+export function PlainPage({ title, back, tabs, children }: PlainPageProps) {
   return (
     <div className="page">
-      <header className="sub-top">
-        <a href={above.url}>
+      <header className="plain-top">
+        <a href={back.href}>
           <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
             <path d="M15 5l-7 7 7 7" />
           </svg>
-          {above.name}
+          {back.name}
         </a>
         <h1>{title}</h1>
       </header>

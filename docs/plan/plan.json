@@ -508,7 +508,7 @@
    "satisfies": [
     "BR-1"
    ],
-   "description": "Förra veckans val är förifyllda, så en vanlig vecka är ett tryck.",
+   "description": "Hushållets standardval är förifyllda, så en vanlig vecka är ett tryck.",
    "elements": [
     {
      "type": "heading",
@@ -3216,7 +3216,7 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, stil, pris och budget. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har valen från den senaste veckan före, så förval behöver inte sparas för sig. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, stil, pris och budget. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har hushållets standardval. När standardvalen ändras får veckor som redan har recept en rad med sina gamla val. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
     "BR-2-B",

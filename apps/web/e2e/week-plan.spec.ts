@@ -1,9 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, planEveryWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
+import { expectPlan, openChoices } from "./plan-screen";
 import { showWholePage } from "./whole-page";
+import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -19,6 +20,7 @@ const pressAndSave = (page: Page, name: string) => whenSaved(page, () => press(p
 const chooseAge = (page: Page, label: string, age: string) => whenSaved(page, () => page.getByLabel(label, { exact: true }).selectOption(age));
 const openPlan = async (page: Page, account: Account) => {
   await signIn(page, account);
+  await openChoices(page);
   await expect(value(page, "Vuxna")).toBeVisible();
 };
 const openPlanOnAnotherPhone = async (browser: Browser, account: Account) => {
@@ -32,6 +34,7 @@ const expectChoices = async (page: Page, [adults, children, dinners]: [string, s
   await expect(value(page, "Barn")).toHaveText(children);
   await expect(value(page, "Middagar")).toHaveText(dinners);
 };
+const expectSummary = (page: Page, text: string) => expect(page.getByText(text, { exact: true })).toBeVisible();
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 /** On the shopping list, without the buttons. */
 const itemsToBuy = (page: Page) => items(page).locator("label");
@@ -40,7 +43,6 @@ test("BR-1-A valen finns kvar efter omladdning, BR-8 syns för den andra i hush�
   const account = await createAccountWithHousehold();
   await openPlan(page, account);
   await expectChoices(page, ["2", "0", "7"]);
-  await expect(title(page)).toHaveText("Vecka 53, sju middagar");
   await expect(page.getByRole("combobox")).toHaveCount(0);
   await pressAndSave(page, "Fler: Vuxna");
   await pressAndSave(page, "Fler: Barn");
@@ -48,10 +50,13 @@ test("BR-1-A valen finns kvar efter omladdning, BR-8 syns för den andra i hush�
   await pressAndSave(page, "Fler: Barn");
   await chooseAge(page, "Ålder, barn 2", "10-17 år");
   await pressAndSave(page, "Färre: Middagar");
-  await expect(title(page)).toHaveText("Vecka 53, sex middagar");
+  await press(page, "Klar");
+  await expectSummary(page, "3 vuxna, 2 barn och 6 middagar.");
+  await expect(page.getByRole("heading", { name: "Veckans val" })).toBeVisible();
 
   for (const phone of [page, await openPlanOnAnotherPhone(browser, await createAccountInHouseholdOf(account))]) {
     await phone.reload();
+    await openChoices(phone);
     await expectChoices(phone, ["3", "2", "6"]);
     await expect(phone.getByLabel("Ålder, barn 1")).toHaveValue("child_1_3");
     await expect(phone.getByLabel("Ålder, barn 2")).toHaveValue("child_10_17");
@@ -59,39 +64,32 @@ test("BR-1-A valen finns kvar efter omladdning, BR-8 syns för den andra i hush�
   await expectChoices(await openPlanOnAnotherPhone(browser, await createAccountWithHousehold()), ["2", "0", "7"]);
 });
 
-test("BR-1-A valen är ifyllda nästa vecka, och en ändring då ändrar inte veckan före", async ({ page }) => {
-  await openPlan(page, await createAccountWithHousehold());
+test("BR-1-A nästa vecka börjar med standardvalen, även när den här veckan har ändrats", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planEveryWeek(account, { adults: 3, dinners: 5 });
+  await openPlan(page, account);
   await pressAndSave(page, "Fler: Barn");
-  await pressAndSave(page, "Färre: Middagar");
-  await expect(page.getByText("Förra veckans val är ifyllda.")).toHaveCount(0);
   await press(page, "Nästa vecka");
-  await expect(title(page)).toHaveText("Vecka 1, sex middagar");
-  await expect(page.getByText("Förra veckans val är ifyllda.")).toBeVisible();
-  await expectChoices(page, ["2", "1", "6"]);
-  await pressAndSave(page, "Fler: Vuxna");
+  await expect(page.getByRole("heading", { name: "Som ni brukar" })).toBeVisible();
+  await expectSummary(page, "3 vuxna och 5 middagar.");
+  await openChoices(page);
+  await pressAndSave(page, "Färre: Vuxna");
   await press(page, "Den här veckan");
-  await expectChoices(page, ["2", "1", "6"]);
-  await press(page, "Nästa vecka");
-  await expectChoices(page, ["3", "1", "6"]);
-
-  // The chosen week is the one that opens, and it is still there on the way back.
-  await goTo(page, "Hitta recept");
-  await expect(title(page)).toHaveText("Vad blir det vecka 1?");
-  await goTo(page, "Planera");
-  await expect(title(page)).toHaveText("Vecka 1, sex middagar");
+  await expectSummary(page, "3 vuxna, 1 barn och 5 middagar.");
 
   // Two weeks later, week 1 has passed.
   await page.clock.setFixedTime(new Date(2021, 0, 11, 8));
   await page.reload();
-  await expect(title(page)).toHaveText("Vecka 2, sex middagar");
-  await expectChoices(page, ["3", "1", "6"]);
+  await expectPlan(page, "Den här veckan");
+  await expectSummary(page, "3 vuxna och 5 middagar.");
 });
 
 test("BR-1-A Planera som har legat öppen över söndagen ändrar inte den gamla veckan", async ({ page }) => {
   await openPlan(page, await createAccountWithHousehold());
+  await pressAndSave(page, "Fler: Vuxna");
   await page.clock.setFixedTime(new Date(2021, 0, 4, 8));
   await page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await expectSummary(page, "2 vuxna och 7 middagar.");
 });
 
 test("BR-1-A två mobiler som ändrar olika val skriver inte över varandra", async ({ page, browser }) => {
@@ -117,7 +115,7 @@ test("BR-1-A snabba tryck räknas alla, även när svaren dröjer", async ({ pag
   await goTo(page, "Hitta recept");
   await expect(page.getByText("7 av 7 valda")).toBeVisible();
   await goTo(page, "Planera");
-  await expect(value(page, "Vuxna")).toHaveText("5");
+  await expectSummary(page, "5 vuxna och 7 middagar.");
   expect(requests).toBe(3);
 });
 
@@ -127,7 +125,7 @@ test("BR-1-A det går inte att välja färre än 1 eller fler än 7 middagar", a
   await page.getByRole("button", { name: "Fler: Middagar" }).dispatchEvent("click");
   await expect(value(page, "Middagar")).toHaveText("7");
   for (let dinners = 6; dinners >= 1; dinners -= 1) await pressAndSave(page, "Färre: Middagar");
-  await expect(title(page)).toHaveText("Vecka 53, en middag");
+  await expect(value(page, "Middagar")).toHaveText("1");
   await expect(page.getByRole("button", { name: "Färre: Middagar" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Färre: Middagar" })).toBeFocused();
 });
@@ -150,9 +148,9 @@ test("BR-1-A Planera visar den vecka som man senast såg i Välj recept", async 
   await press(page, "Nästa vecka");
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
   await goTo(page, "Planera");
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await expectPlan(page, "Nästa vecka");
   await page.reload();
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await expectPlan(page, "Nästa vecka");
 });
 
 test("BR-1-A ett val som inte sparades innan man gick vidare sägs på nästa skärm", async ({ page }) => {
@@ -163,12 +161,12 @@ test("BR-1-A ett val som inte sparades innan man gick vidare sägs på nästa sk
   });
   await press(page, "Fler: Vuxna");
   await goTo(page, "Hitta recept");
-  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val under Planera sparades inte. Gå dit och försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Ditt senaste val sparades inte. Försök igen under Planera eller Standardval.");
   await expect(page.getByRole("button", { name: "Föreslå en ny vecka" })).toBeEnabled();
   await expect(page.getByText("0 av 7 valda")).toBeVisible();
   await goTo(page, "Planera");
   await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
-  await expect(value(page, "Vuxna")).toHaveText("2");
+  await expectSummary(page, "2 vuxna och 7 middagar.");
 });
 
 test("BR-1-A ett val som sparades fast svaret försvann syns som sparat", async ({ page }) => {
@@ -177,7 +175,7 @@ test("BR-1-A ett val som sparades fast svaret försvann syns som sparat", async 
     await route.fetch();
     await route.fulfill({ status: 400 });
   });
-  const loadedAgain = page.waitForResponse((response) => response.url().includes("/rest/v1/week_plans"));
+  const loadedAgain = page.waitForResponse((response) => response.url().includes("/rest/v1/households"));
   await press(page, "Fler: Barn");
   await loadedAgain;
   await page.waitForLoadState("networkidle");
@@ -195,10 +193,10 @@ test("BR-1-A Planera hämtar valen igen när appen tas fram", async ({ page, bro
 });
 
 test("BR-1-A när valen inte går att nå säger appen det i stället för att gissa", async ({ page }) => {
-  await page.route("**/rest/v1/week_plans*", (route) => route.fulfill({ status: 500 }));
+  await page.route("**/rest/v1/households*", (route) => route.fulfill({ status: 500 }));
   await signIn(page, await createAccountWithHousehold());
   await expect(page.getByRole("alert")).toHaveText("Vi når inte valen. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(value(page, "Vuxna")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ändra för veckan" })).toHaveCount(0);
   await goTo(page, "Hitta recept");
   await expect(page.getByRole("alert")).toHaveText("Vi når inte veckan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
   await expect(page.getByRole("button", { name: /^Välj / }).first()).toBeDisabled();
@@ -225,6 +223,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
 
   await goTo(page, "Tillbaka till veckans recept");
   await goTo(page, "Planera");
+  await openChoices(page);
   await chooseAge(page, "Barnets ålder", "4-9 år");
   await goTo(page, "Hitta recept");
   await goTo(page, "Till inköpslistan");
@@ -236,7 +235,7 @@ test("BR-1-A utan veckans val visar receptet sina egna mängder och säger det",
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g drakfrukt"], { servings: 4 });
   await signIn(page, account);
-  await page.route("**/rest/v1/week_plans*", (route) => route.fulfill({ status: 400 }));
+  await page.route("**/rest/v1/households*", (route) => route.fulfill({ status: 400 }));
   await openTab(page, "Recept");
   await goTo(page, "Aaa ett");
   await expect(page.getByText("För receptets 4 portioner, 1 vara utan pris.")).toBeVisible();
@@ -258,26 +257,18 @@ test("BR-1-A antalet middagar styr hur många recept veckan rymmer, och veckans 
 
   // Every chosen recipe is still shown, since the shopping list has them all.
   await goTo(page, "Planera");
+  await openChoices(page);
   await pressAndSave(page, "Färre: Middagar");
   await goTo(page, "Hitta recept");
   await expect(count).toHaveText("3 av 2 valda");
   await expect(days.filter({ hasText: "Aaa" })).toHaveCount(3);
 });
 
-test("BR-13-A Planera med barn ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
+test("BR-13-A Planera med valen öppna ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   await openPlan(page, await createAccountWithHousehold());
   for (const name of ["Fler: Barn", "Fler: Barn", "Snabbt", "Bra matlåda"]) await pressAndSave(page, name);
-  await press(page, "Nästa vecka");
-  await expect(page.getByText("Förra veckans val är ifyllda.")).toBeVisible();
-  await expect(page.getByText("Inget uteslutet")).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);
   await expect(page).toHaveScreenshot("week-plan.png");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.setViewportSize({ width: 360, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  for (const target of await page.locator("button:visible, a, select").all()) {
-    const box = await target.boundingBox();
-    expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
-  }
+  await expectToWorkOnPhones(page);
 });

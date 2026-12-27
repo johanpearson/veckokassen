@@ -248,7 +248,7 @@ test("BR-14-A bakåt från en flik leder till Hem, hur många flikar man än har
 
 test("BR-14-A en flik från en skärm längre ner börjar om från Hem", async ({ page }) => {
   await start(page, { recipes: 0 });
-  await follow(page, "Planera veckan", /^Vecka \d+/);
+  await follow(page, "Planera veckan");
   await follow(page, "Hitta recept", /^Vad blir det vecka/);
   await follow(page, "Till inköpslistan", "Inköpslista");
   await phoneBack(page);

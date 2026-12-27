@@ -7,6 +7,7 @@ import { whenShown } from "../navigation/when-shown";
 import { profileTexts } from "../profile/profile.texts";
 import { profileUrl } from "../profile/profile-url";
 import { storesUrl } from "../stores/stores-url";
+import { usualUrl } from "../week/week-url";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
 import { Invites } from "./Invites";
@@ -42,6 +43,9 @@ export function FamilyScreen() {
         !isUnreachable && <p>{familyTexts.loading}</p>
       )}
       <div className="link-rows">
+        <a className="link-row" href={usualUrl}>
+          <RowContent title={familyTexts.usual} />
+        </a>
         <a className="link-row" href={storesUrl}>
           <RowContent title={familyTexts.stores} />
         </a>

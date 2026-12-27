@@ -7,7 +7,7 @@ const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(
 const oneOf = (names: readonly string[]) => names.join(", ").replace(/, ([^,]*)$/u, " eller $1");
 
 export const exclusionsTexts = {
-  title: "Uteslut ingredienser",
+  title: "Allergier och ogillat",
   /** "Jordnötter, koriander" */
   summary: ({ allergies, dislikes }: Exclusions) => capitalized([...new Set([...allergies, ...dislikes])].join(", ")) || "Inget uteslutet",
   loading: "Hämtar det ni har uteslutit.",

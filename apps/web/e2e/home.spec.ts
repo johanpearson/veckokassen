@@ -6,6 +6,7 @@ import { pressAndSave } from "./check-item";
 import { addStore } from "./add-store";
 import { call, chooseRecipe, nextWeek } from "./choose-recipe";
 import { goTo, title } from "./open-list";
+import { expectPlan } from "./plan-screen";
 
 /** Week 53, as in the design. In the past, or the app would think that the session has expired. */
 const wednesday = new Date(2020, 11, 30, 12);
@@ -70,7 +71,7 @@ test("BR-14-A flikarna syns även på skärmarna under en flik, och fliken ovanf
   const account = await createPlanned(1);
   const [{ recipe_id: id }] = (await chosenRecipes(account)) as [{ recipe_id: string }];
   await openHome(page, account, "Ingen middag planerad");
-  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"], ["profil", "Hushåll"], ["profil/losenord", "Hushåll"]] as const;
+  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["standardval", "Hushåll"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"], ["profil", "Hushåll"], ["profil/losenord", "Hushåll"]] as const;
   for (const [path, tab] of screens) {
     await page.goto(path);
     await expect(tabs(page).locator("[aria-current=page]")).toHaveText(tab);
@@ -170,7 +171,7 @@ test("BR-14-C en tom vecka leder till planeringen och inköpslistan", async ({ p
   await expect(title(page)).toHaveText("Inköpslista");
   await openTab(page, "Hem");
   await goTo(page, "Planera veckan");
-  await expect(title(page)).toHaveText("Vecka 53, fem middagar");
+  await expectPlan(page, "Den här veckan");
   await goTo(page, "Hitta recept");
   await expect(page.getByText("5 av 5 valda")).toBeVisible();
 });
@@ -178,11 +179,11 @@ test("BR-14-C en tom vecka leder till planeringen och inköpslistan", async ({ p
 test("BR-14-B valen för den här och nästa vecka nås från Hem", async ({ page }) => {
   await openHome(page, await createPlanned());
   await goTo(page, "Planera nästa vecka");
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await expectPlan(page, "Nästa vecka");
   await openTab(page, "Hem");
   await press(page, "Ändra");
   await goTo(page, "Ändra valen");
-  await expect(title(page)).toHaveText("Vecka 53, fem middagar");
+  await expectPlan(page, "Den här veckan");
 });
 
 test("BR-2-E Rensa veckan från Hem går att ångra, och arket stängs med knapp, Escape och tryck utanför", async ({ page }) => {
