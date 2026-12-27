@@ -162,9 +162,9 @@ test("BR-16-C en egen vara som också finns i ett recept är en rad, och en avbo
   await chooseRecipe(account, "Aaa två", ["1 l mjölk"]);
   await openList(page, account);
   await write(page, "mjölk");
-  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15 kr och en egen$/i);
+  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15 kr Till recept, och ni har skrivit upp mjölk$/i);
   await write(page, "1 l mjölk");
-  await expect(rows(page).first()).toHaveText(/^mjölk 2 × 1 l ca 30 kr till recept och en egen$/i);
+  await expect(rows(page).first()).toHaveText(/^mjölk 2 × 1 l ca 30 kr Till recept och det ni skrev själva$/i);
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
   await box(page, "mjölk").click();
   await expect(basket(page)).toHaveText("1 av 2 i korgen");

@@ -15,9 +15,9 @@ const written = ({ toBuy, atHome }: ReturnType<typeof listRows>) => [
 ];
 
 test("BR-16-C en vara i ett recept och en egen är en rad, och texten säger om mängden är inräknad", () => {
-  expect(written(listRows(recipes(), [own("mjölk")]))).toEqual(["mjölk 1 l (och en egen)"]);
-  expect(written(listRows(recipes(), [own("2 mjölk")]))).toEqual(["mjölk 1 l (och en egen, 2 st)"]);
-  expect(written(listRows(recipes(), [own("2 l mjölk")]))).toEqual(["mjölk 3 × 1 l (till recept och en egen)"]);
+  expect(written(listRows(recipes(), [own("mjölk")]))).toEqual(["mjölk 1 l (Till recept, och ni har skrivit upp mjölk)"]);
+  expect(written(listRows(recipes(), [own("2 mjölk")]))).toEqual(["mjölk 1 l (Till recept, och ni har skrivit upp 2 st)"]);
+  expect(written(listRows(recipes(), [own("2 l mjölk")]))).toEqual(["mjölk 3 × 1 l (Till recept och det ni skrev själva)"]);
   expect(written(listRows(recipes(), []))).toEqual(["mjölk 1 l ()"]);
 });
 
@@ -30,7 +30,7 @@ test("BR-16-B egna varor ligger i butikens ordning bland receptens, och en okän
 test("BR-16-C är receptets mjölk redan köpt gäller raden bara den egna, och när den är köpt är det en rad igen", () => {
   const { toBuy } = listRows(recipes(true), [own("mjölk")]);
   expect(toBuy).toMatchObject([{ isChecked: false, recipe: undefined, own: [{ id: "mjölk" }] }]);
-  expect(written(listRows(recipes(true), [own("mjölk", "basket")]))).toEqual(["x mjölk 1 l (och en egen)"]);
+  expect(written(listRows(recipes(true), [own("mjölk", "basket")]))).toEqual(["x mjölk 1 l (Till recept, och ni har skrivit upp mjölk)"]);
 });
 
 test("BR-16-E en egen vara som finns hemma ligger under Har hemma", () => {
