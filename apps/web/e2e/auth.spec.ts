@@ -17,6 +17,7 @@ const signOutForGood = async (page: Page) => {
   // The app reloads the page itself, after "Logga in" is already shown. Two reloads at once stop each other.
   const reloadedByApp = page.waitForEvent("load");
   await openTab(page, "Hushåll");
+  await page.getByRole("link", { name: "Min profil" }).click();
   await page.getByRole("button", { name: "Logga ut" }).click();
   await reloadedByApp;
   await expect(page.getByRole("heading")).toHaveText("Logga in");

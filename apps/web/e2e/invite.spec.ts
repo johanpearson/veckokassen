@@ -4,6 +4,7 @@ import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountW
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
+import { answerStartTab } from "./start-tab";
 import { showWholePage } from "./whole-page";
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
@@ -55,6 +56,7 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await press(phone, "Skapa konto");
   await expect(phone.getByLabel("Kod")).toHaveValue(code);
   await press(phone, "Gå med i hushållet");
+  await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
   await expect(phone).toHaveURL(/\/veckokassen\/$/);
   // The code is never sent to the server that has the page.
@@ -79,6 +81,7 @@ test("BR-8-A koden går att skriva in för den som öppnade länken utanför app
   await signIn(phone, await createAccount());
   await expect(phone.getByLabel("Kod")).toHaveValue("");
   await join(phone, code.toLowerCase().replace("-", " "));
+  await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
 });
 
@@ -112,6 +115,7 @@ test("BR-8-A en okänd, återkallad, använd eller för gammal inbjudan stoppas 
   const first = await newPhone(browser);
   await signIn(first, await createAccount());
   await join(first, used.code);
+  await answerStartTab(first, "Hem");
   await expect(tabs(first)).toBeVisible();
   await expectRefusal(used.code, "Inbjudan är redan använd. Be om en ny.");
 
@@ -228,6 +232,7 @@ test("BR-8-A den som gick med fast svaret försvann kommer in vid nästa försö
   await expect(phone.getByRole("alert")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
   await phone.unroute("**/rpc/accept_invite");
   await press(phone, "Gå med i hushållet");
+  await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
 });
 

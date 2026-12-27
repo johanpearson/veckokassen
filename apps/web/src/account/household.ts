@@ -1,16 +1,16 @@
+import { askForProfile, type StartTab } from "./profile";
 import { orAfter, supabase } from "./supabase";
 
-export type Household = { kind: "loading" | "unreachable" | "found" } | { kind: "none"; accountId: string };
+export type Household = { kind: "loading" | "unreachable" } | { kind: "found"; startTab: StartTab | null } | { kind: "none"; accountId: string };
 
 const unreachable: Household = { kind: "unreachable" };
 
-/** The database only returns people in the signed-in account's own household. */
 async function askForHousehold(): Promise<Household> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) return unreachable;
-  const { count, error } = await supabase.from("members").select("*", { count: "exact", head: true });
-  if (error || count === null) return unreachable;
-  return count === 0 ? { kind: "none", accountId: data.session.user.id } : { kind: "found" };
+  const { data: profile, error } = await askForProfile();
+  if (error) return unreachable;
+  return profile ? { kind: "found", startTab: profile.startTab } : { kind: "none", accountId: data.session.user.id };
 }
 
 export const loadHousehold = async () => (navigator.onLine ? orAfter(10, unreachable, askForHousehold()) : unreachable);

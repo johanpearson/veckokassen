@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
 import { forgetPhoneList, phoneList } from "../shopping/phone-list";
 import { accountTexts } from "./account.texts";
+import { forgetStartTab } from "./start-tab";
 import { signOut } from "./supabase";
 
 export function SignOutButton() {
@@ -10,7 +11,10 @@ export function SignOutButton() {
   const leave = () => {
     dialog.current?.close();
     setBusy(true);
-    void signOut(forgetPhoneList);
+    void signOut(() => {
+      forgetPhoneList();
+      forgetStartTab();
+    });
   };
   const click = () => {
     if (phoneList().waiting.length > 0) dialog.current?.showModal();

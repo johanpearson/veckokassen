@@ -71,7 +71,7 @@ test("BR-14-A flikarna syns även på skärmarna under en flik, och fliken ovanf
   const account = await createPlanned(1);
   const [{ recipe_id: id }] = (await chosenRecipes(account)) as [{ recipe_id: string }];
   await openHome(page, account, "Ingen middag planerad");
-  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["standardval", "Hushåll"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"]] as const;
+  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["standardval", "Hushåll"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"], ["profil", "Hushåll"], ["profil/losenord", "Hushåll"]] as const;
   for (const [path, tab] of screens) {
     await page.goto(path);
     await expect(tabs(page).locator("[aria-current=page]")).toHaveText(tab);
@@ -80,15 +80,16 @@ test("BR-14-A flikarna syns även på skärmarna under en flik, och fliken ovanf
   }
 });
 
-test("BR-14-A Våra butiker, Logga ut och versionen finns under Hushåll", async ({ page }) => {
+test("BR-14-A Våra butiker, Min profil med Logga ut, och versionen finns under Hushåll", async ({ page }) => {
   await openHome(page, await createAccountWithHousehold(), empty);
   await openTab(page, "Hushåll");
-  await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
   await expect(page.getByText(`Version ${execSync("git rev-parse --short=7 HEAD", { encoding: "utf8" }).trim()}`)).toBeVisible();
   await goTo(page, "Våra butiker");
   await expect(title(page)).toHaveText("Våra butiker");
   await page.getByRole("banner").getByRole("link", { name: "Hushåll" }).click();
   await expect(title(page)).toHaveText("Vårt hushåll");
+  await goTo(page, "Min profil");
+  await expect(page.getByRole("button", { name: "Logga ut" })).toBeVisible();
 });
 
 test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är kvar att handla", async ({ page, browser }) => {
