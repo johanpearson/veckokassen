@@ -108,6 +108,13 @@ export const keepOwn = (own: Required<Pick<Saved, "own" | "ownLists">>) => save(
 export const showList = (id: string | undefined) => save({ shownList: id });
 export const showMat = () => showList(undefined);
 
+function changeStores(change: (store: ListStore) => ListStore) {
+  for (const [week, list] of Object.entries(phoneList().lists)) if (list.stores) keepList(week, { ...list, stores: list.stores.map(change) });
+}
+
+/** When the household no longer has the stores' prices. Those that it has corrected are its own. */
+export const forgetFetchedPrices = () => changeStores((store) => ({ ...store, prices: [] }));
+
 /** The price holds in every week. */
 export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
   const withPrice = (each: ListStore): ListStore => {
@@ -115,7 +122,7 @@ export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
     const { [ware]: _before, ...others } = each.correctedPrices ?? {};
     return { ...each, correctedPrices: kronor === undefined ? others : { ...others, [ware]: kronor } };
   };
-  for (const [week, list] of Object.entries(phoneList().lists)) if (list.stores) keepList(week, { ...list, stores: list.stores.map(withPrice) });
+  changeStores(withPrice);
 }
 
 /** When the account signs out. */

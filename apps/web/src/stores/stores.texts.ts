@@ -7,6 +7,7 @@ const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
 const decimal = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 
 const problems: Record<Problem, string> = {
+  off: "Ert hushåll har inte butikernas priser. Den som driver appen kan slå på dem.",
   signedOut: "Vi känner inte igen din inloggning. Logga ut och logga in igen.",
   noHousehold: "Kontot hör inte till något hushåll.",
   noPlace: "Skriv en ort eller ett postnummer.",
@@ -37,5 +38,7 @@ export const storesTexts = {
   cardIn: (store: Store) => `Vi har medlemskort i ${storeName(store)}`,
   toWares: "Koppla varorna",
   attribution: "Prisdata från primat.nu",
+  estimated: "Priserna är uppskattade",
+  aboutEstimated: "Butikernas priser är inte påslagna för ert hushåll. Den som driver appen kan slå på dem.",
   problems,
 };

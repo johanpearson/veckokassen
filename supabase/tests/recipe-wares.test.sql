@@ -36,9 +36,9 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'anna@example.test'),
   ('00000000-0000-0000-0000-00000000000b', 'bo@example.test'),
   ('00000000-0000-0000-0000-00000000000c', 'cleo@example.test');
-insert into public.households (id) values
-  ('aaaaaaaa-0000-0000-0000-000000000000'),
-  ('bbbbbbbb-0000-0000-0000-000000000000');
+insert into public.households (id, has_store_prices) values
+  ('aaaaaaaa-0000-0000-0000-000000000000', true),
+  ('bbbbbbbb-0000-0000-0000-000000000000', true);
 insert into public.members (household_id, user_id, age_group, portion_factor) values
   ('aaaaaaaa-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000a', 'adult', 1),
   ('bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'adult', 1);

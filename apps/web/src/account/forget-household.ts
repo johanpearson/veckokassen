@@ -2,6 +2,7 @@ import { closePhoneList, forgetPhoneList } from "../shopping/phone-list";
 import { forgetSwappedOut } from "../week/swapped-out";
 import { type Household, loadHousehold } from "./household";
 import { forgetStartTab } from "./start-tab";
+import { forgetStorePrices } from "./store-prices";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
 const storageKey = "veckokassen-household";
@@ -11,6 +12,7 @@ export function forgetHousehold() {
   forgetPhoneList();
   forgetSwappedOut();
   forgetStartTab();
+  forgetStorePrices();
   localStorage.removeItem(storageKey);
 }
 

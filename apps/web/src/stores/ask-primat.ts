@@ -2,7 +2,7 @@ import type { NearbyStore } from "@veckokassen/price-sources";
 import { orAfter, supabase } from "../account/supabase";
 
 /** Why there was no answer, or why the search stopped before everything was done. */
-export type Problem = "signedOut" | "noHousehold" | "noPlace" | "unknownPlace" | "noKey" | "refused" | "busy" | "usedUp" | "failed" | "offline";
+export type Problem = "off" | "signedOut" | "noHousehold" | "noPlace" | "unknownPlace" | "noKey" | "refused" | "busy" | "usedUp" | "failed" | "offline";
 
 const problems: Readonly<Record<number, Problem>> = { 400: "noPlace", 401: "signedOut", 403: "noHousehold" };
 

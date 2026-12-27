@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Sheet } from "../design/Sheet";
 import { Invites } from "../family/Invites";
 import type { InviteList } from "../family/use-invites";
+import { HouseholdRow } from "./HouseholdRow";
 import { householdInvites } from "./household-invites";
 import type { Households } from "./households";
 import { householdsTexts } from "./households.texts";
@@ -17,10 +18,7 @@ export function HouseholdList({ loaded: { households, invites }, setInvites, rel
       <p>{householdsTexts.explanation}</p>
       <ul className="family-list" aria-label={householdsTexts.list}>
         {households.map((household) => (
-          <li key={household.id}>
-            <strong>{household.name}</strong>
-            <span className="support">{householdsTexts.people(household)}</span>
-          </li>
+          <HouseholdRow key={household.id} household={household} reload={reload} />
         ))}
       </ul>
       <button type="button" className="main-button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
