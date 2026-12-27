@@ -187,12 +187,12 @@ h1 {
   flex: none;
 }
 
-.plain-top + .content > .text-button {
+.link-rows + .text-button {
   align-self: flex-start;
   padding: 0;
 }
 
-.plain-top + .content > .switch {
+.plain-top + .content > h2 + .switch {
   margin-top: 2px;
 }
 
