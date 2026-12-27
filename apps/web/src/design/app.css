@@ -1529,6 +1529,11 @@ dialog.sheet::backdrop {
   background: var(--color-bg);
 }
 
+/* What gets the focus is not under it. */
+html:has(.basket) {
+  scroll-padding-top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+}
+
 .basket .text-button {
   margin-left: auto;
   padding: 0;

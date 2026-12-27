@@ -135,6 +135,48 @@ test("BR-7-C avbockade varor samlas längst ner, och med tangentbordet står man
   await expect(page.getByRole("checkbox", { name: /^laxfilé/ })).toBeFocused();
 });
 
+test("BR-7-C märket för extrapris försvinner när varan är avbockad, men priset och vad det kräver syns", async ({ page }) => {
+  await openIca(page);
+  await pressAndSave(page, "laxfilé 600 g Extrapris 89 kr Laxfilé Naturell. Kräver kort\\.");
+  await expect(inBasket(page)).toHaveText("laxfilé 600 g 89 kr Laxfilé Naturell. Kräver kort.");
+});
+
+test("BR-7-C med tangentbordet rullar listan så att varan man står på syns helt", async ({ page }) => {
+  await openIca(page);
+  await page.setViewportSize({ width: 390, height: 420 });
+  /** Between the bar with the number in the basket and the tabs. */
+  const expectShown = async (name: RegExp) => {
+    const row = page.getByRole("listitem").filter({ has: page.getByRole("checkbox", { name }) });
+    await expect(row.getByRole("checkbox")).toBeFocused();
+    await expect(async () => {
+      const [bar, shown, tabs] = await Promise.all([page.locator(".basket"), row, page.getByRole("navigation")].map((each) => each.boundingBox()));
+      expect(shown!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
+      expect(shown!.y + shown!.height).toBeLessThanOrEqual(tabs!.y);
+    }).toPass({ timeout: 3000 });
+  };
+  const potatoes = page.getByRole("checkbox", { name: /^potatis/ });
+  await potatoes.focus();
+  await page.keyboard.press("Space");
+  await expectShown(/^laxfilé/);
+  // From the basket at the bottom back to its place at the top, which is then out of sight.
+  await potatoes.focus();
+  await page.keyboard.press("Space");
+  await expect(inBasket(page)).toHaveCount(0);
+  await expectShown(/^potatis/);
+});
+
+test("BR-7-C med fingret står listan still när en vara läggs tillbaka från korgen", async ({ page }) => {
+  await openIca(page);
+  await page.setViewportSize({ width: 390, height: 420 });
+  const potatoes = page.getByRole("checkbox", { name: /^potatis/ });
+  await potatoes.tap();
+  await expect(inBasket(page)).toHaveCount(1);
+  await potatoes.tap();
+  await expect(inBasket(page)).toHaveCount(0);
+  await expect(potatoes).toBeFocused();
+  await expect(potatoes).not.toBeInViewport();
+});
+
 test("BR-7-C listan öppnas på den här veckan, och man byter till nästa vecka och tillbaka på listan", async ({ page }) => {
   const account = await openIca(page);
   await chooseRecipe(account, "Aaa två", ["2 dl ris"], { week: nextWeek });

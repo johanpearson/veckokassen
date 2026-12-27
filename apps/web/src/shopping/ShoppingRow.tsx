@@ -1,4 +1,4 @@
-import { purchaseIn, type ShoppingItem, type StoreWithPrices } from "@veckokassen/domain";
+import { purchaseIn, type ShoppingItem, type StorePurchase, type StoreWithPrices } from "@veckokassen/domain";
 import type { RefCallback } from "react";
 import { icons } from "../home/icons";
 import type { ItemToBuy } from "./by-place";
@@ -16,10 +16,13 @@ interface ShoppingRowProps extends RowActions {
   store: StoreWithPrices | undefined;
 }
 
+/** Yellow is for what is left to find in the shop. */
+const labelOf = ({ kind }: StorePurchase, isChecked: boolean) => (isChecked && kind === "offer" ? undefined : shoppingTexts.labels[kind]);
+
 export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onMore }: ShoppingRowProps) {
   const { item, isChecked } = row;
   const purchase = purchaseIn(item, store);
-  const label = purchase && shoppingTexts.labels[purchase.kind];
+  const label = purchase && labelOf(purchase, isChecked);
   const about = purchase?.kind === "offer" ? shoppingTexts.offer(purchase) : item.quantities.length === 0 && shoppingTexts.noAmount;
   const quantity = shoppingTexts.quantityToBuy(item, purchase);
   return (
