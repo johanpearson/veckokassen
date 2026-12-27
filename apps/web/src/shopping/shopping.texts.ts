@@ -1,7 +1,7 @@
 import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
+import { storeName } from "@veckokassen/price-sources";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
-import { storeName } from "../stores/store-name";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";

@@ -50,6 +50,9 @@ verify_jwt = false
 [functions.hamta-priser]
 verify_jwt = false
 
+[functions.skicka-notiser]
+verify_jwt = false
+
 [functions.sok-varor]
 verify_jwt = false
 

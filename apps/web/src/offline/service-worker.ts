@@ -25,6 +25,25 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(deleteOld());
 });
 
+/** From supabase/functions/skicka-notiser. */
+self.addEventListener("push", (event) => {
+  const { title, body } = event.data?.json() ?? {};
+  event.waitUntil(self.registration.showNotification(title, { body, lang: "sv", icon: "icon-192.png" }));
+});
+
+/** The app goes to Hem by itself when it is already open, so that nothing the person has written is lost. See navigation/links.ts. */
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const openHome = async () => {
+    const open = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).find(({ url }) => url.startsWith(self.registration.scope));
+    // Without the question mark the app would open on the tab that the person has chosen.
+    if (!open) return self.clients.openWindow(`${self.registration.scope}?notis`);
+    open.postMessage("home");
+    return open.focus();
+  };
+  event.waitUntil(openHome());
+});
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET" || !request.url.startsWith(self.registration.scope)) return;

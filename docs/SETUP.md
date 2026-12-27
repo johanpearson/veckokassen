@@ -57,6 +57,21 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    4. Blir ett jobb rött står orsaken i `problem`: `noKey` (nyckeln saknas), `refused` (se nästa punkt), `busy` (någon annan frågade, kör igen) eller `failed` (en butik svarade inte, de andra är sparade). `usedUp` (dagens rader räckte inte) gör inte jobbet rött, eftersom det fortsätter en annan dag. GitHub kan stänga av jobben om ingen ändrar i repot på länge. Våra butiker visar när priserna senast hämtades.
    5. Säger appen att Primat har sagt nej? Då görs inga fler försök. Se svarskoden i SQL Editor: `select refused_status from private.primat;`. 401 betyder att nyckeln är fel, 429 att gränsen är nådd. Rätta orsaken och öppna sedan igen: `update private.primat set refused_status = null where is_only_row;`.
 
+10. **Notiser, bara om appen ska kunna skicka dem:** nyckeln består av två halvor. Den hemliga ska bara ligga i Supabase, den publika byggs in i appen.
+    1. Öppna appen på datorn, öppna webbläsarens konsol med F12 och klistra in raderna nedan. De skapar nyckeln i din webbläsare och skickar den ingenstans. Chrome kan be dig skriva `allow pasting` eller `tillåt inklistring` först.
+
+       ```js
+       const { publicKey, privateKey } = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]);
+       console.log("PUSH_KEY\n" + JSON.stringify(await crypto.subtle.exportKey("jwk", privateKey)));
+       console.log("VITE_PUSH_KEY\n" + btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", publicKey)))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", ""));
+       ```
+
+    2. Lägg till `PUSH_KEY` på samma ställe som `RECEPTAPI_KEY`. Värdet är hela raden, från `{` till `}`.
+    3. Lägg till `VITE_PUSH_KEY` i GitHub som variable, på samma ställe som `VITE_SUPABASE_KEY`. Kör sedan Deploy under Actions, så att reglaget syns i Min profil.
+    4. Notiserna skickas sist i jobbet **Hämta priser**. Svaret säger hur många mobiler som fick en (`sent`), togs bort (`removed`) och misslyckades (`failed`). `noKey` betyder att `PUSH_KEY` saknas.
+
+    Behåll båda värdena som de är. Byter du dem måste alla slå av och på notiserna igen.
+
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 
-Alla steg utom 7, 8 och 9 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.
+Alla steg utom 7, 8, 9 och 10 måste vara gjorda innan appen kan publiceras. Bygget stoppas om adressen eller den publika nyckeln saknas.

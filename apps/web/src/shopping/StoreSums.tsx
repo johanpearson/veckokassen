@@ -1,6 +1,6 @@
+import { storeName } from "@veckokassen/price-sources";
 import { kronorText } from "../recipes/price.texts";
 import { keyOf } from "../stores/store";
-import { storeName } from "../stores/store-name";
 import type { ListStore } from "./list-stores";
 import { shoppingTexts } from "./shopping.texts";
 import type { StoreChoice } from "./store-choice";

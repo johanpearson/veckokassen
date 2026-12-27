@@ -1,6 +1,6 @@
+import { chainNames, storeName } from "@veckokassen/price-sources";
 import type { Problem } from "./ask-primat";
 import type { Store } from "./store";
-import { chainNames, storeName } from "./store-name";
 
 /** "28 december" */
 const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });

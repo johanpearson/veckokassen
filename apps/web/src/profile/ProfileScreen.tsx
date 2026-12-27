@@ -5,6 +5,7 @@ import { familyUrl } from "../family/family-url";
 import { LeaveOrDelete } from "../leaving/LeaveOrDelete";
 import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
+import { NoticesRow } from "../notices/NoticesRow";
 import { AboutData } from "./AboutData";
 import { NameField } from "./NameField";
 import { passwordUrl } from "./profile-url";
@@ -22,6 +23,7 @@ export function ProfileScreen() {
       {!profile && !status && <p>{profileTexts.loading}</p>}
       {profile && <StartTabChoice chosen={profile.startTab} onChange={changeStartTab} />}
       <div className="link-rows">
+        <NoticesRow />
         <a className="link-row" href={passwordUrl}>
           <RowContent title={profileTexts.password.title} />
         </a>

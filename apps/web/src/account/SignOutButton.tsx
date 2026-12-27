@@ -2,8 +2,9 @@ import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
 import { hasWaiting } from "../shopping/phone-list";
 import { accountTexts } from "./account.texts";
+import { stopNotices } from "../notices/phone-notices";
 import { forgetHousehold } from "./forget-household";
-import { signOut } from "./supabase";
+import { orAfter, signOut } from "./supabase";
 
 export function SignOutButton() {
   const [busy, setBusy] = useState(false);
@@ -11,7 +12,8 @@ export function SignOutButton() {
   const leave = () => {
     dialog.current?.close();
     setBusy(true);
-    void signOut(forgetHousehold);
+    // First, since the phone can only be taken away by someone who is signed in.
+    void orAfter(3, undefined, stopNotices()).then(() => signOut(forgetHousehold));
   };
   const click = () => {
     if (hasWaiting()) dialog.current?.showModal();

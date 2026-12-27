@@ -1,7 +1,7 @@
 import type { WatchedOffer } from "@veckokassen/domain";
+import { storeName } from "@veckokassen/price-sources";
 import { kronorText } from "../recipes/price.texts";
 import { correctPriceTexts } from "../shopping/correct-price.texts";
-import { storeName } from "../stores/store-name";
 import { waresTexts } from "../stores/wares.texts";
 import type { Status } from "./shown-wares";
 import type { StoreOffers } from "./store-offers";

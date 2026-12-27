@@ -1,4 +1,4 @@
-import type { Chain, NearbyStore } from "@veckokassen/price-sources";
+import type { Chain, NearbyStore } from "./stores.ts";
 
 export const chainNames: Record<Chain, string> = { ica: "ICA", citygross: "City Gross", lidl: "Lidl", coop: "Coop" };
 

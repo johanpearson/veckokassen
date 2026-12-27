@@ -14,3 +14,6 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   askFirst(() => goTo({ path: link.pathname, isTab: link.closest("nav") !== null }));
 });
+
+/** From a pressed notice, see offline/service-worker.ts. */
+navigator.serviceWorker?.addEventListener("message", () => askFirst(() => goTo({ path: import.meta.env.BASE_URL, isTab: true })));

@@ -1,5 +1,5 @@
+import { storeName } from "@veckokassen/price-sources";
 import type { Store } from "./store";
-import { storeName } from "./store-name";
 import { storesTexts } from "./stores.texts";
 
 interface StoreRowProps {

@@ -5,6 +5,8 @@ if (!process.env.VITE_SUPABASE_KEY) {
   const local = JSON.parse(execSync("npx supabase status -o json", { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
   process.env.VITE_SUPABASE_URL = local.API_URL;
   process.env.VITE_SUPABASE_KEY = local.PUBLISHABLE_KEY;
+  // Made for the tests. Nothing is signed with it.
+  process.env.VITE_PUSH_KEY = "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8";
   // Only for the tests, the build never reads it.
   process.env.SUPABASE_SECRET_KEY = local.SECRET_KEY;
 }

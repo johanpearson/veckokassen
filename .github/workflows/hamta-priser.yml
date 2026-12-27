@@ -24,3 +24,10 @@ jobs:
           ONLY: ${{ github.event.schedule == '41 10 * * 2,3,5' && '?only=waiting' || '' }}
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      # On its own, so that nothing here can stop the prices. Also when a store failed, since the others have new campaigns. The answer only says how many phones.
+      - run: |
+          curl --silent --show-error --fail-with-body --max-time 150 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/skicka-notiser"
+        if: ${{ !cancelled() }}
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

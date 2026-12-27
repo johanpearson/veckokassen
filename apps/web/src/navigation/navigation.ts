@@ -31,8 +31,8 @@ function addStepsAbove() {
     else history.pushState(step, "", address);
   }
 }
-/** The app was opened on Hem, and the person has not gone anywhere yet. Not after a reload. */
-let isOpening = !savedStepsAbove() && location.pathname === home;
+/** The app was opened on Hem, and the person has not gone anywhere yet. Not after a reload, and not from a notice, which has a question mark in its address. */
+let isOpening = !savedStepsAbove() && location.pathname === home && location.search === "";
 if (!savedStepsAbove()) addStepsAbove();
 
 /** Not read from the address, which changes before we know if the person wants to leave. */
