@@ -3,7 +3,7 @@ const dayInMs = 86_400_000;
 export const daysSinceMonday = (date: Date) => (date.getDay() + 6) % 7;
 
 /** The Monday that begins this week and as many weeks before it. */
-export const mondayBefore = (date: Date, weeks: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday(date) - 7 * weeks);
+export const mondayBefore = ({ date, weeks }: { readonly date: Date; readonly weeks: number }) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday(date) - 7 * weeks);
 
 /** The ISO week of the phone's own day, as "2026-W53". The year is the one that the week belongs to. */
 export function weekOf(date: Date): string {

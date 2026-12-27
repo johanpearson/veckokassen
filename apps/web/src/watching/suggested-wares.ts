@@ -21,7 +21,7 @@ async function loadAnswered(loadingWatched: LoadingWatched) {
 export async function loadSuggested(loadingWatched: LoadingWatched): Promise<OftenBought[]> {
   const today = new Date();
   // shortcut: the database gives at most 1 000 rows, about 125 wares a week. Group them in the database if a household ever buys more.
-  const asked = supabase.from("purchases").select("item, boughtOn:bought_on").gte("bought_on", dayOf(mondayBefore(today, weeksCounted - 1)));
+  const asked = supabase.from("purchases").select("item, boughtOn:bought_on").gte("bought_on", dayOf(mondayBefore({ date: today, weeks: weeksCounted - 1 })));
   const [purchases, answered] = await Promise.all([answerOf(asked.overrideTypes<Purchase[], { merge: false }>()), loadAnswered(loadingWatched)]);
   if (!purchases || !answered) return [];
   const thisWeek = weekOf(today);
