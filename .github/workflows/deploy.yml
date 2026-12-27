@@ -9,12 +9,40 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  # Says yes only when a green CI run of a pull request in this repository had exactly these files. A run from a fork could have changed the tests, so it does not count.
+  tested:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      tested: ${{ steps.look.outputs.tested }}
+    steps:
+      - id: look
+        run: |
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-$tree&per_page=100" --jq '.artifacts[] | select(.expired | not) | .workflow_run.id')
+          for run in $runs; do
+            green=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" --jq '.path == ".github/workflows/ci.yml" and .event == "pull_request" and .conclusion == "success" and .head_repository.id == .repository.id')
+            if [ "$green" = true ]; then
+              echo "Files $tree were tested in run $run"
+              echo "tested=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "Files $tree have no green check, so everything is tested now"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  # Also when the job above failed: without a yes, everything is tested.
   ci:
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     uses: ./.github/workflows/ci.yml
   # A job of its own, so that GitHub has time to register the artifact before it is published, and a failed publishing can run again without a new upload.
   build:
-    needs: ci
-    if: github.ref == 'refs/heads/main'
+    needs: [tested, ci]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.tested.outputs.tested == 'true' || needs.ci.result == 'success') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -43,6 +71,8 @@ jobs:
           path: apps/web/dist
   deploy:
     needs: build
+    # Without this it is skipped every time the tests are.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
