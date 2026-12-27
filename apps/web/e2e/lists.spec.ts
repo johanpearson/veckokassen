@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { chooseRecipe } from "./choose-recipe";
@@ -225,6 +225,9 @@ test("BR-16-D en lista måste ha ett namn", async ({ page }) => {
   await openLists(page, await createAccountWithHousehold());
   await newList(page).click();
   await expect(listName(page)).toBeFocused();
+  // The style of the tabs must not reach the sheet.
+  const widthOf = async (part: Locator) => (await part.boundingBox())?.width;
+  expect(await widthOf(sheet(page).getByRole("button", { name: "Skapa lista" }))).toBe(await widthOf(listName(page)));
   await listName(page).fill("  ");
   await listName(page).press("Enter");
   await expect(sheet(page).getByRole("alert")).toHaveText("Skriv vad listan ska heta.");
