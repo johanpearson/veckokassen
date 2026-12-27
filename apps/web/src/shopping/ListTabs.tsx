@@ -1,6 +1,6 @@
 import { type RefCallback, useEffect, useRef, useState } from "react";
+import { NameSheet } from "../design/NameSheet";
 import { icons } from "../home/icons";
-import { ListNameSheet } from "./ListNameSheet";
 import { listsTexts } from "./lists.texts";
 import type { OwnList } from "./own-list";
 
@@ -37,7 +37,7 @@ export function ListTabs({ lists, shown, tabRef, onShow, onMake }: ListTabsProps
           </svg>
         </button>
       </div>
-      {isMaking && <ListNameSheet title={listsTexts.newList} action={listsTexts.make} onSave={onMake} onClose={() => setIsMaking(false)} />}
+      {isMaking && <NameSheet texts={listsTexts} title={listsTexts.newList} action={listsTexts.make} onSave={onMake} onClose={() => setIsMaking(false)} />}
     </>
   );
 }

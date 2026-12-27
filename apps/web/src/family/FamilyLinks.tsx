@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RowContent } from "../design/RowContent";
 import { profileTexts } from "../profile/profile.texts";
 import { profileUrl } from "../profile/profile-url";
@@ -7,9 +8,10 @@ import { watchedUrl } from "../watching/watched-url";
 import { usualUrl } from "../week/week-url";
 import { familyTexts } from "./family.texts";
 
-/** What the household has chosen, and the person's own. */
-export const FamilyLinks = () => (
+/** What the household has chosen, and the person's own. More rows go first. */
+export const FamilyLinks = ({ children }: { children?: ReactNode }) => (
   <div className="link-rows">
+    {children}
     <a className="link-row" href={usualUrl}>
       <RowContent title={familyTexts.usual} />
     </a>

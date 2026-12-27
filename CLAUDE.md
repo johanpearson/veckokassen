@@ -83,7 +83,7 @@ Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det f
 - Webbappen får bara den publika nyckeln. Nyckeln med full åtkomst används bara i schemalagda jobb och aldrig i workflows som körs på PR från forkar.
 - RLS på varje tabell i samma migration som skapar den, plus ett test med två hushåll där det ena får noll rader från det andra. Sätt även uttryckliga rättigheter (GRANT) per tabell och kontrollera Supabase aktuella krav för nya projekt.
 - `NutritionGoal` läses bara av ägaren, inte av hushållet.
-- Vem som helst kan skapa ett konto, så ett konto utan hushåll får inte läsa eller skriva något. Första hushållet skapas av Johan enligt `docs/SETUP.md`, resten kommer in via inbjudan.
+- Vem som helst kan skapa ett konto, så ett konto utan hushåll får inte läsa eller skriva något. Första hushållet skapas av Johan enligt `docs/SETUP.md`. Nya hushåll skapas bara med en inbjudan från den som driver appen, och resten av familjen kommer in via hushållets egen inbjudan. Vem som driver appen sätts på konto-id i `private.app_runners`.
 - Hämtade priser och recept läses bara av medlemmar i ett hushåll. Skriv dem aldrig till repot eller till publika byggartefakter.
 - `importera-recept` tar bara https, kräver medlemskap i ett hushåll, blockerar privata och interna adresser även efter omdirigering, och har gräns för storlek och tid.
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Household } from "./household";
 import { FamilyScreen } from "../family/FamilyScreen";
 import { InvitedScreen } from "../family/InvitedScreen";
+import { HouseholdsScreen } from "../households/HouseholdsScreen";
 import { HomeScreen } from "../home/HomeScreen";
 import { PlanScreen } from "../plan/PlanScreen";
 import { UsualScreen } from "../plan/UsualScreen";
@@ -16,7 +17,7 @@ import { WeekRoute } from "../week/WeekRoute";
 
 // A new address needs a line in screens-above.ts too, or back from a shared link leaves the app.
 // shortcut: one expression for all addresses, add a router when one needs a third level.
-const screenAt = (path: string) => /^(?:(?<simple>dela|planera|standardval|familj|butiker(?:\/varor)?|koper-ofta|profil(?:\/losenord)?)|(?<invite>inbjudan)|(?<list>vara-recept|vecka-(?<week>\d{4}-W\d\d))(?:\/(?:(?<step>nytt|granska)|(?<shopping>inkopslista)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?)$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
+const screenAt = (path: string) => /^(?:(?<simple>dela|planera|standardval|familj|butiker(?:\/varor)?|koper-ofta|profil(?:\/(?:losenord|hushall))?)|(?<invite>inbjudan|nytt-hushall)|(?<list>vara-recept|vecka-(?<week>\d{4}-W\d\d))(?:\/(?:(?<step>nytt|granska)|(?<shopping>inkopslista)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?)$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
 
 /** Those that need nothing but their address. */
 const simpleScreens: Readonly<Record<string, ReactNode>> = {
@@ -29,6 +30,7 @@ const simpleScreens: Readonly<Record<string, ReactNode>> = {
   "koper-ofta": <WatchedScreen />,
   profil: <ProfileScreen />,
   "profil/losenord": <PasswordScreen />,
+  "profil/hushall": <HouseholdsScreen />,
 };
 
 /** The screen that the address asks for, for an account with a household. */

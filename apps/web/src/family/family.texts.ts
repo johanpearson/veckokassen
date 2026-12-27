@@ -1,6 +1,7 @@
 import { planTexts } from "../plan/plan.texts";
 import type { Member } from "./family";
 import type { Refusal } from "./join";
+import { newHouseholdTexts } from "./new-household.texts";
 
 const list = new Intl.ListFormat("sv");
 
@@ -30,6 +31,10 @@ export const familyTexts = {
     return list.format([...names, ...(children > 0 ? [children === 1 ? "ett barn" : `${children} barn`] : [])]);
   },
   settings: "Inställningar",
+  rename: "Byt namn på hushållet",
+  save: "Spara",
+  renamed: (name: string) => `Hushållet heter ${name} nu.`,
+  notRenamed: "Namnet sparades inte. Kontrollera nätet och försök igen.",
   invitesTitle: "Bjud in någon",
   explanation: "Den du bjuder in ser och ändrar samma recept, vecka och inköpslista som du. Varje inbjudan gäller för en person.",
   invites: "Inbjudningar som gäller",
@@ -56,6 +61,7 @@ export const familyTexts = {
   code: "Kod",
   join: "Gå med i hushållet",
   refusals: {
+    noName: newHouseholdTexts.noName,
     empty: "Skriv koden som du har fått.",
     unknown: "Koden stämmer inte. Kontrollera den och försök igen.",
     used: "Inbjudan är redan använd. Be om en ny.",
