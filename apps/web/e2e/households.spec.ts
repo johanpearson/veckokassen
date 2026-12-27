@@ -76,7 +76,7 @@ test("BR-21-A den som får länken skapar ett konto, ger hushållet ett namn, bl
   await acceptInvite(await createAccount(), await phone.getByTestId("invite-code").innerText());
 
   await page.reload();
-  await expect(households(page).filter({ hasText: name })).toHaveText(`${name}2 personer`);
+  await expect(households(page).filter({ hasText: name })).toHaveText(`${name}2 personerBara uppskattade priser`);
   await press(page, "Bjud in ett nytt hushåll");
   await expect(page.getByRole("dialog")).toBeVisible();
   // It is used, so it is not in the list of those that work.
@@ -225,8 +225,8 @@ test("BR-13-A Hushåll i appen och Starta ert hushåll ser ut som senast godkän
   await page.route("**/rpc/households_in_app", (route) =>
     route.fulfill({
       json: [
-        { id: "1", name: "Vårt hushåll", people: 3 },
-        { id: "2", name: "Familjen Exempel", people: 1 },
+        { id: "1", name: "Vårt hushåll", people: 3, hasStorePrices: true },
+        { id: "2", name: "Familjen Exempel", people: 1, hasStorePrices: false },
       ],
     }),
   );
@@ -235,7 +235,7 @@ test("BR-13-A Hushåll i appen och Starta ert hushåll ser ut som senast godkän
   await expect(page.getByRole("link", { name: "Hushåll i appen" })).toBeVisible();
   await expect(page).toHaveScreenshot("profile.png");
   await goTo(page, "Hushåll i appen");
-  await expect(households(page)).toHaveText(["Vårt hushåll3 personer", "Familjen Exempel1 person"]);
+  await expect(households(page)).toHaveText(["Vårt hushåll3 personerButikernas priser", "Familjen Exempel1 personBara uppskattade priser"]);
   await expect(page).toHaveScreenshot("households.png");
   await expectToWorkOnPhones(page);
   await page.setViewportSize({ width: 390, height: 844 });

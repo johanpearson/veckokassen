@@ -18,8 +18,8 @@ export interface IngredientsToSearch {
 }
 
 export interface Database {
-  /** Only "free" allows a visit to Primat. */
-  claim(rows: number): Promise<"free" | "refused" | "busy" | "usedUp">;
+  /** Only "free" allows a visit to Primat. "off": the household does not have the stores' prices. */
+  claim(rows: number): Promise<"free" | "off" | "refused" | "busy" | "usedUp">;
   /** Ends the visit. With a status, nobody can start another. */
   release(refusedStatus: number | undefined): Promise<unknown>;
   /** Only the households that have recipes. */

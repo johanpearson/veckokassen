@@ -5,6 +5,7 @@ import { forgetFormerHousehold } from "./forget-household";
 import { type Household, loadHousehold } from "./household";
 import type { StartTab } from "./profile";
 import { goToStartTab, keepStartTab, openKeptStartTab, openStartTab } from "./start-tab";
+import { keepStorePrices } from "./store-prices";
 
 /** The account's household, with the app opened on the tab that the person has chosen. */
 export function useHousehold() {
@@ -18,6 +19,7 @@ export function useHousehold() {
     const load = async () => {
       const loaded = await loadHousehold();
       const isFormer = forgetFormerHousehold(loaded);
+      if (loaded.kind === "found") keepStorePrices(loaded.hasStorePrices);
       // The person has left or been taken out since the app was opened.
       if (!isOpening) return isFormer && location.reload();
       isOpening = false;

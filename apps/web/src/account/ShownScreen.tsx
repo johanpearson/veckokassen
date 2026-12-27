@@ -12,6 +12,7 @@ import { ReceiveShare } from "../recipes/ReceiveShare";
 import { RecipesRoute } from "../recipes/RecipesRoute";
 import { StoresScreen } from "../stores/StoresScreen";
 import { WaresScreen } from "../stores/WaresScreen";
+import { WithStorePrices } from "../stores/WithStorePrices";
 import { WatchedScreen } from "../watching/WatchedScreen";
 import { WeekRoute } from "../week/WeekRoute";
 
@@ -25,9 +26,21 @@ const simpleScreens: Readonly<Record<string, ReactNode>> = {
   planera: <PlanScreen />,
   standardval: <UsualScreen />,
   familj: <FamilyScreen />,
-  butiker: <StoresScreen />,
-  "butiker/varor": <WaresScreen />,
-  "koper-ofta": <WatchedScreen />,
+  butiker: (
+    <WithStorePrices>
+      <StoresScreen />
+    </WithStorePrices>
+  ),
+  "butiker/varor": (
+    <WithStorePrices>
+      <WaresScreen />
+    </WithStorePrices>
+  ),
+  "koper-ofta": (
+    <WithStorePrices>
+      <WatchedScreen />
+    </WithStorePrices>
+  ),
   profil: <ProfileScreen />,
   "profil/losenord": <PasswordScreen />,
   "profil/hushall": <HouseholdsScreen />,

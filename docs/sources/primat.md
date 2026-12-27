@@ -59,6 +59,8 @@ Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet
   - Kampanjer på andra märken kostar inget extra. Jobbet hämtar redan butikens alla kampanjer och sparar nu även dem som ligger på en bevakad varas hylla.
   - En vara som inte längre bevakas behåller sin koppling och slås upp som förut.
 
+- **Hushåll utan butikernas priser.** Tillagt 27 december 2026 i #142. Den som driver appen slår på och av priserna för varje hushåll, och nya hushåll har dem avstängda. Avstängt frågar vi inte Primat om hushållets butiker eller varor, och hushållet kan inte leta butiker. Har ett annat hushåll samma butik hämtas den för det hushållets varor.
+
 ## Risker
 
 - **Gratisnivån.** Den gäller "utveckling, test och enklare appar". Nivån för 249 kr beskrivs som den för "appar i drift mot användare". En app för en familj bör räknas som enklare, men Primat har inte bekräftat det. Säger de nej slutar vi, eftersom appen ska vara gratis i drift.

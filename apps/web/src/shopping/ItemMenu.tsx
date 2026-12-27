@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Sheet } from "../design/Sheet";
-import { watchedTexts } from "../watching/watched.texts";
+import { WatchChoice } from "../watching/WatchChoice";
 import { CorrectPriceChoice } from "./CorrectPriceChoice";
 import { correctableWare } from "./correctable-ware";
 import type { ListRow } from "./list-rows";
@@ -45,16 +45,8 @@ export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onWatch, onR
             </button>
           </li>
         )}
-        {hasPriceToCorrect && (
-          <li>
-            <CorrectPriceChoice canCorrect={stores.some((each) => correctableWare(item, each))} hasPrice={purchase !== undefined} onCorrect={closeAnd(onCorrect)} />
-          </li>
-        )}
-        <li>
-          <button type="button" className="two-lines" onClick={closeAnd(onWatch)}>
-            {watchedTexts.watchPrice} <span className="support">{watchedTexts.aboutWatchPrice}</span>
-          </button>
-        </li>
+        {hasPriceToCorrect && <CorrectPriceChoice canCorrect={stores.some((each) => correctableWare(item, each))} hasPrice={purchase !== undefined} onCorrect={closeAnd(onCorrect)} />}
+        <WatchChoice onWatch={closeAnd(onWatch)} />
         <li>
           <button type="button" className="two-lines" onClick={closeAnd(onRemove)}>
             {shoppingTexts.remove} <span className="support">{shoppingTexts.aboutRemove}</span>

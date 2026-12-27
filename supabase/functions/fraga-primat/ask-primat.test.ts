@@ -87,7 +87,7 @@ test("BR-6 är allt sökt görs inget anrop", async () => {
   expect(await search({ left: [] })).toEqual({ answer: { left: 0 }, steps: [] });
 });
 
-test.each(["refused", "busy", "usedUp"] as const)("BR-6 säger databasen %s görs inget anrop", async (claim) => {
+test.each(["off", "refused", "busy", "usedUp"] as const)("BR-6, BR-21-B säger databasen %s görs inget anrop", async (claim) => {
   expect(await search({ claim })).toEqual({ answer: { left: 12, problem: claim }, steps: ["claim 16"] });
   expect(await search({ claim, body: { place: "Exempelstad" } })).toEqual({ answer: { problem: claim }, steps: ["claim 0"] });
 });

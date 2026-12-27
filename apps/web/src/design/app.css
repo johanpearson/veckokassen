@@ -1255,7 +1255,7 @@ h2 + .link-rows {
   border-bottom: 1px solid var(--color-line);
 }
 
-.family-list > .member {
+.family-list .member {
   flex-direction: row;
   align-items: center;
 }

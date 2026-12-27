@@ -8,6 +8,8 @@ export interface HouseholdInApp {
   readonly name: string;
   /** With and without an account. */
   readonly people: number;
+  /** Otherwise it only has our own estimates, and what it has paid itself. */
+  readonly hasStorePrices: boolean;
 }
 
 export interface Households {
