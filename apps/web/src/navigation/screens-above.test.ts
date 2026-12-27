@@ -15,6 +15,7 @@ test.each([
   ["vara-recept/nytt", ["", "vara-recept"]],
   [`vara-recept/${recipe}/andra`, ["", "vara-recept", `vara-recept/${recipe}`]],
   ["butiker", ["", "familj"]],
+  ["standardval", ["", "familj"]],
   ["butiker/varor", ["", "familj", "butiker"]],
 ])("BR-14-A en länk rakt in till %s har Hem och skärmarna däremellan bakom sig", (path, above) => {
   expect(screensAbove(path)).toEqual(above);

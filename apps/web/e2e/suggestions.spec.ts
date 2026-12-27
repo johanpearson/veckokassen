@@ -4,6 +4,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
+import { expectPlan, openChoices } from "./plan-screen";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -55,6 +56,7 @@ const expectToFit = async (page: Page) => {
 test("BR-1-B, BR-2-A fisk 2 gånger och Hitta recept ger en markerad vecka med 2 fiskrätter och 10 till 15 förslag", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   await signIn(page, account);
+  await openChoices(page);
   await isChosen(page, "Fisk Fritt");
   await pressAndSave(page, "Fisk 2");
   await isChosen(page, "Fisk 2");
@@ -77,14 +79,17 @@ test("BR-1-B, BR-2-A fisk 2 gånger och Hitta recept ger en markerad vecka med 2
   await expect(chosen(family)).toHaveText(days);
 });
 
-test("BR-1-B varje mattyp går att ställa in, finns kvar efter omladdning och är ifylld nästa vecka", async ({ page }) => {
+test("BR-1-B varje mattyp går att ställa in, finns kvar efter omladdning, bara den veckan", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
+  await openChoices(page);
   const choices = ["Fisk 1", "Vego 2", "Kyckling 0", "Nöt 3"];
   for (const choice of [...choices, "Fläsk 1", "Fläsk Fritt"]) await pressAndSave(page, choice);
   await page.reload();
+  await expect(page.getByText("Gånger i veckan: fisk 1, vego 2, kyckling 0, nöt 3.")).toBeVisible();
+  await openChoices(page);
   for (const choice of [...choices, "Fläsk Fritt"]) await isChosen(page, choice);
   await press(page, "Nästa vecka");
-  for (const choice of [...choices, "Fläsk Fritt"]) await isChosen(page, choice);
+  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
 });
 
 test("BR-12-A hjärtmärkta recept får förtur, så att tre av dem är med i veckan av 74 recept", async ({ page }) => {
@@ -139,6 +144,7 @@ test("BR-1-B nya val ändrar inte en vecka som redan är fylld, men avvikelsen s
   await expect(count(page)).toHaveText("7 av 7 valda");
   const days = await chosen(page).allInnerTexts();
   await goTo(page, "Planera");
+  await openChoices(page);
   await pressAndSave(page, "Vego 3");
   await pressAndSave(page, "Fisk 0");
   await goTo(page, "Hitta recept");
@@ -273,7 +279,8 @@ test("BR-2-D den andra knappen går till valen", async ({ page }) => {
   await signIn(page, account);
   await goTo(page, "Hitta recept");
   await goTo(page, "Ändra valen");
-  await expect(title(page)).toHaveText("Vecka 53, sju middagar");
+  await expectPlan(page, "Den här veckan");
+  await openChoices(page);
   await pressAndSave(page, "Kyckling Fritt");
   await goTo(page, "Hitta recept");
   await expect(count(page)).toHaveText("7 av 7 valda");

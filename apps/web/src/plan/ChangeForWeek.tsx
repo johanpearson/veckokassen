@@ -1,0 +1,29 @@
+import { useState } from "react";
+import type { LoadedPlan, WeekPlan } from "../week/week-plan";
+import { planTexts } from "./plan.texts";
+import { WeekChoices } from "./WeekChoices";
+
+interface ChangeForWeekProps {
+  plan: LoadedPlan;
+  daysLeft: number;
+  onChange: (change: Partial<WeekPlan>) => void;
+}
+
+const isAsUsual = (plan: LoadedPlan) => JSON.stringify({ ...plan, ...plan.usual }) === JSON.stringify(plan);
+
+/** The choices for a week in short, until the person wants to change them. */
+export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) {
+  const [isChanging, setIsChanging] = useState(false);
+  return (
+    <div className="week-choices">
+      <div className="week-choices-heading">
+        <h2>{isAsUsual(plan) ? planTexts.asUsual : planTexts.notAsUsual}</h2>
+        <button type="button" className="text-button" onClick={() => setIsChanging(!isChanging)}>
+          {isChanging ? planTexts.done : planTexts.change}
+        </button>
+      </div>
+      {isChanging ? <WeekChoices plan={plan} daysLeft={daysLeft} onChange={onChange} /> : <p>{planTexts.summary({ ...plan, dinners: Math.min(plan.dinners, daysLeft) })}</p>}
+      <p className="support">{planTexts.onlyThisWeek}</p>
+    </div>
+  );
+}

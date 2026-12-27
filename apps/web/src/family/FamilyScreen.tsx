@@ -5,6 +5,7 @@ import { Page } from "../design/Page";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
 import { storesUrl } from "../stores/stores-url";
+import { usualUrl } from "../week/week-url";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
 import { Invites } from "./Invites";
@@ -39,6 +40,9 @@ export function FamilyScreen() {
       ) : (
         !isUnreachable && <p>{familyTexts.loading}</p>
       )}
+      <a className="source" href={usualUrl}>
+        {familyTexts.usual}
+      </a>
       <a className="source" href={storesUrl}>
         {familyTexts.stores}
       </a>

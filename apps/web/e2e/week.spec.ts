@@ -242,7 +242,7 @@ test("BR-2-B receptet öppnas, läggs i veckan där och bakåt leder till samma 
   await expect(count(page)).toHaveText("0 av 7 valda");
   await expect(link(page, "Pppaj med ost")).toHaveCount(0);
   await page.getByRole("link", { name: "Planera", exact: true }).click();
-  await expect(title(page)).toHaveText(/^Vecka 53/);
+  await expect(title(page)).toHaveText("Planera veckan");
 });
 
 test("BR-2-B från Våra recept läggs receptet i den här veckan", async ({ page }) => {
@@ -278,7 +278,7 @@ test("BR-2-B den här och nästa vecka har var sitt val, även runt nyår", asyn
   await expect(count(page)).toHaveText("0 av 7 valda");
   // The week is not a step of its own.
   await page.evaluate(() => void setTimeout(() => history.back()));
-  await expect(title(page)).toHaveText(/^Vecka 53/);
+  await expect(title(page)).toHaveText("Planera veckan");
 });
 
 test("BR-2-B en gammal adress visar den här veckan", async ({ page }) => {

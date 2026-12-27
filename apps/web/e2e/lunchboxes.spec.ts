@@ -4,7 +4,8 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
-import { goTo, monday, title } from "./open-list";
+import { goTo, monday } from "./open-list";
+import { openChoices } from "./plan-screen";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -50,16 +51,16 @@ const expectToBuy = async (page: Page, quantity: string) => {
   await expect(page.getByRole("main").getByRole("listitem").locator("label")).toHaveText([`Drakfrukt ${quantity}`], { ignoreCase: true });
 };
 
-test("BR-3-A antalet matlådor väljs med minus och plus, och finns kvar efter omladdning och nästa vecka", async ({ page }) => {
+test("BR-3-A antalet matlådor väljs med minus och plus, och finns kvar efter omladdning, bara den veckan", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
+  await openChoices(page);
   await expect(inDish(page, "Matlådor")).toHaveText("0");
   await expect(page.getByRole("button", { name: "Färre: Matlådor" })).toBeDisabled();
   for (const name of ["Fler: Matlådor", "Fler: Matlådor", "Fler: Matlådor", "Färre: Matlådor"]) await pressAndSave(page, name, "/rpc/change_week_plan");
   await page.reload();
-  await expect(inDish(page, "Matlådor")).toHaveText("2");
+  await expect(page.getByText("2 vuxna, 7 middagar och 2 matlådor.")).toBeVisible();
   await press(page, "Nästa vecka");
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
-  await expect(inDish(page, "Matlådor")).toHaveText("2");
+  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
 });
 
 test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A receptsidan och inköpslistan räknar likadant", async ({ page }) => {

@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
-import { chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
+import { chooseRecipe, nextWeek, planEveryWeek, planWeek } from "./choose-recipe";
 import { openSum } from "./list-sheets";
 import { goTo, title } from "./open-list";
+import { expectPlan } from "./plan-screen";
 
 /** Week 53, as in the design. In the past, or the app would think that the session has expired. */
 const wednesday = new Date(2020, 11, 30, 12);
@@ -175,7 +176,7 @@ test("BR-15-C, BR-15-A mitt i veckan läggs rätterna ut från i dag, och Rensa 
   const account = await createAccountWithHousehold();
   await signIn(page, account);
   await expect(page.getByText("Fem dagar är kvar, onsdag till söndag.")).toBeVisible();
-  await expect(title(page)).toHaveText("Vecka 53, fem middagar");
+  await expect(page.getByText("2 vuxna och 5 middagar.")).toBeVisible();
   await goTo(page, "Hitta recept");
   await expect(page.getByText("5 av 5 valda")).toBeVisible();
   await expect(chosenDays(page)).toHaveText([/^Ons/, /^Tor/, /^Fre/, /^Lör/, /^Sön/]);
@@ -197,7 +198,7 @@ test("BR-15-C på lördagen är nästa vecka förvald, och fler mattyper än dag
   await planWeek(account, { fisk: 2, vego: 2, nöt: 1 });
   await signIn(page, account, "");
   await goTo(page, "Planera veckan");
-  await expect(title(page)).toHaveText("Vecka 1, sju middagar");
+  await expectPlan(page, "Nästa vecka");
   await expect(page.getByText("Sju dagar att planera.")).toBeVisible();
   await press(page, "Den här veckan");
   await expect(page.getByText("Två dagar är kvar, lördag till söndag.")).toBeVisible();
@@ -208,7 +209,7 @@ test("BR-15-C på lördagen är nästa vecka förvald, och fler mattyper än dag
 
 test("BR-15-A nästa vecka läggs ut från måndag, och ett byte behåller dagen", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await planWeek(account, { fisk: 1 });
+  await planEveryWeek(account, { fisk: 1 });
   await signIn(page, account);
   await press(page, "Nästa vecka");
   await goTo(page, "Hitta recept");
