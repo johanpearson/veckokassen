@@ -19,7 +19,7 @@ export function WeekPortions({ recipe, week, eaters, lunchboxes }: WeekPortionsP
   return (
     <>
       <p className="support">{recipeTexts.portionsFor(week, { eaters, lunchboxes, store }, recipe)}</p>
-      {store && <Attribution />}
+      {store?.chain && <Attribution />}
     </>
   );
 }

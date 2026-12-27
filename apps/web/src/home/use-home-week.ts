@@ -10,7 +10,7 @@ export function useHomeWeek(name: string) {
   const dishes = list?.dishes && dishesOf(list);
   const recipeIds = dishes?.map(({ id }) => id) ?? [];
 
-  const { choice, cost } = listPrices(toBuy.map(({ item }) => item), list?.stores);
+  const { choice, cost } = listPrices(toBuy.map(({ item }) => item), list);
   const left = toBuy.filter(({ isChecked }) => !isChecked);
   return { name, list, dishes, recipeIds, ...changes, hasNetwork, isUnreachable: outcome === "unreachable", left, kronor: cost.toBuy, hasStorePrices: choice !== undefined };
 }

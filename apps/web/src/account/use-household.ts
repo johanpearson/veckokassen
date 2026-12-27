@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { whenShown } from "../navigation/when-shown";
-import { forgetFetchedPrices } from "../shopping/phone-list";
+import { forgetFetchedPrices } from "../shopping/phone-prices";
 import { onNetworkChange } from "../shopping/sync-list";
 import { forgetFormerHousehold } from "./forget-household";
 import { type Household, loadHousehold } from "./household";

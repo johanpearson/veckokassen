@@ -11,8 +11,8 @@ interface Asked {
   readonly suggestion?: Suggestion;
 }
 
-/** The store that the shopping list has for the week. undefined when the prices are our own estimates. */
+/** Whose prices the shopping list has for the week. undefined until they are known. */
 export function useWeekStore({ week, recipes, suggestion }: Asked) {
-  const { plan, recipeIds, dishes, atHome, stores } = week;
-  return useMemo(() => (plan && recipes ? storeIn({ plan, recipeIds, dishes, atHome, stores }, { recipes, suggestion }) : undefined), [plan, recipeIds, dishes, atHome, stores, recipes, suggestion]);
+  const { plan, recipeIds, dishes, atHome, stores, withoutStore } = week;
+  return useMemo(() => (plan && recipes ? storeIn({ plan, recipeIds, dishes, atHome, stores }, { recipes, suggestion }) ?? withoutStore : undefined), [plan, recipeIds, dishes, atHome, stores, withoutStore, recipes, suggestion]);
 }

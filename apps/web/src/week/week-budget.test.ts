@@ -85,7 +85,7 @@ test("BR-5-A budgeten räknar i samma butik och med samma priser som listan", ()
   const { items } = itemsFor({ recipes, dishes: week.recipeIds.map((id) => ({ id, isSuitable: false })), plan });
   for (const [stores, kronor] of [[[storeWith("dyr", 50), storeWith("billig", 30)], 30], [[storeWith("dyr", 50, true), storeWith("billig", 30)], 50], [[], 60]] as const) {
     expect(kronorOf({ stores })).toMatchObject({ kronor, left: 100 - kronor });
-    expect(listPrices(items, stores).cost.toBuy).toBe(kronor);
+    expect(listPrices(items, { stores }).cost.toBuy).toBe(kronor);
   }
 });
 
@@ -94,4 +94,11 @@ test("BR-5-A bytena sänker lika mycket som listans summa ändras, med butikens 
   expect(kronorOf({ ...over, stores: [storeWith("dyr", 100)] }).swaps.map(({ to, kronor }) => [to.id, kronor])).toEqual([["ris", 72]]);
   // Butter on campaign is cheaper than rice, so there is nothing to change to.
   expect(kronorOf({ ...over, stores: [storeWith("billig", 25)] }).swaps).toEqual([]);
+});
+
+test("BR-5-A, BR-6-C budgeten och bytena räknar med ett pris som hushållet har rättat utan butik", () => {
+  const withoutStore = { hasCard: false, prices: [], householdPrices: { smör: 45 } };
+  const { kronor, left, swaps } = budgetOf({ week: { ...week, recipeIds: ["mycket smör"], plan: { ...plan, budget: 20 }, withoutStore }, recipes, swappedOut: [] });
+  expect([kronor, left]).toEqual([45, -25]);
+  expect(swaps.map(({ to, kronor: less }) => [to.id, less])).toEqual([["ris", 17]]);
 });

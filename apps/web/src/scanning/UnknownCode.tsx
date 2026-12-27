@@ -1,6 +1,6 @@
 import { type FormEvent, useId, useRef, useState } from "react";
 import type { ListRow } from "../shopping/list-rows";
-import type { ListStore } from "../shopping/list-stores";
+import type { PriceSource } from "../shopping/list-stores";
 import { rowPurchase } from "../shopping/on-list";
 import { ownText } from "../shopping/own-ware.texts";
 import { shoppingTexts } from "../shopping/shopping.texts";
@@ -8,7 +8,7 @@ import { scanTexts } from "./scan.texts";
 
 interface UnknownCodeProps {
   toBuy: readonly ListRow[];
-  store: ListStore | undefined;
+  store: PriceSource;
   onChoose: (row: ListRow) => void;
   onWrite: (text: string) => void;
 }

@@ -44,3 +44,16 @@ test("BR-5-B veckans summa i förslagen räknar med det rättade priset, som lis
   expect(kronor(store({ smör: 50 }))).toBe(100);
   expect(kronor(store({ smör: 50 }, {}))).toBe(110);
 });
+
+const paidAnywhere: StoreWithPrices = { hasCard: false, prices: [], householdPrices: { smör: 40 } };
+
+test("BR-6-C ett pris som hushållet har rättat utan butik går före det uppskattade", () => {
+  expect(buyButter(750, paidAnywhere)).toMatchObject({ kind: "corrected", packs: 2, kronor: 80, used: 60 });
+});
+
+test("BR-6-C butikens pris, och det som hushållet har rättat i butiken, går före det utan butik", () => {
+  const { householdPrices } = paidAnywhere;
+  expect(buyButter(500, { ...store({ smör: 50 }), householdPrices })).toMatchObject({ kind: "corrected", kronor: 50 });
+  expect(buyButter(500, { ...store({}, {}), householdPrices })).toMatchObject({ kind: "fetched", kronor: 55 });
+  expect(buyButter(500, { ...store({}), householdPrices })).toMatchObject({ kind: "corrected", kronor: 40 });
+});

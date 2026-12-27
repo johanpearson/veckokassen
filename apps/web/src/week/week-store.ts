@@ -6,12 +6,12 @@ import { itemsFor } from "./week-items";
 import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
 
-export type PricedWeek = Pick<LoadedWeek, "recipeIds" | "dishes" | "plan" | "atHome" | "stores">;
+export type PricedWeek = Pick<LoadedWeek, "recipeIds" | "dishes" | "plan" | "atHome" | "stores" | "withoutStore">;
 
 /** What the shopping list says for the week: its store, and what it costs there. */
-export function weekList({ recipeIds, dishes, plan, atHome, stores }: PricedWeek, recipes: readonly SavedRecipe[]) {
+export function weekList({ recipeIds, dishes, plan, atHome, stores, withoutStore }: PricedWeek, recipes: readonly SavedRecipe[]) {
   const { items } = itemsFor({ recipes, dishes: dishesIn({ recipeIds, dishes }, recipes), plan });
-  const { choice, cost } = listPrices(byPlace({ items, earlier: [] }, { checked: {}, atHome }).toBuy.map(({ item }) => item), stores);
+  const { choice, cost } = listPrices(byPlace({ items, earlier: [] }, { checked: {}, atHome }).toBuy.map(({ item }) => item), { stores, withoutStore });
   return { store: choice?.store, cost };
 }
 
@@ -22,7 +22,7 @@ interface Shown {
   readonly suggestion?: { readonly storeId: string | undefined } | undefined;
 }
 
-/** The store whose prices the recipes are shown with. undefined when no store has a price, and then they are our own estimates. */
+/** The store whose prices the recipes are shown with. undefined when no store has a price, and then they are those in withoutStore and our own estimates. */
 export function storeIn(week: PricedWeek, { recipes, suggestion }: Shown): ListStore | undefined {
   const chosen = week.stores.find(({ isForWeek }) => isForWeek);
   if (chosen) return chosen;

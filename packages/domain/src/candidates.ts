@@ -30,7 +30,7 @@ export interface SuggestionRequest {
   /** The same number gives the same suggestions. */
   readonly seed: number;
   readonly priceLevel: PriceLevel;
-  /** Where the household shops that week. Without it the prices are our own estimates. */
+  /** Where the household shops that week. Without a store it can be only what the household has paid, and without that the prices are our own estimates. */
   readonly store?: StoreWithPrices | undefined;
   /** For one dinner, without lunch boxes. */
   readonly portions: number;

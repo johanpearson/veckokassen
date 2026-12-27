@@ -1,7 +1,7 @@
 import { ownWare } from "@veckokassen/domain";
 import { loadCodes } from "./barcodes";
 import { loadMarks } from "./checked-items";
-import { loadListStores } from "./list-stores";
+import { loadListPrices } from "./list-stores";
 import { loadItems } from "./load-items";
 import { isOnList } from "./on-list";
 import { loadOwnItems } from "./own-items";
@@ -33,12 +33,12 @@ async function fetchList(week: string): Promise<Fetched> {
   const [list, marks, own] = await Promise.all([loadItems(week), loadMarks(week), fetchOwn()]);
   if (own !== "done") return own;
   if (list === "unreachable" || marks === "unreachable") return "unreachable";
-  const { stores: before, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
+  const { stores: before, withoutStore, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
   // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
-  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before }) });
-  const stores = await loadListStores(week, waresIn(list));
-  if (stores === "unreachable") return stores;
-  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
+  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before, withoutStore }) });
+  const prices = await loadListPrices(week, waresIn(list));
+  if (prices === "unreachable") return prices;
+  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, ...prices });
   // Last, so that the prices never wait for them.
   await fetchCodes();
   return "done";
@@ -64,9 +64,9 @@ export function listFetchers(week: string) {
     fetchOwnAndPrices: async (): Promise<Fetched> => {
       const own = await fetchOwn();
       if (own !== "done") return own;
-      const stores = await loadListStores(week, waresIn(phoneList().lists[week] ?? { items: [] }));
-      if (stores === "unreachable") return stores;
-      keepInList({ stores });
+      const prices = await loadListPrices(week, waresIn(phoneList().lists[week] ?? { items: [] }));
+      if (prices === "unreachable") return prices;
+      keepInList(prices);
       return "done";
     },
   };

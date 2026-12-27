@@ -10,7 +10,8 @@ import { saveCode } from "./save-code";
 import type { ListStore } from "./list-stores";
 import { saveOwnChange } from "./own-items";
 import { saveListChange } from "./own-lists";
-import { hasWaiting, keepList, keepPaidPrice, phoneList, settle, settleList, settleOwn } from "./phone-list";
+import { hasWaiting, keepList, phoneList, settle, settleList, settleOwn } from "./phone-list";
+import { keepPaidPrice } from "./phone-prices";
 import type { Answer } from "./send-change";
 
 export type Outcome = "done" | "refused" | "unreachable";
