@@ -7,7 +7,7 @@ import { type InviteList, useInvites } from "./use-invites";
 
 export function Invites(list: InviteList) {
   const { outcome, created, create, share, revoke } = useInvites(list);
-  const { invites } = list;
+  const { kind, invites } = list;
   const inviteButton = useRef<HTMLButtonElement>(null);
   const revokeAndMove = async (invite: Invite) => {
     await revoke(invite);
@@ -16,7 +16,7 @@ export function Invites(list: InviteList) {
   };
   return (
     <>
-      <p>{familyTexts.explanation}</p>
+      <p>{kind.texts.explanation}</p>
       {invites.length > 0 && (
         <ul className="family-list" aria-label={familyTexts.invites}>
           {invites.map((invite) => (

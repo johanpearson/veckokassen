@@ -2387,9 +2387,20 @@
    "kind": "rpc",
    "group": "Supabase",
    "summary": "create_invite(), accept_invite(code)",
-   "description": "create_invite ger en slumpad kod på 10 tecken. Länken är appens adress med koden efter #, så den skickas aldrig till GitHub. accept_invite lägger till kontot i hushållet eller svarar varför det inte gick. Efter 10 försök på en timme stoppas kontot. En inbjudan gäller i 7 dagar, för en person, och kan återkallas.",
+   "description": "create_invite ger en slumpad kod på 10 tecken. Länken är appens adress med koden efter #, så den skickas aldrig till GitHub. accept_invite lägger till kontot i hushållet eller svarar varför det inte gick. Efter 10 försök på en timme stoppas kontot. En inbjudan gäller i 7 dagar, för en person, och kan återkallas. Är koden för ett nytt hushåll svarar den new_household, och koden är kvar att använda.",
    "satisfies": [
     "BR-8-A"
+   ]
+  },
+  {
+   "id": "nya-hushall",
+   "kind": "rpc",
+   "group": "Supabase",
+   "summary": "runs_app(), households_in_app(), create_household_invite(), create_household(code, name), rename_household(name)",
+   "description": "Bara den som driver appen får köra households_in_app, som ger namn och antal personer, och create_household_invite. Hen sätts på konto-id med supabase/scripts/set-app-runner.sql. create_household ger kontot ett eget hushåll och gör det till ägare, eller svarar som accept_invite varför det inte gick. Försöken räknas ihop med accept_invite. rename_household är bara för ägaren.",
+   "satisfies": [
+    "BR-21-A",
+    "BR-21-C"
    ]
   },
   {
@@ -2691,12 +2702,18 @@
    "description": "Hushåll och veckoförval",
    "satisfies": [
     "BR-1-A",
-    "BR-8"
+    "BR-8",
+    "BR-21-A"
    ],
    "fields": [
     {
      "name": "id",
      "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "name",
+     "type": "text",
      "required": true
     },
     {
@@ -3355,6 +3372,57 @@
      "name": "household_id",
      "type": "uuid",
      "required": true
+    },
+    {
+     "name": "code_hash",
+     "type": "bytea",
+     "required": true
+    },
+    {
+     "name": "created_at",
+     "type": "timestamptz",
+     "required": true
+    },
+    {
+     "name": "expires_at",
+     "type": "timestamptz",
+     "required": true
+    },
+    {
+     "name": "used_at",
+     "type": "timestamptz?",
+     "required": false
+    },
+    {
+     "name": "revoked_at",
+     "type": "timestamptz?",
+     "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "HouseholdInvite",
+   "name": "HouseholdInvite",
+   "description": "En inbjudan till ett nytt hushåll. Egen tabell, så att den aldrig kan användas som en vanlig inbjudan. household_id är hushållet som skapades med den.",
+   "satisfies": [
+    "BR-21-A"
+   ],
+   "fields": [
+    {
+     "name": "id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "household_id",
+     "type": "uuid?",
+     "required": false
     },
     {
      "name": "code_hash",

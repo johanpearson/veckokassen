@@ -26,7 +26,7 @@ export const accountTexts = {
   noHousehold: {
     title: "Inget hushåll än",
     explanation: "Ditt konto hör inte till något hushåll än. Därför finns det inget att visa här.",
-    join: "Ska du vara med i ett hushåll som finns? Be någon där om en inbjudan och skriv in koden.",
-    start: "Ska du starta hushållet? Följ guiden i docs/SETUP.md och använd ditt konto-id:",
+    join: "Har du fått en kod? Skriv in den här. Annars ber du någon i hushållet om en inbjudan.",
+    start: "Är det du som driver appen? Följ guiden i docs/SETUP.md och använd ditt konto-id:",
   },
 };

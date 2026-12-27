@@ -3,9 +3,10 @@ import { Sheet } from "../design/Sheet";
 import type { Family } from "./family";
 import { familyTexts } from "./family.texts";
 import { Invites } from "./Invites";
+import { familyInvites } from "./invite-kind";
 import type { InviteList } from "./use-invites";
 
-interface FamilyTopProps extends Omit<InviteList, "invites"> {
+interface FamilyTopProps extends Omit<InviteList, "kind" | "invites"> {
   /** undefined until it is loaded. */
   family: Family | undefined;
 }
@@ -16,7 +17,7 @@ export function FamilyTop({ family, setInvites, reload }: FamilyTopProps) {
   return (
     <>
       <header className="top-field family-top">
-        <h1>{familyTexts.title}</h1>
+        <h1>{family?.name ?? familyTexts.title}</h1>
         {family && (
           <>
             <p>{familyTexts.everyone(family.members)}</p>
@@ -29,7 +30,7 @@ export function FamilyTop({ family, setInvites, reload }: FamilyTopProps) {
       {/* Not in the header, which makes text white. */}
       {family && (
         <Sheet ref={sheet} title={familyTexts.invitesTitle}>
-          <Invites invites={family.invites} setInvites={setInvites} reload={reload} />
+          <Invites kind={familyInvites} invites={family.invites} setInvites={setInvites} reload={reload} />
         </Sheet>
       )}
     </>

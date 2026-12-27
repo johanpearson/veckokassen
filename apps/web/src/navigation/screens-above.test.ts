@@ -19,11 +19,12 @@ test.each([
   ["koper-ofta", ["", "familj"]],
   ["profil", ["", "familj"]],
   ["profil/losenord", ["", "familj", "profil"]],
+  ["profil/hushall", ["", "familj", "profil"]],
   ["butiker/varor", ["", "familj", "butiker"]],
 ])("BR-14-A en länk rakt in till %s har Hem och skärmarna däremellan bakom sig", (path, above) => {
   expect(screensAbove(path)).toEqual(above);
 });
 
-test.each(["", "inbjudan", "tallrikar", "recept/42", "vecka-hej"])("BR-14-A %j har ingenting bakom sig", (path) => {
+test.each(["", "inbjudan", "nytt-hushall", "tallrikar", "recept/42", "vecka-hej"])("BR-14-A %j har ingenting bakom sig", (path) => {
   expect(screensAbove(path)).toEqual([]);
 });
