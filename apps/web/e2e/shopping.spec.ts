@@ -28,7 +28,7 @@ test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butik
   await expect(page.getByRole("banner")).toContainText("117 kr");
   await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris.");
   const about = await openSum(page);
-  for (const text of ["4 priser är uppskattade.", "1 vara saknar pris och är inte med i summan.", "Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna."]) await expect(about).toContainText(text);
+  for (const text of ["4 priser är uppskattade.", "1 vara saknar pris och är inte med i summan.", "Ni behöver varor för ca 37 kr. Resten blir över i förpackningarna."]) await expect(about).toContainText(text);
 });
 
 test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visas ingen summa men antalet utan pris", async ({ page, browser }) => {
@@ -146,7 +146,7 @@ test("BR-7 utan valda recept säger listan vad man kan göra, och bakåt leder t
   const account = await createAccountWithHousehold();
   await suggestNothing(account);
   await openList(page, account);
-  await expect(page.getByText("Inga recept är valda för vecka 53. Välj recept, så fylls listan.")).toBeVisible();
+  await expect(page.getByText("Inga recept är valda för vecka 53. Välj recept, så fylls listan, eller skriv en vara överst.")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Välj recept" })).toHaveAttribute("href", /vecka-2020-W53$/);
   await expectNoAxeErrors(page);
   await page.evaluate(() => void setTimeout(() => history.back()));

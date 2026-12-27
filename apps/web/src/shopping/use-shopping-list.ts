@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { whenShown } from "../navigation/when-shown";
 import { useToday } from "../week/use-today";
-import type { Mark } from "./checked-items";
 import { listenToHousehold } from "./household-changes";
-import { addWaiting, listenToPhoneList, phoneList } from "./phone-list";
+import { listChanges } from "./list-changes";
+import { listenToPhoneList, phoneList } from "./phone-list";
 import { shownList } from "./shown-list";
 import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
 
@@ -18,8 +18,8 @@ export function useShoppingList(week: string) {
   const [outcome, setOutcome] = useState<Outcome>();
   const isUnreachable = outcome === "unreachable";
 
-  const { refresh, refreshChecked } = useMemo(() => {
-    const { refreshList, refreshChecked } = listRefreshers(week);
+  const { refresh, refreshPart } = useMemo(() => {
+    const { refreshList, refreshChecked, refreshOwn } = listRefreshers(week);
     const refresh = () => {
       // Known at once, but the refresh can have to wait for one that hangs.
       if (!navigator.onLine) setOutcome("unreachable");
@@ -30,23 +30,21 @@ export function useShoppingList(week: string) {
         setOutcome(afterRefresh(refreshed));
       });
     };
-    return { refresh, refreshChecked };
+    return { refresh, refreshPart: { checked_items: refreshChecked, own_items: refreshOwn } };
   }, [week]);
   useEffect(() => {
     // What the person has been told about the rest of the list still holds.
-    const showChecked = () => void refreshChecked().then((refreshed) => setOutcome((before) => (refreshed === "done" ? before : refreshed)));
-    const stops = [whenShown(refresh), onNetworkChange(refresh), listenToHousehold((changed) => (changed === "checked" ? showChecked() : refresh()))];
+    const showPart = (part: keyof typeof refreshPart) => void refreshPart[part]().then((refreshed) => setOutcome((before) => (refreshed === "done" ? before : refreshed)));
+    const stops = [whenShown(refresh), onNetworkChange(refresh), listenToHousehold((changed) => (changed === "anything" ? refresh() : showPart(changed)))];
     return () => {
       for (const stop of stops) stop();
     };
-  }, [refresh, refreshChecked]);
+  }, [refresh, refreshPart]);
   useEffect(() => (isUnreachable ? tryRegularly(refresh) : undefined), [isUnreachable, refresh]);
 
-  const change = (mark: Omit<Mark, "week">) => {
-    addWaiting({ week, ...mark });
+  const send = () => {
     // An old list stays marked as old until it has been fetched.
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));
   };
-
-  return { ...shownList(saved, { week, today }), outcome, hasNetwork, change, refresh };
+  return { ...shownList(saved, { week, today }), outcome, hasNetwork, ...listChanges(week, send), refresh };
 }

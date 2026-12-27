@@ -3,7 +3,8 @@ import { signedInAccount } from "../account/supabase";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
 import type { ListStore } from "./list-stores";
-import type { Mark, Marks, Quantities } from "./checked-items";
+import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
+import type { OwnChange, OwnItem } from "./own-item";
 import type { PaidPrice } from "./save-paid-price";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
@@ -39,6 +40,10 @@ interface Saved {
   readonly lists: Readonly<Record<string, FetchedList>>;
   /** Changes that the database does not have yet, at most one for each item. */
   readonly waiting: readonly Mark[];
+  /** What the household has written. Phones can lack it, from before it existed. */
+  readonly own?: readonly OwnItem[];
+  /** Changes of it that the database does not have yet, at most one for each item. */
+  readonly waitingOwn?: readonly OwnChange[];
 }
 
 const nothing: Saved = { account: "", lists: {}, waiting: [] };
@@ -84,6 +89,8 @@ function save(change: Partial<Saved>) {
 export const keepList = (week: string, list: FetchedList) =>
   save({ lists: Object.fromEntries(Object.entries({ ...phoneList().lists, [week]: list }).sort().slice(-2)) });
 
+export const keepOwn = (own: readonly OwnItem[]) => save({ own });
+
 /** The price holds in every week. */
 export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
   const withPrice = (each: ListStore): ListStore => {
@@ -105,15 +112,16 @@ function without(item: string, quantities: Quantities = {}): Quantities {
   return others;
 }
 
-function withMark(marks: Marks, { item, quantity, isAtHome }: Mark): Required<Marks> {
-  const others = { checked: without(item, marks.checked), atHome: without(item, marks.atHome) };
+function withMark(marks: Marks, mark: Mark): Required<Marks> {
+  const { item, quantity } = mark;
+  const others = { checked: without(item, marks.checked), atHome: without(item, marks.atHome), removed: without(item, marks.removed) };
   if (quantity === undefined) return others;
-  const place = isAtHome ? "atHome" : "checked";
+  const place = placeOf(mark);
   return { ...others, [place]: { ...others[place], [item]: quantity } };
 }
 
 const isSameItem = (a: Mark, b: Mark) => a.week === b.week && a.item === b.item;
-const isSameMark = (a: Mark, b: Mark) => a.quantity === b.quantity && a.isAtHome === b.isAtHome;
+const isSameMark = (a: Mark, b: Mark) => a.quantity === b.quantity && placeOf(a) === placeOf(b);
 
 export const addWaiting = (mark: Mark) => save({ waiting: [...phoneList().waiting.filter((other) => !isSameItem(other, mark)), mark] });
 
@@ -130,3 +138,18 @@ export function settle(mark: Mark, isSaved: boolean) {
 /** With the changes that wait to be sent. */
 export const marksNow = ({ lists, waiting }: Saved, week: string): Marks => withWaiting(lists[week] ?? { checked: {} }, waiting.filter((mark) => mark.week === week));
 export const withWaiting = (marks: Marks, waiting: readonly Mark[]): Marks => waiting.reduce<Marks>(withMark, marks);
+
+const withOwnChange = (own: readonly OwnItem[], { id, item }: OwnChange): readonly OwnItem[] => [...own.filter((other) => other.id !== id), ...(item ? [item] : [])];
+
+export const addWaitingOwn = (change: OwnChange) => save({ waitingOwn: [...(phoneList().waitingOwn ?? []).filter(({ id }) => id !== change.id), change] });
+
+/** The database has answered. The same item can have been changed again while we waited. */
+export function settleOwn(change: OwnChange, isSaved: boolean) {
+  const { own = [], waitingOwn = [] } = phoneList();
+  save({ waitingOwn: waitingOwn.filter((other) => JSON.stringify(other) !== JSON.stringify(change)), ...(isSaved && { own: withOwnChange(own, change) }) });
+}
+
+/** With the changes that wait to be sent. */
+export const ownNow = ({ own = [], waitingOwn = [] }: Saved) => waitingOwn.reduce(withOwnChange, own);
+
+export const hasWaiting = () => phoneList().waiting.length + (phoneList().waitingOwn?.length ?? 0) > 0;

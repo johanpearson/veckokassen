@@ -1,10 +1,10 @@
-import type { ShoppingItem } from "@veckokassen/domain";
 import type { LatestChange } from "../design/Latest";
+import type { ListRow } from "./list-rows";
 
 export interface LatestOnList extends LatestChange {
-  /** The ware that the household has at home. */
-  readonly atHome?: string;
+  /** The key of the row that is at home or taken off the list, so that it is not left to buy. */
+  readonly gone?: string;
 }
 
 /** Someone else can have put the ware back, or the change was refused. Then there is nothing to undo. */
-export const ifStillTrue = (latest: LatestOnList | undefined, atHome: readonly ShoppingItem[]) => (!latest?.atHome || atHome.some(({ name }) => name === latest.atHome) ? latest : undefined);
+export const ifStillTrue = (latest: LatestOnList | undefined, toBuy: readonly ListRow[]) => (toBuy.some(({ key, isChecked }) => !isChecked && key === latest?.gone) ? undefined : latest);

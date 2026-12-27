@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
 import { box, pressAndSave } from "./check-item";
@@ -13,6 +13,12 @@ const basket = (page: Page) => page.getByRole("main").getByRole("status");
 const inBasket = (page: Page) => page.getByRole("region", { name: "I korgen" }).getByRole("listitem").locator("label");
 const more = (page: Page, ware: string) => page.getByRole("button", { name: new RegExp(`^Mer om ${ware}`) });
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+
+async function expectSheet(opened: Locator, picture: string, choices: string[]) {
+  await expect(opened.getByRole("listitem")).toHaveText(choices);
+  expect((await new AxeBuilder({ page: opened.page() }).analyze()).violations).toEqual([]);
+  await expect(opened.page()).toHaveScreenshot(picture);
+}
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -94,14 +100,12 @@ test("BR-7-C varje vara har en meny med Har hemma och Rätta priset, och Ångra 
   await pressAndSave(page, "salt");
   await openMenu(page, "potatis");
   const menu = sheet(page, "Potatis 2 × 1 kg");
-  await expect(menu.getByRole("listitem")).toHaveText(["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna"]);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(page).toHaveScreenshot("item-menu.png");
+  await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna", "Ta bort från listan Räknas inte som köpt"]);
   await press(page, "Stäng");
   await expect(more(page, "potatis")).toBeFocused();
 
   // Without an amount there is no price to correct.
-  await expect((await openMenu(page, "salt")).getByRole("listitem")).toHaveCount(1);
+  await expect((await openMenu(page, "salt")).getByRole("listitem")).toHaveText([/^Har hemma/, /^Ta bort från listan/]);
   await press(page, "Stäng");
   await (await haveIt(page, "salt")).click();
   await expect(basket(page)).toHaveText("0 av 4 i korgen");
@@ -181,9 +185,7 @@ test("BR-7-C listan öppnas på den här veckan, och man byter till nästa vecka
   const account = await openIca(page);
   await chooseRecipe(account, "Aaa två", ["2 dl ris"], { week: nextWeek });
   const weeks = await openWeeks(page);
-  await expect(weeks.getByRole("listitem")).toHaveText(["Vecka 53, den här veckan Visas nu", "Vecka 1, nästa vecka", "Välj recept"]);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(page).toHaveScreenshot("weeks.png");
+  await expectSheet(weeks, "weeks.png", ["Vecka 53, den här veckan Visas nu", "Vecka 1, nästa vecka", "Välj recept"]);
   await weeks.getByRole("link", { name: /nästa vecka/ }).click();
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
   await expect(page.getByRole("button", { name: "Vecka 1", exact: true })).toBeVisible();

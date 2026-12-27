@@ -22,7 +22,8 @@ export function purchaseOf(item: ShoppingItem, prices = estimatedPrices): Purcha
 }
 
 /** Whole packages, and how much of them that the recipes use. Not a number when a conversion is missing. */
-export function packsNeeded({ quantities }: ShoppingItem, price: Pick<Price, "packsPer">): { readonly packs: number; readonly needed: number } {
+export function packsNeeded({ quantities, isAnyPack }: ShoppingItem, price: Pick<Price, "packsPer">): { readonly packs: number; readonly needed: number } {
+  if (isAnyPack) return { packs: 1, needed: 1 };
   const needed = quantities.map((quantity) => packsFor(quantity, price)).reduce((sum, packs) => sum + packs, 0);
   // Rounded first, or 0.1 + 0.2 would be more than 0.3.
   return { packs: Math.ceil(Number(needed.toFixed(6))), needed };

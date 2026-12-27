@@ -1,10 +1,10 @@
 import { shopGroups, type StoreWithPrices } from "@veckokassen/domain";
-import type { ItemToBuy } from "./by-place";
+import type { ListRow } from "./list-rows";
 import { shoppingTexts } from "./shopping.texts";
 import { type RowActions, ShoppingRow } from "./ShoppingRow";
 
 interface ItemGroupsProps {
-  toBuy: readonly ItemToBuy[];
+  toBuy: readonly ListRow[];
   /** Whose prices to show. */
   store: StoreWithPrices | undefined;
   actions: RowActions;
@@ -21,7 +21,7 @@ export function ItemGroups({ toBuy, store, actions }: ItemGroupsProps) {
         <h2 id={`group-${key}`}>{title}</h2>
         <ul>
           {rows.map((row) => (
-            <ShoppingRow key={row.item.name} row={row} store={store} {...actions} />
+            <ShoppingRow key={row.key} row={row} store={store} {...actions} />
           ))}
         </ul>
       </section>

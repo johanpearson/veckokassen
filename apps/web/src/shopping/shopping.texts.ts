@@ -6,6 +6,7 @@ import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";
 import { correctPriceTexts } from "./correct-price.texts";
+import type { ListRow } from "./list-rows";
 import type { FetchedList } from "./phone-list";
 import type { StoreChoice } from "./store-choice";
 
@@ -41,6 +42,9 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
+/** An own ware without an amount and a price is only its name. */
+const rowQuantity = ({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)) => (item.isAnyPack && !purchase ? "" : quantityIn(item, purchase));
+
 /** Before the price, for those that are not just the store's or our own. */
 const labels: Partial<Record<StorePurchase["kind"], string>> = { offer: "Extrapris", corrected: "Ert pris" };
 
@@ -66,6 +70,8 @@ type StoreTotal = Pick<StoreChoice, "store" | "cost">;
 
 export const shoppingTexts = {
   title: "Inköpslista",
+  add: "Lägg till en vara",
+  added: (text: string) => `${text} ligger på listan`,
   recipes: "Välj recept",
   week: (week: Week) => `Vecka ${weekNumber(week)}`,
   recipesOnList: "Recepten på listan",
@@ -73,23 +79,27 @@ export const shoppingTexts = {
   shown: "Visas nu",
   loading: "Hämtar listan.",
   nothingLeft: "Inga fler varor behövs den här veckan.",
-  empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Välj recept, så fylls listan.`,
+  empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Välj recept, så fylls listan, eller skriv en vara överst.`,
   withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Tryck på Välj recept och ge varje matlåda en rätt.`,
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
   groups,
   atHomeGroup: "Har hemma, räknas inte in",
   inBasketGroup: "I korgen",
-  moreFor: ({ name }: ShoppingItem, quantity: string) => `Mer om ${name} ${quantity}`.trim(),
+  /** The recipes can have the same ware with the same amount. */
+  moreFor: ({ item, recipe }: ListRow, quantity: string) => `Mer om ${item.name} ${quantity}`.trim() + (recipe ? "" : ", egen vara"),
   /** "Citron 2 st" */
   itemTitle: (item: ShoppingItem, quantity: string) => `${correctPriceTexts.wareName(item)} ${quantity}`.trim(),
   haveIt: "Har hemma",
   aboutHaveIt: "Räknas inte i summan",
   isAtHome: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} finns hemma`,
+  remove: "Ta bort från listan",
+  aboutRemove: "Räknas inte som köpt",
+  isRemoved: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} är borttagen, inte köpt`,
   correctPrice: "Rätta priset",
   writePrice: "Skriv vad ni betalade",
   chooseProduct: (hasPrice: boolean) => `${hasPrice ? "Priset är butikens" : "Varan saknar pris"}. Välj rätt produkt under Koppla varorna`,
   putBack: "Lägg tillbaka",
-  putBackFor: (item: ShoppingItem) => `Lägg tillbaka ${item.name} ${quantityOf(item)}`.trim(),
+  putBackFor: (row: ListRow) => `Lägg tillbaka ${row.item.name} ${rowQuantity(row)}`.trim() + (row.recipe ? "" : ", egen vara"),
   compare: "Jämför",
   inStores: "Hela listan i era butiker",
   aboutSum: "Om summan",
@@ -106,9 +116,9 @@ export const shoppingTexts = {
     if (corrected > 0) return "Övriga priser är butikens.";
     return estimated > 0 ? "Priser utan ca är butikens." : "Priserna är butikens.";
   },
-  whyMore: ({ toBuy, used }: Cost) => (toBuy - used < 1 ? "" : `Recepten använder varor för ${priceText(used)}. Resten blir över i förpackningarna.`),
+  whyMore: ({ toBuy, used }: Cost) => (toBuy - used < 1 ? "" : `Ni behöver varor för ${priceText(used)}. Resten blir över i förpackningarna.`),
   /** In the packages of the store that the purchase is from. */
-  quantityToBuy: quantityIn,
+  rowQuantity,
   price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
   labels,
   offer: offerText,

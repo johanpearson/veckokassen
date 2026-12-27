@@ -432,7 +432,7 @@
      "id": "BR-16-C",
      "given": "en egen vara som också finns i ett recept",
      "when": "listan visas",
-     "then": "är det en rad, och mängder läggs bara ihop när det är säkert"
+     "then": "läggs mängderna ihop till en rad när det är säkert, annars står den egna varan på en egen rad"
     },
     {
      "id": "BR-16-D",

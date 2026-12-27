@@ -1,0 +1,59 @@
+import { ownWare } from "@veckokassen/domain";
+import { loadMarks } from "./checked-items";
+import { loadListStores } from "./list-stores";
+import { loadItems } from "./load-items";
+import { loadOwnItems } from "./own-items";
+import { type FetchedList, keepList, keepOwn, ownNow, phoneList } from "./phone-list";
+
+type Fetched = "done" | "unreachable";
+
+async function fetchOwn(): Promise<Fetched> {
+  const own = await loadOwnItems();
+  if (own === "unreachable") return own;
+  keepOwn(own);
+  return "done";
+}
+
+/** For the recipes and for what the household has written. */
+const waresIn = ({ items }: Pick<FetchedList, "items">) => [...new Set([...items.map(({ name }) => name), ...ownNow(phoneList()).map(({ text }) => ownWare(text).product.name)])];
+
+async function fetchList(week: string): Promise<Fetched> {
+  const [list, marks, own] = await Promise.all([loadItems(week), loadMarks(week), fetchOwn()]);
+  if (own !== "done") return own;
+  if (list === "unreachable" || marks === "unreachable") return "unreachable";
+  const { stores: before, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
+  // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
+  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before }) });
+  const stores = await loadListStores(week, waresIn(list));
+  if (stores === "unreachable") return stores;
+  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, stores });
+  return "done";
+}
+
+/** Fetches a week's list, or a part of it, to the phone. */
+export function listFetchers(week: string) {
+  /** When the phone has the list. */
+  const keepInList = (change: Partial<FetchedList>) => {
+    const list = phoneList().lists[week];
+    if (list) keepList(week, { ...list, ...change });
+  };
+  return {
+    fetchList: () => fetchList(week),
+    /** For when nothing but the marks has changed. The recipes are much more to fetch. */
+    fetchMarks: async (): Promise<Fetched> => {
+      const marks = await loadMarks(week);
+      if (marks === "unreachable") return marks;
+      keepInList(marks);
+      return "done";
+    },
+    /** For when only what the household has written has changed. It can be something that has no price yet. */
+    fetchOwnAndPrices: async (): Promise<Fetched> => {
+      const own = await fetchOwn();
+      if (own !== "done") return own;
+      const stores = await loadListStores(week, waresIn(phoneList().lists[week] ?? { items: [] }));
+      if (stores === "unreachable") return stores;
+      keepInList({ stores });
+      return "done";
+    },
+  };
+}

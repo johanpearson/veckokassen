@@ -1,4 +1,5 @@
 import { orAfter, supabase } from "../account/supabase";
+import { sendChange } from "./send-change";
 
 const checkedItems = () => supabase.from("checked_items");
 
@@ -10,6 +11,8 @@ export interface Marks {
   readonly checked: Quantities;
   /** Phones can have lists from before it existed. */
   readonly atHome?: Quantities;
+  /** Taken off the list without being bought. Phones can have lists from before it existed. */
+  readonly removed?: Quantities;
 }
 
 export interface Mark {
@@ -19,32 +22,30 @@ export interface Mark {
   readonly quantity?: string | undefined;
   /** Already at home, instead of in the basket. */
   readonly isAtHome?: boolean;
+  /** Off the list for the week, instead of in the basket. */
+  readonly isRemoved?: boolean;
 }
 
-interface Row {
+interface Row extends Pick<Mark, "isAtHome" | "isRemoved"> {
   item: string;
   quantity: string;
-  at_home: boolean;
 }
 const quantitiesIn = (rows: readonly Row[]): Quantities => Object.fromEntries(rows.map(({ item, quantity }) => [item, quantity]));
+
+export function placeOf({ isAtHome, isRemoved }: Pick<Mark, "isAtHome" | "isRemoved">): keyof Marks {
+  if (isRemoved) return "removed";
+  return isAtHome ? "atHome" : "checked";
+}
 
 export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
   if (!navigator.onLine) return "unreachable";
   // The list tries again by itself. The client's own tries would keep a new change waiting for 7 seconds.
-  const asked = checkedItems().select("item, quantity, at_home").eq("week", week).retry(false);
+  const asked = checkedItems().select("item, quantity, isAtHome:at_home, isRemoved:is_removed").eq("week", week).retry(false);
   const result = await orAfter(15, undefined, asked.overrideTypes<Row[], { merge: false }>());
   if (!result?.data) return "unreachable";
-  return { checked: quantitiesIn(result.data.filter((row) => !row.at_home)), atHome: quantitiesIn(result.data.filter((row) => row.at_home)) };
+  const rowsIn = (place: ReturnType<typeof placeOf>) => quantitiesIn(result.data.filter((row) => placeOf(row) === place));
+  return { checked: rowsIn("checked"), atHome: rowsIn("atHome"), removed: rowsIn("removed") };
 }
 
-/** What the database answers when it understood the change and said no. Sending the same change again by ourselves would get the same answer. */
-const refusals = new Set([400, 403, 409]);
-
-export async function saveMark({ week, item, quantity, isAtHome = false }: Mark): Promise<"saved" | "refused" | "unreachable"> {
-  if (!navigator.onLine) return "unreachable";
-  const change = quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome });
-  // Stopped when we give up, or it could arrive after a later change of the same item.
-  const result = await orAfter(15, undefined, change.abortSignal(AbortSignal.timeout(15_000)));
-  if (result?.error === null) return "saved";
-  return result && refusals.has(result.status) ? "refused" : "unreachable";
-}
+export const saveMark = ({ week, item, quantity, isAtHome = false, isRemoved = false }: Mark) =>
+  sendChange(() => (quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome, is_removed: isRemoved })));

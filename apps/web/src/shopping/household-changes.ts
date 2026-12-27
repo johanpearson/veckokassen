@@ -15,7 +15,9 @@ async function disconnect() {
 }
 
 /** "anything" also when the phone listens again, since something can have changed before that. */
-type OnChange = (changed: "checked" | "anything") => void;
+type Changed = "checked_items" | "own_items" | "anything";
+type OnChange = (changed: Changed) => void;
+const changedBy = (event: string): Changed => (event === "checked_items" || event === "own_items" ? event : "anything");
 
 async function connect(onChange: OnChange) {
   const account = signedInAccount();
@@ -24,7 +26,7 @@ async function connect(onChange: OnChange) {
   await realtime.setAuth();
   realtime
     .channel(account, { config: { private: true, broadcast: { replication_ready: true } } })
-    .on("broadcast", { event: "*" }, ({ event }) => onChange(event === "checked_items" ? "checked" : "anything"))
+    .on("broadcast", { event: "*" }, ({ event }) => onChange(changedBy(event)))
     // Later than "SUBSCRIBED", which can come before the database's messages get through. Also each time it has connected again by itself.
     .on("system", {}, () => onChange("anything"))
     .subscribe();
