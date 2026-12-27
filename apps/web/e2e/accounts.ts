@@ -26,12 +26,14 @@ export async function createAccount() {
 export const runSql = (sql: string) => execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
 
 /** Runs the same script as docs/SETUP.md tells the owner to run. */
-export function createHousehold(account: { id: string }) {
-  const script = readFileSync(new URL("../../../supabase/scripts/create-household.sql", import.meta.url), "utf8");
+function runScript(name: string, account: { id: string }) {
+  const script = readFileSync(new URL(`../../../supabase/scripts/${name}.sql`, import.meta.url), "utf8");
   runSql(script.replace(/^--.*\n/gm, "").replace("DITT-KONTO-ID", account.id));
 }
+export const createHousehold = (account: { id: string }) => runScript("create-household", account);
+export const letRunApp = (account: { id: string }) => runScript("set-app-runner", account);
 
-const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
+export const callFunction = async (name: string, { token }: { token: string }, body = {}) => (await callSupabase(`/rest/v1/rpc/${name}`, { method: "POST", body: JSON.stringify(body) }, token)).json();
 
 export const acceptInvite = async (account: { token: string }, code: string) => expect(await callFunction("accept_invite", account, { code })).toBe("joined");
 

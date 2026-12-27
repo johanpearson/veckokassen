@@ -2,6 +2,7 @@ import { SignOutButton } from "../account/SignOutButton";
 import { RowContent } from "../design/RowContent";
 import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
+import { HouseholdsRow } from "../households/HouseholdsRow";
 import { LeaveOrDelete } from "../leaving/LeaveOrDelete";
 import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
@@ -27,6 +28,7 @@ export function ProfileScreen() {
         <a className="link-row" href={passwordUrl}>
           <RowContent title={profileTexts.password.title} />
         </a>
+        <HouseholdsRow />
         <AboutData />
       </div>
       <SignOutButton />

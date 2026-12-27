@@ -1298,6 +1298,11 @@ h2 + .link-rows {
   color: var(--color-beet);
 }
 
+/* Hushåll i appen, see docs/design/screens/12-admin.png. Not at the bottom, as other main buttons. */
+.family-list + .main-button {
+  margin-top: 12px;
+}
+
 .family-list .invite-code {
   font: var(--font-title);
   font-variant-numeric: tabular-nums;

@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
+import { NameSheet } from "../design/NameSheet";
 import { Sheet } from "../design/Sheet";
 import { icons } from "../home/icons";
-import { ListNameSheet } from "./ListNameSheet";
 import { listsTexts } from "./lists.texts";
 import type { OwnList } from "./own-list";
 
@@ -55,7 +55,7 @@ export function OwnListTop({ list, count, onRename, onRemove }: OwnListTopProps)
           </li>
         </ul>
       </Sheet>
-      {isRenaming && <ListNameSheet title={listsTexts.rename} action={listsTexts.save} name={name} onSave={onRename} onClose={() => setIsRenaming(false)} />}
+      {isRenaming && <NameSheet texts={listsTexts} title={listsTexts.rename} action={listsTexts.save} name={name} onSave={onRename} onClose={() => setIsRenaming(false)} />}
       <ConfirmDialog ref={question} texts={listsTexts.confirmRemove(list, count)} onConfirm={confirm} />
     </header>
   );

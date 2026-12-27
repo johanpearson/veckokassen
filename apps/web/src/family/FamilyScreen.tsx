@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { signedInAccount } from "../account/supabase";
 import { Latest, type LatestChange } from "../design/Latest";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
@@ -9,8 +10,10 @@ import { familyTexts } from "./family.texts";
 import { FamilyLinks } from "./FamilyLinks";
 import { FamilyStatus } from "./FamilyStatus";
 import { FamilyTop } from "./FamilyTop";
+import { isOwnedBy } from "./is-owned-by";
 import { MemberList } from "./MemberList";
 import { RemovalsCheck } from "./RemovalsCheck";
+import { RenameHousehold } from "./RenameHousehold";
 
 export function FamilyScreen() {
   const [family, setFamily] = useState<Family>();
@@ -38,7 +41,7 @@ export function FamilyScreen() {
         <WeekCosts />
         <Eaten />
         <h2>{familyTexts.settings}</h2>
-        <FamilyLinks />
+        <FamilyLinks>{family && isOwnedBy(signedInAccount(), family.members) && <RenameHousehold name={family.name} onDone={showChange} />}</FamilyLinks>
         {family && (
           <>
             <h2>{familyTexts.members}</h2>

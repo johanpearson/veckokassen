@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { Page } from "../design/Page";
-import { invitedWith } from "../family/family-url";
+import { invitedToStartWith, invitedWith } from "../family/family-url";
 import { familyTexts } from "../family/family.texts";
+import { newHouseholdTexts } from "../family/new-household.texts";
 import { accountTexts } from "./account.texts";
 import { type AuthMode, authErrorText } from "./auth-error";
 import { NewAccountHints } from "./NewAccountHints";
@@ -21,9 +22,15 @@ async function authenticate(mode: AuthMode, form: HTMLFormElement): Promise<stri
   return result.error ? authErrorText(mode, result.error) : undefined;
 }
 
+/** undefined for someone who did not open an invite. */
+function inviteText() {
+  if (invitedWith() !== undefined) return familyTexts.invited.signIn;
+  return invitedToStartWith() === undefined ? undefined : newHouseholdTexts.signIn;
+}
+
 export function AuthScreen() {
-  const isInvited = invitedWith() !== undefined;
-  const [mode, setMode] = useState<AuthMode>(isInvited ? "signUp" : "signIn");
+  const invited = inviteText();
+  const [mode, setMode] = useState<AuthMode>(invited ? "signUp" : "signIn");
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const isSignUp = mode === "signUp";
@@ -39,7 +46,7 @@ export function AuthScreen() {
 
   return (
     <Page title={accountTexts[mode]}>
-      {isInvited && <p>{familyTexts.invited.signIn}</p>}
+      {invited && <p>{invited}</p>}
       <form className="form" noValidate onSubmit={submit}>
         <label htmlFor="email">{accountTexts.email}</label>
         <input id="email" name="email" type="email" autoComplete="username" autoCapitalize="none" />
