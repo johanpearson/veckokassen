@@ -1,7 +1,8 @@
-import { purchaseIn, type ShoppingItem, type StorePurchase, type StoreWithPrices } from "@veckokassen/domain";
+import type { ShoppingItem, StorePurchase, StoreWithPrices } from "@veckokassen/domain";
 import type { RefCallback } from "react";
 import { icons } from "../home/icons";
 import type { ListRow } from "./list-rows";
+import { rowPurchase } from "./on-list";
 import { ownText } from "./own-ware.texts";
 import { shoppingTexts } from "./shopping.texts";
 
@@ -25,7 +26,7 @@ const aboutItem = (item: ShoppingItem, purchase: StorePurchase | undefined) => (
 
 export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onMore }: ShoppingRowProps) {
   const { item, isChecked } = row;
-  const purchase = purchaseIn(item, store);
+  const purchase = rowPurchase(row, store);
   const label = purchase && labelOf(purchase, isChecked);
   const quantity = shoppingTexts.rowQuantity(row, purchase);
   const about = [ownText(row), aboutItem(item, purchase)].filter(Boolean).join(". ");

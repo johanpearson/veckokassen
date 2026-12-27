@@ -1,10 +1,10 @@
-import { purchaseIn } from "@veckokassen/domain";
 import { useEffect, useRef } from "react";
 import { Sheet } from "../design/Sheet";
-import { waresUrl } from "../stores/stores-url";
+import { CorrectPriceChoice } from "./CorrectPriceChoice";
 import { correctableWare } from "./correctable-ware";
 import type { ListRow } from "./list-rows";
 import type { ListStore } from "./list-stores";
+import { isOnMat, rowPurchase } from "./on-list";
 import { shoppingTexts } from "./shopping.texts";
 
 interface ItemMenuProps {
@@ -24,7 +24,7 @@ export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, on
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => sheet.current?.showModal(), []);
   const { item, recipe } = row;
-  const purchase = purchaseIn(item, store);
+  const purchase = rowPurchase(row, store);
   // A pinch of salt has no price, and Koppla varorna only has what the recipes need.
   const canHavePrice = recipe ? item.quantities.length > 0 : purchase !== undefined;
   const hasPriceToCorrect = stores.length > 0 && canHavePrice;
@@ -36,22 +36,16 @@ export function ItemMenu({ row, stores, store, onHaveIt, onCorrect, onRemove, on
   return (
     <Sheet ref={sheet} title={shoppingTexts.itemTitle(item, shoppingTexts.rowQuantity(row, purchase))} onClose={onClose}>
       <ul>
-        <li>
-          <button type="button" className="two-lines" onClick={closeAnd(onHaveIt)}>
-            {shoppingTexts.haveIt} <span className="support">{shoppingTexts.aboutHaveIt}</span>
-          </button>
-        </li>
+        {isOnMat(row) && (
+          <li>
+            <button type="button" className="two-lines" onClick={closeAnd(onHaveIt)}>
+              {shoppingTexts.haveIt} <span className="support">{shoppingTexts.aboutHaveIt}</span>
+            </button>
+          </li>
+        )}
         {hasPriceToCorrect && (
           <li>
-            {stores.some((each) => correctableWare(item, each)) ? (
-              <button type="button" className="two-lines" onClick={closeAnd(onCorrect)}>
-                {shoppingTexts.correctPrice} <span className="support">{shoppingTexts.writePrice}</span>
-              </button>
-            ) : (
-              <a className="two-lines" href={waresUrl}>
-                {shoppingTexts.correctPrice} <span className="support">{shoppingTexts.chooseProduct(purchase !== undefined)}</span>
-              </a>
-            )}
+            <CorrectPriceChoice canCorrect={stores.some((each) => correctableWare(item, each))} hasPrice={purchase !== undefined} onCorrect={closeAnd(onCorrect)} />
           </li>
         )}
         <li>

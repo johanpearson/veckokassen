@@ -153,7 +153,7 @@ test("BR-7-C med tangentbordet rullar listan så att varan man står på syns he
     const row = page.getByRole("listitem").filter({ has: page.getByRole("checkbox", { name }) });
     await expect(row.getByRole("checkbox")).toBeFocused();
     await expect(async () => {
-      const [bar, shown, tabs] = await Promise.all([page.locator(".basket"), row, page.getByRole("navigation")].map((each) => each.boundingBox()));
+      const [bar, shown, tabs] = await Promise.all([page.locator(".basket"), row, page.getByRole("navigation", { name: "Flikar" })].map((each) => each.boundingBox()));
       expect(shown!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
       expect(shown!.y + shown!.height).toBeLessThanOrEqual(tabs!.y);
     }).toPass({ timeout: 3000 });
