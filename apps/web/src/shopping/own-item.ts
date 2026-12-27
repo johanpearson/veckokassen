@@ -1,3 +1,5 @@
+import type { BoughtItem } from "./bought-item";
+
 /** What someone in the household has written. It belongs to no week. */
 export interface OwnItem {
   readonly id: string;
@@ -14,6 +16,8 @@ export interface OwnChange {
   readonly item?: OwnItem | undefined;
   /** Written just now. If it is there already it has been sent before, and someone can have bought it since. */
   readonly isNew?: boolean;
+  /** For the history, when it is in the basket. */
+  readonly purchase?: BoughtItem | undefined;
 }
 
 /** The phone's own day. */

@@ -3523,6 +3523,68 @@
      "name": "at_home",
      "type": "bool",
      "required": true
+    },
+    {
+     "name": "purchase",
+     "type": "json",
+     "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "Purchase",
+   "name": "Purchase",
+   "description": "En vara som hushållet har bockat av, med priset som listan visade. Priset sparas här eftersom hämtade priser raderas. Databasen skriver raden själv när en vara bockas av och tar bort den när avbockningen tas bort, eller när varan i stället finns hemma eller tas bort från listan. Hushållet kan bara läsa den. source är den avbockade raden, så att samma avbockning aldrig räknas två gånger. En avbockning av en rad som är både receptens och hushållets egen är ett köp. chain och store_id är tomma när listan bara hade våra uppskattade priser. Raderas 12 månader efter bought_on.",
+   "satisfies": [
+    "BR-20-A",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "source",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "item",
+     "type": "text",
+     "required": true
+    },
+    {
+     "name": "bought_on",
+     "type": "date",
+     "required": true
+    },
+    {
+     "name": "chain",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "store_id",
+     "type": "text",
+     "required": false
+    },
+    {
+     "name": "kronor",
+     "type": "numeric",
+     "required": false
+    },
+    {
+     "name": "is_estimated",
+     "type": "bool",
+     "required": true
     }
    ],
    "relations": [

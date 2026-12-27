@@ -20,7 +20,7 @@ interface ShoppingItemsProps {
   store: ListStore | undefined;
   stores: readonly ListStore[];
   atHome: readonly ListRow[];
-  onMove: (row: ListRow, place: NewPlace) => void;
+  onMove: (row: ListRow, place: NewPlace, store: ListStore | undefined) => void;
   onLatest: (latest: LatestOnList | undefined) => void;
   /** What the person needs to know about the list. */
   children: ReactNode;
@@ -36,26 +36,27 @@ export function ShoppingItems({ toBuy, store, stores, atHome, onMove, onLatest, 
   const buttonRef = ({ key }: ListRow) => refFor(key);
   const correctable = store ? [store] : stores;
 
+  const move = (row: ListRow, place: NewPlace) => onMove(row, place, store);
   const check = (row: ListRow, isNowChecked: boolean) => {
     onLatest(undefined);
     focusOn(boxOf(isNowChecked ? nextToBuy(toBuy, row.key) : row.key));
-    onMove(row, isNowChecked ? "basket" : "list");
+    move(row, isNowChecked ? "basket" : "list");
   };
   const putBack = (row: ListRow, place: "basket" | "list") => {
     focusOn(row.key);
     onLatest(undefined);
-    onMove(row, place);
+    move(row, place);
   };
   const undoFor = (row: ListRow) => () => putBack(row, row.isChecked ? "basket" : "list");
   const haveIt = (row: ListRow) => {
     focusOn(row.key);
     onLatest({ text: shoppingTexts.isAtHome(row.item), gone: row.key, undo: undoFor(row) });
-    onMove(row, "home");
+    move(row, "home");
   };
   const remove = (row: ListRow) => {
     focusOn(nextToBuy(toBuy, row.key));
     onLatest({ text: shoppingTexts.isRemoved(row.item), gone: row.key, undo: undoFor(row) });
-    onMove(row, "removed");
+    move(row, "removed");
   };
   const more = (row: ListRow) => {
     onLatest(undefined);

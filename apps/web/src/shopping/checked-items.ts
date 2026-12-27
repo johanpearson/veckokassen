@@ -1,4 +1,5 @@
 import { orAfter, supabase } from "../account/supabase";
+import type { BoughtItem } from "./bought-item";
 import { sendChange } from "./send-change";
 
 const checkedItems = () => supabase.from("checked_items");
@@ -24,6 +25,8 @@ export interface Mark {
   readonly isAtHome?: boolean;
   /** Off the list for the week, instead of in the basket. */
   readonly isRemoved?: boolean;
+  /** For the history, when it is in the basket. */
+  readonly purchase?: BoughtItem | undefined;
 }
 
 interface Row extends Pick<Mark, "isAtHome" | "isRemoved"> {
@@ -47,5 +50,5 @@ export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
   return { checked: rowsIn("checked"), atHome: rowsIn("atHome"), removed: rowsIn("removed") };
 }
 
-export const saveMark = ({ week, item, quantity, isAtHome = false, isRemoved = false }: Mark) =>
-  sendChange(() => (quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome, is_removed: isRemoved })));
+export const saveMark = ({ week, item, quantity, isAtHome = false, isRemoved = false, purchase }: Mark) =>
+  sendChange(() => (quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome, is_removed: isRemoved, purchase: purchase ?? null })));
