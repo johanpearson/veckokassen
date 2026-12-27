@@ -9,11 +9,15 @@ export interface Profile {
   readonly startTab: StartTab | null;
 }
 
+interface OwnRow extends Profile {
+  readonly householdId: string;
+}
+
 /** null when the account has no household. */
 export const askForProfile = () =>
   supabase
     .from("members")
-    .select("name, startTab:start_tab")
+    .select("name, startTab:start_tab, householdId:household_id")
     .eq("user_id", signedInAccount())
     .maybeSingle()
-    .overrideTypes<Profile, { merge: false }>();
+    .overrideTypes<OwnRow, { merge: false }>();

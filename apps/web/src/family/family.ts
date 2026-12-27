@@ -29,7 +29,7 @@ export async function loadFamily(): Promise<Family | "unreachable"> {
   return members && invites ? { members, invites } : "unreachable";
 }
 
-function askForMembers() {
+export function askForMembers() {
   const asked = supabase.from("members").select("id, name, ageGroup:age_group, accountId:user_id, isOwner:is_owner").order("is_owner", { ascending: false }).order("age_group", { ascending: false }).order("joined_at").order("id");
   return answerOf(asked.overrideTypes<Member[], { merge: false }>());
 }

@@ -1,4 +1,5 @@
 import type { StoreKey } from "@veckokassen/price-sources";
+import { knowsHousehold } from "../account/forget-household";
 import { keyOf } from "../stores/store";
 import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
@@ -7,7 +8,7 @@ import { listFetchers } from "./fetch-list";
 import type { ListStore } from "./list-stores";
 import { saveOwnChange } from "./own-items";
 import { saveListChange } from "./own-lists";
-import { keepList, keepPaidPrice, phoneList, settle, settleList, settleOwn } from "./phone-list";
+import { hasWaiting, keepList, keepPaidPrice, phoneList, settle, settleList, settleOwn } from "./phone-list";
 import type { Answer } from "./send-change";
 
 export type Outcome = "done" | "refused" | "unreachable";
@@ -59,6 +60,7 @@ const queues = [
   () => sendQueue({ next: () => phoneList().waiting[0], send: saveMark, settle }),
 ];
 async function sendAll(): Promise<Outcome> {
+  if (hasWaiting() && !(await knowsHousehold())) return "unreachable";
   let outcome: Outcome = "done";
   for (const send of queues) {
     const sent = await send();

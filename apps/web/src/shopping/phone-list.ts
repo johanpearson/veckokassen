@@ -78,10 +78,13 @@ export function listenToPhoneList(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
+/** Until the app starts again, which it does when the account joins a household. */
+let isWithoutHousehold = false;
+
 function save(change: Partial<Saved>) {
   const account = signedInAccount();
-  // An answer can arrive after the sign-out.
-  if (!account) return;
+  // An answer can arrive after the sign-out, or after the phone has forgotten the household.
+  if (!account || isWithoutHousehold) return;
   const next = { ...phoneList(), ...change, account };
   try {
     localStorage.setItem(storageKey, JSON.stringify(next));
@@ -115,6 +118,12 @@ export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
 export function forgetPhoneList() {
   localStorage.removeItem(storageKey);
   show(nothing);
+}
+
+/** When the account has no household. What is being fetched is not saved either. */
+export function closePhoneList() {
+  isWithoutHousehold = true;
+  forgetPhoneList();
 }
 
 function without(item: string, quantities: Quantities = {}): Quantities {

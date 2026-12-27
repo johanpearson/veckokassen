@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import { whenShown } from "../navigation/when-shown";
+import { onNetworkChange } from "../shopping/sync-list";
+import { forgetFormerHousehold } from "./forget-household";
 import { type Household, loadHousehold } from "./household";
 import type { StartTab } from "./profile";
 import { goToStartTab, keepStartTab, openKeptStartTab, openStartTab } from "./start-tab";
@@ -10,20 +13,28 @@ export function useHousehold() {
     openKeptStartTab();
     return { kind: "loading" };
   });
-  useEffect(
-    () =>
-      void loadHousehold().then((loaded) => {
-        setHousehold(loaded);
-        if (loaded.kind !== "found" || !loaded.startTab) return;
-        keepStartTab(loaded.startTab);
-        openStartTab(loaded.startTab);
-      }),
-    [],
-  );
+  useEffect(() => {
+    let isOpening = true;
+    const load = async () => {
+      const loaded = await loadHousehold();
+      const isFormer = forgetFormerHousehold(loaded);
+      // The person has left or been taken out since the app was opened.
+      if (!isOpening) return isFormer && location.reload();
+      isOpening = false;
+      setHousehold(loaded);
+      if (loaded.kind !== "found" || !loaded.startTab) return;
+      keepStartTab(loaded.startTab);
+      openStartTab(loaded.startTab);
+    };
+    const stops = [whenShown(load), onNetworkChange(load)];
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, []);
   /** The person who has just joined has answered. */
   const start = (startTab: StartTab) => {
     keepStartTab(startTab);
-    setHousehold({ kind: "found", startTab });
+    setHousehold((now) => (now.kind === "found" ? { ...now, startTab } : now));
     goToStartTab(startTab);
   };
   return { household, start };

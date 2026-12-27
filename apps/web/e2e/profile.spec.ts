@@ -58,12 +58,12 @@ test("BR-19-A hushållet ser namnet i stället för Vuxen 1, och utan namn visas
   await saveName(page, "  Alex ");
   const phone = await newPhone(browser);
   await signIn(phone, other, "familj");
-  await expect(members(phone)).toHaveText(["AlexStartade hushållet", "Vuxen 2Du"]);
+  await expect(members(phone)).toHaveText(["AlexÄgare", "Vuxen 2Du"]);
   await page.reload();
   await expect(page.getByLabel("Namn")).toHaveValue("Alex");
   await saveName(page, "");
   await phone.reload();
-  await expect(members(phone)).toHaveText(["Vuxen 1Startade hushållet", "Vuxen 2Du"]);
+  await expect(members(phone)).toHaveText(["Vuxen 1Ägare", "Vuxen 2Du"]);
 });
 
 for (const [way, leave] of [
@@ -78,7 +78,7 @@ for (const [way, leave] of [
     await expect(title(page)).toHaveText("Vårt hushåll");
     await saved;
     await page.reload();
-    await expect(members(page)).toHaveText(["AlexDu, startade hushållet"]);
+    await expect(members(page)).toHaveText(["AlexDu, ägare"]);
   });
 }
 

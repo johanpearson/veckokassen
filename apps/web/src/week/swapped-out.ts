@@ -11,6 +11,8 @@ interface Saved {
   readonly weeks: Readonly<Record<string, readonly string[]>>;
 }
 
+export const forgetSwappedOut = () => localStorage.removeItem(storageKey);
+
 /** Empty for everyone but the account that saved it. */
 function savedWeeks(): Saved["weeks"] {
   const saved: Saved | null = JSON.parse(localStorage.getItem(storageKey) ?? "null");

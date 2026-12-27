@@ -53,5 +53,8 @@ verify_jwt = false
 [functions.sok-varor]
 verify_jwt = false
 
+[functions.radera-konto]
+verify_jwt = false
+
 [local_smtp]
 enabled = false
