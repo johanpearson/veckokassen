@@ -37,7 +37,6 @@ export function FamilyScreen() {
         <>
           <h2>{familyTexts.members}</h2>
           <MemberList members={family.members} />
-          <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />
         </>
       ) : (
         !isUnreachable && <p>{familyTexts.loading}</p>
@@ -53,6 +52,7 @@ export function FamilyScreen() {
           <RowContent title={profileTexts.title} text={profileTexts.about} />
         </a>
       </div>
+      {family && <Invites invites={family.invites} setInvites={(invites) => setFamily({ ...family, invites })} reload={load} />}
       <RemovalsCheck />
       <p className="support">{familyTexts.version}</p>
     </Page>
