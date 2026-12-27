@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ownItem, ownWare, purchaseIn, shoppingList, type ShoppingItem, withOwn } from "../src/index.ts";
+import { canAddOwn, ownItem, ownWare, purchaseIn, shoppingList, type ShoppingItem, withOwn } from "../src/index.ts";
 
 const recipeItem = (item: string, amount: number | null = null, unit: "l" | "g" | "st" | "dl" | null = null) => {
   const [found] = shoppingList([{ item, amount, unit }]);
@@ -40,14 +40,15 @@ test.each([
 ])("BR-16-B en egen vara: %s", (_name, texts, expected) => expect(amounts(ownItem(ownWare(texts[0] ?? "").product, texts.map(ownWare)))).toBe(expected));
 
 test.each([
-  { name: "samma mått", item: recipeItem("mjölk", 5, "dl"), text: "1 l mjölk", sum: "1.5 l", apart: "" },
-  { name: "ett mått som går att räkna om", item: recipeItem("potatis", 500, "g"), text: "3 st potatis", sum: "500 g + 3 st", apart: "" },
-  { name: "receptet har ingen mängd", item: recipeItem("tandkräm"), text: "2 tandkräm", sum: "2 st", apart: "" },
-  { name: "antal förpackningar till liter", item: recipeItem("mjölk", 5, "dl"), text: "2 mjölk", sum: "5 dl", apart: "2 st" },
-  { name: "ingen mängd", item: recipeItem("mjölk", 5, "dl"), text: "mjölk", sum: "5 dl", apart: "" },
-])("BR-16-C mängder läggs bara ihop när det är säkert: $name", ({ item, text, sum, apart }) => {
-  const merged = withOwn(item, [ownWare(text)]);
-  expect([amounts(merged.item), amounts({ quantities: merged.apart }), merged.item.name]).toEqual([sum, apart, item.name]);
+  { name: "samma mått", item: recipeItem("mjölk", 5, "dl"), text: "1 l mjölk", sum: "1.5 l" },
+  { name: "ett mått som går att räkna om", item: recipeItem("potatis", 500, "g"), text: "3 st potatis", sum: "500 g + 3 st" },
+  { name: "receptet har ingen mängd", item: recipeItem("tandkräm"), text: "2 tandkräm", sum: "2 st" },
+  { name: "ingen av dem har en mängd", item: recipeItem("salt"), text: "salt", sum: "" },
+  { name: "antal förpackningar till liter", item: recipeItem("mjölk", 5, "dl"), text: "2 mjölk", sum: undefined },
+  { name: "bara receptet har en mängd", item: recipeItem("mjölk", 5, "dl"), text: "mjölk", sum: undefined },
+])("BR-16-C mängder läggs bara ihop när det är säkert: $name", ({ item, text, sum }) => {
+  const ware = ownWare(text);
+  expect(canAddOwn(item, ware) ? amounts(withOwn(item, [ware])) : undefined).toBe(sum);
 });
 
 test("BR-16-B utan mängd räcker en av butikens förpackningar, men ett antal av en okänd vara gissas inte", () => {

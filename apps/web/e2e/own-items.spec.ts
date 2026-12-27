@@ -155,27 +155,34 @@ test("BR-16-B finns ett pris i butiken eller hos oss visas det och räknas in, a
   await expect(sheet(page)).toContainText("1 vara saknar pris och är inte med i summan.");
 });
 
-test("BR-16-C en egen vara som också finns i ett recept är en rad, och en avbockning gäller båda", async ({ page }) => {
+test("BR-16-C en egen vara som också finns i ett recept står på en egen rad, om inte mängden säkert kan läggas till", async ({ page }) => {
   const account = await createAccountWithHousehold();
   // On Monday and Tuesday, so that the milk is still needed the next day.
   await chooseRecipe(account, "Aaa ett", ["2 dl ris"]);
   await chooseRecipe(account, "Aaa två", ["1 l mjölk"]);
   await openList(page, account);
   await write(page, "mjölk");
-  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15 kr Till recept, och ni har skrivit upp mjölk$/i);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^mjölk 1 l ca 15 kr Egen vara$/i, /^ris/i]);
+  // Each is pressed for itself.
+  await box(page, "mjölk 1 l ca 15 kr Egen vara").click();
+  await expect(basket(page)).toHaveText("1 av 3 i korgen");
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^ris/i, /Egen vara$/]);
+  await page.getByRole("button", { name: "Mer om mjölk 1 l, egen vara" }).click();
+  await sheet(page).getByRole("button", { name: /^Ta bort från listan/ }).click();
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^ris/i]);
+
   await write(page, "1 l mjölk");
-  await expect(rows(page).first()).toHaveText(/^mjölk 2 × 1 l ca 30 kr Till recept och det ni skrev själva$/i);
-  await expect(basket(page)).toHaveText("0 av 2 i korgen");
+  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l ca 30 kr Till recept och det ni skrev själva$/i, /^ris/i]);
   await box(page, "mjölk").click();
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
-  await expect.poll(() => placesOf(account)).toEqual(["basket", "basket"]);
+  await expect.poll(() => placesOf(account)).toEqual(["basket"]);
   // The recipe's part stays in the basket the next day.
   await openAgainNextDay(page);
   await expect(box(page, "mjölk 1 l")).toBeChecked();
   // And when it is needed again, only that is left to buy.
-  await write(page, "mjölk");
-  await expect(box(page, "mjölk")).not.toBeChecked();
-  await expect(rows(page).first()).toHaveText(/Egen vara$/);
+  await write(page, "1 l mjölk");
+  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15 kr Egen vara$/i);
+  await expect(rows(page).first().getByRole("checkbox")).not.toBeChecked();
 });
 
 test("BR-16-E Ta bort från listan gäller egna varor och receptvaror, räknas inte som köpt och går att ångra", async ({ page }) => {
@@ -248,7 +255,7 @@ test("BR-13-A listan med egna varor ser ut som senast godkända skärmbild, utan
   await openList(page, account, "ICA Supermarket");
   await write(page, "mjölk", "2 kaffe", "blöjor strl 4", "tvål");
   await box(page, "tvål").click();
-  await expect(basket(page)).toHaveText("1 av 8 i korgen");
+  await expect(basket(page)).toHaveText("1 av 9 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);
   await expect(page).toHaveScreenshot("own-items.png");

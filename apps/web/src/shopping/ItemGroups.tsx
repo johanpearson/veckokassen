@@ -21,7 +21,7 @@ export function ItemGroups({ toBuy, store, actions }: ItemGroupsProps) {
         <h2 id={`group-${key}`}>{title}</h2>
         <ul>
           {rows.map((row) => (
-            <ShoppingRow key={row.item.name} row={row} store={store} {...actions} />
+            <ShoppingRow key={row.key} row={row} store={store} {...actions} />
           ))}
         </ul>
       </section>

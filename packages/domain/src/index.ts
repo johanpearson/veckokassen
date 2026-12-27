@@ -65,3 +65,4 @@ export { rememberedWeeks, type WeeksAgo } from "./last-resort.ts";
 export { layOutWeek } from "./lay-out-week.ts";
 export type { DishToPlace } from "./lay-out-week.ts";
 export { forDaysLeft } from "./for-days-left.ts";
+export { canAddOwn } from "./can-add-own.ts";

@@ -85,7 +85,8 @@ export const shoppingTexts = {
   groups,
   atHomeGroup: "Har hemma, räknas inte in",
   inBasketGroup: "I korgen",
-  moreFor: ({ name }: ShoppingItem, quantity: string) => `Mer om ${name} ${quantity}`.trim(),
+  /** The recipes can have the same ware with the same amount. */
+  moreFor: ({ item, recipe }: ListRow, quantity: string) => `Mer om ${item.name} ${quantity}`.trim() + (recipe ? "" : ", egen vara"),
   /** "Citron 2 st" */
   itemTitle: (item: ShoppingItem, quantity: string) => `${correctPriceTexts.wareName(item)} ${quantity}`.trim(),
   haveIt: "Har hemma",
@@ -98,7 +99,7 @@ export const shoppingTexts = {
   writePrice: "Skriv vad ni betalade",
   chooseProduct: (hasPrice: boolean) => `${hasPrice ? "Priset är butikens" : "Varan saknar pris"}. Välj rätt produkt under Koppla varorna`,
   putBack: "Lägg tillbaka",
-  putBackFor: (row: ListRow) => `Lägg tillbaka ${row.item.name} ${rowQuantity(row)}`.trim(),
+  putBackFor: (row: ListRow) => `Lägg tillbaka ${row.item.name} ${rowQuantity(row)}`.trim() + (row.recipe ? "" : ", egen vara"),
   compare: "Jämför",
   inStores: "Hela listan i era butiker",
   aboutSum: "Om summan",
