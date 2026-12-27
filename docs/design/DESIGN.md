@@ -37,7 +37,7 @@ Siffror som jämförs använder `tabular-nums`.
 | `plateBlue` | #24406B | toppen på Våra recept |
 | `salmon` | #F47F5E | exempel på receptsidans fält |
 
-Gult betyder pris. Använd det inte som allmän dekoration. Enda undantaget är knappen Hämta på den blå ytan. Mörkt läge ingår inte i första versionen.
+Gult betyder pris. Använd det inte som allmän dekoration. Undantagen är knappen Hämta på den blå ytan och linjen i kamerabilden på Skanna. Mörkt läge ingår inte i första versionen.
 
 ## Tallriken
 

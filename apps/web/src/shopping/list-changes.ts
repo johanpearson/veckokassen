@@ -1,7 +1,9 @@
-import type { ListRow, Place } from "./list-rows";
+import type { CodeChange } from "./barcodes";
+import { type ListRow, newRow, type Place } from "./list-rows";
 import type { ListStore } from "./list-stores";
 import { dayOf, type OwnItem } from "./own-item";
 import { type BoughtItem, boughtNow } from "./bought-item";
+import { addWaitingCode } from "./phone-codes";
 import { addWaiting, addWaitingList, addWaitingOwn } from "./phone-list";
 import type { ListChange } from "./own-list";
 import { shoppingTexts } from "./shopping.texts";
@@ -32,15 +34,23 @@ export function listChanges({ week, listId }: Asked, send: () => void) {
     for (const [index, item] of own.entries()) moveOwn(item, place, recipe || index > 0 ? undefined : purchase);
     send();
   };
+  // The id is made here, so that it is the same item however many times it is sent.
+  const newItem = (text: string): OwnItem => ({ id: crypto.randomUUID(), listId: listId ?? null, text, place: null, markedOn: null });
   const add = (text: string) => {
-    // Made here, so that it is the same item however many times it is sent.
-    const id = crypto.randomUUID();
-    addWaitingOwn({ id, item: { id, listId: listId ?? null, text, place: null, markedOn: null }, isNew: true });
+    const item = newItem(text);
+    addWaitingOwn({ id: item.id, item, isNew: true });
+    send();
+  };
+  /** Of a ware that is not on the list. Nothing is saved until it is moved to the basket. */
+  const rowFor = (text: string) => newRow(newItem(text));
+  /** What the household says that a barcode is. */
+  const remember = (change: CodeChange) => {
+    addWaitingCode(change);
     send();
   };
   const changeList = (change: ListChange) => {
     addWaitingList(change);
     send();
   };
-  return { move, add, changeList };
+  return { move, add, rowFor, remember, changeList };
 }

@@ -5,6 +5,8 @@ import { type PaidPrice, savePaidPrice } from "./save-paid-price";
 import { saveWeekStore } from "./save-week-store";
 import { saveMark } from "./checked-items";
 import { listFetchers } from "./fetch-list";
+import { settleCode } from "./phone-codes";
+import { saveCode } from "./save-code";
 import type { ListStore } from "./list-stores";
 import { saveOwnChange } from "./own-items";
 import { saveListChange } from "./own-lists";
@@ -58,6 +60,7 @@ const queues = [
   () => sendQueue({ next: () => phoneList().waitingLists?.[0], send: saveListChange, settle: settleList }),
   () => sendQueue({ next: nextOwn, send: saveOwnChange, settle: settleOwn }),
   () => sendQueue({ next: () => phoneList().waiting[0], send: saveMark, settle }),
+  () => sendQueue({ next: () => phoneList().waitingCodes?.[0], send: saveCode, settle: settleCode }),
 ];
 async function sendAll(): Promise<Outcome> {
   if (hasWaiting() && !(await knowsHousehold())) return "unreachable";

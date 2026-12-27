@@ -4,6 +4,8 @@ import { latestTexts } from "./latest.texts";
 export interface LatestChange {
   readonly text: string;
   readonly undo?: (() => void) | undefined;
+  /** When the way back is more than an undo. */
+  readonly undoText?: string;
 }
 
 interface LatestProps {
@@ -19,7 +21,7 @@ export const Latest = ({ latest, isBusy = false, ref }: LatestProps) => (
     <output>{latest?.text}</output>
     {latest?.undo && (
       <button type="button" className="text-button" disabled={isBusy} onClick={latest.undo}>
-        {latestTexts.undo}
+        {latest.undoText ?? latestTexts.undo}
       </button>
     )}
   </div>

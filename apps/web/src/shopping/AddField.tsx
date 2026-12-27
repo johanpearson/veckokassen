@@ -1,7 +1,13 @@
-import { type FormEvent, useRef } from "react";
+import { type FormEvent, type ReactNode, useRef } from "react";
 import { shoppingTexts } from "./shopping.texts";
 
-export function AddField({ onAdd }: { onAdd: (text: string) => void }) {
+interface AddFieldProps {
+  onAdd: (text: string) => void;
+  /** Another way to say what the ware is, beside the field. */
+  children: ReactNode;
+}
+
+export function AddField({ onAdd, children }: AddFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const add = (event: FormEvent) => {
     event.preventDefault();
@@ -12,8 +18,11 @@ export function AddField({ onAdd }: { onAdd: (text: string) => void }) {
     input.current.value = "";
   };
   return (
-    <form className="add-ware" onSubmit={add}>
-      <input ref={input} aria-label={shoppingTexts.add} placeholder={shoppingTexts.add} maxLength={200} autoComplete="off" enterKeyHint="done" />
-    </form>
+    <div className="add-ware">
+      <form onSubmit={add}>
+        <input ref={input} aria-label={shoppingTexts.add} placeholder={shoppingTexts.add} maxLength={200} autoComplete="off" enterKeyHint="done" />
+      </form>
+      {children}
+    </div>
   );
 }

@@ -34,6 +34,20 @@ function recipeRow(recipe: ShoppingItem, place: Place, own: readonly Own[]): Pla
   return { place, row: { key: recipe.name, item: withOwn(recipe, waresOf(added)), isChecked: place === "basket", recipe, own: itemsOf(added) } };
 }
 
+const ownRow = (product: OwnWare["product"], { place, own }: { readonly place: Place; readonly own: readonly Own[] }): ListRow => ({
+  key: `own ${product.name}`,
+  item: ownItem(product, waresOf(own)),
+  isChecked: place === "basket",
+  recipe: undefined,
+  own: itemsOf(own),
+});
+
+/** For something that the household has just written. */
+export function newRow(item: OwnItem): ListRow {
+  const ware = ownWare(item.text);
+  return ownRow(ware.product, { place: "list", own: [{ item, ware, place: "list" }] });
+}
+
 /** One row for each ware. */
 function ownRows(own: readonly Own[]): readonly Placed[] {
   const products = new Map(own.map(({ ware: { product } }) => [product.name, product]));
@@ -41,7 +55,7 @@ function ownRows(own: readonly Own[]): readonly Placed[] {
     const same = own.filter(({ ware }) => ware.product.name === product.name);
     const place = places.find((each) => same.some((one) => one.place === each)) ?? "list";
     const shown = same.filter((one) => one.place === place);
-    return { place, row: { key: `own ${product.name}`, item: ownItem(product, waresOf(shown)), isChecked: place === "basket", recipe: undefined, own: itemsOf(shown) } };
+    return { place, row: ownRow(product, { place, own: shown }) };
   });
 }
 

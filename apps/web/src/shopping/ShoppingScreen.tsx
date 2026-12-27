@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Latest } from "../design/Latest";
 import { Tabs } from "../navigation/Tabs";
+import { Scan } from "../scanning/Scan";
 import type { Week } from "../week/use-week";
 import type { Weeks } from "../week/WeekSwitch";
 import { AboutList } from "./AboutList";
@@ -24,7 +25,7 @@ import { useShoppingList } from "./use-shopping-list";
 /** Mat is always made from the week's recipes, so it follows when they change. The other lists only have what the household has written. */
 export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const { lists, shown } = useOwnLists();
-  const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, move, add, changeList } = useShoppingList(week.name, shown);
+  const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, codes, move, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
   const [latest, setLatest] = useState<LatestOnList>();
   const { tabRef, show, make, remove } = useListActions({ change: changeList, onLatest: setLatest });
   const { choice, cost, prices } = listPrices(toBuy.map(({ item }) => item), list?.stores);
@@ -43,7 +44,9 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       )}
       <main className="shopping-main">
         <ListTabs lists={lists} shown={shown} tabRef={tabRef} onShow={show} onMake={make} />
-        <AddField onAdd={addWare} />
+        <AddField onAdd={addWare}>
+          <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onLatest={setLatest} />
+        </AddField>
         {shown ? <BasketBar toBuy={toBuy} isKnown /> : <MatBasket week={week} {...weeks} toBuy={toBuy} isKnown={list !== undefined} />}
         <ShoppingItems key={shown?.id} toBuy={toBuy} {...prices} atHome={atHome} onMove={move} onLatest={setLatest}>
           <Refused outcome={outcome} />

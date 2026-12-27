@@ -2,6 +2,7 @@ import type { ShoppingItem } from "@veckokassen/domain";
 import { signedInAccount } from "../account/supabase";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { keyOf } from "../stores/store";
+import type { CodeChange, KnownCodes } from "./barcodes";
 import type { ListStore } from "./list-stores";
 import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
 import type { OwnChange, OwnItem } from "./own-item";
@@ -48,6 +49,9 @@ interface Saved {
   /** The lists besides Mat, and changes of them that the database does not have yet, at most one for each list. Phones can lack them, from before they existed. */
   readonly ownLists?: readonly OwnList[];
   readonly waitingLists?: readonly ListChange[];
+  /** What the barcodes are, and what someone has said about them that the database does not have yet, at most once for each code. Phones can lack them, from before they existed. */
+  readonly codes?: KnownCodes;
+  readonly waitingCodes?: readonly CodeChange[];
   /** The id of the one that was shown last. undefined is Mat. */
   readonly shownList?: string | undefined;
 }
@@ -81,7 +85,7 @@ export function listenToPhoneList(listener: () => void) {
 /** Until the app starts again, which it does when the account joins a household. */
 let isWithoutHousehold = false;
 
-function save(change: Partial<Saved>) {
+export function save(change: Partial<Saved>) {
   const account = signedInAccount();
   // An answer can arrive after the sign-out, or after the phone has forgotten the household.
   if (!account || isWithoutHousehold) return;
@@ -189,6 +193,6 @@ export function settleList(change: ListChange, isSaved: boolean) {
 }
 
 export function hasWaiting(): boolean {
-  const { waiting, waitingOwn = [], waitingLists = [] } = phoneList();
-  return [waiting, waitingOwn, waitingLists].some(({ length }) => length > 0);
+  const { waiting, waitingOwn = [], waitingLists = [], waitingCodes = [] } = phoneList();
+  return [waiting, waitingOwn, waitingLists, waitingCodes].some(({ length }) => length > 0);
 }
