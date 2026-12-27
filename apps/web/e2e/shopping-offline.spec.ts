@@ -4,10 +4,11 @@ import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, 
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
-const basket = (page: Page) => page.getByRole("status");
+const basket = (page: Page) => page.getByRole("main").getByRole("status");
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const rows = ["1 st gul lök", "600 g drakfrukt", "salt"];
@@ -93,7 +94,7 @@ test("BR-7, BR-8 avbockningar utan nät syns direkt, finns kvar när appen har s
   await expect(box(reopened, "drakfrukt 600 g")).toBeChecked();
   await expect(box(reopened, "salt")).not.toBeChecked();
   // The changes are sent from any screen.
-  await goTo(reopened, "Recepten");
+  await goToRecipes(reopened);
   const sent = Promise.all(["POST", "DELETE"].map((method) => reopened.waitForResponse((response) => response.url().includes("checked_items") && response.request().method() === method && response.ok())));
   await context.setOffline(false);
   await sent;
@@ -214,7 +215,7 @@ test("BR-7 på ett nät som hänger sig väntar inte varje avbockning på sitt e
 test("BR-7 utan nät och utan sparad lista säger appen det", async ({ page, context }) => {
   // Or the app could start to fill next week before the network is gone.
   await suggestNothing(await openListWithRecipe(page));
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await page.getByRole("button", { name: "Nästa vecka" }).click();
   await context.setOffline(true);
   await goTo(page, "Till inköpslistan");

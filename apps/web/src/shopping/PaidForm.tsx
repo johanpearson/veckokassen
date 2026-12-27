@@ -1,5 +1,5 @@
 import { type FormEvent, useId, useRef, useState } from "react";
-import type { CorrectableWare } from "./correctable-wares";
+import type { CorrectableWare } from "./correctable-ware";
 import { correctPriceTexts } from "./correct-price.texts";
 import type { ListStore } from "./list-stores";
 import { paidKronor } from "./paid-kronor";

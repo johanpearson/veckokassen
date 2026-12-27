@@ -5,7 +5,8 @@ import { databaseFor } from "../../../supabase/functions/radera-borttagna-recept
 import { removeRecipes } from "../../../supabase/functions/radera-borttagna-recept/remove-recipes";
 import { type Account, createAccountWithHousehold, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, suggestNothing, thisWeek } from "./choose-recipe";
-import { goTo, monday, openList } from "./open-list";
+import { goToRecipes } from "./list-sheets";
+import { monday, openList } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -50,7 +51,7 @@ test("BR-11-A ett recept som ReceptAPI har tagit bort försvinner från listan, 
   await row(/rödlök/i).getByRole("checkbox").click();
   await expect(page.getByText("1 av 1 i korgen")).toBeVisible();
 
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await expect(page.getByText("Nätets paj finns inte längre. Receptet kom från ReceptAPI och är borttaget.")).toBeVisible();
   await expect(page.getByRole("contentinfo").getByRole("status")).toHaveText("1 av 7 valda");
   await expectNoAxeErrors(page);

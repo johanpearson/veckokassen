@@ -4,10 +4,11 @@ import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accoun
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
+import { goToRecipes, openSum } from "./list-sheets";
 import { goTo, monday, openList, openListOnAnotherPhone, title } from "./open-list";
 import { showWholePage } from "./whole-page";
 
-const basket = (page: Page) => page.getByRole("status");
+const basket = (page: Page) => page.getByRole("main").getByRole("status");
 /** What is written on each row, without its button. */
 const items = (page: Page) => page.getByRole("main").getByRole("listitem").locator("label");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -25,8 +26,9 @@ test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butik
   await expect(basket(page)).toHaveText("0 av 6 i korgen");
   // The sum of the rows.
   await expect(page.getByRole("banner")).toContainText("117 kr");
-  await expect(page.getByRole("banner")).toContainText("1 vara saknar pris och är inte med i summan.");
-  await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris. Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna.");
+  await expect(page.getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris.");
+  const about = await openSum(page);
+  for (const text of ["4 priser är uppskattade.", "1 vara saknar pris och är inte med i summan.", "Recepten använder varor för ca 37 kr. Resten blir över i förpackningarna."]) await expect(about).toContainText(text);
 });
 
 test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visas ingen summa men antalet utan pris", async ({ page, browser }) => {
@@ -34,20 +36,19 @@ test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visa
   await chooseRecipe(account, "Aaa ett", ["600 g blandfärs", "3 st citron", "citron", "2 burk majs"]);
   await openList(page, account);
   await expect(items(page)).toHaveText([/^citron 3 st och lite till ca \d+ kr$/, /^blandfärs 2 × 500 g ca \d+ kr$/, /^majs 2 burkar ca \d+ kr$/]);
-  await expect(page.getByText("saknar pris")).toHaveCount(0);
+  await expect(await openSum(page)).not.toContainText("saknar pris");
 
   // Nothing is left over from whole lemons, so the list does not say so.
   const whole = await createAccountWithHousehold();
   await chooseRecipe(whole, "Aaa ett", ["3 st citron"]);
-  await expect((await openListOnAnotherPhone(browser, whole)).getByRole("contentinfo")).toHaveText("ca är vårt uppskattade pris.");
+  await expect(await openSum(await openListOnAnotherPhone(browser, whole))).not.toContainText("blir över");
 
   const other = await createAccountWithHousehold();
   await chooseRecipe(other, "Aaa ett", ["1 st drakfrukt"]);
   page = await openListOnAnotherPhone(browser, other);
   await expect(items(page)).toHaveText(["drakfrukt 1 st"]);
-  await expect(page.getByRole("banner")).toContainText("Vecka 53");
-  await expect(page.getByRole("banner")).toContainText("1 vara saknar pris");
-  await expect(page.getByRole("banner")).not.toContainText("kr");
+  await expect(page.getByRole("banner")).toHaveText("Inköpslista Om summan");
+  await expect(await openSum(page)).toContainText("1 vara saknar pris");
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
@@ -84,7 +85,7 @@ test("BR-7 när veckan ändras är bara varor med samma mängd fortfarande avboc
   await openList(page, account);
   for (const name of ["gul lök 1 kg", "drakfrukt 1,6 kg", "salt", "ris 1 kg"]) await pressAndSave(page, name);
   await expect(basket(page)).toHaveText("4 av 4 i korgen");
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await page.getByRole("button", { name: "Ta bort Aaa två" }).click();
   await goTo(page, "Till inköpslistan");
   await expect(items(page)).toHaveCount(3);
@@ -123,7 +124,7 @@ test("BR-7 en avbockning som fortfarande sparas är kvar när man går till rece
     await route.continue();
   });
   await box(page, "salt").click();
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await goTo(page, "Till inköpslistan");
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
 });
@@ -145,7 +146,8 @@ test("BR-7 utan valda recept säger listan vad man kan göra, och bakåt leder t
   const account = await createAccountWithHousehold();
   await suggestNothing(account);
   await openList(page, account);
-  await expect(page.getByText("Inga recept är valda för vecka 53. Gå till Recepten och välj, så fylls listan.")).toBeVisible();
+  await expect(page.getByText("Inga recept är valda för vecka 53. Välj recept, så fylls listan.")).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: "Välj recept" })).toHaveAttribute("href", /vecka-2020-W53$/);
   await expectNoAxeErrors(page);
   await page.evaluate(() => void setTimeout(() => history.back()));
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
@@ -165,5 +167,5 @@ test("BR-13-A Inköpslistan ser ut som senast godkända skärmbild, utan axe-fel
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
-  for (const target of await page.locator("label, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const target of await page.locator("label, a:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });

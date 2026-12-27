@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { clickAndSave } from "./check-item";
 import { call, chooseRecipe, planWeek, thisWeek } from "./choose-recipe";
+import { goToRecipes, haveIt, openSum } from "./list-sheets";
 import { goTo, monday, openList } from "./open-list";
 import { openChoices } from "./plan-screen";
 
@@ -118,7 +119,7 @@ test("BR-5-A en vecka över budget visar hur mycket och bytena som sänker mest,
   await expect(titles(page).filter({ hasText: "Aaa smör" })).toHaveCount(0);
   await goTo(page, "Till inköpslistan");
   await expect(top(page)).toContainText("28 kr");
-  await expect(top(page)).toContainText("Ca 42 kr kvar av budgeten");
+  await expect(await openSum(page)).toContainText("Ca 42 kr kvar av budgeten");
 });
 
 test("BR-5-A utan ett billigare byte säger appen det", async ({ page }) => {
@@ -158,19 +159,21 @@ test("BR-5-A listan visar hur mycket som är kvar av budgeten, även utan nät o
   await planWeek(account, { priceLevel: "budget", budget: 50 });
   await openList(page, account);
   await expect(top(page)).toContainText("Ca 6 kr över budget");
-  await clickAndSave(page, button(page, "Hemma: ris 1 kg"));
-  await expect(top(page)).toContainText("Ca 22 kr kvar av budgeten");
+  await clickAndSave(page, await haveIt(page, "ris 1 kg"));
+  await expect(top(page)).not.toContainText("budget");
+  await expect(await openSum(page)).toContainText("Ca 22 kr kvar av budgeten");
   await expect(page).toHaveScreenshot("left-of-budget.png");
-  await goTo(page, "Recepten");
+  await page.keyboard.press("Escape");
+  await goToRecipes(page);
   await expect(page.getByRole("main").locator(".budget")).toHaveText(/^Veckan kostar ca 28 kr\. Det är ca 22 kr kvar av budgeten\.1 vara saknar pris/);
   await goTo(page, "Till inköpslistan");
   await context.setOffline(true);
-  await expect(top(page)).toContainText("Ca 22 kr kvar av budgeten");
+  await expect(await openSum(page)).toContainText("Ca 22 kr kvar av budgeten");
   await context.setOffline(false);
   await expectToWorkOnPhones(page);
 
   await call(account, "rpc/change_week_plan", { week: thisWeek, change: { priceLevel: "any" } });
   await page.reload();
   await expect(top(page)).toContainText("28 kr");
-  await expect(top(page)).not.toContainText("budget");
+  await expect(await openSum(page)).not.toContainText("budget");
 });

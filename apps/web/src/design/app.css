@@ -620,11 +620,22 @@ a.text-button {
   line-height: 1.15;
 }
 
-.bottom-bar,
-.about-prices {
+.bottom-bar {
   padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-line);
   background: var(--color-bg);
+}
+
+.about-prices {
+  padding: 0 20px 24px;
+}
+
+.about-prices:empty {
+  display: none;
+}
+
+.about-prices .from-source {
+  padding: 0;
 }
 
 .bottom-bar {
@@ -686,6 +697,11 @@ dialog.sheet::backdrop {
   display: grid;
   gap: 14px;
   padding: 22px 20px calc(12px + env(safe-area-inset-bottom));
+}
+
+.sheet h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sheet ul {
@@ -880,6 +896,29 @@ dialog.sheet::backdrop {
   align-content: center;
   padding: 8px 0;
   text-align: left;
+}
+
+/* What the list costs, beside the store. */
+.sheet li > .store-sum {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 10px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.store-sum .support {
+  display: block;
+}
+
+.store-sum strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet p {
+  font: var(--font-support);
 }
 
 .day {
@@ -1426,7 +1465,7 @@ dialog.sheet::backdrop {
   bottom: 0;
 }
 
-.cleared-week {
+.latest {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -1439,23 +1478,28 @@ dialog.sheet::backdrop {
   color: var(--color-bg);
 }
 
-.cleared-week:has(output:empty) {
+.latest output {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.latest:has(output:empty) {
   min-height: 0;
   margin: 0;
   padding: 0;
 }
 
-.cleared-week:focus {
+.latest:focus {
   outline: none;
 }
 
-.cleared-week .text-button {
+.latest .text-button {
   min-width: 44px;
   padding: 0;
   color: inherit;
 }
 
-.cleared-week :focus-visible {
+.latest :focus-visible {
   outline-color: var(--color-bg);
 }
 
@@ -1501,124 +1545,55 @@ dialog.sheet::backdrop {
 }
 
 .shopping-top {
-  padding: calc(24px + env(safe-area-inset-top)) 20px 20px;
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
   background: var(--color-deal);
 }
 
 .shopping-top div {
   display: flex;
   gap: 12px;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 12px;
 }
 
 .shopping-top h1 {
   min-width: 0;
   overflow-wrap: anywhere;
   font: var(--font-section);
+  font-size: 20px;
   letter-spacing: 0;
 }
 
-.shopping-top a {
-  display: flex;
-  align-items: center;
-  height: 44px;
-  color: inherit;
-  font: var(--font-link);
-}
-
-.shopping-week {
-  font: var(--font-title);
-  letter-spacing: var(--tracking-title);
-}
-
-.shopping-total {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  align-items: flex-end;
-  justify-content: space-between;
-  font: var(--font-support);
-  font-weight: 500;
-}
-
-.shopping-total strong {
-  font: var(--font-total);
-  font-variant-numeric: tabular-nums;
-  line-height: 0.85;
-  letter-spacing: var(--tracking-total);
-}
-
-/* As wide as what the sum leaves, or the whole row when that is less than 11ch. */
-.shopping-total > span {
-  flex: 1 1 11ch;
-  container-type: inline-size;
-}
-
-.shopping-total span span {
-  display: block;
-}
-
-/* Beside the sum. A row of its own is at least 320px, on a screen of 360px. */
-@container (max-width: 312px) {
-  .shopping-total span span {
-    max-width: 11ch;
-    margin-left: auto;
-    text-align: right;
-  }
-}
-
-.budget-left {
-  margin-top: 12px;
-  font: var(--font-label);
-}
-
-.without-price {
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--color-ink);
-  font: var(--font-support);
-  font-weight: 500;
-}
-
-.shopping-top [role="alert"] {
-  margin-top: 12px;
-}
-
-.other-stores {
-  margin-top: 12px;
-  padding-top: 4px;
-  border-top: 1px solid var(--color-ink);
-  font: var(--font-support);
-  font-weight: 500;
-}
-
-.other-stores ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.other-stores button {
-  display: grid;
-  align-content: center;
-  min-height: 52px;
-  padding: 0;
+.shopping-top button {
+  flex: none;
+  /* 44px to press, without a taller field. */
+  margin: -11px 0;
+  padding: 11px 0;
   border: 0;
   background: none;
   color: inherit;
-  font: inherit;
-  text-align: left;
+  font: var(--font-link);
+  text-decoration: underline;
 }
 
-.other-stores strong {
-  font-weight: 600;
+/* The whole field can be pressed. */
+.shopping-top button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.shopping-total {
+  font: var(--font-total);
   font-variant-numeric: tabular-nums;
-  text-decoration: underline;
+  letter-spacing: var(--tracking-total);
+}
+
+.over-budget {
+  font: var(--font-label);
 }
 
 .shopping-main {
@@ -1633,15 +1608,22 @@ dialog.sheet::backdrop {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 48px;
-  padding: max(12px, env(safe-area-inset-top)) 20px 12px;
-  border-bottom: 1px solid var(--color-line);
+  padding: max(6px, env(safe-area-inset-top)) 20px 6px;
   background: var(--color-bg);
 }
 
+/* What gets the focus is not under it. */
+html:has(.basket) {
+  scroll-padding-top: calc(max(6px, env(safe-area-inset-top)) + 58px);
+}
+
+.basket .text-button {
+  margin-left: auto;
+  padding: 0;
+}
+
 .basket output {
-  font: var(--font-support);
-  font-weight: 500;
+  font: var(--font-link);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1650,12 +1632,17 @@ dialog.sheet::backdrop {
 }
 
 .shopping h2 {
-  margin: 20px 0 4px;
-  font-size: 19px;
+  margin: 22px 0 2px;
+  font-size: 18px;
 }
 
 .shopping > p {
   margin-top: 16px;
+}
+
+.shopping > a {
+  justify-self: start;
+  width: fit-content;
 }
 
 .shopping ul {
@@ -1696,16 +1683,37 @@ dialog.sheet::backdrop {
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: baseline;
-  padding: 11px 0;
+  padding: 13px 0;
   cursor: pointer;
 }
 
 /* The button stays in line with the price, however long the name is. */
 .shopping li:has(label) {
-  align-items: baseline;
+  align-items: start;
 }
 
-.shopping :is(input, svg) {
+.more-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 52px;
+  margin-right: -14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+}
+
+.more-button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.shopping :is(input, label svg) {
   align-self: start;
   grid-row: 1;
   grid-column: 1;
@@ -1725,7 +1733,7 @@ dialog.sheet::backdrop {
   background: var(--color-beet);
 }
 
-.shopping svg {
+.shopping label svg {
   justify-self: center;
   /* The middle of the box, which is 26px high. */
   margin-top: 5px;
@@ -1776,21 +1784,6 @@ dialog.sheet::backdrop {
 /* Yellow is for the store's campaigns. */
 .shopping label em.corrected {
   background: var(--color-field);
-}
-
-.correct-price {
-  display: grid;
-  padding: 0 20px 12px;
-}
-
-.correct-price > .mark {
-  justify-self: start;
-  padding: 0 16px;
-}
-
-.correct-price > output:not(:empty) {
-  margin-bottom: 12px;
-  font: var(--font-label);
 }
 
 .shopping input:checked ~ :is(span, strong) {

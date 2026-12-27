@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { chooseRecipe, nextWeek, planWeek, suggestNothing } from "./choose-recipe";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, openListOnAnotherPhone } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
@@ -152,7 +153,7 @@ test("BR-2-E försvinner nätet mitt i en rensning går den att ångra när nät
   await expect(page.getByRole("alert")).toHaveText(failed, { timeout: 12_000 });
   await page.unroute(changes);
   await goTo(page, "Till inköpslistan");
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await expect(cleared(page)).toBeVisible();
   await press(page, "Ångra");
   await expect(days(page)).toHaveText(inOrder);
@@ -181,7 +182,7 @@ test("BR-2-E veckan fylls inte av sig själv efteråt, inte heller via inköpsli
   await page.waitForLoadState("networkidle");
   await expect(count(page)).toHaveText("0 av 7 valda");
   await goTo(page, "Till inköpslistan");
-  await goTo(page, "Recepten");
+  await goToRecipes(page);
   await expect(page.getByRole("heading", { name: "Förslag" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(count(page)).toHaveText("0 av 7 valda");

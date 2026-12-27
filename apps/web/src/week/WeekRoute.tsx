@@ -22,6 +22,6 @@ export function WeekRoute({ askedWeek, listUrl, id, isEditing, isShopping }: Wee
   const [thisWeek, nextWeek] = [weekOf(today), nextWeekAfter(today)];
   const week = useWeek(askedWeek === nextWeek ? nextWeek : thisWeek, isShopping ? "shopping" : id);
   if (id) return <RecipeScreen key={id} id={id} isEditing={isEditing} recipeUrl={`${listUrl}/${id}`} week={week} />;
-  if (isShopping) return <ShoppingScreen week={week} />;
+  if (isShopping) return <ShoppingScreen week={week} thisWeek={thisWeek} nextWeek={nextWeek} />;
   return <ChooseScreen week={week} thisWeek={thisWeek} nextWeek={nextWeek} />;
 }
