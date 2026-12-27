@@ -46,8 +46,12 @@ select lives_ok($$insert into public.checked_items (week, item, quantity, is_rem
 -- Without "where" only the rules themselves apply. The last tests show that household b was left alone.
 select lives_ok($$update public.own_items set text = 'ändrad'$$, 'BR-8-C ändra utan villkor är tillåtet');
 select lives_ok('delete from public.own_items', 'BR-8-C ta bort utan villkor är tillåtet');
+insert into public.lists (id, name) values ('33333333-0000-0000-0000-000000000000', 'Bygg');
+insert into public.own_items (id, list_id, text) values (gen_random_uuid(), '33333333-0000-0000-0000-000000000000', 'skruv');
+insert into public.own_items (id, text) values (gen_random_uuid(), 'mjölk');
 select lives_ok($$update public.lists set name = 'ändrad'$$, 'BR-8-C ändra listor utan villkor är tillåtet');
 select lives_ok('delete from public.lists', 'BR-8-C ta bort listor utan villkor är tillåtet');
+select results_eq('select text from public.own_items', $$values ('mjölk')$$, 'BR-16-D varorna försvinner med listan, men inte de på Mat');
 
 -- An account without a household.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');

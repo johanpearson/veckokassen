@@ -6,7 +6,8 @@ import { saveMark } from "./checked-items";
 import { listFetchers } from "./fetch-list";
 import type { ListStore } from "./list-stores";
 import { saveOwnChange } from "./own-items";
-import { keepList, keepPaidPrice, phoneList, settle, settleOwn } from "./phone-list";
+import { saveListChange } from "./own-lists";
+import { keepList, keepPaidPrice, phoneList, settle, settleList, settleOwn } from "./phone-list";
 import type { Answer } from "./send-change";
 
 export type Outcome = "done" | "refused" | "unreachable";
@@ -45,11 +46,26 @@ async function sendQueue<T>({ next, send, settle: settleOne }: Queue<T>): Promis
   return outcome;
 }
 
+/** Something can be written on a new list while the others are being sent. It is sent the next time, after its list. */
+function nextOwn() {
+  const { waitingOwn = [], waitingLists = [] } = phoneList();
+  return waitingOwn.find(({ item }) => !waitingLists.some(({ id }) => id === item?.listId));
+}
+
+/** The lists first, since what is written on a new one needs it. */
+const queues = [
+  () => sendQueue({ next: () => phoneList().waitingLists?.[0], send: saveListChange, settle: settleList }),
+  () => sendQueue({ next: nextOwn, send: saveOwnChange, settle: settleOwn }),
+  () => sendQueue({ next: () => phoneList().waiting[0], send: saveMark, settle }),
+];
 async function sendAll(): Promise<Outcome> {
-  const own = await sendQueue({ next: () => phoneList().waitingOwn?.[0], send: saveOwnChange, settle: settleOwn });
-  if (own === "unreachable") return own;
-  const marks = await sendQueue({ next: () => phoneList().waiting[0], send: saveMark, settle });
-  return marks === "done" ? own : marks;
+  let outcome: Outcome = "done";
+  for (const send of queues) {
+    const sent = await send();
+    if (sent === "unreachable") return sent;
+    if (sent === "refused") outcome = sent;
+  }
+  return outcome;
 }
 
 /** In turn, or a list from before the choice could arrive after it. false when it was not saved. */

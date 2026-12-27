@@ -5,7 +5,7 @@ import type { FetchedList } from "./phone-list";
 import { shoppingTexts } from "./shopping.texts";
 import type { Outcome } from "./sync-list";
 
-interface AboutListProps {
+export interface AboutListProps {
   week: Week;
   /** undefined when the phone has never had the week. */
   list: FetchedList | undefined;

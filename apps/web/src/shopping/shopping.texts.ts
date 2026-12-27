@@ -124,9 +124,10 @@ export const shoppingTexts = {
   offer: offerText,
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",
-  saved: ({ fetchedAt }: FetchedList, hasNetwork: boolean) => {
+  /** A list besides Mat can be known when the week is not. */
+  saved: (fetched: FetchedList | undefined, hasNetwork: boolean) => {
     const [reason, later] = hasNetwork ? ["Vi når inte servern.", "vi når den igen"] : ["Du är utan nät.", "nätet är tillbaka"];
-    return `${reason} Listan hämtades ${fetchedTime.format(fetchedAt)}. Det du ändrar sparas i mobilen och skickas när ${later}.`;
+    return `${reason} ${fetched ? `Listan hämtades ${fetchedTime.format(fetched.fetchedAt)}. ` : ""}Det du ändrar sparas i mobilen och skickas när ${later}.`;
   },
   refused: "Ändringen gick inte att spara. Försök igen.",
 };

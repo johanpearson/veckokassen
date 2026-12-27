@@ -17,7 +17,13 @@ async function disconnect() {
 /** "anything" also when the phone listens again, since something can have changed before that. */
 type Changed = "checked_items" | "own_items" | "anything";
 type OnChange = (changed: Changed) => void;
-const changedBy = (event: string): Changed => (event === "checked_items" || event === "own_items" ? event : "anything");
+/** The lists are fetched together with what is on them. */
+const parts = new Map<string, Changed>([
+  ["checked_items", "checked_items"],
+  ["own_items", "own_items"],
+  ["lists", "own_items"],
+]);
+const changedBy = (event: string): Changed => parts.get(event) ?? "anything";
 
 async function connect(onChange: OnChange) {
   const account = signedInAccount();

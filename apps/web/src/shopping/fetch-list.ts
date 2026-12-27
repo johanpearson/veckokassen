@@ -2,20 +2,25 @@ import { ownWare } from "@veckokassen/domain";
 import { loadMarks } from "./checked-items";
 import { loadListStores } from "./list-stores";
 import { loadItems } from "./load-items";
+import { isOnList } from "./on-list";
 import { loadOwnItems } from "./own-items";
+import { loadOwnLists } from "./own-lists";
 import { type FetchedList, keepList, keepOwn, ownNow, phoneList } from "./phone-list";
 
 type Fetched = "done" | "unreachable";
 
 async function fetchOwn(): Promise<Fetched> {
-  const own = await loadOwnItems();
-  if (own === "unreachable") return own;
-  keepOwn(own);
+  const [own, ownLists] = await Promise.all([loadOwnItems(), loadOwnLists()]);
+  if (own === "unreachable" || ownLists === "unreachable") return "unreachable";
+  keepOwn({ own, ownLists });
   return "done";
 }
 
-/** For the recipes and for what the household has written. */
-const waresIn = ({ items }: Pick<FetchedList, "items">) => [...new Set([...items.map(({ name }) => name), ...ownNow(phoneList()).map(({ text }) => ownWare(text).product.name)])];
+/** For the recipes and for what the household has written on Mat. */
+function waresIn({ items }: Pick<FetchedList, "items">) {
+  const own = ownNow(phoneList()).filter(isOnList());
+  return [...new Set([...items.map(({ name }) => name), ...own.map(({ text }) => ownWare(text).product.name)])];
+}
 
 async function fetchList(week: string): Promise<Fetched> {
   const [list, marks, own] = await Promise.all([loadItems(week), loadMarks(week), fetchOwn()]);

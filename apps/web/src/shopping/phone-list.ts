@@ -5,6 +5,7 @@ import { keyOf } from "../stores/store";
 import type { ListStore } from "./list-stores";
 import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
 import type { OwnChange, OwnItem } from "./own-item";
+import { type ListChange, type OwnList, withListChanges } from "./own-list";
 import type { PaidPrice } from "./save-paid-price";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
@@ -44,6 +45,11 @@ interface Saved {
   readonly own?: readonly OwnItem[];
   /** Changes of it that the database does not have yet, at most one for each item. */
   readonly waitingOwn?: readonly OwnChange[];
+  /** The lists besides Mat, and changes of them that the database does not have yet, at most one for each list. Phones can lack them, from before they existed. */
+  readonly ownLists?: readonly OwnList[];
+  readonly waitingLists?: readonly ListChange[];
+  /** The id of the one that was shown last. undefined is Mat. */
+  readonly shownList?: string | undefined;
 }
 
 const nothing: Saved = { account: "", lists: {}, waiting: [] };
@@ -89,7 +95,11 @@ function save(change: Partial<Saved>) {
 export const keepList = (week: string, list: FetchedList) =>
   save({ lists: Object.fromEntries(Object.entries({ ...phoneList().lists, [week]: list }).sort().slice(-2)) });
 
-export const keepOwn = (own: readonly OwnItem[]) => save({ own });
+export const keepOwn = (own: Required<Pick<Saved, "own" | "ownLists">>) => save(own);
+
+/** undefined is Mat. */
+export const showList = (id: string | undefined) => save({ shownList: id });
+export const showMat = () => showList(undefined);
 
 /** The price holds in every week. */
 export function keepPaidPrice({ ware, store, kronor }: PaidPrice) {
@@ -152,4 +162,25 @@ export function settleOwn(change: OwnChange, isSaved: boolean) {
 /** With the changes that wait to be sent. */
 export const ownNow = ({ own = [], waitingOwn = [] }: Saved) => waitingOwn.reduce(withOwnChange, own);
 
-export const hasWaiting = () => phoneList().waiting.length + (phoneList().waitingOwn?.length ?? 0) > 0;
+export function addWaitingList(change: ListChange) {
+  const { waitingLists = [], waitingOwn = [] } = phoneList();
+  const before = waitingLists.find(({ id }) => id === change.id);
+  const isRemoved = change.name === undefined;
+  save({
+    // A list that is given a new name before it has been sent is still new.
+    waitingLists: [...waitingLists.filter((other) => other !== before), before?.isNew && !isRemoved ? { ...change, isNew: true } : change],
+    // Its wares would only be refused.
+    ...(isRemoved && { waitingOwn: waitingOwn.filter(({ item }) => item?.listId !== change.id) }),
+  });
+}
+
+/** The database has answered. The same list can have been changed again while we waited. */
+export function settleList(change: ListChange, isSaved: boolean) {
+  const { ownLists = [], waitingLists = [] } = phoneList();
+  save({ waitingLists: waitingLists.filter((other) => JSON.stringify(other) !== JSON.stringify(change)), ...(isSaved && { ownLists: withListChanges(ownLists, [change]) }) });
+}
+
+export function hasWaiting(): boolean {
+  const { waiting, waitingOwn = [], waitingLists = [] } = phoneList();
+  return [waiting, waitingOwn, waitingLists].some(({ length }) => length > 0);
+}
