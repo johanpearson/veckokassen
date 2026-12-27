@@ -6,7 +6,7 @@ export interface Campaign {
   readonly ware: string;
   readonly size: readonly [amount: number, unit: string];
   readonly price: number;
-  readonly more?: Readonly<Record<string, number | string>>;
+  readonly more?: Readonly<Record<string, number | string | readonly string[]>>;
 }
 /** Everything here is made up. No other test has the same store, since prices are shared by all households. */
 export async function addStore({ token }: Account, store: { readonly chain: string; readonly name: string; readonly has_card?: boolean }, campaigns: readonly Campaign[]) {

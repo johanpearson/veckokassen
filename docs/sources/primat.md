@@ -53,6 +53,11 @@ Beskrivet i #81 efter [API-beskrivningen](https://primat.nu/api) och [kontraktet
 - **Flerköp.** I butiker med mest erbjudanden kan "2 för 33 kr" ha kampanjpriset 16,5 utan antal. Då säger bara kampanjtexten vad som krävs. "Gäller endast online" i kampanjtexten betyder att priset inte gäller i butiken. En sådan kampanj används inte för ett annat märke, men texten sparas om varan är kopplad.
 - **Slutdatum.** Primat kallar det kampanjens sista dag men säger inte vilken tidszon det har. Vi använder dagen som den är skriven, och kampanjen gäller hela den dagen.
 - **Varor från recepten.** Tillagt 26 december 2026 i #126. Kvällsjobbet söker varorna i den här och nästa veckas recept före resten av prislistan, även de som vi inte har ett eget pris på. Då skickas varans namn i receptet till Primat, men inget om hushållet eller receptet. Sökningarna ryms i samma 1 500 rader. Säkra och godkända träffar slås sedan upp med de andra varorna.
+- **Bevakade varor.** Tillagt 27 december 2026 i #138. Varans namn skickas till Primat, även när hushållet har skrivit det självt, men inget om hushållet. Ett hushåll kan bevaka högst 30 varor. Databasen stoppar fler.
+  - Sökningen räknas som 8 rader per vara och butik, en gång. I fem butiker är det högst 1 200 rader, inom de 1 500 för sökningar. De går före de andra sökningarna.
+  - Uppslaget kostar högst en rad per vara och butik, alltså högst 150 rader i fem butiker av dagens 1 900.
+  - Kampanjer på andra märken kostar inget extra. Jobbet hämtar redan butikens alla kampanjer och sparar nu även dem som ligger på en bevakad varas hylla.
+  - En vara som inte längre bevakas behåller sin koppling och slås upp som förut.
 
 ## Risker
 

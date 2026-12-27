@@ -91,6 +91,13 @@ export interface Paid {
 
 export const cheapest = <T extends Pick<Paid, "kronor">>(all: readonly T[]) => all.reduce<T | undefined>((best, each) => (best && best.kronor <= each.kronor ? best : each), undefined);
 
+/** The lowest price for one piece that a campaign gives. undefined when it is not lower than the ordinary one. */
+export function campaignPrice(product: ProductPrice, { hasCard }: { readonly hasCard: boolean }): (Terms & Pick<Paid, "kronor">) | undefined {
+  // The ordinary one first, since the first is used when two cost the same.
+  const best = cheapest([...ordinaryIn(product), ...dealsIn(product, hasCard).filter(({ isOffer }) => isOffer)]);
+  return best?.isOffer ? best : undefined;
+}
+
 const offersOf = (deal: Deal): readonly Terms[] => (deal.isOffer ? [deal] : []);
 
 /** Reads the store's own words only once, since the planner asks for very many weeks. */

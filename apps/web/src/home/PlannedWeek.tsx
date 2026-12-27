@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Sources } from "../shopping/Sources";
+import { WatchedOffers } from "../watching/WatchedOffers";
+import type { StoreOffers } from "../watching/store-offers";
 import { daysSinceMonday, nextWeekAfter } from "../week/iso-week";
 import { rememberWeek } from "../week/last-shown-week";
 import { weekTexts } from "../week/week.texts";
@@ -20,11 +22,13 @@ interface PlannedWeekProps {
   dishes: readonly HomeDish[];
   date: Date;
   about: ReactNode;
+  /** On what the household watches. */
+  offers: readonly StoreOffers[];
   /** What was pressed can disappear, so the focus must go somewhere else. */
   onChange: () => void;
 }
 
-export function PlannedWeek({ week, dishes, date, about, onChange }: PlannedWeekProps) {
+export function PlannedWeek({ week, dishes, date, about, offers, onChange }: PlannedWeekProps) {
   const today = daysSinceMonday(date) + 1;
   const menu = { week, onChange, className: "day-row" };
   const rowFor = (name: string, dish: HomeDish) => (
@@ -60,10 +64,11 @@ export function PlannedWeek({ week, dishes, date, about, onChange }: PlannedWeek
           })}
           {dishes.filter(({ day }) => day === null).map((dish) => rowFor(homeTexts.withoutDay, dish))}
         </ul>
+        <WatchedOffers offers={offers} />
         <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(date))}>
           {homeTexts.planNext}
         </a>
-        <Sources hasPrimat={week.hasStorePrices} list={week.list} />
+        <Sources hasPrimat={week.hasStorePrices || offers.length > 0} list={week.list} />
       </main>
     </>
   );

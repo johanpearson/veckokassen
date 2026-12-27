@@ -11,6 +11,8 @@ export interface Fetched {
 export interface StorePrices extends Fetched {
   /** Where the chain has what is linked to each ware. */
   readonly shelves: readonly WareOnShelf[];
+  /** Those of the wares that somebody watches. */
+  readonly watchedShelves: readonly WareOnShelf[];
 }
 
 /** The barcode is the same in every store, whatever they call the product. */
@@ -20,7 +22,13 @@ const barcodeOrId = ({ gtin, id }: Pick<StorePrice, "gtin" | "id">) => gtin ?? `
 export const productsIn = ({ links }: StoreToPrice) => [...new Map(links.map(({ product }) => [barcodeOrId(product), product])).values()];
 
 /** The links are those of all stores, since the shelf is the same in all the stores of the chain. */
-export const withShelves = (fetched: readonly Fetched[], stores: readonly StoreToPrice[]): StorePrices[] => fetched.map((prices) => ({ ...prices, shelves: shelvesFor(prices.store, fetched, stores) }));
+export function withShelves(fetched: readonly Fetched[], stores: readonly StoreToPrice[]): StorePrices[] {
+  const watched = new Set(stores.flatMap(({ links }) => links.filter(({ isWatched }) => isWatched).map(({ ware }) => ware)));
+  return fetched.map((prices) => {
+    const shelves = shelvesFor(prices.store, fetched, stores);
+    return { ...prices, shelves, watchedShelves: shelves.filter(({ ware }) => watched.has(ware)) };
+  });
+}
 
 function shelvesFor({ chain, is_whole: isWhole }: StoreToPrice, fetched: readonly Fetched[], stores: readonly StoreToPrice[]): WareOnShelf[] {
   const linked = fetched.filter(({ store }) => store.chain === chain).flatMap((prices) => prices.linked);

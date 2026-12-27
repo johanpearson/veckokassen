@@ -147,7 +147,7 @@ test("BR-6-A, BR-6-C utan hämtade priser väljer man butik, och då skiljer sig
   await chooseRecipe(account, "Aaa ett", ["500 g smör", "salt"]);
   await openList(page, account);
   // Without a store there is nothing to correct.
-  await expect((await openMenu(page, "smör")).getByRole("listitem")).toHaveText([/^Har hemma/, /^Ta bort från listan/]);
+  await expect((await openMenu(page, "smör")).getByRole("listitem")).toHaveText([/^Har hemma/, /^Bevaka priset/, /^Ta bort från listan/]);
   // An open list is fetched again after each store, and would be shown first with only one of them.
   const list = page.url();
   await page.goto("about:blank");
