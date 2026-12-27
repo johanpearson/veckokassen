@@ -2,6 +2,9 @@ const dayInMs = 86_400_000;
 
 export const daysSinceMonday = (date: Date) => (date.getDay() + 6) % 7;
 
+/** The Monday that begins this week and as many weeks before it. */
+export const mondayBefore = (date: Date, weeks: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday(date) - 7 * weeks);
+
 /** The ISO week of the phone's own day, as "2026-W53". The year is the one that the week belongs to. */
 export function weekOf(date: Date): string {
   // Whole days in UTC, which has no hour that is skipped or repeated.
@@ -12,6 +15,9 @@ export function weekOf(date: Date): string {
   const number = Math.floor((thursday - Date.UTC(year, 0, 1)) / (7 * dayInMs)) + 1;
   return `${year}-W${String(number).padStart(2, "0")}`;
 }
+
+/** The day as "2020-12-28". Noon is the same day in every time zone that the phone can have. */
+export const weekOfDay = (day: string) => weekOf(new Date(`${day}T12:00`));
 
 export const thisWeek = () => weekOf(new Date());
 export const nextWeekAfter = (date: Date) => weekOf(new Date(date.getFullYear(), date.getMonth(), date.getDate() + 7));

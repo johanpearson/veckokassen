@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
 import { Latest, type LatestChange } from "../design/Latest";
 import { PlainPage } from "../design/PlainPage";
@@ -6,6 +6,7 @@ import { familyUrl } from "../family/family-url";
 import { Tabs } from "../navigation/Tabs";
 import { Attribution } from "../stores/Attribution";
 import { AboutSearch } from "./AboutSearch";
+import { SuggestedWares } from "./SuggestedWares";
 import { useWatched } from "./use-watched";
 import { WatchedList } from "./WatchedList";
 import { watchedTexts } from "./watched.texts";
@@ -15,6 +16,7 @@ import { WatchField } from "./WatchField";
 export function WatchedScreen() {
   const watching = useWatched();
   const [latest, setLatest] = useState<LatestChange>();
+  const latestRef = useRef<HTMLDivElement>(null);
   const { wares, isUnreachable, hasStores } = watching;
   return (
     <PlainPage
@@ -22,7 +24,7 @@ export function WatchedScreen() {
       back={{ href: familyUrl, name: watchedTexts.back }}
       tabs={
         <div className="week-bottom">
-          <Latest latest={latest} />
+          <Latest ref={latestRef} latest={latest} />
           <Tabs shown="family" />
         </div>
       }
@@ -40,6 +42,7 @@ export function WatchedScreen() {
           {wares.length === 0 && <p>{watchedTexts.empty}</p>}
           <WatchedList wares={wares} watching={watching} onLatest={setLatest} />
           <AboutSearch wares={wares} watching={watching} />
+          <SuggestedWares watching={watching} latestRef={latestRef} onLatest={setLatest} />
           <WatchField watching={watching} onLatest={setLatest} />
           {hasStores && <Attribution />}
         </>

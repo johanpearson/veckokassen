@@ -17,7 +17,7 @@ export const loadWatched = () => answerOf(table().select("ware, onlyBrand:only_b
 /** What the database's check answers, see watched_wares. */
 const isFull = 23_514;
 
-async function savedBy(change: PromiseLike<{ readonly error: { readonly code: string } | null }>): Promise<Saved> {
+export async function savedBy(change: PromiseLike<{ readonly error: { readonly code: string } | null }>): Promise<Saved> {
   if (!navigator.onLine) return "failed";
   const answer = await orAfter(15, undefined, change);
   if (answer?.error === null) return "saved";

@@ -1,4 +1,4 @@
-import type { WatchedOffer } from "@veckokassen/domain";
+import { type OftenBought, type WatchedOffer, weeksCounted } from "@veckokassen/domain";
 import { storeName } from "@veckokassen/price-sources";
 import { kronorText } from "../recipes/price.texts";
 import { correctPriceTexts } from "../shopping/correct-price.texts";
@@ -46,6 +46,12 @@ export const watchedTexts = {
   field: "Vara att bevaka",
   watch: "Bevaka",
   watched: (ware: Named) => `${wareName(ware)} bevakas`,
+  suggested: "Ni köper ofta de här också",
+  bought: ({ weeks }: OftenBought) => `Köpt ${weeks} av de senaste ${weeksCounted} veckorna`,
+  watchFor: ({ ware }: Named) => `Bevaka: ${ware}`,
+  decline: "Nej tack",
+  declineFor: ({ ware }: Named) => `Nej tack: ${ware}`,
+  declined: (ware: Named) => `${wareName(ware)} föreslås inte igen`,
   search: "Sök i butikerna",
   searching: "Söker i era butiker.",
   problems: {

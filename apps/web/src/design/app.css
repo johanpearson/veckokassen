@@ -2569,18 +2569,32 @@ html:has(.basket) {
   min-width: 0;
 }
 
-.watched h2 {
+.watched :is(h2, h3) {
   font: var(--font-label);
 }
 
 /* The names of the wares are in lower case. */
-.watched h2::first-letter {
+.watched :is(h2, h3)::first-letter {
   text-transform: uppercase;
 }
 
 .watched .text-button {
   flex: none;
   padding: 0;
+}
+
+/* So that a thumb does not hit the wrong answer. */
+.suggested-wares .text-button + .text-button {
+  margin-left: 12px;
+}
+
+.suggested-wares h2 {
+  margin: 16px 0 0;
+  font: var(--font-section);
+}
+
+.watched h3 {
+  margin: 0;
 }
 
 .sheet .ware h3:focus {

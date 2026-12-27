@@ -340,7 +340,7 @@
    "satisfies": [
     "BR-18"
    ],
-   "description": "Bevakade varor för hushållet. Tills en vara går att lägga till genom skanning skrivs den i ett fält. Menyn på raden har märke, produkt i varje butik och Sluta bevaka. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Bevakade varor för hushållet. Tills en vara går att lägga till genom skanning skrivs den i ett fält. Menyn på raden har märke, produkt i varje butik och Sluta bevaka. Under listan föreslås det som hushållet köper ofta, med Bevaka och Nej tack på varje rad. Avsnittet syns bara när det finns något att föreslå. Utseendet: docs/design/source/etapp-4.html.",
    "elements": [
     {
      "type": "heading",
@@ -2352,6 +2352,17 @@
    ]
   },
   {
+   "id": "koper-ofta-forslag",
+   "kind": "rpc",
+   "group": "Modulgränser",
+   "summary": "Ren funktion som väljer vad hushållet köper så ofta att appen föreslår att bevaka det",
+   "signature": "boughtOften({ purchases, weeks, answered }): { ware, weeks }[]",
+   "note": "En vara föreslås när den är köpt i minst 5 av de 8 veckorna, den här och de sju före, från måndag till söndag. Flera köp i samma vecka räknas som en vecka. answered är det som redan bevakas och det som hushållet har sagt nej till (DeclinedWare), och det föreslås inte. Appen skickar in veckorna, eftersom packages/domain inte har någon klocka.",
+   "satisfies": [
+    "BR-18-D"
+   ]
+  },
+  {
     "id": "listpriser",
     "kind": "rpc",
     "group": "Modulgränser",
@@ -3743,6 +3754,33 @@
      "name": "purchase",
      "type": "json",
      "required": false
+    }
+   ],
+   "relations": [
+    {
+     "to": "Household",
+     "cardinality": "n..1"
+    }
+   ]
+  },
+  {
+   "id": "DeclinedWare",
+   "name": "DeclinedWare",
+   "description": "En vara som hushållet köper ofta men har sagt nej till att bevaka, så att appen inte föreslår den igen. Namnet är samma som i Purchase och WatchedWare. Gäller hela hushållet. Går att ångra direkt efteråt.",
+   "satisfies": [
+    "BR-18-D",
+    "BR-8-C"
+   ],
+   "fields": [
+    {
+     "name": "household_id",
+     "type": "uuid",
+     "required": true
+    },
+    {
+     "name": "ware",
+     "type": "text",
+     "required": true
     }
    ],
    "relations": [
