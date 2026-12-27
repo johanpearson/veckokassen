@@ -3,6 +3,8 @@ import type { BoughtItem } from "./bought-item";
 /** What someone in the household has written. It belongs to no week. */
 export interface OwnItem {
   readonly id: string;
+  /** null is Mat. Phones can have items from before there were other lists. */
+  readonly listId?: string | null;
   readonly text: string;
   /** null while it is left to buy. */
   readonly place: "basket" | "home" | null;

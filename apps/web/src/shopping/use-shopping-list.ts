@@ -3,6 +3,7 @@ import { whenShown } from "../navigation/when-shown";
 import { useToday } from "../week/use-today";
 import { listenToHousehold } from "./household-changes";
 import { listChanges } from "./list-changes";
+import type { OwnList } from "./own-list";
 import { listenToPhoneList, phoneList } from "./phone-list";
 import { shownList } from "./shown-list";
 import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularly } from "./sync-list";
@@ -10,8 +11,9 @@ import { listRefreshers, onNetworkChange, type Outcome, sendWaiting, tryRegularl
 /** A refused change is still not saved, so the person needs to know until the next try. */
 const afterRefresh = (refreshed: Outcome) => (before?: Outcome) => (before === "refused" && refreshed === "done" ? before : refreshed);
 
-/** The week's list, always shown from the phone's own copy so that it works without a network. */
-export function useShoppingList(week: string) {
+/** The week's Mat, or another list. Always shown from the phone's own copy so that it works without a network. */
+export function useShoppingList(week: string, other?: OwnList) {
+  const listId = other?.id;
   const today = useToday();
   const saved = useSyncExternalStore(listenToPhoneList, phoneList);
   const hasNetwork = useSyncExternalStore(onNetworkChange, () => navigator.onLine);
@@ -46,5 +48,5 @@ export function useShoppingList(week: string) {
     // An old list stays marked as old until it has been fetched.
     void sendWaiting().then((sent) => setOutcome((before) => (before === "unreachable" ? before : sent)));
   };
-  return { ...shownList(saved, { week, today }), outcome, hasNetwork, ...listChanges(week, send), refresh };
+  return { ...shownList(saved, { week, today, listId }), outcome, hasNetwork, ...listChanges({ week, listId }, send), refresh };
 }

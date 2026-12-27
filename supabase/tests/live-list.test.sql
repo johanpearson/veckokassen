@@ -51,6 +51,8 @@ insert into public.corrected_prices (ware, chain, store_id, kronor) values ('sal
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'corrected_prices'), ('a2', 'corrected_prices')$$, 'BR-6-C ett rättat pris ändrar listan för hela hushållet');
 insert into public.own_items (id, text) values ('dddddddd-0000-0000-0000-000000000000', 'kaffe');
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'own_items'), ('a2', 'own_items')$$, 'BR-16-A en egen vara ändrar listan för hela hushållet');
+insert into public.lists (id, name) values ('eeeeeeee-0000-0000-0000-000000000000', 'Apoteket');
+select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'lists'), ('a2', 'lists')$$, 'BR-16-D en ny lista berättas för hela hushållet');
 delete from public.recipes where id = 'cccccccc-0000-0000-0000-000000000000';
 select results_eq('select who, event from pg_temp.told()', $$values ('0a', 'week_recipes'), ('a2', 'week_recipes')$$, 'BR-8 ett borttaget recept försvinner ur listan');
 

@@ -16,6 +16,7 @@ import { WeekProblem } from "./WeekProblem";
 import { WeekRow } from "./WeekRow";
 import { type Weeks, WeekSwitch } from "./WeekSwitch";
 import { weekTexts } from "./week.texts";
+import { showMat } from "../shopping/phone-list";
 import { planUrl, shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
@@ -51,7 +52,9 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
         <ClearedWeek ref={cleared} week={week} />
         <footer className="week-bar">
           <output>{week.plan && weekTexts.count(week.recipeIds, week.plan.dinners)}</output>
-          <a href={shoppingUrl(week.name)}>{weekTexts.toShoppingList}</a>
+          <a href={shoppingUrl(week.name)} onClick={showMat}>
+            {weekTexts.toShoppingList}
+          </a>
           <WeekProblem problem={week.problem} />
         </footer>
         <Tabs shown="home" />

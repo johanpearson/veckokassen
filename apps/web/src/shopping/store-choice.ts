@@ -15,7 +15,7 @@ export function storeChoice(items: readonly ShoppingItem[], stores: readonly Lis
 }
 
 /** What the list costs in that store, or at our own estimates. */
-export function listPrices(items: readonly ShoppingItem[], stores: readonly ListStore[] | undefined) {
+export function listPrices(items: readonly ShoppingItem[], stores: readonly ListStore[] = []) {
   const choice = storeChoice(items, stores);
-  return { choice, cost: choice?.cost ?? costIn(items) };
+  return { choice, cost: choice?.cost ?? costIn(items), prices: { store: choice?.store, stores } };
 }
