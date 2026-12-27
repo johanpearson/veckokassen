@@ -15,6 +15,8 @@ export interface ShoppingItem extends Product {
   readonly quantities: readonly Quantity[];
   /** Whether a recipe needs it without saying how much, so that the quantities are not all. */
   readonly hasUnmeasured: boolean;
+  /** The household wants it without saying how much, and we have no package of our own. Then one of the store's is right, whatever its size. */
+  readonly isAnyPack?: boolean;
 }
 
 /** What to buy for the recipes, in the order of the shop. With only a part of the week, week has all its rows, so that a ware keeps its name when a day has passed. */
@@ -41,7 +43,8 @@ const freshHerbs = new Set(["basilika", "dill", "gräslök", "koriander", "persi
 /** How fresh herbs are measured. A spoon can be of dried ones. */
 const freshUnits = new Set<Unit | null>(["kruka", "knippe", "g", "hg", "kg"]);
 
-function productOf(name: string, unit: Unit | null): Product {
+/** Under the name that the list has for it. */
+export function productOf(name: string, unit: Unit | null): Product {
   const exact = freshHerbs.has(name) && freshUnits.has(unit) ? `färsk ${name}` : name;
   return productFor(exact) ?? { name, group: "other" };
 }
@@ -79,4 +82,4 @@ function canAddTo({ name }: Product, quantity: Quantity | undefined, certain: re
 
 const quantityOf = ({ amount, unit }: ShoppingRow): Quantity | undefined => (amount && unit ? { amount, unit } : undefined);
 
-const inShopOrder = (a: Product, b: Product) => shopGroups.indexOf(a.group) - shopGroups.indexOf(b.group) || a.name.localeCompare(b.name, "sv");
+export const inShopOrder = (a: Product, b: Product) => shopGroups.indexOf(a.group) - shopGroups.indexOf(b.group) || a.name.localeCompare(b.name, "sv");

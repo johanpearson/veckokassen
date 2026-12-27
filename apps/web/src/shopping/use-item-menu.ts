@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { ItemToBuy } from "./by-place";
+import type { ListRow } from "./list-rows";
 
 /** The ware whose menu is open, as the list is now, since someone else can change it meanwhile. It stays until it is closed, also when the ware is gone. */
-export function useItemMenu(toBuy: readonly ItemToBuy[]) {
-  const [opened, setOpened] = useState<ItemToBuy>();
-  const menu = toBuy.find(({ item }) => item.name === opened?.item.name) ?? opened;
+export function useItemMenu(toBuy: readonly ListRow[]) {
+  const [opened, setOpened] = useState<ListRow>();
+  const menu = toBuy.find(({ key }) => key === opened?.key) ?? opened;
   return { menu, openMenu: setOpened, closeMenu: () => setOpened(undefined) };
 }

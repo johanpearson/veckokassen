@@ -38,6 +38,7 @@ insert into codes select name, public.create_invite() from unnest(array['before 
 select public.save_own_recipe('cccccccc-0000-0000-0000-000000000000', 'Soppa', 20, 2, null, '[{"original": "salt", "status": "clear", "item": "salt", "amount": null, "unit": null}]');
 insert into public.week_recipes (week, recipe_id) values ('2026-W53', 'cccccccc-0000-0000-0000-000000000000');
 insert into public.checked_items (week, item, quantity) values ('2026-W53', 'salt', '');
+insert into public.own_items (id, text) values ('dddddddd-0000-0000-0000-000000000000', '2 kaffe');
 select public.change_week_plan('2026-W53', '{"adults": 3}');
 insert into public.stores (chain, store_id, name, is_whole) values ('ica', 'test-1', 'ICA Exempel', true);
 insert into public.week_stores (week, chain, store_id) values ('2026-W53', 'ica', 'test-1');
@@ -77,7 +78,7 @@ select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
 select is_empty('select id from public.households', 'BR-19-B den borttagna ser inte hushållet');
 select is_empty('select id from public.members', 'BR-19-B den borttagna ser inga medlemmar');
 select is_empty('select id from public.recipes where household_id is not null', 'BR-19-B den borttagna ser inga av hushållets recept');
-select is_empty('select week from public.week_recipes union all select week from public.checked_items union all select week from public.week_plans', 'BR-19-B den borttagna ser inga veckor eller listor');
+select is_empty('select week from public.week_recipes union all select week from public.checked_items union all select week from public.week_plans union all select text from public.own_items', 'BR-19-B den borttagna ser inga veckor eller listor');
 select is(public.accept_invite(pg_temp.code('before removal')), 'revoked', 'BR-19-B den borttagna kommer inte tillbaka med en inbjudan från förut');
 
 -- The owner hands over and leaves.
@@ -101,7 +102,7 @@ reset role;
 select is_empty($$select 1 from public.households where id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-19-C då är hushållet raderat');
 select is_empty($$select 1 from public.recipes where household_id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-19-C hushållets recept är raderade');
 select is((select count(*) from public.week_recipes) + (select count(*) from public.week_plans) + (select count(*) from public.checked_items)
-  + (select count(*) from public.week_stores) + (select count(*) from public.corrected_prices), 0::bigint, 'BR-19-C veckor, listor och butiker är raderade');
+  + (select count(*) from public.week_stores) + (select count(*) from public.corrected_prices) + (select count(*) from public.own_items), 0::bigint, 'BR-19-C veckor, listor och butiker är raderade');
 select is((select count(*) from public.members), 2::bigint, 'BR-19-C det andra hushållet är orört');
 
 -- A member's account goes, and the household stays.

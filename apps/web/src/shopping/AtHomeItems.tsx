@@ -1,25 +1,25 @@
-import type { ShoppingItem } from "@veckokassen/domain";
 import type { RefCallback } from "react";
+import type { ListRow } from "./list-rows";
 import { shoppingTexts } from "./shopping.texts";
 
 interface AtHomeItemsProps {
-  items: readonly ShoppingItem[];
-  buttonRef: (item: ShoppingItem) => RefCallback<HTMLElement>;
-  onPutBack: (item: ShoppingItem) => void;
+  rows: readonly ListRow[];
+  buttonRef: (row: ListRow) => RefCallback<HTMLElement>;
+  onPutBack: (row: ListRow) => void;
 }
 
-export function AtHomeItems({ items, buttonRef, onPutBack }: AtHomeItemsProps) {
-  if (items.length === 0) return null;
+export function AtHomeItems({ rows, buttonRef, onPutBack }: AtHomeItemsProps) {
+  if (rows.length === 0) return null;
   return (
     <section className="at-home" aria-labelledby="at-home">
       <h2 id="at-home">{shoppingTexts.atHomeGroup}</h2>
       <ul>
-        {items.map((item) => (
-          <li key={item.name}>
+        {rows.map((row) => (
+          <li key={row.key}>
             <span>
-              {item.name} {shoppingTexts.quantity(item)}
+              {row.item.name} {shoppingTexts.rowQuantity(row)}
             </span>
-            <button ref={buttonRef(item)} type="button" className="text-button" aria-label={shoppingTexts.putBackFor(item)} onClick={() => onPutBack(item)}>
+            <button ref={buttonRef(row)} type="button" className="text-button" aria-label={shoppingTexts.putBackFor(row)} onClick={() => onPutBack(row)}>
               {shoppingTexts.putBack}
             </button>
           </li>

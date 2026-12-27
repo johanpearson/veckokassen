@@ -8,18 +8,19 @@ import { shoppingTexts } from "./shopping.texts";
 
 interface BasketBarProps extends Weeks {
   week: Week;
-  /** undefined when the list is not known. */
-  toBuy: readonly ItemToBuy[] | undefined;
+  toBuy: readonly ItemToBuy[];
+  /** Without the week, only what the household has written is known. */
+  isKnown: boolean;
 }
 
 /** How many that are in the basket, and which week the recipes are for. */
-export function BasketBar({ week, thisWeek, nextWeek, toBuy }: BasketBarProps) {
+export function BasketBar({ week, thisWeek, nextWeek, toBuy, isKnown }: BasketBarProps) {
   const sheet = useRef<HTMLDialogElement>(null);
   const close = () => sheet.current?.close();
   return (
     <>
       <div className="basket">
-        {toBuy && <output>{shoppingTexts.inBasket(toBuy)}</output>}
+        {(isKnown || toBuy.length > 0) && <output>{shoppingTexts.inBasket(toBuy)}</output>}
         <button type="button" className="text-button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
           {shoppingTexts.week(week)}
         </button>
