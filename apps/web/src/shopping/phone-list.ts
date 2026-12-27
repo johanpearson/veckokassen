@@ -140,7 +140,6 @@ function withMark(marks: Marks, mark: Mark): Required<Marks> {
 }
 
 const isSameItem = (a: Mark, b: Mark) => a.week === b.week && a.item === b.item;
-const isSameMark = (a: Mark, b: Mark) => a.quantity === b.quantity && placeOf(a) === placeOf(b);
 
 export const addWaiting = (mark: Mark) => save({ waiting: [...phoneList().waiting.filter((other) => !isSameItem(other, mark)), mark] });
 
@@ -149,7 +148,7 @@ export function settle(mark: Mark, isSaved: boolean) {
   const { lists, waiting } = phoneList();
   const list = lists[mark.week];
   save({
-    waiting: waiting.filter((other) => !isSameItem(other, mark) || !isSameMark(other, mark)),
+    waiting: waiting.filter((other) => JSON.stringify(other) !== JSON.stringify(mark)),
     ...(isSaved && list && { lists: { ...lists, [mark.week]: { ...list, ...withMark(list, mark) } } }),
   });
 }

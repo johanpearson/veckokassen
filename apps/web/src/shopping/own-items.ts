@@ -14,5 +14,5 @@ export async function loadOwnItems(): Promise<readonly OwnItem[] | "unreachable"
 }
 
 /** The whole row each time, so that a change that is sent again gives the same row. */
-export const saveOwnChange = ({ id, item, isNew = false }: OwnChange) =>
-  sendChange(() => (item ? ownItems().upsert({ id, list_id: item.listId ?? null, text: item.text, place: item.place, marked_on: item.markedOn }, { ignoreDuplicates: isNew }) : ownItems().delete().match({ id })));
+export const saveOwnChange = ({ id, item, isNew = false, purchase }: OwnChange) =>
+  sendChange(() => (item ? ownItems().upsert({ id, list_id: item.listId ?? null, text: item.text, place: item.place, marked_on: item.markedOn, purchase: purchase ?? null }, { ignoreDuplicates: isNew }) : ownItems().delete().match({ id })));
