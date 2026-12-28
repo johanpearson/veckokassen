@@ -13,7 +13,7 @@ const cacheName = cachePrefix + APP_VERSION;
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(APP_FILES)));
   // Otherwise the new version waits until every page is closed. Open pages are not reloaded.
-  // shortcut: works while all code is in one file, keep the old files too before splitting the code.
+  // shortcut: works while all code but the styleguide is in one file, keep the old files too before splitting the app itself.
   void self.skipWaiting();
 });
 

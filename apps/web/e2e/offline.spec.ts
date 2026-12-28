@@ -58,7 +58,10 @@ test("BR-9-A bara appens egna filer sparas för offline", async ({ page, context
   await page.reload();
   await page.evaluate(() => Promise.all([fetch("https://data.example/list"), fetch("icon.svg")]));
   // Browsers with service workers read woff2, so the woff copies are not needed.
-  const appFiles = readdirSync("dist/assets").filter((file) => !file.endsWith(".woff"));
+  const files = readdirSync("dist/assets").filter((file) => !file.endsWith(".woff"));
+  // The page for the new look is not part of the app, see main.tsx. It has its own js and css.
+  const appFiles = files.filter((file) => !file.startsWith("StyleguideScreen-"));
+  expect(files.length - appFiles.length).toBe(2);
   expect((await savedFiles(page)).sort()).toEqual(appFiles.map((file) => `/veckokassen/assets/${file}`).sort());
 });
 

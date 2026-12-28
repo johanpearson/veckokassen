@@ -1,0 +1,217 @@
+.styleguide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(var(--space-xl) + env(safe-area-inset-top)) 20px calc(var(--space-xl) + env(safe-area-inset-bottom));
+}
+
+.styleguide h2 {
+  margin-top: var(--space-xl);
+  letter-spacing: var(--tracking-section);
+}
+
+:where(.styleguide) ul {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.styleguide strong {
+  font-weight: 600;
+}
+
+.styleguide-card {
+  border-radius: var(--radius-card);
+  background: var(--color-milk);
+  gap: var(--space-l);
+  padding: var(--space-l);
+}
+
+.styleguide-card li {
+  display: grid;
+  gap: var(--space-xs);
+}
+
+/* Each color the way it is used: a text on its own background. */
+.colors li {
+  font-variant-numeric: tabular-nums;
+  display: grid;
+  align-content: center;
+  min-height: 60px;
+  padding: var(--space-s) var(--space-l);
+  border: 1px solid transparent;
+  border-radius: var(--radius-field);
+}
+
+.colors .color-muted {
+  color: var(--color-muted);
+}
+
+.colors .color-pine {
+  background: var(--color-pine);
+  color: var(--color-white);
+}
+
+.colors .color-control {
+  border-color: var(--color-control);
+}
+
+.colors .color-sage {
+  background: var(--color-sageTint);
+  color: var(--color-sage);
+}
+
+.colors .color-terracotta {
+  background: var(--color-terracottaTint);
+  color: var(--color-terracotta);
+}
+
+.colors .color-ochre {
+  background: var(--color-ochreTint);
+  color: var(--color-ochre);
+}
+
+.colors .color-mist {
+  background: var(--color-mistTint);
+  color: var(--color-mist);
+}
+
+.type-total {
+  font: var(--font-total);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-total);
+}
+
+.type-title {
+  font: var(--font-title);
+  letter-spacing: var(--tracking-title);
+}
+
+.type-section {
+  font: var(--font-section);
+  letter-spacing: var(--tracking-section);
+}
+
+.type-body {
+  font: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.type-support {
+  color: var(--color-muted);
+  font: var(--font-support);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A bar as long as the space it is about. */
+.spaces li {
+  grid-template-columns: 24px 1fr;
+  gap: var(--space-m);
+  align-items: center;
+}
+
+.spaces li::before {
+  width: var(--space-xs);
+  height: var(--space-l);
+  background: var(--color-pine);
+  content: "";
+}
+
+.spaces li:nth-child(2)::before {
+  width: var(--space-s);
+}
+
+.spaces li:nth-child(3)::before {
+  width: var(--space-m);
+}
+
+.spaces li:nth-child(4)::before {
+  width: var(--space-l);
+}
+
+.spaces li:nth-child(5)::before {
+  width: var(--space-xl);
+}
+
+.radii {
+  grid-template-columns: 1fr 1fr;
+}
+
+.radii li {
+  display: grid;
+  place-items: center;
+  min-height: 72px;
+  padding: var(--space-s) var(--space-l);
+  background: var(--color-milk);
+  text-align: center;
+}
+
+.radii .radius-field {
+  border-radius: var(--radius-field);
+}
+
+.radii .radius-card {
+  border-radius: var(--radius-card);
+}
+
+.radii .radius-sheet {
+  border-radius: var(--radius-sheet);
+}
+
+.radii .radius-round {
+  border-radius: var(--radius-round);
+}
+
+.spring {
+  display: grid;
+  gap: var(--space-s);
+  padding: var(--space-m) var(--space-l);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--color-milk);
+  color: inherit;
+  text-align: left;
+}
+
+/* As wide as the way the plate goes, so that 100 % is all of it. */
+.spring span {
+  margin-right: 56px;
+  transition: translate var(--spring-short);
+}
+
+.spring-long span {
+  transition: translate var(--spring-long);
+}
+
+.spring[aria-pressed="true"] span {
+  translate: 100%;
+}
+
+.spring svg {
+  display: block;
+  width: 56px;
+}
+
+.glass-plates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-m);
+}
+
+.glass {
+  position: sticky;
+  bottom: calc(var(--space-m) + env(safe-area-inset-bottom));
+  display: grid;
+  gap: var(--space-xs);
+  margin-top: var(--space-m);
+  padding: var(--space-m) var(--space-l);
+  border: var(--glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+}

@@ -122,3 +122,58 @@
   --group-kyckling: var(--sauce-curry);
   --group-kött: var(--sauce-tomato);
 }
+
+/* The new look, approved 28 December 2026. Only screens inside .new-design have it until issue 207 moves it to :root. */
+:root:has(.new-design) {
+  --color-bg: #F6F5F1;
+  --color-milk: #FEFEFD;
+  --color-white: #FFFFFF;
+  --color-ink: #161817;
+  --color-muted: #595E5B;
+  --color-pine: #1B3B2B;
+  --color-control: #7C827E;
+  --color-sage: #2F5A41;
+  --color-sageTint: #DDE8DC;
+  --color-terracotta: #8A3F24;
+  --color-terracottaTint: #F6E2D8;
+  --color-ochre: #6B4A0B;
+  --color-ochreTint: #F5E8C8;
+  --color-mist: #2F4C61;
+  --color-mistTint: #DEE8EE;
+
+  --font-total: 700 44px/44px var(--font-family);
+  --font-title: 600 30px/32px var(--font-family);
+  --font-section: 600 19px/24px var(--font-family);
+  --font-body: 500 16px/22px var(--font-family);
+  --font-support: 500 13px/18px var(--font-family);
+  --tracking-total: -0.04em;
+  --tracking-title: -0.025em;
+  --tracking-section: -0.01em;
+
+  --space-xs: 4px;
+  --space-s: 8px;
+  --space-m: 12px;
+  --space-l: 16px;
+  --space-xl: 24px;
+  --radius-field: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 28px;
+  --radius-round: 999px;
+
+  /* Thinner glass makes muted text too weak over the darkest plates, see glass.test.ts. */
+  --glass-fill: rgb(255 255 255 / 0.88);
+  --glass-filter: blur(20px) saturate(140%);
+  --glass-edge: 1px solid rgb(255 255 255 / 0.85);
+  --glass-shadow: 0 8px 24px rgb(22 24 23 / 0.14);
+
+  /* Two springs. The time and the curve go together, for use in transition. */
+  --spring-short: 200ms linear(0, 0.046, 0.153, 0.288, 0.427, 0.558, 0.672, 0.767, 0.842, 0.9, 0.942, 0.972, 0.992, 1.005, 1.011, 1.015, 1.015, 1.014, 1.012, 1.01, 1);
+  --spring-long: 380ms linear(0, 0.06, 0.198, 0.368, 0.537, 0.688, 0.811, 0.904, 0.969, 1.011, 1.035, 1.045, 1.046, 1.041, 1.034, 1.026, 1.019, 1.012, 1.007, 1.003, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.new-design) {
+    --spring-short: 0s;
+    --spring-long: 0s;
+  }
+}

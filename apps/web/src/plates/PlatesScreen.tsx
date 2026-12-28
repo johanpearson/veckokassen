@@ -9,18 +9,15 @@ export function PlatesScreen() {
       <h1>{platesTexts.title}</h1>
       <p>{platesTexts.intro}</p>
       <ul>
-        {Object.entries(samples).map(([recipe, grams]) => {
-          const ingredients = Object.entries(grams).map(([name, amount]) => ({ name, grams: amount }));
-          return (
-            <li key={recipe}>
-              <div className="plates-row">
-                <Plate title={recipe} ingredients={ingredients} />
-                <h2>{recipe}</h2>
-              </div>
-              <Plate title={recipe} ingredients={ingredients} />
-            </li>
-          );
-        })}
+        {samples.map((recipe) => (
+          <li key={recipe.title}>
+            <div className="plates-row">
+              <Plate {...recipe} />
+              <h2>{recipe.title}</h2>
+            </div>
+            <Plate {...recipe} />
+          </li>
+        ))}
       </ul>
     </main>
   );

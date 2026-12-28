@@ -1,16 +1,88 @@
 # Design
 
+Johan godkände ett nytt utseende 28 december 2026. Sidan `/styleguide` visar grunden, utan konto. Komponenterna kommer dit i #206 och byts in i hela appen i #207.
+
+**Alla skärmar har ännu det gamla utseendet.** Bygger du något i dem före #207 gäller [Det gamla utseendet](#det-gamla-utseendet) längre ner. Där står också det som inte ändras: tallriken, texterna och vad varje skärm innehåller. Säger de två delarna olika gäller den här för allt nytt.
+
+## Riktningen
+
+Varmt vitt papper, tallgrönt för det man trycker på och dämpade toner som säger vad något betyder. Ytorna är mjuka och runda. Glas används bara på det som flyter ovanpå innehållet. Maten står fortfarande för färgen.
+
+## Nya färger
+
+En `Tint` är bakgrunden till texten med samma namn. Tokens ligger under `:root:has(.new-design)` i `tokens.css`, så en skärm får det nya utseendet när den ligger i `.new-design`.
+
+| Token | Värde | Används till | Kontrast |
+|---|---|---|---|
+| `bg` | #F6F5F1 | bakgrund | |
+| `milk` | #FEFEFD | kort | |
+| `white` | #FFFFFF | text på `pine` | |
+| `ink` | #161817 | text | 16,4:1 mot `bg` |
+| `muted` | #595E5B | stödtext | 6,1:1 mot `bg` |
+| `pine` | #1B3B2B | knappar och aktivt val | 12,3:1 med vit text |
+| `control` | #7C827E | ram på fält och kryssrutor | 3,6:1 mot `bg` |
+| `sage` | #2F5A41 | besparing | 6,3:1 |
+| `sageTint` | #DDE8DC | | |
+| `terracotta` | #8A3F24 | extrapris och varning | 6,0:1 |
+| `terracottaTint` | #F6E2D8 | | |
+| `ochre` | #6B4A0B | uppskattat pris | 6,6:1 |
+| `ochreTint` | #F5E8C8 | | |
+| `mist` | #2F4C61 | information | 7,3:1 |
+| `mistTint` | #DEE8EE | | |
+
+Färg får aldrig vara det enda som skiljer två saker åt. Uppskattade priser skrivs fortfarande med "ca".
+
+## Ny typografi
+
+Familjen Grotesk, som förut.
+
+| Roll | Token | Storlek och radhöjd | Vikt | Spärrning |
+|---|---|---|---|---|
+| Summa | `--font-total` | 44/44 px | 700 | -0,04em |
+| Sidrubrik | `--font-title` | 30/32 px | 600 | -0,025em |
+| Sektion | `--font-section` | 19/24 px | 600 | -0,01em |
+| Rad | `--font-body` | 16/22 px | 500 | 0 |
+| Stödtext | `--font-support` | 13/18 px | 500 | 0 |
+
+Priser och antal använder `tabular-nums`.
+
+## Nya mått
+
+- Avstånd: 4, 8, 12, 16 och 24 px (`--space-xs` till `--space-xl`).
+- Rundning: 12 px på fält, 20 px på kort, 28 px på ark. Dockan och chips är helt runda.
+- Tryckytor är minst 44 px.
+- Sidan håller i 360 px. På bredare skärm: centrerad kolumn, högst 480 px.
+
+## Glas
+
+- Bara dockan, inmatningsfältet, toasten och arken har oskärpa. Högst två suddiga ytor syns samtidigt.
+- Kort är mjölkvita (`milk`) utan oskärpa.
+- Vitt med `0.88` bakom text. Med `0.72` får `muted` bara 3,6:1 över mörkt innehåll. `glass.test.ts` räknar på varje färg en tallrik kan ha, eftersom axe sällan kan bedöma text på genomskinliga ytor.
+- `blur(20px) saturate(140%)`, kanten `1px solid rgb(255 255 255 / 0.85)` och en mjuk skugga. Allt finns som `--glass-*`.
+
+## Ny rörelse
+
+Två fjädrar med CSS `linear()`: `--spring-short` (200 ms) och `--spring-long` (380 ms). De är 0 s vid `prefers-reduced-motion`. Rörelse används bara när den förklarar något.
+
+## Undvik i det nya
+
+Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.
+
+## Det gamla utseendet
+
+Gäller varje skärm i appen till #207.
+
 Godkänd 23 december 2026. Bilderna i `screens/` är facit. Exakta mått, texter och tallrikarnas ritkod finns i `source/*.dc.html`. Källfilerna är ett designformat, inte React: läs av värden, kopiera inte strukturen. Recept, priser och `exempel.se` är påhittade.
 
 **Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan). Tills en skärm är ombyggd gäller den gamla bilden.
 
 **Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Under sökfältet i Våra recept finns filtren Kalorisnålt, Proteinrikt och Fiberrikt, med samma knappar som önskemålen i Planera. Gränsen står under knapparna när ett filter är på. Samma tre finns bland önskemålen i Planera och Standardval, med gränsen och källan under knapparna när något av dem är valt. I Planera står de också under sammanfattningen av valen.
 
-## Känslan
+### Känslan
 
 Självsäker, snabb och matglad. Stor typografi, tydliga färgfält, mycket vitt. Maten står för färgen.
 
-## Typsnitt
+### Typsnitt
 
 Familjen Grotesk (OFL), egen kopia via `@fontsource/familjen-grotesk`. Vikter 400, 500, 600, 700.
 
@@ -24,7 +96,7 @@ Familjen Grotesk (OFL), egen kopia via `@fontsource/familjen-grotesk`. Vikter 40
 
 Siffror som jämförs använder `tabular-nums`.
 
-## Färger
+### Färger
 
 | Token | Värde | Används till |
 |---|---|---|
@@ -41,7 +113,7 @@ Siffror som jämförs använder `tabular-nums`.
 
 Gult betyder pris. Använd det inte som allmän dekoration. Undantagen är knappen Hämta på den blå ytan och linjen i kamerabilden på Skanna. Mörkt läge ingår inte i första versionen.
 
-## Tallriken
+### Tallriken
 
 Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det gäller även egna recept.
 
@@ -53,7 +125,7 @@ Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det g
 - Titta på alla på sidan `/tallrikar` när något ändras.
 - Den är dekor (`aria-hidden`), eftersom receptets namn alltid står bredvid.
 
-## Layout
+### Layout
 
 - Utgå från 390 px. Ska fungera från 360 px. På bredare skärm: centrerad kolumn, max 480 px.
 - Sidmarginal 20 px. Rader delas av tunna linjer, inte av kort i kort.
@@ -68,14 +140,14 @@ Från etapp 4:
 - Val för en rad och jämförelser öppnas i ett ark nerifrån. Det går att stänga med knapp, Escape och tryck utanför.
 - Bekräftelser visas ovanför flikraden, med Ångra när något har tagits bort.
 
-## Rörelse
+### Rörelse
 
 Bara när den förklarar något: valt recept landar på veckans rad, summan räknas om, avbockad vara stryks. 150-250 ms. Av vid `prefers-reduced-motion`.
 
-## Texter
+### Texter
 
 Kort och vardagligt, svenska. Knappar säger vad som händer: "Hitta recept", "Lägg i veckan". Fel säger vad som hände och vad man kan göra. Uppskattade priser skrivs med "ca".
 
-## Undvik
+### Undvik
 
 Gradienter, glaseffekter, skuggade kort överallt, emojis, ikoner i färgade rutor, lila standardtema, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.
