@@ -18,8 +18,8 @@ const foods = `
   9 | Kokosmjölk | 2026-01-01 | 170 | 1 | 18 | 0 | 1 | 0
   10 | Kikärtor konserv | 2026-01-01 | 120 | 7 | 3 | 16 | 5 | 0
   11 | Bönor vita torkade | 2026-01-01 | 300 | 20 | 2 | 45 | 18 | 0
-  13 | Karré | 2026-01-01 | 200 | 18 | 14 | 0 | 0 | 40
   12 | Salladsost | 2026-01-01 | 260 | 16 | 22 | 1 | 0 | 0
+  13 | Karré | 2026-01-01 | 200 | 18 | 14 | 0 | 0 | 40
 `;
 const wares = readWares({
   foods,
@@ -84,6 +84,7 @@ test.each([
   ["karré utan ben", "1 kg fläskkarré utan ben", 500],
   ["karré med ben", "1 kg fläskkarré med ben", 300],
   ["kotletter har ben när raden inte säger något", "4 fläskkotletter", (500 * 0.6 * 2) / 4],
+  ["kotletter som helst är benfria kan ha ben", "4 fläskkotletter, gärna benfria", 150],
   ["benfria kotletter", "4 benfria fläskkotletter", 250],
   ["styck, med vår egen vikt", "4 bananer", 64],
   ["skiva, med vår egen vikt", "4 skivor bacon", 75],
@@ -110,6 +111,9 @@ test.each([
   ["en mager variant", "2 dl mjölk, mager"],
   ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
   ["karré som inte säger om den har ben", "1 kg fläskkarré"],
+  ["karré som helst är benfri", "1 kg fläskkarré, gärna benfri"],
+  ["karré som inte är benfri", "1 kg fläskkarré (inte benfri)"],
+  ["filé med ben, eftersom vi inte vet hur mycket som är ben", "600 g laxfilé med ben"],
   ["torra kikärtor", "400 g kikärtor (torra)"],
   ["blötlagda kikärtor", "400 g kikärtor (lagda i blöt)"],
   ["tillagat ris", "400 g ris, tillagat"],

@@ -6,7 +6,6 @@
  * "1 dl = 92 g", "1 st = 180 g" or "1 skiva = 15 g": our own approximate weight, for what prices.ts has no weight for.
  * "utan avfall": the food is the whole fish or has its shell, but the ware does not.
  * "skalade": only counted when the row says that they are peeled.
- *
  * "säger ben": only counted when the row says whether it has bones, since they are a large part of the weight.
  * "som lingonsylt": the food is only similar, and the recipe says what the ware was counted as. Only when that can not change a portion much.
  *

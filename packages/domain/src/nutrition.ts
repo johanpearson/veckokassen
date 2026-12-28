@@ -6,7 +6,7 @@ import { isLeftOutWare, wareTable } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Nutrients, type NutritionWare, readWares } from "./read-wares.ts";
 import type { AmountRow, RecipeToBuy } from "./recipe-cost.ts";
-import { hasNoWasteLeft, isSameWare } from "./same-ware.ts";
+import { hasNoWasteLeft, isSameWare, withoutBones } from "./same-ware.ts";
 import { isTapWater, productOf } from "./shopping-list.ts";
 
 export type RecipeNutrition =
@@ -41,9 +41,6 @@ export function nutritionOf({ servings, ingredients }: RecipeToBuy, wares = nutr
     similar: known.flatMap(({ original, similarTo }) => (similarTo ? { row: original, to: similarTo } : [])),
   };
 }
-
-/** "benfri fläskkarré" and "fläskkarré med ben" are fläskkarré, with and without a waste. */
-const withoutBones = (name: string) => name.replace(/^benfri(?:a|tt)? | (?:med|utan) ben$/gu, "");
 
 function countedIn(row: Clear, wares: ReadonlyMap<string, NutritionWare>): Counted {
   const written = row.item.trim().toLowerCase().replace(/\s+/gu, " ");
