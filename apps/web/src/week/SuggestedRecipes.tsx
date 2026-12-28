@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import type { ListStatus } from "../recipes/LoadedRecipes";
+import { NutritionSourceFor } from "../recipes/NutritionSourceFor";
 import { receptApiTexts } from "../recipes/receptapi.texts";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { ChooseList } from "./ChooseList";
@@ -35,6 +36,13 @@ export function SuggestedRecipes({ recipes, everyRecipe, status, week, reload }:
     );
   }
   // Then the list from the last time is better than nothing.
-  if ([status, week.problem].includes("unreachable")) return <ChooseList recipes={recipes} week={week} />;
+  if ([status, week.problem].includes("unreachable")) {
+    return (
+      <>
+        <ChooseList recipes={recipes} week={week} />
+        <NutritionSourceFor recipes={recipes} />
+      </>
+    );
+  }
   return <p className="content">{weekTexts.suggesting}</p>;
 }

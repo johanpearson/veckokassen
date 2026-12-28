@@ -27,7 +27,7 @@ export const homeTexts = {
   added: "Rätten är tillagd",
   dinnerOn: (day: number) => `Middag på ${fullDay(day).toLowerCase()}`,
   noSuggestions: "Vi når inte förslagen. Kontrollera nätet och försök igen.",
-  facts: (recipe: SavedRecipe) => weekTexts.facts({ recipe, lunchboxes: undefined, price: undefined }),
+  facts: (recipe: SavedRecipe) => weekTexts.facts({ recipe, lunchboxes: undefined, price: undefined, nutrition: undefined }),
   /** Instead of a day, when the week has more dishes than days. */
   withoutDay: "Extra",
   /** "Fredag: Högrevschili" */

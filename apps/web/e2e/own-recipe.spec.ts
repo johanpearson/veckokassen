@@ -134,7 +134,7 @@ test("BR-12-B utan nät finns det skrivna receptet kvar, och ett nytt försök g
   await expect(page.getByRole("status")).toHaveText("Receptet sparades inte. Kontrollera nätet och försök igen.");
   await press(page, "Spara i Våra recept");
   await page.getByRole("link", { name: "Tillbaka till Våra recept" }).click();
-  await expect(cards(page)).toHaveText(["GrytaEget recept"]);
+  await expect(cards(page)).toHaveText(["Gryta299 kcal/portion, Eget recept"]);
 });
 
 test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när det är tomt", async ({ page }) => {
@@ -152,7 +152,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
   await press(page, "Alla");
   await expect(cards(page)).toHaveCount(2);
   await press(page, "Från nätet");
-  await expect(cards(page)).toHaveText(["Ugnslax med dill och potatisexempel.se"]);
+  await expect(cards(page)).toHaveText(["Ugnslax med dill och potatis444 kcal/portion, exempel.se"]);
   await page.getByRole("searchbox", { name: "Sök rätt eller ingrediens" }).fill("blandfärs");
   await expect(page.getByText("Inget recept här matchar sökningen.")).toBeVisible();
   await press(page, "Egna");
@@ -192,4 +192,25 @@ test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbil
   await page.getByRole("link", { name: "Ändra receptet" }).click();
   await writeRow(page, "smör");
   await expectScreen("own-recipe-form.png");
+});
+
+test("BR-4-A Våra recept visar kcal per portion och källan, BR-4-B men inget när det inte går att räkna, och håller i 360 px", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const site = `${"recept".repeat(10)}.exempel.se`;
+  await saveRecipe(account, { ...fromSite, title: "Superlångtreceptnamnutanmellanslagsominteryms", source_url: `https://${site}/ris`, ingredients: [clear("400 g ris", "ris", 400, "g")] });
+  const unknown = await saveRecipe(account, { ...meatballs, ingredients: [clear("1 st drakfrukt", "drakfrukt", 1, "st")] });
+  await openPage(page, account);
+  await expect(cards(page)).toHaveText(["Mormors köttbullarEget recept", `Superlångtreceptnamnutanmellanslagsominteryms352 kcal/portion, ${site}`]);
+  const source = page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" });
+  await expect(source).toBeVisible();
+  await expect(page.getByText("Appen har räknat ut värdena från ingredienserna.")).toBeVisible();
+  await expectNoAxeErrors(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  const text = page.getByText("352 kcal/portion");
+  expect(await text.evaluate(({ parentElement }) => parentElement!.scrollWidth - parentElement!.clientWidth)).toBe(0);
+  await page.getByRole("searchbox").fill("Mormors");
+  await expect(source).toHaveCount(0);
+  await cards(page).getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp(`${unknown}$`));
 });

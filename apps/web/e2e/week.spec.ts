@@ -44,6 +44,10 @@ const pressAndSave = async (page: Page, name: string) => {
   expect((await saved).ok()).toBe(true);
 };
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+const expectToFit = async (page: Page) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+};
 
 test("BR-2-B alla recept som går att föreslå visas, BR-11-D men inte ett med en osäker rad", async ({ page }) => {
   const account = await createAccountWithHousehold();
@@ -296,11 +300,31 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
   await save("Aab delvis", [{ item: "smör", amount: 500, unit: "g" }, { item: "drakfrukt", amount: 1, unit: "st" }]);
   await save("Aac okänd", [{ item: "drakfrukt", amount: 1, unit: "st" }]);
   await openWeek(page, account);
-  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr, Eget recept$/);
+  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 30 kr, 958\skcal\/portion, Eget recept$/);
   await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 30 kr och 1 vara utan pris, Eget recept$/);
   await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
   await link(page, "Aab delvis").click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 30 kr och 1 vara utan pris.")).toBeVisible();
+});
+
+test("BR-4-A förslagen visar kcal per portion, samma som på receptet, och BR-4-B utan näring går receptet att välja som förut", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const title = "Superlångtreceptnamnutanmellanslagsominteryms med ris";
+  await saveRecipe(account, { title, ingredients: [{ original: "400 g ris", status: "clear", item: "ris", amount: 400, unit: "g" }] });
+  await saveRecipe(account, { title: "Aab okänd", ingredients: [{ original: "1 st drakfrukt", status: "clear", item: "drakfrukt", amount: 1, unit: "st" }] });
+  await openWeek(page, account);
+  await expect(link(page, title)).toContainText(/20 min, ca \d+ kr, 352\skcal\/portion, Eget recept$/);
+  await expect(link(page, "Aab okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
+  await expect(page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toBeVisible();
+  await expect(page.getByText("Appen har räknat ut värdena från ingredienserna.")).toBeVisible();
+  await expectNoAxeErrors(page);
+  await expectToFit(page);
+  const text = link(page, title).getByText("352 kcal/portion");
+  expect(await text.evaluate(({ parentElement }) => parentElement!.scrollWidth - parentElement!.clientWidth)).toBe(0);
+  await pressAndSave(page, "Välj Aab okänd");
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  await link(page, title).click();
+  await expect(page.getByRole("definition").first()).toHaveText("352 kcal");
 });
 
 test("BR-11-C källan står på raden, både bland de valda recepten och bland de andra, och ett långt sajtnamn håller i 360 px", async ({ page }) => {
@@ -318,8 +342,7 @@ test("BR-11-C källan står på raden, både bland de valda recepten och bland d
   await expectNoAxeErrors(page);
   await page.evaluate(() => window.scrollTo(0, 400));
   await expect(page).toHaveScreenshot("sources.png");
-  await page.setViewportSize({ width: 360, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expectToFit(page);
   // The name breaks inside its own column instead of running under the button.
   const text = link(page, "Aab långt namn").getByText(/exempel\.se$/);
   expect(await text.evaluate(({ parentElement }) => parentElement!.scrollWidth - parentElement!.clientWidth)).toBe(0);
@@ -336,8 +359,7 @@ test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel,
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("week.png");
   await expectNoAxeErrors(page);
-  await page.setViewportSize({ width: 360, height: 740 });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expectToFit(page);
   for (const target of await page.locator("button:visible, a:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   // The week stays in sight further down in the list.
   await page.evaluate(() => window.scrollTo(0, 2000));
