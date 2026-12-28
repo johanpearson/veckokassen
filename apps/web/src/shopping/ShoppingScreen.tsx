@@ -71,7 +71,9 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       <div className="week-bottom">
         <Toast ref={latestRef} latest={ifStillTrue(latest, toBuy)} onClose={() => setLatest(undefined)} />
         <AddField onAdd={addWare}>
-          <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onLatest={setLatest} />
+          <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onOpen={() => setLatest(undefined)}>
+            <Refused outcome={outcome} />
+          </Scan>
         </AddField>
         <Tabs shown="list" />
       </div>

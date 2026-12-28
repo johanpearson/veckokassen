@@ -7,4 +7,4 @@ export interface LatestOnList extends LatestChange {
 }
 
 /** Someone else can have put the ware back, or the change was refused. Then there is nothing to undo. */
-export const ifStillTrue = (latest: LatestOnList | undefined, toBuy: readonly ListRow[]) => (toBuy.some(({ key, isChecked }) => !isChecked && key === latest?.gone) ? undefined : latest);
+export const ifStillTrue = <Latest extends Pick<LatestOnList, "gone">>(latest: Latest | undefined, toBuy: readonly ListRow[]) => (toBuy.some(({ key, isChecked }) => !isChecked && key === latest?.gone) ? undefined : latest);

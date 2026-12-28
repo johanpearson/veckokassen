@@ -90,6 +90,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Hems matlådor** (#213): under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.
 
+**Skanna** (#211): ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

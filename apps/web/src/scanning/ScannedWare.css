@@ -1,0 +1,37 @@
+.scanned-ware {
+  display: grid;
+  align-content: space-between;
+  min-height: 116px;
+  padding: var(--space-m) var(--space-l) var(--space-xs);
+}
+
+.scanned-ware output {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-m);
+  align-items: baseline;
+}
+
+.scanned-ware output:focus {
+  outline: none;
+}
+
+.scanned-ware output > strong {
+  font: var(--font-section);
+  letter-spacing: var(--tracking-section);
+  overflow-wrap: anywhere;
+}
+
+.scanned-ware output > .support {
+  grid-column: 1 / -1;
+}
+
+.scanned-ware-buttons {
+  display: flex;
+  gap: var(--space-xl);
+}
+
+.scanned-ware-buttons button {
+  min-width: 44px;
+  padding: 0;
+}

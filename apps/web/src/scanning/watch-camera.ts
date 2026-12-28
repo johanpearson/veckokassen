@@ -5,7 +5,8 @@ export type CameraProblem = "denied" | "broken";
 
 interface Watching {
   readonly video: HTMLVideoElement;
-  /** Once. Then the camera is off. */
+  /** Which of the codes in a picture has not been read already. */
+  readonly newIn: (codes: readonly string[]) => string | undefined;
   readonly onRead: (barcode: Barcode) => void;
   readonly onProblem: (problem: CameraProblem) => void;
 }
@@ -26,37 +27,50 @@ async function startCamera({ video, signal }: Watched) {
 }
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
+type Detector = Awaited<ReturnType<typeof barcodeDetector>>;
+type Reading = Watched & Pick<Watching, "newIn" | "onRead">;
 
-/** undefined when it was closed before there was one. */
-async function nextBarcode({ video, signal }: Watched): Promise<Barcode | undefined> {
+/** By their codes. One that the store has made is only known by its digits. */
+async function barcodesIn(video: HTMLVideoElement, detector: Detector) {
+  const barcodes = new Map<string, Barcode>();
+  for (const { rawValue } of (await detector?.detect(video)) ?? []) {
+    const barcode = readBarcode(rawValue);
+    if (barcode) barcodes.set(barcode.kind === "product" ? barcode.code : rawValue, barcode);
+  }
+  return barcodes;
+}
+
+async function readPicture({ video, signal, newIn, onRead }: Reading, detector: Detector) {
+  const barcodes = await barcodesIn(video, detector);
+  // Closed while the picture was read.
+  if (signal.aborted) return;
+  const barcode = barcodes.get(newIn([...barcodes.keys()]) ?? "");
+  if (barcode) onRead(barcode);
+}
+
+/** Until it is closed. */
+async function readBarcodes(reading: Reading) {
   const detector = await barcodeDetector();
-  while (!signal.aborted) {
-    const found = await detector?.detect(video);
-    const barcode = found?.map(({ rawValue }) => readBarcode(rawValue)).find((each) => each !== undefined);
-    if (barcode) return barcode;
+  while (!reading.signal.aborted) {
+    await readPicture(reading, detector);
     await pause();
   }
-  return undefined;
 }
 
 const problemOf = (error: unknown): CameraProblem => (error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "broken");
 
-/** Looks for a barcode until there is one. The pictures are only read here and never saved or sent. Returns what turns the camera off. */
-export function watchCamera({ video, onRead, onProblem }: Watching): () => void {
+/** Reads barcodes for as long as it is on. The pictures are only read here and never saved or sent. Returns what turns the camera off. */
+export function watchCamera({ video, newIn, onRead, onProblem }: Watching): () => void {
   const watching = new AbortController();
   const { signal } = watching;
   const turnOff = () => watching.abort();
-  /** Nothing is said after it was closed, which also interrupts the video. */
-  const unlessClosed = (work: () => void) => {
-    if (signal.aborted) return;
-    turnOff();
-    work();
-  };
   void startCamera({ video, signal })
-    .then(() => nextBarcode({ video, signal }))
-    .then(
-      (barcode) => unlessClosed(() => barcode && onRead(barcode)),
-      (error: unknown) => unlessClosed(() => onProblem(problemOf(error))),
-    );
+    .then(() => readBarcodes({ video, signal, newIn, onRead }))
+    .catch((error: unknown) => {
+      // Closing it interrupts the video, which is no problem.
+      if (signal.aborted) return;
+      turnOff();
+      onProblem(problemOf(error));
+    });
   return turnOff;
 }
