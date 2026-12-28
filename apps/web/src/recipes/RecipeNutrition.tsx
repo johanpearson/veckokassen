@@ -21,6 +21,7 @@ export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
             ))}
           </dl>
           <p className="support">{nutritionTexts.counted}</p>
+          {nutrition.similar.length > 0 && <p className="support">{nutritionTexts.similar(nutrition.similar)}</p>}
           {nutrition.leftOut.length > 0 && <p className="support">{nutritionTexts.leftOut(nutrition.leftOut)}</p>}
           <NutritionSource />
         </>

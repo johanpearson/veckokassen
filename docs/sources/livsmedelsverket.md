@@ -32,8 +32,8 @@ Granskad 28 december 2026, för #182. Claude har läst [sidan om API:t och licen
 
 ## Så räknar appen
 
-- Varje vara är kopplad för hand i `packages/domain/src/nutrition-wares.ts`. Där står också vilka varor som saknar en säker motsvarighet. Efter en ändring körs `npm run foods`.
+- Varje vara är kopplad för hand i `packages/domain/src/nutrition-wares.ts`. Där står också vilka varor som saknar en tillräckligt lik motsvarighet. En vara som räknas som ett liknande livsmedel namnges på receptet. Johan godkände det 28 december 2026. Efter en ändring körs `npm run foods`.
 - Databasen anger hur stor del av vikten som är avfall, till exempel skal. Den delen räknas bort, utom för filéer och skalade räkor, där siffran gäller hela fisken eller räkan med skal.
-- Vikten för styck, dl och burk kommer från prislistan. För flytande varor har vi lagt till egna ungefärliga vikter per dl.
-- Kryddor och fond saknas ofta i databasen. De räknas inte med, och receptet säger vilka det gäller. Johan godkände det 28 december 2026.
+- Vikten för styck, dl och burk kommer från prislistan. När prislistan saknar en vikt har vi lagt till en egen ungefärlig i `nutrition-wares.ts`.
+- Kryddor, fond, kapris och röd currypasta saknas ofta i databasen. De räknas inte med, och receptet säger vilka det gäller. Johan godkände det 28 december 2026.
 - Säger raden något som kan ändra varan eller vikten visas ingen siffra. Det gäller till exempel en procentsats, kokt, torkad, "till fritering", ett val med "eller" eller en egen vikt som "4 laxfiléer (ca 600 g)". Orden står i `packages/domain/src/same-ware.ts`.
