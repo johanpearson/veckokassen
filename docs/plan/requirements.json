@@ -102,7 +102,7 @@
      "id": "BR-4-A",
      "given": "att varje rad i ett recept går att räkna om till gram och har näringsvärden",
      "when": "receptet visas",
-     "then": "syns kcal, protein, fett, kolhydrater och fiber per portion, med Livsmedelsverket som källa"
+     "then": "syns kcal, protein, fett, kolhydrater och fiber per portion, med Livsmedelsverket som källa. En vara får räknas som ett näraliggande livsmedel, och då säger appen vilken rad det gäller och vad den räknades som"
     },
     {
      "id": "BR-4-B",
@@ -112,7 +112,7 @@
     },
     {
      "id": "BR-4-C",
-     "given": "att receptet har salt, kryddor, fond eller vatten",
+     "given": "att receptet har salt, kryddor, fond, vatten eller smaksättare som kapris och currypasta",
      "when": "näringen räknas ut",
      "then": "stoppar de inte uträkningen. De som har en mängd men saknar näringsvärden räknas inte med, och appen säger vilka de är"
     },

@@ -16,6 +16,8 @@ export interface NutritionWare {
   /** How many grams one of each unit is. Only the units that someone has given a value for. */
   readonly grams: ReadonlyMap<Unit, number>;
   readonly mustBePeeled: boolean;
+  /** What the values are for, when it is only a similar ware. */
+  readonly similarTo: string | undefined;
 }
 
 /** Written as in nutrition-wares.ts and foods.ts. */
@@ -48,14 +50,15 @@ function readWare(cells: readonly string[]) {
   const [name = "", digits, facts, ...others] = cells;
   const number = Number(digits);
   const words = new Set(facts?.split(", "));
-  const weights = [...words].filter((word) => !flags.includes(word)).map(readWeight);
+  const similarTo = [...words].find((word) => word.startsWith("som "));
+  const weights = [...words].filter((word) => !flags.includes(word) && word !== similarTo).map(readWeight);
   if (!number || others.length > 0) throw new Error(`Wrong ware: ${cells.join(" | ")}`);
-  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), mustBePeeled: words.has("skalade") };
+  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), mustBePeeled: words.has("skalade"), similarTo: similarTo?.replace("som ", "") };
 }
 
-/** "1 dl = 92 g" or "1 st = 17 g". */
+/** "1 dl = 92 g", "1 st = 17 g" or "1 skiva = 15 g". */
 function readWeight(text: string): readonly [Unit, number] {
-  const [, word, grams] = /^1 (dl|st) = (\d+) g$/u.exec(text) ?? [];
+  const [, word, grams] = /^1 (dl|st|skiva) = (\d+) g$/u.exec(text) ?? [];
   const unit = unitFor(word);
   if (!unit) throw new Error(`Wrong ware, not a weight: ${text}`);
   const base = inBaseUnit({ amount: 1, unit });

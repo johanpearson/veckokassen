@@ -3,19 +3,21 @@
  *
  *   name | the food's number | what else to know, if anything
  *
- * "1 dl = 92 g": our own approximate weight, for what prices.ts has no weight for.
+ * "1 dl = 92 g", "1 st = 180 g" or "1 skiva = 15 g": our own approximate weight, for what prices.ts has no weight for.
  * "utan avfall": the food is the whole fish or has its shell, but the ware does not.
  * "skalade": only counted when the row says that they are peeled.
  *
- * Never add one that is only similar. These have none that is certain, so a recipe with one of them gets no nutrition:
- * hel kyckling, fläskkarré and fläskkotletter (with or without bone), högrev (only has values without its fat), lövbiff, kokt skinka, fetaost, lagrad ost, bröd, knäckebröd, müsli, flingor,
- * salladslök, schalottenlök, kapris, salsa, barbecuesås, röd currypasta, rårörda lingon, balsamvinäger, risvinäger, juice, kaffe and te.
+ * "som lingonsylt": the food is only similar, and the recipe says what the ware was counted as. Only when that can not change a portion much.
+ *
+ * These have no food that is close enough, so a recipe with one of them gets no nutrition:
+ * hel kyckling, fläskkarré and fläskkotletter (with or without bone), högrev (only has values without its fat), lövbiff, kokt skinka, knäckebröd, müsli, flingor,
+ * schalottenlök, barbecuesås, juice, kaffe and te.
  * After a change, run `npm run foods`, which fetches the values into foods.ts.
  */
 export const wareTable = `
   auberginer | 372
   avokado | 320
-  bananer | 553
+  bananer | 553 | 1 st = 180 g
   färsk basilika | 379
   broccoli | 325
   champinjoner | 333
@@ -24,7 +26,7 @@ export const wareTable = `
   färsk dill | 377
   fänkål | 336
   färsk ingefära | 2269
-  färsk babyspenat | 4941
+  färsk babyspenat | 4941 | 1 dl = 15 g
   gräslök | 378
   färsk gräslök | 378
   lök | 344
@@ -53,7 +55,7 @@ export const wareTable = `
   vitlök | 371
   zucchini | 362
   äpplen | 588
-  bacon | 1003
+  bacon | 1003 | 1 skiva = 15 g
   blandfärs | 2499
   falukorv | 1487
   fläskfilé | 970
@@ -72,7 +74,7 @@ export const wareTable = `
   fast tofu | 905
   gräddfil | 1713 | 1 dl = 103 g
   halloumi | 100
-  keso | 70
+  keso | 70 | 1 dl = 100 g
   matlagningsgrädde | 1717 | 1 dl = 101 g
   matyoghurt | 6113
   mjölk | 123 | 1 dl = 103 g
@@ -93,7 +95,7 @@ export const wareTable = `
   flingsalt | 2883
   havssalt | 1977
   olja | 3418 | 1 dl = 92 g
-  havregryn | 702
+  havregryn | 702 | 1 dl = 35 g
   fisksås | 6675 | 1 dl = 120 g
   fryst spenat | 361
   frysta blåbär | 556
@@ -107,13 +109,13 @@ export const wareTable = `
   jordnötssmör | 1559
   kanel | 2306
   ketchup | 1969
-  kidneybönor | 3816
-  kikärtor | 3815
+  kidneybönor | 3816 | 1 dl = 70 g
+  kikärtor | 3815 | 1 dl = 70 g
   kokosmjölk | 7266 | 1 dl = 98 g
   krossade tomater | 422
   lasagneplattor | 845
   majonnäs | 50
-  majs | 400
+  majs | 400 | 1 dl = 65 g
   majsstärkelse | 1945
   mald koriander | 7197
   olivolja | 35 | 1 dl = 92 g
@@ -134,7 +136,7 @@ export const wareTable = `
   spaghetti | 845
   spiskummin | 7199
   ströbröd | 188
-  svarta bönor | 3817
+  svarta bönor | 3817 | 1 dl = 70 g
   svarta oliver | 402
   tomatpuré | 410
   tonfisk i vatten | 1278
@@ -145,6 +147,14 @@ export const wareTable = `
   vitvinsvinäger | 1966 | 1 dl = 101 g
   äggnudlar | 870
   äppelcidervinäger | 1967 | 1 dl = 101 g
+  balsamvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
+  bröd | 3791 | som vitt formbröd
+  fetaost | 94 | som salladsost
+  lagrad ost | 97 | som hårdost
+  risvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
+  rårörda lingon | 3147 | som lingonsylt
+  salladslök | 354 | som purjolök
+  salsa | 462 | 1 dl = 105 g, som tomatsalsa
 `;
 
 /**
@@ -154,9 +164,9 @@ export const wareTable = `
 const leftOut: ReadonlySet<string> = new Set(
   `
     basilika, cayennepeppar, chiliflakes, chilipulver, citronpeppar, curry, dill, dragon, fiskfond, flingsalt, fänkålsfrön, garam masala, grovsalt,
-    gräslök, grönsaksfond, gurkmeja, havssalt, hummerfond, hönsfond, kalvfond, kanel, kanelstång, kanelstänger, kardemumma, koriander, korianderfrön,
+    gräslök, grönsaksfond, gurkmeja, havssalt, hummerfond, hönsfond, kalvfond, kanel, kapris, kanelstång, kanelstänger, kardemumma, koriander, korianderfrön,
     kryddnejlika, kryddnejlikor, kryddpeppar, kryddpepparkorn, kummin, kycklingfond, körvel, lagerblad, lökpulver, mald ingefära, mejram, muskot,
-    muskotnöt, oregano, oxfond, paprikapulver, peppar, persilja, rosmarin, rosépeppar, saffran, salt, salvia, skaldjursfond, spiskummin, stjärnanis,
+    muskotnöt, oregano, oxfond, paprikapulver, peppar, persilja, rosmarin, röd currypasta, rosépeppar, saffran, salt, salvia, skaldjursfond, spiskummin, stjärnanis,
     svampfond, svartpeppar, timjan, viltfond, vitlökspulver, vitpeppar, örtsalt`
     .trim()
     .split(/,\s+/u),

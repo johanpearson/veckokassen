@@ -8,5 +8,8 @@ test("BR-4-A värdena visas i hela kcal och gram", () => {
 
 test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {
   expect(nutritionTexts.unknown(["4 skivor bröd", "1 dl salsa"])).toContain(": 4 skivor bröd och 1 dl salsa.");
+  expect(nutritionTexts.similar([{ row: "1 dl rårörda lingon", to: "lingonsylt" }, { row: "4 skivor bröd", to: "vitt formbröd" }])).toBe(
+    "Räknat som liknande vara: 1 dl rårörda lingon (lingonsylt) och 4 skivor bröd (vitt formbröd).",
+  );
   expect(nutritionTexts.leftOut(["2 msk kalvfond"])).toBe("Inte medräknat: 2 msk kalvfond.");
 });

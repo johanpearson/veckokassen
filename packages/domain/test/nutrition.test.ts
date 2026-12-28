@@ -18,6 +18,7 @@ const foods = `
   9 | Kokosmjölk | 2026-01-01 | 170 | 1 | 18 | 0 | 1 | 0
   10 | Kikärtor konserv | 2026-01-01 | 120 | 7 | 3 | 16 | 5 | 0
   11 | Bönor vita torkade | 2026-01-01 | 300 | 20 | 2 | 45 | 18 | 0
+  12 | Salladsost | 2026-01-01 | 260 | 16 | 22 | 1 | 0 | 0
 `;
 const wares = readWares({
   foods,
@@ -35,6 +36,9 @@ const wares = readWares({
   kikärtor | 10
   torkade vita bönor | 11
   honung | 99
+  fetaost | 12 | som salladsost
+  bananer | 1 | 1 st = 100 g
+  bacon | 2 | 1 skiva = 10 g
 `,
 });
 
@@ -72,6 +76,8 @@ test.each([
   ["skalade räkor har inget avfall", "400 g räkor, skalade", 80],
   ["äggula är inte ett helt ägg", "4 äggulor", 60],
   ["okokt ris", "400 g ris", 350],
+  ["styck, med vår egen vikt", "4 bananer", 64],
+  ["skiva, med vår egen vikt", "4 skivor bacon", 75],
   ["vara som heter torkad", "400 g torkade vita bönor", 300],
   ["ris som uttryckligen är okokt", "400 g ris (okokt)", 350],
   ["skalad vikt har inget avfall", "400 g potatis (skalad vikt)", 80],
@@ -91,6 +97,7 @@ test.each([
   ["ett val mellan två varor", "2 msk smör eller mjölk"],
   ["en osäker rad", "lite av varje"],
   ["en annan fetthalt än värdena kan gälla", "2 dl mjölk (0,5 %)"],
+  ["en annan fetthalt i en vara som bara liknar", "150 g fetaost (10 %)"],
   ["en mager variant", "2 dl mjölk, mager"],
   ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
   ["tillagat ris", "400 g ris, tillagat"],
@@ -121,12 +128,17 @@ test("BR-4-C kryddor och fond med mängd men utan näringsvärde räknas inte me
   expect(nutrition("400 g ris", "2 tsk torkad oregano", "2 msk kalvfond")).toMatchObject({ kind: "known", perPortion: { kcal: 350 }, leftOut: ["2 tsk torkad oregano", "2 msk kalvfond"] });
 });
 
-test.each(["2 tsk chilipulver", "1 tsk timjan", "1 tsk torkad rosmarin", "1 krm muskotnöt", "1 tsk rökt paprikapulver", "1 tsk mald spiskummin", "1 tsk mald ingefära", "1 kanelstång", "1 tsk örtsalt", "2 msk oxfond", "2 msk koncentrerad kalvfond"])(
+test.each(["2 tsk chilipulver", "1 tsk timjan", "1 tsk torkad rosmarin", "1 krm muskotnöt", "1 tsk rökt paprikapulver", "1 tsk mald spiskummin", "1 tsk mald ingefära", "1 kanelstång", "1 tsk örtsalt", "2 msk oxfond", "2 msk koncentrerad kalvfond", "3 msk kapris", "2 msk röd currypasta"])(
   "BR-4-C känner igen kryddor och fond som inte finns i prislistan: %s",
   (original) => {
     expect(nutrition("400 g ris", original)).toMatchObject({ kind: "known", leftOut: [original] });
   },
 );
+
+test("BR-4-A en vara som räknas som en liknande namnges, med vad den räknades som", () => {
+  expect(nutrition("200 g fetaost", "400 g ris")).toMatchObject({ kind: "known", perPortion: { kcal: 480 }, similar: [{ row: "200 g fetaost", to: "salladsost" }] });
+  expect(nutrition("400 g ris")).toMatchObject({ kind: "known", similar: [] });
+});
 
 test("BR-4-C grillspett är inte mat och nämns inte", () => {
   expect(nutrition("400 g ris", "8 grillspett")).toMatchObject({ kind: "known", leftOut: [] });
@@ -135,7 +147,8 @@ test("BR-4-C grillspett är inte mat och nämns inte", () => {
 test("BR-4-A varje kopplad vara finns i appen och har hämtade värden", () => {
   const real = readWares({ wares: wareTable, foods: foodTable });
   const names = wareTable.trim().split("\n").map((line) => line.split("|")[0]?.trim() ?? "");
-  expect(names.filter((name) => !productFor(name))).toEqual([]);
+  // The values are looked up by the product's own name, except for egg yolks, which are on the list as eggs.
+  expect(names.filter((name) => productFor(name)?.name !== name)).toEqual(["äggula", "äggulor"]);
   expect(names.filter((name) => !real.has(name))).toEqual([]);
 });
 

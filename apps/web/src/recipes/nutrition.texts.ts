@@ -15,6 +15,7 @@ export const nutritionTexts = {
       ["Fiber", whole(fiber, "g")],
     ] as const,
   counted: "Appen har räknat ut värdena från ingredienserna. De är ungefärliga.",
+  similar: (rows: readonly { readonly row: string; readonly to: string }[]) => `Räknat som liknande vara: ${list.format(rows.map(({ row, to }) => `${row} (${to})`))}.`,
   leftOut: (rows: readonly string[]) => `Inte medräknat: ${list.format(rows)}.`,
   unknown: (rows: readonly string[]) => `Näringen går inte att räkna ut. Appen är osäker på: ${list.format(rows)}.`,
   source: "Näringsvärden från Livsmedelsverket",
