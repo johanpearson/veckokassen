@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { Plate } from "../plates/Plate";
 import { samples } from "../plates/samples";
+import { Surface } from "../components/Surface";
+import { ComponentSamples } from "./ComponentSamples";
+import { DockSample } from "./DockSample";
 import "./styleguide.css";
 import { colorRows, radiusRows, styleguideTexts as texts, typeRows } from "./styleguide.texts";
 
@@ -62,15 +65,18 @@ export function StyleguideScreen() {
       <Spring length="short" />
       <Spring length="long" />
 
+      <ComponentSamples />
+
       <h2>{texts.glass}</h2>
       <p>{texts.glassIntro}</p>
       <div className="glass-test">
         <div className="glass-plates">{plates}</div>
-        <div className="glass">
+        <Surface look="glass" className="glass">
           <strong>{texts.glassTitle}</strong>
           <span className="type-support">{texts.glassSupport}</span>
-        </div>
+        </Surface>
       </div>
+      <DockSample />
     </main>
   );
 }

@@ -1,0 +1,50 @@
+.toast {
+  position: fixed;
+  z-index: 2;
+  right: 20px;
+  bottom: calc(var(--dock-height) + 2 * var(--space-m) + env(safe-area-inset-bottom));
+  left: 20px;
+  display: flex;
+  align-items: center;
+  max-width: 440px;
+  margin: 0 auto;
+  opacity: 0;
+  translate: 0 var(--space-l);
+}
+
+.toast.surface-glass {
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-l);
+  opacity: 1;
+  transition:
+    opacity var(--spring-short),
+    translate var(--spring-short);
+  translate: 0 0;
+}
+
+.toast output {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast.surface-glass output {
+  padding: var(--space-s) 0;
+}
+
+.toast button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-m);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-pine);
+  font-weight: 600;
+}
+
+.toast button:disabled {
+  color: var(--color-muted);
+}

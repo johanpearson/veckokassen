@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showWholePage } from "./whole-page";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
 test("BR-13-A /styleguide visar grunden utan konto och utan Supabase", async ({ page }) => {
@@ -6,13 +7,14 @@ test("BR-13-A /styleguide visar grunden utan konto och utan Supabase", async ({ 
   page.on("request", (request) => void requested.push(request.url()));
   await page.goto("styleguide");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nya utseendet");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Färger", "Typografi", "Mått", "Rörelse", "Glas över tallrikar"]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Färger", "Typografi", "Mått", "Rörelse", "Docka", "Ark", "Rader på listan", "Val", "Märken och priser", "Kort och karusell", "Meddelanden", "Glas över tallrikar"]);
   expect(requested.filter((url) => !url.startsWith("http://localhost:4173/") && !url.startsWith("data:"))).toEqual([]);
 });
 
 test("BR-13-A /styleguide ser ut som senast godkända skärmbild", async ({ page }) => {
   await page.goto("styleguide");
-  await expect(page).toHaveScreenshot("styleguide.png", { fullPage: true });
+  await showWholePage(page);
+  await expect(page).toHaveScreenshot("styleguide.png");
 });
 
 test("BR-13-B /styleguide fungerar på små mobiler", async ({ page }) => {

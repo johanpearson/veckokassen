@@ -1,0 +1,13 @@
+.price {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-s);
+  align-items: center;
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.price strong {
+  font-weight: 600;
+  white-space: nowrap;
+}

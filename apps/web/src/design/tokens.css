@@ -159,12 +159,14 @@
   --radius-card: 20px;
   --radius-sheet: 28px;
   --radius-round: 999px;
+  --dock-height: 60px;
 
   /* Thinner glass makes muted text too weak over the darkest plates, see glass.test.ts. */
   --glass-fill: rgb(255 255 255 / 0.88);
   --glass-filter: blur(20px) saturate(140%);
   --glass-edge: 1px solid rgb(255 255 255 / 0.85);
   --glass-shadow: 0 8px 24px rgb(22 24 23 / 0.14);
+  --backdrop: rgb(22 24 23 / 0.4);
 
   /* Two springs. The time and the curve go together, for use in transition. */
   --spring-short: 200ms linear(0, 0.046, 0.153, 0.288, 0.427, 0.558, 0.672, 0.767, 0.842, 0.9, 0.942, 0.972, 0.992, 1.005, 1.011, 1.015, 1.015, 1.014, 1.012, 1.01, 1);

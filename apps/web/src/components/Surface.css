@@ -1,0 +1,18 @@
+.surface-milk {
+  border-radius: var(--radius-card);
+  background: var(--color-milk);
+}
+
+/* Only for what floats above the content, see docs/design/DESIGN.md. */
+.surface-glass {
+  border: var(--glass-edge);
+  border-radius: var(--radius-card);
+  background: var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+}
+
+/* At most two blurred surfaces at once. Under a sheet nobody can see that the others are not. */
+:root:has(dialog[open]) .surface-glass:not(dialog) {
+  backdrop-filter: none;
+}
