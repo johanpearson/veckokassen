@@ -19,7 +19,7 @@ const saveSearch = (account: Account, ware: string, store: { chain: string; stor
 const watch = (account: Account, ...wares: string[]) => call(account, "watched_wares", wares.map((ware) => ({ ware })));
 const row = (page: Page, name: string) => page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
-const latest = (page: Page, text: string) => expect(page.locator(".latest")).toContainText(text);
+const latest = (page: Page, text: string) => expect(page.locator(".toast")).toContainText(text);
 async function openWatched(page: Page, account: Account) {
   await signIn(page, account, "familj");
   await goTo(page, "Köper ofta");
@@ -209,7 +209,7 @@ test("BR-18-D ett förslag bevakas eller avböjs med ett tryck, och ett nej gäl
   await openWatched(page, account);
   await press(page, "Nej tack: ost");
   await latest(page, "Ost föreslås inte igen");
-  await expect(page.locator(".latest")).toBeFocused();
+  await expect(page.locator(".toast")).toBeFocused();
   await expect(row(page, "ost")).toHaveCount(0);
   await press(page, "Ångra");
   await expect(suggested(page).getByRole("listitem")).toHaveCount(2);

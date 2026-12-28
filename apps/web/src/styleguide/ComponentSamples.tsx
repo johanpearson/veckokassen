@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Toast } from "../components/Toast";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { CardSamples } from "./CardSamples";
 import { CheckRowSamples } from "./CheckRowSamples";
 import { ChoiceSamples } from "./ChoiceSamples";

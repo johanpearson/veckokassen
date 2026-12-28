@@ -101,7 +101,7 @@ test("BR-6-C ett orimligt belopp stoppas med en förklaring", async ({ page }) =
     await correct(page, kronor);
     await expect(dialog(page).getByRole("alert")).toHaveText("Skriv ett belopp över 0 och högst 1 000 kr, till exempel 24,90.");
     await expect(dialog(page).getByLabel("Vad kostade 500 g?")).toBeFocused();
-    await dialog(page).getByRole("button", { name: "Avbryt" }).click();
+    await dialog(page).getByRole("button", { name: "Stäng" }).click();
   }
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g ca 120 kr");
 });
@@ -237,7 +237,7 @@ test("BR-6-C får hushållet butiker gäller priset i alla, tills det rättas i 
   await expectButter(page, "500 g Ert pris 40 kr");
   await openButter(page);
   await expect(dialog(page)).toContainText("500 g på Lidl Exempel. Ert pris: 40 kr i alla butiker. Uppskattat pris: ca 60 kr.");
-  await dialog(page).getByRole("button", { name: "Avbryt" }).click();
+  await dialog(page).getByRole("button", { name: "Stäng" }).click();
   await removePrice(page, "Ert pris för smör är borttaget.");
   await expectButter(page, "500 g ca 60 kr");
 });

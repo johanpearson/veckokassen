@@ -1,5 +1,5 @@
 import { type RefObject, useEffect, useEffectEvent } from "react";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 
 const milliseconds = 8000;
 

@@ -41,6 +41,7 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   await expect(compared).toContainText("Skillnaden är osäker. De flesta priserna är uppskattade för ICA Exempel och City Gross Exempel.");
   await expect(compared).toContainText("Priser utan ca är butikens.");
   await page.keyboard.press("Escape");
+  await expect(compared).toBeHidden();
   const rows = ["potatis 2 × 1 kg 22 kr", "laxfilé 2 × 400 g Extrapris 89 kr Laxfilé Naturell, Exempelfisk. Kräver köp av 2.", "fläskfilé 600 g Extrapris 65 kr Fläskfilé Färsk", "gul lök 1 kg ca 15 kr"];
   for (const text of rows) await expect(row(page, text.replace(/ \d.*/u, ""))).toHaveText(text);
   await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris.");

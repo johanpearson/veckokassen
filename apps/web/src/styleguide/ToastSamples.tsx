@@ -1,4 +1,4 @@
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { toastSampleTexts as texts } from "./component-samples.texts";
 
 interface ToastSamplesProps {

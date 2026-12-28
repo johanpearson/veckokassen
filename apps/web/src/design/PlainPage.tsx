@@ -8,7 +8,7 @@ interface PlainPageProps {
   children: ReactNode;
 }
 
-/** The frame of a screen further down: the way back and the title, without the colored field of Page. */
+/** The frame of a screen further down: the way back and the title. */
 export function PlainPage({ title, back, tabs, children }: PlainPageProps) {
   return (
     <div className="page">

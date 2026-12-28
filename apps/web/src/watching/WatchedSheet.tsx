@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import type { Link, WareLinks } from "../stores/ware-links";
 import { WareChoices } from "../stores/WareChoices";
 import { BrandChoice } from "./BrandChoice";

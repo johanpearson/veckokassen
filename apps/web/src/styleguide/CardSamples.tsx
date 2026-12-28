@@ -4,7 +4,7 @@ import { BentoGrid } from "../components/BentoGrid";
 import { Carousel } from "../components/Carousel";
 import { Price } from "../components/Price";
 import { Surface } from "../components/Surface";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { Plate } from "../plates/Plate";
 import { samples } from "../plates/samples";
 import { cardSampleTexts as texts } from "./component-samples.texts";

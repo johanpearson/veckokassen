@@ -1,6 +1,6 @@
 import type { StoreCost } from "@veckokassen/domain";
 import type { RefObject } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { Attribution } from "../stores/Attribution";
 import { AboutSum } from "./AboutSum";
 import type { ListStore } from "./list-stores";

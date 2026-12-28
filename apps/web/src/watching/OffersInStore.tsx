@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Badge } from "../components/Badge";
 import type { StoreOffers } from "./store-offers";
 import { watchedTexts } from "./watched.texts";
 import { watchedUrl } from "./watched-url";
@@ -16,7 +17,7 @@ export function OffersInStore({ store, offers }: StoreOffers) {
               <span>
                 <strong>{watchedTexts.wareName(offer)}</strong> <span className="support">{watchedTexts.product(offer)}</span>
               </span>{" "}
-              <span className="offer">{watchedTexts.price(offer)}</span>
+              <Badge tone="terracotta">{watchedTexts.price(offer)}</Badge>
             </a>
           </li>
         ))}

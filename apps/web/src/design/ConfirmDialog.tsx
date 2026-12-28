@@ -1,4 +1,5 @@
-import { type RefObject, type SyntheticEvent, useId } from "react";
+import { type RefObject, useId } from "react";
+import { Sheet } from "../components/Sheet";
 
 interface ConfirmDialogProps {
   /** Open it with showModal. */
@@ -11,16 +12,14 @@ interface ConfirmDialogProps {
   onClose?: () => void;
 }
 
-export function ConfirmDialog({ ref, texts, status, isBusy, onConfirm, onClose }: ConfirmDialogProps) {
+export function ConfirmDialog({ ref, texts, status, isBusy = false, onConfirm, onClose }: ConfirmDialogProps) {
   const id = useId();
-  const cancel = (event: SyntheticEvent) => {
-    if (isBusy) event.preventDefault();
-    else ref.current?.close();
+  const cancel = () => {
+    if (!isBusy) ref.current?.close();
   };
   return (
-    <dialog ref={ref} aria-labelledby={`${id}-question`} aria-describedby={`${id}-explanation`} onCancel={cancel} onClose={onClose}>
-      <h2 id={`${id}-question`}>{texts.question}</h2>
-      <p id={`${id}-explanation`}>{texts.explanation}</p>
+    <Sheet ref={ref} title={texts.question} describedBy={id} isBusy={isBusy} onClose={onClose}>
+      <p id={id}>{texts.explanation}</p>
       <output>{status}</output>
       <button type="button" className="text-button" onClick={cancel}>
         {texts.cancel}
@@ -28,6 +27,6 @@ export function ConfirmDialog({ ref, texts, status, isBusy, onConfirm, onClose }
       <button type="button" className="main-button" onClick={onConfirm}>
         {texts.confirm}
       </button>
-    </dialog>
+    </Sheet>
   );
 }

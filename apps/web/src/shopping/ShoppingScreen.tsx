@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Latest } from "../design/Latest";
+import { Toast } from "../components/Toast";
 import { Tabs } from "../navigation/Tabs";
 import { Scan } from "../scanning/Scan";
 import { Tell } from "../telling/Tell";
@@ -72,7 +72,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       </main>
       {!shown && <AboutPrices hasEstimates={cost.estimated > 0} hasPrimat={choice !== undefined} list={list} />}
       <div className="week-bottom">
-        <Latest ref={latestRef} latest={ifStillTrue(latest, toBuy)} />
+        <Toast ref={latestRef} latest={ifStillTrue(latest, toBuy)} onClose={() => setLatest(undefined)} />
         <Tabs shown="list" />
       </div>
     </div>

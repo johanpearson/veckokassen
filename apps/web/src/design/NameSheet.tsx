@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useId, useRef, useState } from "react";
-import { Sheet } from "./Sheet";
+import { Sheet } from "../components/Sheet";
 
 interface NameSheetProps {
   title: string;

@@ -38,6 +38,7 @@ async function openListMenu(page: Page, name: string) {
   return sheet(page, name);
 }
 const removeList = async (page: Page, name: string) => (await openListMenu(page, name)).getByRole("button", { name: "Ta bort listan" }).click();
+const confirmRemoval = (page: Page) => page.getByRole("dialog", { name: /^Ta bort .+\?$/ }).getByRole("button", { name: "Ta bort listan" }).click();
 async function rename(page: Page, before: string, name: string) {
   await (await openListMenu(page, before)).getByRole("button", { name: "Byt namn" }).click();
   await expect(listName(page)).toHaveValue(before);
@@ -78,7 +79,7 @@ test("BR-16-D en ny lista och dess varor syns på den andra mobilen inom 2 sekun
   await expect(rows(family)).toHaveCount(2);
 
   await removeList(page, "Drogeriet");
-  await page.getByRole("button", { name: "Ta bort listan" }).click();
+  await confirmRemoval(page);
   await expect(lists(page)).toHaveText(["Mat"]);
   await expect(tab(page, "Mat")).toBeFocused();
   await expect(lists(family)).toHaveText(["Mat"], live);
@@ -105,7 +106,7 @@ test("BR-16-D att ta bort en lista med varor kräver en bekräftelse, och en tom
   await expect(rows(page)).toHaveCount(1);
   await expect.poll(() => saved(account)).toEqual([{ name: "Apoteket", own_items: [{ text: "plåster" }] }]);
   await removeList(page, "Apoteket");
-  await page.getByRole("button", { name: "Ta bort listan" }).click();
+  await confirmRemoval(page);
   await expect(lists(page)).toHaveText(["Mat"]);
   await expect(undo(page)).toHaveCount(0);
   await expect.poll(() => saved(account)).toEqual([]);
@@ -160,7 +161,7 @@ test("BR-16-D utan nät går det att skapa, döpa om, fylla och ta bort listor, 
   await context.setOffline(true);
   await write(page, "spik");
   await removeList(page, "Bygg");
-  await page.getByRole("button", { name: "Ta bort listan" }).click();
+  await confirmRemoval(page);
   await makeList(page, "Apotek");
   await write(page, "plåster");
   await rename(page, "Apotek", "Apoteket");

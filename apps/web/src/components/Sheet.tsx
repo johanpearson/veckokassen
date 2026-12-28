@@ -10,6 +10,8 @@ interface SheetProps {
   /** Open it with showModal. */
   ref: RefObject<HTMLDialogElement | null>;
   title: string;
+  /** The id of a text that explains the title. */
+  describedBy?: string;
   /** Rows with links and buttons. */
   children: ReactNode;
   onClose?: () => void;
@@ -21,7 +23,7 @@ interface SheetProps {
 const isDraggedAway = ({ offset, speed }: Drop) => offset > 96 || (offset > 24 && speed > 0.4);
 
 /** Choices that come up from the bottom. Dragged down by its top, so that the content under it can scroll. */
-export function Sheet({ ref, title, children, onClose, isBusy = false }: SheetProps) {
+export function Sheet({ ref, title, describedBy, children, onClose, isBusy = false }: SheetProps) {
   const id = useId();
   const { close, cancel } = useClosing(ref, isBusy);
   const { offset, handlers } = useDrag({
@@ -35,20 +37,21 @@ export function Sheet({ ref, title, children, onClose, isBusy = false }: SheetPr
   return (
     <dialog
       ref={ref}
-      className="pull-sheet surface-glass"
+      className="sheet surface-glass"
       aria-labelledby={id}
+      aria-describedby={describedBy}
       // Without it, the browser closes the dialog itself after a few Escapes.
       closedby={isBusy ? "none" : undefined}
       style={down > 0 ? { translate: `0 ${down}px`, transition: "none" } : undefined}
       onCancel={cancel}
       onClose={onClose}
     >
-      <div className="pull-sheet-top" {...handlers}>
+      <div className="sheet-top" {...handlers}>
         <h2 id={id}>{title}</h2>
       </div>
-      <div className="pull-sheet-content">{children}</div>
+      <div className="sheet-content">{children}</div>
       {/* Last in the code, so that the content gets the focus first. */}
-      <button type="button" className="pull-sheet-close" aria-label={sheetTexts.close} onClick={close}>
+      <button type="button" className="sheet-close" aria-label={sheetTexts.close} onClick={close}>
         <X aria-hidden="true" />
       </button>
     </dialog>

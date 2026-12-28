@@ -2,7 +2,6 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 const tokens = readFileSync(new URL("tokens.css", import.meta.url), "utf8");
-const newTokens = tokens.split(":root:has(.new-design)")[1] ?? "";
 
 type Color = readonly number[];
 const fromHex = (hex: string): Color => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
@@ -32,7 +31,7 @@ const plates = [...tokens.matchAll(/--(?:rim|well|sauce|food)-[\w-]+: (#\w{6});/
 const worstContrast = (text: Color, white: number) =>
   Math.min(...plates.map((plate) => contrast(text, saturated(plate).map((value) => value * (1 - white) + 255 * white))));
 
-const tokenColor = (name: string) => fromHex(newTokens.match(new RegExp(`--color-${name}: (#\\w{6});`))?.[1] ?? "no color");
+const tokenColor = (name: string) => fromHex(tokens.match(new RegExp(`--color-${name}: (#\\w{6});`))?.[1] ?? "no color");
 
 test("BR-13-B uträkningen ger 3,6:1 för stödtext på för tunt glas, som i issuen", () => {
   expect(plates.length).toBeGreaterThan(80);
@@ -40,8 +39,8 @@ test("BR-13-B uträkningen ger 3,6:1 för stödtext på för tunt glas, som i is
 });
 
 test.each(["ink", "muted", "pine"])("BR-13-B %s på glas över den mörkaste tallriken har minst 4,5:1", (name) => {
-  const white = Number(newTokens.match(/--glass-fill: rgb\(255 255 255 \/ ([\d.]+)\);/)?.[1]);
-  expect(newTokens).toContain("--glass-filter: blur(20px) saturate(140%);");
+  const white = Number(tokens.match(/--glass-fill: rgb\(255 255 255 \/ ([\d.]+)\);/)?.[1]);
+  expect(tokens).toContain("--glass-filter: blur(20px) saturate(140%);");
   expect(worstContrast(tokenColor(name), white)).toBeGreaterThanOrEqual(4.5);
 });
 

@@ -1,5 +1,5 @@
 import { type ReactNode, useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { weekUrl } from "../week/week-url";
 import { homeTexts } from "./home.texts";
 import type { HomeDish } from "./home-dishes";

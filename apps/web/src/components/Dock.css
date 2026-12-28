@@ -4,6 +4,11 @@
   bottom: calc(var(--space-m) + env(safe-area-inset-bottom));
 }
 
+/* The keyboard takes half the screen. It keeps its place, or what is above it would move away from the finger that leaves the field. */
+:root:has(:is(textarea, input:not([type="checkbox"], [type="radio"])):focus) .dock {
+  visibility: hidden;
+}
+
 .dock-glass {
   height: var(--dock-height);
   padding: 5px;

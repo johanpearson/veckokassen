@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { type FetchedList, phoneList } from "../shopping/phone-list";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { type ShowDishes, useClearing } from "../week/use-clearing";
 import type { Week } from "../week/use-week";
 import { dishChanges, type Result } from "./dish-changes";
@@ -28,7 +28,7 @@ function useLatestChange({ setProblem, refresh }: Pick<ReturnType<typeof useProb
   const during = async (work: () => Promise<Result>) => {
     if (isBusy) return;
     setIsBusy(true);
-    setLatest({ text: homeTexts.saving });
+    setLatest({ text: homeTexts.saving, stays: true });
     const result = await work();
     setIsBusy(false);
     setLatest(typeof result === "string" ? undefined : result);
@@ -57,5 +57,9 @@ export function useHomeChanges(home: HomeList) {
     forget();
     return clearing.clear();
   };
-  return { clearing: { ...clearing, clear }, problem, latest, ...dishChanges({ week: name, during }) };
+  const closeUndo = () => {
+    forget();
+    clearing.closeUndo();
+  };
+  return { clearing: { ...clearing, clear, closeUndo }, problem, latest, ...dishChanges({ week: name, during }) };
 }

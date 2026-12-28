@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { latestTexts } from "../design/latest.texts";
 import { toastTexts } from "./toast.texts";
 

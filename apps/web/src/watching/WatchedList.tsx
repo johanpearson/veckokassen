@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { putOnMat } from "../shopping/put-on-mat";
 import { shoppingTexts } from "../shopping/shopping.texts";
 import type { ShownWare } from "./shown-wares";

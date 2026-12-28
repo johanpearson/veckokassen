@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signedInAccount } from "../account/supabase";
-import { Latest, type LatestChange } from "../design/Latest";
+import { Toast } from "../components/Toast";
+import type { LatestChange } from "../design/latest-change";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
 import { Eaten } from "../statistics/Eaten";
@@ -52,7 +53,7 @@ export function FamilyScreen() {
         <p className="support">{familyTexts.version}</p>
       </main>
       <div className="week-bottom">
-        <Latest ref={latestRef} latest={latest} />
+        <Toast ref={latestRef} latest={latest} onClose={() => setLatest(undefined)} />
         <Tabs shown="family" />
       </div>
     </div>

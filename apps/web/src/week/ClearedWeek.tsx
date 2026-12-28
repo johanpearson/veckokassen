@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
-import { Latest, type LatestChange } from "../design/Latest";
+import { Toast } from "../components/Toast";
+import type { LatestChange } from "../design/latest-change";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
@@ -13,15 +14,9 @@ interface ClearedWeekProps {
 
 /** Stays as long as the week is empty, so that nobody has to hurry. */
 function clearedText({ recipeIds = [], clearing }: ClearedWeekProps["week"]): LatestChange | undefined {
-  if (clearing.isCleared && recipeIds.length === 0) return { text: weekTexts.cleared, undo: () => void clearing.undo() };
+  if (clearing.offersUndo && recipeIds.length === 0) return { text: weekTexts.cleared, undo: () => void clearing.undo(), stays: true };
   return clearing.isBusy ? { text: weekTexts.clearing } : undefined;
 }
 
 /** Says what has just been changed, with a way back. */
-export function ClearedWeek({ week, latest = clearedText(week), ref }: ClearedWeekProps) {
-  const undo = () => {
-    ref.current?.focus({ preventScroll: true });
-    latest?.undo?.();
-  };
-  return <Latest ref={ref} latest={latest && { ...latest, undo: latest.undo && undo }} isBusy={week.clearing.isBusy} />;
-}
+export const ClearedWeek = ({ week, latest = clearedText(week), ref }: ClearedWeekProps) => <Toast ref={ref} latest={latest} onClose={week.clearing.closeUndo} isBusy={week.clearing.isBusy} />;

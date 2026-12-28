@@ -1,5 +1,5 @@
 import { type ReactNode, useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { chooseFor } from "../week/day-to-fill";
 import { weekTexts } from "../week/week.texts";

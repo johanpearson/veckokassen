@@ -16,7 +16,7 @@ const send = (page: Page) => tellSheet(page).getByRole("button", { name: "Skicka
 const who = (page: Page, name: string) => tellSheet(page).getByRole("radio", { name: new RegExp(`^${name}`) });
 const undo = (page: Page) => page.getByRole("button", { name: "Ångra" });
 const box = (page: Page, name: string) => page.getByRole("checkbox", { name: new RegExp(`^${name}`, "iu") });
-const latest = (page: Page) => page.locator(".latest");
+const latest = (page: Page) => page.locator(".toast");
 const showList = (page: Page, name: string) => page.getByRole("navigation", { name: "Listor" }).getByRole("button", { name }).click();
 
 async function write(page: Page, ...texts: string[]) {

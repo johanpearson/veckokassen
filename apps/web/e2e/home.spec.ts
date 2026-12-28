@@ -38,7 +38,7 @@ const expectAccessible = async (page: Page) => {
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.locator("a:visible, button:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  for (const target of await page.locator(":is(.home, .home-top, .tab-bar) :is(a, button):visible").all()) expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  for (const target of await page.locator(":is(.home, .home-top, .dock) :is(a, button):visible").all()) expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
   await page.setViewportSize({ width: 390, height: 844 });
 };
 

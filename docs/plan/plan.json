@@ -9,16 +9,16 @@
  "theme": {
   "preset": "light",
   "tokens": {
-   "background": "#FFFFFF",
-   "surface": "#FFFFFF",
-   "input": "#FFFFFF",
-   "text": "#1A1719",
-   "heading": "#1A1719",
-   "muted": "#665D62",
-   "border": "#E8E3E5",
-   "primary": "#8A1446",
+   "background": "#F6F5F1",
+   "surface": "#FEFEFD",
+   "input": "#FEFEFD",
+   "text": "#161817",
+   "heading": "#161817",
+   "muted": "#595E5B",
+   "border": "#DBDAD7",
+   "primary": "#1B3B2B",
    "on_primary": "#FFFFFF",
-   "radius": "10px",
+   "radius": "12px",
    "button_radius": "28px",
    "font": "Familjen Grotesk, system-ui, sans-serif",
    "heading_font": "Familjen Grotesk, system-ui, sans-serif",
@@ -4199,7 +4199,7 @@
    "title": "Utseende",
    "status": "accepted",
    "context": "Se [Veckokassen design](https://claude.ai/artifact/YL3mhvetGeL2pjnKuk6RFt).",
-   "rationale": "Familjen Grotesk, vit yta, rödbeta som handlingsfärg och gult bara för extrapriser. Varje recept får en tecknad tallrik som ritas efter råvarorna, i stället för foton. Inga gradienter, emojis, glaseffekter eller AI-chattar. Ersätts av D-utseende-2 när #207 är klar.",
+   "rationale": "Familjen Grotesk, vit yta, rödbeta som handlingsfärg och gult bara för extrapriser. Varje recept får en tecknad tallrik som ritas efter råvarorna, i stället för foton. Inga gradienter, emojis, glaseffekter eller AI-chattar. Ersatt av D-utseende-2.",
    "satisfies": [
     "BR-13"
    ]

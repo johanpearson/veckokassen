@@ -1,6 +1,6 @@
 import type { OftenBought } from "@veckokassen/domain";
 import { type RefObject, useId } from "react";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { SuggestedRow } from "./SuggestedRow";
 import type { Watching } from "./use-watched";
 import { watchedTexts } from "./watched.texts";

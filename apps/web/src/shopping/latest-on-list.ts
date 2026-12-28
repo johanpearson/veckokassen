@@ -1,4 +1,4 @@
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import type { ListRow } from "./list-rows";
 
 export interface LatestOnList extends LatestChange {

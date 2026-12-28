@@ -1,4 +1,5 @@
 import { offersIn, portionsFor, type StoreWithPrices } from "@veckokassen/domain";
+import { Badge } from "../components/Badge";
 import { nutritionTexts } from "../recipes/nutrition.texts";
 import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
@@ -22,7 +23,11 @@ export function RecipeFacts({ recipe, plan, lunchboxes, store }: RecipeFactsProp
   return (
     <>
       <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: recipePriceText(recipe, portions, store), nutrition })}</span>
-      {offers.length > 0 && <p className="offer">{weekTexts.offers(offers)}</p>}
+      {offers.length > 0 && (
+        <p className="offer">
+          <Badge tone="terracotta">{weekTexts.offers(offers)}</Badge>
+        </p>
+      )}
     </>
   );
 }

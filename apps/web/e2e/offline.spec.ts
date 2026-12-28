@@ -21,7 +21,7 @@ test("BR-9-A appen går att installera med namn och egen ikon", async ({ page })
   const { url, data, errors } = await devtools.send("Page.getAppManifest");
   expect(errors).toEqual([]);
   const manifest: { icons: { src: string; sizes: string; purpose?: string }[] } = JSON.parse(data ?? "");
-  expect(manifest).toMatchObject({ name: "Veckokassen", display: "standalone", start_url: ".", theme_color: "#8A1446" });
+  expect(manifest).toMatchObject({ name: "Veckokassen", display: "standalone", start_url: ".", theme_color: "#F6F5F1" });
   // What Chrome on Android asks for. Headless Chrome's own installability check passes even without a manifest.
   expect(manifest.icons.map(({ sizes, purpose = "any" }) => `${sizes} ${purpose}`)).toEqual(
     expect.arrayContaining(["192x192 any", "512x512 any", "512x512 maskable"]),

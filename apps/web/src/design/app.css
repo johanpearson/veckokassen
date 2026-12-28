@@ -17,9 +17,9 @@ body,
   height: 100%;
 }
 
-/* What gets the focus is not under the tabs. */
+/* What gets the focus is not under the dock. */
 html {
-  scroll-padding-bottom: calc(var(--tab-height) + 8px + env(safe-area-inset-bottom));
+  scroll-padding-bottom: var(--dock-room);
 }
 
 body {
@@ -30,7 +30,7 @@ body {
 }
 
 a {
-  color: var(--color-beet);
+  color: var(--color-pine);
 }
 
 button {
@@ -51,6 +51,7 @@ p {
 
 h2 {
   font: var(--font-section);
+  letter-spacing: var(--tracking-section);
   overflow-wrap: anywhere;
 }
 
@@ -67,43 +68,7 @@ h1 {
   margin: 0 auto;
 }
 
-/* The bottom of every screen of a household. What else stays at the bottom is above it. */
-.tab-bar {
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 1px solid var(--color-line);
-  padding-bottom: env(safe-area-inset-bottom);
-  background: var(--color-bg);
-}
-
-.tab-bar a {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  /* An even height, or the text is between two pixels. */
-  gap: 4px;
-  height: var(--tab-height);
-  color: var(--color-muted);
-  font: var(--font-support);
-  font-weight: 500;
-  line-height: 18px;
-  text-decoration: none;
-}
-
-.tab-bar [aria-current] {
-  color: var(--color-beet);
-  font-weight: 700;
-}
-
-.tab-bar :focus-visible {
-  outline-offset: -3px;
-}
-
-:is(.tab-bar, .day-row, .top-more, .left-to-buy, .link-row) > svg,
-.tab-bar svg {
+:is(.day-row, .top-more, .left-to-buy, .link-row) > svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -111,18 +76,13 @@ h1 {
   stroke-width: 2;
 }
 
-.tab-bar [aria-current] .fill {
-  fill: currentColor;
+/* The dock floats, so what is beside it can be pressed. */
+.page .dock {
+  margin: 0 var(--space-m) calc(var(--space-m) + env(safe-area-inset-bottom));
 }
 
 .top-field {
-  padding: calc(16px + env(safe-area-inset-top)) 20px 24px;
-  background: var(--color-beet);
-  color: var(--color-bg);
-}
-
-.top-field :focus-visible {
-  outline-color: var(--color-bg);
+  padding: calc(16px + env(safe-area-inset-top)) 20px 0;
 }
 
 .top-bar {
@@ -141,17 +101,17 @@ h1 {
   align-items: center;
   height: 44px;
   color: inherit;
-  font: var(--font-link);
+  font: var(--font-label);
   text-decoration: none;
 }
 
 .top-field h1 + p {
   margin-top: 12px;
-  font: var(--font-link);
+  font: var(--font-label);
   font-weight: 400;
 }
 
-/* A screen further down, without the colored field. */
+/* A screen further down. */
 .plain-top {
   padding: calc(14px + env(safe-area-inset-top)) 20px 0;
 }
@@ -162,8 +122,8 @@ h1 {
   align-items: center;
   min-height: 44px;
   margin: 0 0 10px -6px;
-  color: var(--color-beet);
-  font: var(--font-link);
+  color: var(--color-pine);
+  font: var(--font-label);
   text-decoration: none;
 }
 
@@ -173,14 +133,6 @@ h1 {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2;
-}
-
-.plain-top h1 {
-  font-size: 36px;
-}
-
-.top-field-blue {
-  background: var(--color-plateBlue);
 }
 
 .plain-top + .content > .form {
@@ -208,7 +160,7 @@ h1 {
   min-height: 56px;
   padding: 8px 0;
   border: 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
   background: none;
   color: inherit;
   text-align: left;
@@ -256,11 +208,11 @@ h1 {
   left: 3px;
   width: 26px;
   height: 26px;
-  background: var(--color-bg);
+  background: var(--color-milk);
 }
 
 .toggle[aria-checked="true"]::before {
-  background: var(--color-beet);
+  background: var(--color-pine);
 }
 
 .toggle[aria-checked="true"]::after {
@@ -275,7 +227,7 @@ h1 {
 
 .link-form label,
 .link-form output {
-  font: var(--font-link);
+  font: var(--font-label);
 }
 
 .link-form div {
@@ -292,9 +244,9 @@ h1 {
   min-width: 0;
   height: 50px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--color-bg);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: var(--color-ink);
   font: inherit;
 }
@@ -303,9 +255,9 @@ h1 {
   height: 50px;
   padding: 0 18px;
   border: 0;
-  border-radius: 10px;
-  background: var(--color-deal);
-  color: var(--color-ink);
+  border-radius: var(--radius-field);
+  background: var(--color-pine);
+  color: var(--color-white);
   font: var(--font-label);
 }
 
@@ -334,8 +286,8 @@ h1 {
   margin-bottom: 12px;
   padding: 0 14px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: inherit;
 }
@@ -346,8 +298,8 @@ h1 {
 
 .account-id {
   padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--color-field);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   font: var(--font-support);
   overflow-wrap: anywhere;
   user-select: all;
@@ -367,8 +319,8 @@ a.text-button {
   min-height: 44px;
   border: 0;
   background: none;
-  color: var(--color-beet);
-  font: var(--font-link);
+  color: var(--color-pine);
+  font: var(--font-label);
 }
 
 .visually-hidden {
@@ -409,7 +361,7 @@ a.text-button {
   display: flex;
   flex-direction: column;
   padding: 10px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
   overflow-wrap: anywhere;
 }
 
@@ -440,8 +392,8 @@ a.text-button {
   min-width: 64px;
   height: 44px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: var(--font-label);
 }
@@ -490,7 +442,7 @@ a.text-button {
   width: 26px;
   height: 26px;
   margin: 0;
-  accent-color: var(--color-beet);
+  accent-color: var(--color-pine);
 }
 
 .tick > span {
@@ -540,7 +492,6 @@ a.text-button {
 }
 
 .ware-tabs button {
-  font-size: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -609,7 +560,7 @@ a.text-button {
   display: flex;
   gap: 20px;
   padding: 8px 20px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .tabs button {
@@ -623,7 +574,7 @@ a.text-button {
 }
 
 .tabs [aria-pressed="true"] {
-  border-color: var(--color-beet);
+  border-color: var(--color-pine);
   color: var(--color-ink);
 }
 
@@ -665,7 +616,7 @@ a.text-button {
   position: absolute;
   inset: auto 8px 0;
   height: 3px;
-  background: var(--color-beet);
+  background: var(--color-pine);
   content: "";
 }
 
@@ -710,9 +661,9 @@ a.text-button {
 .recipe-list input {
   height: 44px;
   padding: 0 14px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--color-field);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: inherit;
 }
@@ -757,14 +708,7 @@ a.text-button {
 }
 
 .recipe-list h2 {
-  font-size: 18px;
-  line-height: 1.15;
-}
-
-.bottom-bar {
-  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--color-line);
-  background: var(--color-bg);
+  font: var(--font-label);
 }
 
 .about-prices {
@@ -779,10 +723,23 @@ a.text-button {
   padding: 0;
 }
 
+/* Only the button covers what is behind it. */
 .bottom-bar {
   position: sticky;
-  bottom: calc(var(--tab-height) + 1px + env(safe-area-inset-bottom));
-  padding-bottom: 14px;
+  z-index: 1;
+  bottom: var(--dock-room);
+  padding: 14px 20px;
+  pointer-events: none;
+}
+
+.bottom-bar > * {
+  box-shadow: var(--glass-shadow);
+  pointer-events: auto;
+}
+
+/* What gets the focus is not under these either. */
+html:has(.week-bar, .bottom-bar) {
+  scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }
 
 .add-row {
@@ -801,48 +758,9 @@ a.text-button {
   overflow-wrap: anywhere;
 }
 
-dialog {
-  width: min(350px, calc(100% - 40px));
-  padding: 24px 20px 12px;
-  border: 0;
-  border-radius: 10px;
-  color: inherit;
-}
-
-dialog[open] {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 /* Last to look at but first in the code, so that it gets the focus instead of the button that removes. */
-dialog .text-button {
+.sheet-content > .text-button {
   order: 1;
-}
-
-/* Comes up from the bottom, as wide as the page. */
-dialog.sheet {
-  width: min(480px, 100%);
-  max-width: none;
-  max-height: 88%;
-  margin: auto auto 0;
-  padding: 0;
-  border-radius: 18px 18px 0 0;
-}
-
-dialog.sheet::backdrop {
-  background: var(--backdrop);
-}
-
-.sheet > div {
-  display: grid;
-  gap: 14px;
-  padding: 22px 20px calc(12px + env(safe-area-inset-bottom));
-}
-
-.sheet h2 {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 
 .sheet h3 {
@@ -856,7 +774,7 @@ dialog.sheet::backdrop {
 }
 
 .sheet li {
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .sheet li > * {
@@ -878,7 +796,7 @@ dialog.sheet::backdrop {
   gap: 6px;
   justify-items: start;
   overflow: hidden;
-  padding-bottom: 26px;
+  padding-bottom: 0;
 }
 
 .home-top > p {
@@ -923,20 +841,15 @@ dialog.sheet::backdrop {
   min-height: 46px;
   padding: 0 22px;
   border: 0;
-  border-radius: 28px;
-  background: var(--color-bg);
-  color: var(--color-ink);
+  border-radius: var(--radius-round);
+  background: var(--color-pine);
+  color: var(--color-white);
   font: var(--font-label);
   text-decoration: none;
 }
 
 .home-top > .top-button {
   margin-top: 8px;
-}
-
-/* Vårt hushåll, see docs/design/screens/9-hushall.png. */
-.family-top h1 {
-  font-size: 36px;
 }
 
 .top-field.family-top h1 + p {
@@ -996,11 +909,11 @@ h2 + .link-rows {
 
 .week-costs i {
   border-radius: 4px 4px 0 0;
-  background: var(--color-plateBlue);
+  background: var(--color-control);
 }
 
 .week-costs li:last-child i {
-  background: var(--color-beet);
+  background: var(--color-pine);
 }
 
 .food-shares {
@@ -1037,7 +950,7 @@ h2 + .link-rows {
   gap: 14px;
   align-items: center;
   padding: 10px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .common-dishes strong {
@@ -1070,19 +983,19 @@ h2 + .link-rows {
   gap: 12px;
   align-items: center;
   min-height: 72px;
-  margin: -24px -20px 12px;
-  padding: 16px 20px;
-  background: var(--color-deal);
+  margin: 0 0 12px;
+  border-radius: var(--radius-card);
+  padding: var(--space-m) var(--space-l);
+  background: var(--color-milk);
   color: var(--color-ink);
   font-weight: 500;
   text-decoration: none;
 }
 
 .left-to-buy strong {
-  font-size: 26px;
-  font-weight: 700;
+  font: var(--font-section);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: var(--tracking-section);
   white-space: nowrap;
 }
 
@@ -1138,7 +1051,7 @@ h2 + .link-rows {
 }
 
 .day-row {
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .sheet li > .recipe-row {
@@ -1209,10 +1122,10 @@ h2 + .link-rows {
   place-items: center;
   width: 100%;
   height: 54px;
-  border: 2px solid var(--color-beet);
-  border-radius: 28px;
-  color: var(--color-beet);
-  font: var(--font-button);
+  border: 2px solid var(--color-pine);
+  border-radius: var(--radius-round);
+  color: var(--color-pine);
+  font: var(--font-label);
   text-decoration: none;
 }
 
@@ -1239,7 +1152,7 @@ h2 + .link-rows {
   display: flex;
   align-items: center;
   height: 44px;
-  font: var(--font-link);
+  font: var(--font-label);
   text-decoration: none;
 }
 
@@ -1250,23 +1163,23 @@ h2 + .link-rows {
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: var(--color-field);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
 }
 
 .switch button {
   height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   background: none;
   color: var(--color-ink);
-  font: var(--font-link);
+  font: var(--font-label);
 }
 
 .switch [aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-bg);
+  background: var(--color-pine);
+  color: var(--color-white);
 }
 
 .join {
@@ -1285,7 +1198,7 @@ h2 + .link-rows {
   display: flex;
   flex-direction: column;
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .family-list .member {
@@ -1328,7 +1241,7 @@ h2 + .link-rows {
 }
 
 .sheet .family-list .text-button {
-  color: var(--color-beet);
+  color: var(--color-pine);
 }
 
 /* Hushåll i appen, see docs/design/screens/12-admin.png. Not at the bottom, as other main buttons. */
@@ -1348,7 +1261,7 @@ h2 + .link-rows {
 .tags.style-wishes {
   margin: 20px 0 8px;
   padding-bottom: 18px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 /* Whole pixels, or what is below lands between two and the screenshots differ from time to time. */
@@ -1370,7 +1283,7 @@ h2 + .link-rows {
 }
 
 .budget-field label {
-  font: var(--font-button);
+  font: var(--font-label);
   font-weight: 500;
 }
 
@@ -1379,8 +1292,8 @@ h2 + .link-rows {
   height: 48px;
   padding: 0 12px;
   border: 2px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: var(--font-section);
   font-variant-numeric: tabular-nums;
@@ -1418,12 +1331,12 @@ h2 + .link-rows {
   margin: 0;
   padding: 0;
   border: 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .choice-row > :first-child {
   flex: 1;
-  font: var(--font-button);
+  font: var(--font-label);
   font-weight: 500;
 }
 
@@ -1435,7 +1348,7 @@ h2 + .link-rows {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-beet);
+  color: var(--color-pine);
 }
 
 .choice-row [aria-disabled="true"] {
@@ -1461,10 +1374,10 @@ h2 + .link-rows {
   height: 44px;
   padding: 0 10px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
-  font: var(--font-link);
+  font: var(--font-label);
 }
 
 /* Stays in sight, so that a chosen recipe shows here however far down in the list it is. */
@@ -1473,7 +1386,7 @@ h2 + .link-rows {
   z-index: 1;
   top: 0;
   padding: max(16px, env(safe-area-inset-top)) 20px 14px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
   background: var(--color-bg);
 }
 
@@ -1520,7 +1433,7 @@ h2 + .link-rows {
 .budget {
   margin: 0 20px;
   padding: 14px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .budget :is(h2, p) {
@@ -1639,7 +1552,7 @@ h2 + .link-rows {
   gap: 14px;
   align-items: center;
   padding: 12px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .choose-list a {
@@ -1655,22 +1568,12 @@ h2 + .link-rows {
 
 .choose-list h2 {
   margin-bottom: 4px;
-  font-size: 18px;
-  line-height: 1.15;
+  font: var(--font-label);
 }
 
 /* A long site name breaks instead of making the page wider than the screen. */
 :is(.choose-list, .recipe-list) .support {
   overflow-wrap: anywhere;
-}
-
-/* A campaign, as in docs/design/screens/2-valj-recept.png. */
-:is(.choose-list, .watched-offers) .offer {
-  width: fit-content;
-  padding: 5px 7px;
-  border-radius: 3px;
-  background: var(--color-deal);
-  font: 600 13px/1.2 var(--font-family);
 }
 
 .choose-list .offer {
@@ -1721,15 +1624,15 @@ h2 + .link-rows {
   width: 44px;
   height: 44px;
   padding: 0;
-  border: 2px solid var(--color-beet);
+  border: 2px solid var(--color-pine);
   border-radius: 50%;
-  background: var(--color-bg);
-  color: var(--color-beet);
+  background: var(--color-milk);
+  color: var(--color-pine);
 }
 
 .chosen {
-  background: var(--color-beet);
-  color: var(--color-bg);
+  background: var(--color-pine);
+  color: var(--color-white);
 }
 
 .choose svg {
@@ -1757,45 +1660,19 @@ h2 + .link-rows {
 
 .week-bottom {
   position: sticky;
+  z-index: 1;
   bottom: 0;
+  pointer-events: none;
 }
 
-.latest {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 52px;
-  margin: 0 12px 12px;
-  padding: 4px 16px;
-  border-radius: 10px;
-  background: var(--color-ink);
-  color: var(--color-bg);
+.week-bottom > * {
+  pointer-events: auto;
 }
 
-.latest output {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.latest:has(output:empty) {
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.latest:focus {
-  outline: none;
-}
-
-.latest .text-button {
-  min-width: 44px;
-  padding: 0;
-  color: inherit;
-}
-
-.latest :focus-visible {
-  outline-color: var(--color-bg);
+/* Above everything else at the bottom, see ChooseScreen. */
+.week-bottom .toast {
+  position: absolute;
+  bottom: calc(100% + var(--space-s));
 }
 
 .week-bar {
@@ -1804,19 +1681,21 @@ h2 + .link-rows {
   gap: 8px 12px;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 20px;
-  background: var(--color-ink);
-  color: var(--color-bg);
+  margin: var(--space-m);
+  padding: var(--space-s) var(--space-s) var(--space-s) var(--space-l);
+  border-radius: var(--radius-sheet);
+  background: var(--color-milk);
+  box-shadow: var(--glass-shadow);
 }
 
 .week-bar > a {
   display: flex;
   align-items: center;
-  height: 50px;
+  height: 48px;
   padding: 0 22px;
-  border-radius: 25px;
-  background: var(--color-bg);
-  color: var(--color-ink);
+  border-radius: var(--radius-round);
+  background: var(--color-pine);
+  color: var(--color-white);
   font: var(--font-label);
   text-decoration: none;
 }
@@ -1832,19 +1711,13 @@ h2 + .link-rows {
 
 .week-bar .text-button {
   padding: 0;
-  color: inherit;
-}
-
-.week-bar :focus-visible {
-  outline-color: var(--color-bg);
 }
 
 .shopping-top {
   position: relative;
   display: grid;
   gap: 8px;
-  padding: calc(16px + env(safe-area-inset-top)) 20px 16px;
-  background: var(--color-deal);
+  padding: calc(16px + env(safe-area-inset-top)) 20px 0;
 }
 
 .shopping-top div {
@@ -1858,8 +1731,7 @@ h2 + .link-rows {
   min-width: 0;
   overflow-wrap: anywhere;
   font: var(--font-section);
-  font-size: 20px;
-  letter-spacing: 0;
+  letter-spacing: var(--tracking-section);
 }
 
 .shopping-top button {
@@ -1870,7 +1742,7 @@ h2 + .link-rows {
   border: 0;
   background: none;
   color: inherit;
-  font: var(--font-link);
+  font: var(--font-label);
   text-decoration: underline;
 }
 
@@ -1913,9 +1785,9 @@ h2 + .link-rows {
   height: 50px;
   padding: 0;
   border: 0;
-  border-radius: 10px;
-  background: var(--color-beet);
-  color: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-pine);
+  color: var(--color-white);
 }
 
 .add-ware > button svg {
@@ -1929,7 +1801,7 @@ h2 + .link-rows {
   position: relative;
   height: 210px;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-field);
   background: var(--color-ink);
 }
 
@@ -1940,7 +1812,7 @@ h2 + .link-rows {
   right: 12%;
   left: 12%;
   height: 3px;
-  background: var(--color-deal);
+  background: var(--color-white);
 }
 
 .camera video {
@@ -1955,8 +1827,8 @@ h2 + .link-rows {
   height: 50px;
   padding: 0 14px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: inherit;
 }
@@ -1996,7 +1868,7 @@ html:has(.basket) {
 }
 
 .basket output {
-  font: var(--font-link);
+  font: var(--font-label);
   font-variant-numeric: tabular-nums;
 }
 
@@ -2006,7 +1878,6 @@ html:has(.basket) {
 
 .shopping h2 {
   margin: 22px 0 2px;
-  font-size: 18px;
 }
 
 .shopping > p {
@@ -2028,7 +1899,7 @@ html:has(.basket) {
   display: flex;
   gap: 4px;
   align-items: center;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .shopping .text-button {
@@ -2102,8 +1973,8 @@ html:has(.basket) {
 }
 
 .shopping input:checked {
-  border-color: var(--color-beet);
-  background: var(--color-beet);
+  border-color: var(--color-pine);
+  background: var(--color-pine);
 }
 
 .shopping label svg {
@@ -2111,7 +1982,7 @@ html:has(.basket) {
   /* The middle of the box, which is 26px high. */
   margin-top: 5px;
   fill: none;
-  stroke: var(--color-bg);
+  stroke: var(--color-white);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 3;
@@ -2136,13 +2007,8 @@ html:has(.basket) {
   font-variant-numeric: tabular-nums;
 }
 
-.shopping label em {
+.shopping label .badge {
   margin-right: 8px;
-  padding: 5px 7px;
-  border-radius: 3px;
-  background: var(--color-deal);
-  color: var(--color-ink);
-  font: 600 13px/1 var(--font-family);
 }
 
 /* Its own line, so that a long name has the whole width and the price stays where it is. */
@@ -2152,11 +2018,6 @@ html:has(.basket) {
   overflow-wrap: anywhere;
   color: var(--color-muted);
   font: var(--font-support);
-}
-
-/* Yellow is for the store's campaigns. */
-.shopping label em.corrected {
-  background: var(--color-field);
 }
 
 .shopping input:checked ~ :is(span, strong) {
@@ -2195,11 +2056,6 @@ html:has(.basket) {
   flex: none;
   height: 330px;
   overflow: hidden;
-  background: var(--color-salmon);
-}
-
-.recipe-field-blue {
-  background: var(--color-plateBlue);
 }
 
 .recipe-field .plate {
@@ -2223,7 +2079,7 @@ html:has(.basket) {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--color-bg);
+  background: var(--color-milk);
   color: var(--color-ink);
 }
 
@@ -2247,7 +2103,7 @@ html:has(.basket) {
 
 .heart .round-button {
   flex: none;
-  color: var(--color-beet);
+  color: var(--color-pine);
 }
 
 .heart .heart-filled {
@@ -2256,9 +2112,9 @@ html:has(.basket) {
 
 .heart output:not(:empty) {
   padding: 8px 14px;
-  border-radius: 10px;
-  background: var(--color-bg);
-  font: var(--font-link);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
+  font: var(--font-label);
 }
 
 .recipe {
@@ -2267,8 +2123,6 @@ html:has(.basket) {
 
 .recipe-title {
   margin-bottom: 8px;
-  font-size: 34px;
-  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
@@ -2286,7 +2140,7 @@ html:has(.basket) {
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   padding: 9px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
   overflow-wrap: anywhere;
 }
 
@@ -2322,7 +2176,7 @@ html:has(.basket) {
 .nutrients div:first-child {
   grid-column: 1 / -1;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 
 .nutrients dt {
@@ -2397,23 +2251,23 @@ html:has(.basket) {
 .chips button {
   height: 44px;
   padding: 0 12px;
-  border: 2px solid var(--color-control);
-  border-radius: 22px;
-  background: var(--color-bg);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-round);
+  background: var(--color-milk);
   color: inherit;
   font: var(--font-support);
   font-weight: 600;
 }
 
 .chips [aria-pressed="true"] {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-bg);
+  border-color: var(--color-pine);
+  background: var(--color-pine);
+  color: var(--color-white);
 }
 
 .folded {
   margin-bottom: 8px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 .folded summary {
   position: relative;
@@ -2422,7 +2276,7 @@ html:has(.basket) {
   justify-content: center;
   min-height: 60px;
   padding: 8px 40px 8px 0;
-  font: var(--font-button);
+  font: var(--font-label);
   font-weight: 500;
   overflow-wrap: anywhere;
   cursor: pointer;
@@ -2436,7 +2290,7 @@ html:has(.basket) {
   right: 18px;
   width: 9px;
   height: 9px;
-  border: solid var(--color-beet);
+  border: solid var(--color-pine);
   border-width: 0 2.6px 2.6px 0;
   transform: rotate(45deg);
   content: "";
@@ -2464,8 +2318,8 @@ html:has(.basket) {
   display: block;
   margin: 12px 0 8px;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--color-field);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
 }
 .folded .tags {
   margin: 12px 0 24px;
@@ -2489,8 +2343,8 @@ html:has(.basket) {
   height: 44px;
   padding: 0 14px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: inherit;
 }
@@ -2517,8 +2371,8 @@ html:has(.basket) {
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--color-field);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   overflow-wrap: anywhere;
 }
 .excluded p {
@@ -2538,7 +2392,7 @@ html:has(.basket) {
 }
 .exclusion-notes:not(:empty) {
   padding: 14px 20px;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
 }
 .tag-buttons {
   display: flex;
@@ -2564,8 +2418,8 @@ html:has(.basket) {
   min-height: 100px;
   padding: 12px 14px;
   border: 1px solid var(--color-control);
-  border-radius: 10px;
-  background: var(--color-bg);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   color: inherit;
   font: inherit;
   field-sizing: content;
@@ -2575,8 +2429,8 @@ html:has(.basket) {
   align-self: flex-start;
   margin-top: 4px;
   padding: 2px 8px;
-  border-radius: 3px;
-  background: var(--color-field);
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
   font: var(--font-support);
   font-weight: 600;
 }
@@ -2589,10 +2443,10 @@ html:has(.basket) {
   height: 56px;
   margin-top: auto;
   border: 0;
-  border-radius: 28px;
-  background: var(--color-beet);
-  color: var(--color-bg);
-  font: var(--font-button);
+  border-radius: var(--radius-round);
+  background: var(--color-pine);
+  color: var(--color-white);
+  font: var(--font-label);
   text-decoration: none;
 }
 
@@ -2693,7 +2547,7 @@ html:has(.basket) {
   align-items: center;
   min-height: 56px;
   padding: 10px 0;
-  border-bottom: 1px solid var(--color-line);
+  border-bottom: var(--line);
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -2702,10 +2556,6 @@ html:has(.basket) {
 .watched-offers a > span:first-child {
   flex: 1;
   min-width: 0;
-}
-
-.watched-offers .offer {
-  flex: none;
 }
 
 .watched-offers strong {

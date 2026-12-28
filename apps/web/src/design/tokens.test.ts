@@ -7,18 +7,28 @@ const src = fileURLToPath(new URL("../", import.meta.url));
 const design = readFileSync(new URL("../../../../docs/design/DESIGN.md", import.meta.url), "utf8");
 const tokens = readFileSync(new URL("tokens.css", import.meta.url), "utf8");
 
-/** Both parts of each file say the same colors until the whole app has the new look. */
-const [newDesign = "", oldDesign = ""] = design.split("## Det gamla utseendet");
-const [oldTokens = "", newTokens = ""] = tokens.split(":root:has(.new-design)");
-
-test.each([
-  { look: "gamla", documentation: oldDesign, css: oldTokens, count: 10 },
-  { look: "nya", documentation: newDesign, css: newTokens, count: 15 },
-])("BR-13-A $look tokens har samma färger som DESIGN.md", ({ documentation, css, count }) => {
-  const documented = [...documentation.matchAll(/^\| `(\w+)` \| (#\w{6}) \|/gm)].map(([, name, hex]) => `${name} ${hex}`);
-  const actual = [...css.matchAll(/--color-(\w+): (#\w{6});/g)].map(([, name, hex]) => `${name} ${hex}`);
-  expect(documented).toHaveLength(count);
+test("BR-13-A tokens har samma färger som DESIGN.md", () => {
+  const documented = [...design.matchAll(/^\| `(\w+)` \| (#\w{6}) \|/gm)].map(([, name, hex]) => `${name} ${hex}`);
+  const actual = [...tokens.matchAll(/--color-(\w+): (#\w{6});/g)].map(([, name, hex]) => `${name} ${hex}`);
+  expect(documented).toHaveLength(15);
   expect(actual).toEqual(documented);
+});
+
+test("BR-13-A allt utseende kommer från tokens som finns, så att inget gammalt färgnamn är kvar", () => {
+  const files = globSync("**/*.{css,tsx}", { cwd: src }).map((file) => readFileSync(join(src, file), "utf8"));
+  const defined = new Set(files.flatMap((file) => [...file.matchAll(/(--[\w-]+):/g)].map(([, name]) => name)));
+  // Names that end with a dash are put together in the code.
+  const used = files.flatMap((file) => [...file.matchAll(/var\((--[\w-]+)\)/g)].map(([, name]) => name));
+  expect([...new Set(used)].filter((name) => !defined.has(name))).toEqual([]);
+});
+
+test("BR-13-A mobilens statusfält, startbilden och ikonen har de nya färgerna", () => {
+  const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
+  const colorOf = (name: string) => design.match(new RegExp(`^\\| \`${name}\` \\| (#\\w{6})`, "m"))?.[1];
+  const paper = colorOf("bg");
+  expect(JSON.parse(read("public/manifest.webmanifest"))).toMatchObject({ theme_color: paper, background_color: paper });
+  expect(read("index.html")).toContain(`<meta name="theme-color" content="${paper}" />`);
+  expect(read("public/icon.svg")).toContain(`<path fill="${colorOf("pine")}" d="M0 0h100v100H0z" />`);
 });
 
 test("BR-13-A färger skrivs bara i tokens.css", () => {

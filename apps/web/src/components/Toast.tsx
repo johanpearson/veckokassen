@@ -1,5 +1,5 @@
-import { useRef } from "react";
-import type { LatestChange } from "../design/Latest";
+import { type RefObject, useRef } from "react";
+import type { LatestChange } from "../design/latest-change";
 import "./Surface.css";
 import "./Toast.css";
 import { ToastButtons } from "./ToastButtons";
@@ -10,17 +10,20 @@ interface ToastProps {
   /** Also when it has been there for a while. */
   onClose: () => void;
   isBusy?: boolean;
+  /** Can get the focus from a pressed button that disappears. */
+  ref?: RefObject<HTMLDivElement | null>;
 }
 
 /** Says above the dock what has just been changed, with a way back. */
-export function Toast({ latest, onClose, isBusy = false }: ToastProps) {
-  const toast = useRef<HTMLDivElement>(null);
+export function Toast({ latest, onClose, isBusy = false, ref }: ToastProps) {
+  const own = useRef<HTMLDivElement>(null);
+  const toast = ref ?? own;
   /** The pressed button is about to disappear, and the focus with it. */
   const press = (work: () => void) => {
-    toast.current?.focus();
+    toast.current?.focus({ preventScroll: true });
     work();
   };
-  useAutoClose({ toast, latest: isBusy ? undefined : latest, onClose });
+  useAutoClose({ toast, latest: isBusy || latest?.stays ? undefined : latest, onClose });
   return (
     <div ref={toast} className={latest ? "toast surface-glass" : "toast"} tabIndex={-1}>
       {/* Always there, or a screen reader does not say what is put in it. */}

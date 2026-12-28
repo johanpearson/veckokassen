@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { LeavingDialog, type Step } from "./LeavingDialog";
 import { leavingTexts } from "./leaving.texts";
 import type { Refusal } from "./outcome";

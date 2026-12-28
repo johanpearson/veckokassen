@@ -27,7 +27,7 @@ export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
 
   return (
     <div className="page">
-      <header className="top-field top-field-blue">
+      <header className="top-field">
         <div className="top-bar">
           <h1>{recipesTexts.title}</h1>
         </div>

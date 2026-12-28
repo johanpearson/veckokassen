@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { WatchChoice } from "../watching/WatchChoice";
 import { CorrectPriceChoice } from "./CorrectPriceChoice";
 import type { ListRow } from "./list-rows";
