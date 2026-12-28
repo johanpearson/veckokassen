@@ -8,12 +8,13 @@ const count = (lunchboxes: number) => `${lunchboxes} ${lunchboxes === 1 ? "matl�
 const title = "Matlådor";
 
 /** Lunch boxes are only without a dish when the week is empty, or when somebody has chosen for every dish. */
-const whatToDo = (dishes: readonly LunchboxDish[]) => (dishes.length === 0 ? "Välj först recept till veckan." : `Öppna ${title} och välj en.`);
+const whatToDo = (dishes: readonly LunchboxDish[], card: string) => (dishes.length === 0 ? "Välj först recept till veckan." : `Öppna ${card} och välj en.`);
 
 export const lunchboxesTexts = {
   title,
   count,
   summary: ({ inDish }: Lunchboxes, recipes: readonly SavedRecipe[]) =>
     list.format(recipes.filter(({ id }) => inDish.has(id)).map((recipe) => `${inDish.get(recipe.id)} från ${recipe.title}`)) || "Ingen rätt än",
-  withoutDish: (lunchboxes: number, dishes: readonly LunchboxDish[]) => `${count(lunchboxes)} saknar rätt. ${whatToDo(dishes)}`,
+  /** The card is where it is changed. */
+  withoutDish: (lunchboxes: number, dishes: readonly LunchboxDish[], card = title) => `${count(lunchboxes)} saknar rätt. ${whatToDo(dishes, card)}`,
 };

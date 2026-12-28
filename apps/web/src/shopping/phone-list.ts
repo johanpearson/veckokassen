@@ -16,6 +16,8 @@ const storageKey = "veckokassen-list";
 export interface DishOnPhone extends SavedRecipe {
   /** 1 is Monday. null when the week has more dishes than days. Phones can have dishes from before it existed. */
   readonly day?: number | null | undefined;
+  /** What somebody has chosen for the dish. Phones can have dishes from before it existed. */
+  readonly lunchboxes?: number | undefined;
 }
 
 /** A week's list as it was when it was fetched, with the prices from then. Phones can have lists from before the prices existed. */
@@ -25,6 +27,8 @@ export interface FetchedList extends Marks, Partial<ListPrices> {
   readonly items: readonly ShoppingItem[];
   /** What is needed from each day and on, Monday first. Phones can have lists from before it existed. */
   readonly itemsFromDay?: readonly (readonly ShoppingItem[])[];
+  /** How many the household wants for the week. Phones can have lists from before it existed. */
+  readonly lunchboxes?: number;
   /** Not in the items. Phones can have lists from before it existed. */
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */

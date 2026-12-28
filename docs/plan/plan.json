@@ -162,6 +162,25 @@
      ]
     },
     {
+     "id": "hem-matlador",
+     "type": "list",
+     "title": "Planerade matlådor",
+     "items": [
+      {
+       "title": "Högrevschili: 3 matlådor",
+       "subtitle": "Färre eller fler"
+      },
+      {
+       "title": "1 matlåda saknar rätt",
+       "subtitle": "Så många har ni planerat. Appen vet inte hur många som är kvar."
+      }
+     ],
+     "satisfies": [
+      "BR-3-A",
+      "BR-3-B"
+     ]
+    },
+    {
      "id": "hem-rensa",
      "type": "button",
      "label": "Rensa veckan",

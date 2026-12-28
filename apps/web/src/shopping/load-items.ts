@@ -10,7 +10,7 @@ export async function loadItems(week: string) {
   const [dishes, plan, recipes] = await Promise.all([loadDishes(week), loadPlan(week), allRecipes.load()]);
   if (recipes === "unreachable") return recipes;
   if (dishes === "unreachable" || plan === "unreachable") return "unreachable";
-  const chosen = dishes.flatMap(({ id, day }) => recipes.filter((recipe) => recipe.id === id).map((recipe) => ({ ...recipe, day })));
+  const chosen = dishes.flatMap(({ id, day, chosen: lunchboxes }) => recipes.filter((recipe) => recipe.id === id).map((recipe) => ({ ...recipe, day, lunchboxes })));
   const itemsFromDay = weekTexts.days.map((_, index) => itemsFor({ recipes, dishes, plan, firstDay: index + 1 }).items);
-  return { ...itemsFor({ recipes, dishes, plan }), itemsFromDay, ...(plan.priceLevel === "budget" && { budget: plan.budget }), dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
+  return { ...itemsFor({ recipes, dishes, plan }), itemsFromDay, ...(plan.priceLevel === "budget" && { budget: plan.budget }), lunchboxes: plan.lunchboxes, dishes: chosen, hasReceptApi: chosen.some(isFromReceptApi) };
 }
