@@ -238,7 +238,7 @@
      "satisfies": [
       "BR-17-A"
      ],
-     "toast": "Laxfilé 89 kr, ligger i korgen"
+     "toast": "Laxfilé 89 kr. Ligger i korgen"
     },
     {
      "id": "sk-angra",
@@ -281,7 +281,16 @@
      "satisfies": [
       "BR-17-C"
      ],
-     "goto": "lista"
+     "toast": "Knäckebröd ligger i korgen, och kameran är på igen"
+    },
+    {
+     "id": "sk-vidare",
+     "type": "button",
+     "label": "Skanna vidare",
+     "satisfies": [
+      "BR-17-C"
+     ],
+     "toast": "Inget läggs till, och kameran är på igen"
     },
     {
      "id": "sk-fel",

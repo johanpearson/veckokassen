@@ -5,7 +5,7 @@ import { AboutWare } from "./AboutWare";
 import "../components/Surface.css";
 import "./ScannedWare.css";
 import { scanTexts } from "./scan.texts";
-import type { Scanned } from "./use-scanning";
+import type { Scanned } from "./scanned";
 
 interface ScannedWareProps {
   latest: Scanned | undefined;

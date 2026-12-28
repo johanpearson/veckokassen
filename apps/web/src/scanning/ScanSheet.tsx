@@ -1,4 +1,4 @@
-import { type ReactNode, type RefObject, useEffect } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { Sheet } from "../components/Sheet";
 import { Camera } from "./Camera";
 import { scanTexts } from "./scan.texts";
@@ -7,14 +7,13 @@ import { UnknownCode } from "./UnknownCode";
 import type { ScanProps, Step, useScanning } from "./use-scanning";
 
 interface ScanSheetProps extends Pick<ScanProps, "rows" | "store"> {
-  ref: RefObject<HTMLDialogElement | null>;
   step: Step;
   scanning: ReturnType<typeof useScanning>;
   onClose: () => void;
   children: ReactNode;
 }
 
-function contentOf({ step, scanning, rows, store, children }: Omit<ScanSheetProps, "ref" | "onClose">): ReactNode {
+function contentOf({ step, scanning, rows, store, children }: Omit<ScanSheetProps, "onClose">): ReactNode {
   const { setStep, latest, newIn, scanOn, undo, putRight, read, choose, write, buyNew } = scanning;
   switch (step.kind) {
     case "camera":
@@ -28,7 +27,14 @@ function contentOf({ step, scanning, rows, store, children }: Omit<ScanSheetProp
     case "denied":
       return <p>{scanTexts.aboutDenied}</p>;
     case "broken":
-      return <p>{scanTexts.aboutBroken}</p>;
+      return (
+        <>
+          <p>{scanTexts.aboutBroken}</p>
+          <button type="button" className="main-button" onClick={scanOn}>
+            {scanTexts.tryAgain}
+          </button>
+        </>
+      );
     case "storesOwn":
       return (
         <>
@@ -58,11 +64,12 @@ function contentOf({ step, scanning, rows, store, children }: Omit<ScanSheetProp
 }
 
 /** One for each step, so that its title is read out. */
-export function ScanSheet({ ref, onClose, ...content }: ScanSheetProps) {
+export function ScanSheet({ onClose, ...content }: ScanSheetProps) {
   const { step } = content;
-  useEffect(() => ref.current?.showModal(), [ref]);
+  const sheet = useRef<HTMLDialogElement>(null);
+  useEffect(() => sheet.current?.showModal(), []);
   return (
-    <Sheet ref={ref} title={step.kind === "notOnList" ? scanTexts.notOnList(step.ware) : scanTexts.titles[step.kind]} onClose={onClose}>
+    <Sheet ref={sheet} title={step.kind === "notOnList" ? scanTexts.notOnList(step.ware) : scanTexts.titles[step.kind]} onClose={onClose}>
       {contentOf(content)}
     </Sheet>
   );

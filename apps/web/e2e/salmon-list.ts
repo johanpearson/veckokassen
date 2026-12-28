@@ -5,6 +5,8 @@ import { chooseRecipe } from "./choose-recipe";
 import { openList } from "./open-list";
 
 export const salmon = "7310000000017";
+/** Of a ware that is not on the list. */
+export const crispbread = "7310000000024";
 export const basket = (page: Page) => page.getByRole("main").getByRole("status");
 /** As under Koppla varorna. */
 async function link({ token }: Account, { store_id, ware, gtin }: { store_id: string; ware: string; gtin: string }) {

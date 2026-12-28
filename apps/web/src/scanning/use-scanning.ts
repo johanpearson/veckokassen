@@ -7,6 +7,7 @@ import type { listRows, ListRow } from "../shopping/list-rows";
 import type { PriceSource } from "../shopping/list-stores";
 import { afterRead, type Question, type ScannedRow } from "./after-read";
 import { findWare } from "./find-ware";
+import { afterScan, type Scanned } from "./scanned";
 import { seenCodes } from "./seen-codes";
 import type { CameraProblem } from "./watch-camera";
 
@@ -29,34 +30,27 @@ interface Written extends Pick<CodeChange, "code"> {
   readonly text: string;
 }
 
-/** The ware that was scanned last, as it was before. */
-export interface Scanned extends Pick<ScannedRow, "code" | "row"> {
-  /** Where the row goes back to. */
-  readonly before: NewPlace;
-  /** The key of the row, which is no longer left to buy. */
-  readonly gone: string;
-}
-
 /** From barcodes to wares in the basket, one after the other. */
 export function useScanning({ rows, codes, rowFor, onRemember, onMove, store }: ScanProps) {
   const [step, setStep] = useState<Step>();
-  const [latest, setLatest] = useState<Scanned>();
+  const [last, setLast] = useState<Scanned>();
+  const latest = ifStillTrue(last, rows.toBuy);
   // Kept while a question is answered, since the ware is often still there after it.
   const [newIn, setNewIn] = useState(seenCodes);
   const scanOn = () => setStep({ kind: "camera" });
   const open = () => {
-    setLatest(undefined);
+    setLast(undefined);
     setNewIn(seenCodes);
     scanOn();
   };
   const buy = ({ code, row, before }: Omit<Scanned, "gone">) => {
     if (!row.isChecked) onMove(row, "basket", store);
-    setLatest({ code, row, before, gone: row.key });
+    setLast(afterScan(latest, { code, row, before, gone: row.key }));
     scanOn();
   };
   const undo = ({ row, before }: Scanned) => {
     if (!row.isChecked) onMove(row, before, store);
-    setLatest(undefined);
+    setLast(undefined);
   };
   const putRight = (scanned: Scanned) => {
     undo(scanned);
@@ -80,5 +74,5 @@ export function useScanning({ rows, codes, rowFor, onRemember, onMove, store }: 
     if (found?.row) buy({ code, row: found.row, before: found.before });
     else buyNew({ code, text });
   };
-  return { step, setStep, latest: ifStillTrue(latest, rows.toBuy), newIn, open, scanOn, undo, putRight, read, choose, write, buyNew };
+  return { step, setStep, latest, newIn, open, scanOn, undo, putRight, read, choose, write, buyNew };
 }

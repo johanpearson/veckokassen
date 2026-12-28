@@ -5,17 +5,16 @@ import { ScanSheet } from "./ScanSheet";
 import { scanTexts } from "./scan.texts";
 import { type ScanProps, useScanning } from "./use-scanning";
 
-interface Props extends ScanProps {
+interface ScanButtonProps extends ScanProps {
   onOpen: () => void;
   /** What has gone wrong with the list, which the sheet hides. */
   children: ReactNode;
 }
 
 /** Ticks off wares by their barcodes. Not shown where the browser cannot read barcodes. */
-export function Scan({ onOpen, children, ...props }: Props) {
+export function Scan({ onOpen, children, ...props }: ScanButtonProps) {
   const [canScan, setCanScan] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
-  const sheet = useRef<HTMLDialogElement>(null);
   const scanning = useScanning(props);
   const { step, setStep, open } = scanning;
   useEffect(() => void barcodeDetector().then((detector) => setCanScan(detector !== undefined)), []);
@@ -36,7 +35,7 @@ export function Scan({ onOpen, children, ...props }: Props) {
         </svg>
       </button>
       {step && (
-        <ScanSheet key={step.kind} ref={sheet} step={step} scanning={scanning} rows={props.rows} store={props.store} onClose={onClose}>
+        <ScanSheet key={step.kind} step={step} scanning={scanning} rows={props.rows} store={props.store} onClose={onClose}>
           {children}
         </ScanSheet>
       )}

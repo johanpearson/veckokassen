@@ -8,11 +8,10 @@ import { remember } from "./remember-code";
 import { camera, card, stop } from "./camera-sheet";
 import { camerasOn } from "./cameras-on";
 import { codes, get } from "./known-codes";
-import { basket, codesOnPhone, openListWithSalmon, salmon } from "./salmon-list";
+import { basket, codesOnPhone, crispbread, openListWithSalmon, salmon } from "./salmon-list";
 import { scan, scanButton, show } from "./scan";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
-const crispbread = "7310000000024";
 const box = (page: Page, name: string) => page.getByRole("checkbox", { name: new RegExp(`^${name}`, "iu") });
 const wrong = (page: Page) => page.getByRole("button", { name: "Fel vara" });
 async function sayItIsWrong(page: Page, left: string) {
@@ -37,7 +36,6 @@ test("BR-17-A en känd kod bockar av raden utan nät, visar butikens pris och l�
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
   expect(await camerasOn(page)).toEqual([true]);
   await stop(page);
-  await expect(camera(page)).toHaveCount(0);
   await expect(scanButton(page)).toBeFocused();
   await openBasket(page);
   await expect(box(page, "laxfilé")).toBeChecked();

@@ -24,6 +24,7 @@ export const scanTexts = {
   orChoose: "Eller välj från listan",
   addAsBought: "Lägg till som köpt",
   wrongWare: "Fel vara",
+  tryAgain: "Försök igen",
   scanOn: "Skanna vidare",
   aboutCamera: "Varan bockas av när koden har lästs.",
   nameOf: ({ item }: Pick<ListRow, "item">) => capitalized(item.name),

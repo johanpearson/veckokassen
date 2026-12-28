@@ -1,15 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase } from "./accounts";
+import { sheet } from "./list-sheets";
 import { monday } from "./open-list";
 import { readsBarcodes } from "./reads-barcodes";
 import { remember } from "./remember-code";
 import { camera, card, stop } from "./camera-sheet";
 import { camerasOn } from "./cameras-on";
 import { codes, get } from "./known-codes";
-import { basket, openListWithSalmon, salmon } from "./salmon-list";
+import { basket, crispbread, openListWithSalmon, salmon } from "./salmon-list";
 import { scan, show } from "./scan";
-
-const crispbread = "7310000000024";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -43,6 +42,48 @@ test("BR-17-A den senaste varan ångras från kortet, och koden är fortfarande 
   await expect(basket(page)).toHaveText("0 av 2 i korgen");
   expect(await camerasOn(page)).toEqual([true]);
   expect(await codes(account)).toEqual([]);
+});
+
+test("BR-17-A den senaste varan går att ångra även när koden läses igen, men inte när skanningen har öppnats på nytt", async ({ page }) => {
+  await readsBarcodes(page);
+  await openListWithSalmon(page);
+  await scan(page, salmon);
+  await expect(card(page)).toContainText("Laxfilé");
+  await show(page);
+  // Longer than a code is remembered.
+  await page.waitForTimeout(2500);
+  await show(page, salmon);
+  await page.waitForTimeout(600);
+  await camera(page).getByRole("button", { name: "Ångra" }).click();
+  await expect(basket(page)).toHaveText("0 av 2 i korgen");
+  await show(page, crispbread);
+  await sheet(page, "Vilken vara är det?").getByRole("button", { name: /^Ris/ }).click();
+  await expect(card(page)).toContainText("Ris");
+  await stop(page);
+  await scan(page, "");
+  await expect(card(page)).toHaveText("Varan bockas av när koden har lästs.");
+});
+
+test("BR-17-A skanningen tar bort meddelandet om den förra ändringen på listan", async ({ page }) => {
+  await readsBarcodes(page);
+  await openListWithSalmon(page);
+  await page.getByRole("checkbox", { name: /^laxfilé/i }).click();
+  await expect(page.getByRole("button", { name: "Ångra" })).toBeVisible();
+  await scan(page, "");
+  await stop(page);
+  await expect(page.getByRole("button", { name: "Ångra" })).toHaveCount(0);
+});
+
+test("BR-17 startar inte kameran går det att försöka igen från samma ark", async ({ page }) => {
+  await readsBarcodes(page, { cameraError: "NotReadableError" });
+  await openListWithSalmon(page);
+  await scan(page, "");
+  const broken = sheet(page, "Kameran startade inte");
+  await expect(broken).toBeVisible();
+  // The other app that used it has been closed.
+  await page.evaluate(() => void Object.assign(navigator.mediaDevices, { getUserMedia: async () => document.createElement("canvas").captureStream() }));
+  await broken.getByRole("button", { name: "Försök igen" }).click();
+  await expect(camera(page)).toBeVisible();
 });
 
 test("BR-17-A lägger någon annan tillbaka varan försvinner den från kortet", async ({ page }) => {
