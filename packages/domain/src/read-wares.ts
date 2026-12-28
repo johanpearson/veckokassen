@@ -15,15 +15,12 @@ export interface NutritionWare {
   readonly edible: number;
   /** How many grams one of each unit is. Only the units that someone has given a value for. */
   readonly grams: ReadonlyMap<Unit, number>;
-  readonly isDry: boolean;
   readonly mustBePeeled: boolean;
 }
 
-/** Both are described where they are written. */
+/** Written as in nutrition-wares.ts and foods.ts. */
 interface Tables {
-  /** As in nutrition-wares.ts. */
   readonly wares: string;
-  /** As in foods.ts. */
   readonly foods: string;
 }
 
@@ -44,7 +41,7 @@ export function readWares(tables: Tables): ReadonlyMap<string, NutritionWare> {
 
 const linesOf = (table: string) => table.trim().split("\n").map((line) => line.trim().split(" | "));
 
-const flags = ["utan avfall", "okokt", "skalade"];
+const flags = ["utan avfall", "skalade"];
 
 /** Anything it does not understand stops everything, so that a slip is put right before anyone sees it. */
 function readWare(cells: readonly string[]) {
@@ -53,7 +50,7 @@ function readWare(cells: readonly string[]) {
   const words = new Set(facts?.split(", "));
   const weights = [...words].filter((word) => !flags.includes(word)).map(readWeight);
   if (!number || others.length > 0) throw new Error(`Wrong ware: ${cells.join(" | ")}`);
-  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), isDry: words.has("okokt"), mustBePeeled: words.has("skalade") };
+  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), mustBePeeled: words.has("skalade") };
 }
 
 /** "1 dl = 92 g" or "1 st = 17 g". */
@@ -68,5 +65,6 @@ function readWeight(text: string): readonly [Unit, number] {
 function readFood(cells: readonly string[]) {
   const [number, , , ...values] = cells;
   const [kcal = Number.NaN, protein = Number.NaN, fat = Number.NaN, carbohydrates = Number.NaN, fiber = Number.NaN, waste = Number.NaN] = values.map((value) => Number(value) / 100);
+  if ([kcal, protein, fat, carbohydrates, fiber, waste].some(Number.isNaN)) throw new Error(`Wrong food: ${cells.join(" | ")}`);
   return [Number(number), { perGram: { kcal, protein, fat, carbohydrates, fiber }, edible: 1 - waste }] as const;
 }

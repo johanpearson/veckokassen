@@ -78,7 +78,6 @@ export type { Barcode } from "./barcode.ts";
 export { boughtOften, weeksCounted } from "./bought-often.ts";
 export type { OftenBought } from "./bought-often.ts";
 export { nutritionOf } from "./nutrition.ts";
-export type { RecipeNutrition } from "./nutrition.ts";
 export { foodNumbersIn } from "./read-wares.ts";
 export type { Nutrients } from "./read-wares.ts";
 export { wareTable } from "./nutrition-wares.ts";

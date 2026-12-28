@@ -16,7 +16,7 @@ export const nutritionTexts = {
     ] as const,
   counted: "Appen har räknat ut värdena från ingredienserna. De är ungefärliga.",
   leftOut: (rows: readonly string[]) => `Inte medräknat: ${list.format(rows)}.`,
-  unknown: (rows: readonly string[]) => `Näringen går inte att räkna ut. Vi saknar vikt eller näringsvärde för: ${list.format(rows)}.`,
+  unknown: (rows: readonly string[]) => `Näringen går inte att räkna ut. Appen är osäker på: ${list.format(rows)}.`,
   source: "Näringsvärden från Livsmedelsverket",
   license: "Licens CC BY 4.0",
 };

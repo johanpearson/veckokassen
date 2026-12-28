@@ -94,7 +94,7 @@
   {
    "id": "BR-4",
    "title": "Näring",
-   "statement": "Recepten ska visa näring per portion, gå att söka fram på näring och gå att önska efter näring när veckan planeras. Det är ren information: appen har inga viktmål och ger inga råd.",
+   "statement": "Recepten ska visa näring per portion, gå att söka fram på näring och gå att önska efter näring när veckan planeras. Det är ren information. Appen har inga viktmål och ger inga råd.",
    "normative_strength": "must",
    "verification_note": "Enhetstest mot handräknade exempel, och E2E på receptet, sökningen och planeringen.",
    "acceptance_criteria": [

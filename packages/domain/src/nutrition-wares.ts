@@ -5,11 +5,10 @@
  *
  * "1 dl = 92 g": our own approximate weight, for what prices.ts has no weight for.
  * "utan avfall": the food is the whole fish or has its shell, but the ware does not.
- * "okokt": the values are for the dry ware, so a row with a cooked one is not counted.
  * "skalade": only counted when the row says that they are peeled.
  *
  * Never add one that is only similar. These have none that is certain, so a recipe with one of them gets no nutrition:
- * hel kyckling, fläskkarré and fläskkotletter (with or without bone), lövbiff, kokt skinka, fetaost, lagrad ost, bröd, knäckebröd, müsli, flingor,
+ * hel kyckling, fläskkarré and fläskkotletter (with or without bone), högrev (only has values without its fat), lövbiff, kokt skinka, fetaost, lagrad ost, bröd, knäckebröd, müsli, flingor,
  * salladslök, schalottenlök, kapris, salsa, barbecuesås, röd currypasta, rårörda lingon, balsamvinäger, risvinäger, juice, kaffe and te.
  * After a change, run `npm run foods`, which fetches the values into foods.ts.
  */
@@ -59,7 +58,6 @@ export const wareTable = `
   falukorv | 1487
   fläskfilé | 970
   grytbitar av nöt | 961
-  högrev | 953
   kycklingfilé | 1173
   kycklingklubbor | 1171
   kycklinglår med ben | 1167
@@ -88,8 +86,8 @@ export const wareTable = `
   äggula | 1226 | 1 st = 17 g
   äggulor | 1226 | 1 st = 17 g
   bakpulver | 1981
-  basmatiris | 2475 | okokt
-  bulgur | 829 | okokt
+  basmatiris | 2475
+  bulgur | 829
   cashewnötter | 1557
   dijonsenap | 1973
   flingsalt | 2883
@@ -105,7 +103,7 @@ export const wareTable = `
   honung | 1896
   inlagda rödbetor | 319
   japansk soja | 6682 | 1 dl = 115 g
-  jasminris | 2477 | okokt
+  jasminris | 2477
   jordnötssmör | 1559
   kanel | 2306
   ketchup | 1969
@@ -113,19 +111,19 @@ export const wareTable = `
   kikärtor | 3815
   kokosmjölk | 7266 | 1 dl = 98 g
   krossade tomater | 422
-  lasagneplattor | 845 | okokt
+  lasagneplattor | 845
   majonnäs | 50
   majs | 400
   majsstärkelse | 1945
   mald koriander | 7197
   olivolja | 35 | 1 dl = 92 g
-  pasta | 845 | okokt
+  pasta | 845
   pitabröd | 193
   rapsolja | 2189 | 1 dl = 92 g
-  ris | 2481 | okokt
-  risottoris | 2057 | okokt
+  ris | 2481
+  risottoris | 2057
   rödvinsvinäger | 1966 | 1 dl = 101 g
-  röda linser | 884 | okokt
+  röda linser | 884
   salt | 1975
   senap | 1972
   sesamfrön | 1573
@@ -133,28 +131,35 @@ export const wareTable = `
   sirap | 1894
   socker | 1892
   soltorkade tomater i olja | 4938
-  spaghetti | 845 | okokt
+  spaghetti | 845
   spiskummin | 7199
   ströbröd | 188
   svarta bönor | 3817
   svarta oliver | 402
   tomatpuré | 410
   tonfisk i vatten | 1278
-  torkade gula ärtor | 891 | okokt
-  torkade vita bönor | 879 | okokt
+  torkade gula ärtor | 891
+  torkade vita bönor | 879
   tortillabröd | 5974
   vetemjöl | 1941
   vitvinsvinäger | 1966 | 1 dl = 101 g
-  äggnudlar | 870 | okokt
+  äggnudlar | 870
   äppelcidervinäger | 1967 | 1 dl = 101 g
 `;
 
-/** Too little of them is eaten to matter, and most are not in the database. A row with one of them never stops the counting, and is named when it had an amount. */
-export const leftOut: ReadonlySet<string> = new Set(
+/**
+ * Too little of them is eaten to matter, and most are not in the database. A row with one of them never stops the counting, and is named when it had an amount.
+ * Written without words like "torkad" and "mald", except when the ware without it is something else, like mald ingefära.
+ */
+const leftOut: ReadonlySet<string> = new Set(
   `
-    basilika, chiliflakes, curry, dill, fiskfond, flingsalt, färsk basilika, färsk dill, färsk gräslök, färsk koriander, färsk persilja, garam masala,
-    grillspett, gräslök, grönsaksfond, gurkmeja, havssalt, kalvfond, kanel, koriander, kryddpeppar, kryddpepparkorn, kummin, kycklingfond, lagerblad,
-    mald koriander, paprikapulver, peppar, persilja, saffran, salt, spiskummin, svartpeppar, torkad mejram, torkad oregano, torkad timjan, vitpeppar`
+    basilika, cayennepeppar, chiliflakes, chilipulver, citronpeppar, curry, dill, dragon, fiskfond, flingsalt, fänkålsfrön, garam masala, grovsalt,
+    gräslök, grönsaksfond, gurkmeja, havssalt, hummerfond, hönsfond, kalvfond, kanel, kanelstång, kanelstänger, kardemumma, koriander, korianderfrön,
+    kryddnejlika, kryddnejlikor, kryddpeppar, kryddpepparkorn, kummin, kycklingfond, körvel, lagerblad, lökpulver, mald ingefära, mejram, muskot,
+    muskotnöt, oregano, oxfond, paprikapulver, peppar, persilja, rosmarin, rosépeppar, saffran, salt, salvia, skaldjursfond, spiskummin, stjärnanis,
+    svampfond, svartpeppar, timjan, viltfond, vitlökspulver, vitpeppar, örtsalt`
     .trim()
     .split(/,\s+/u),
 );
+
+export const isLeftOutWare = (name: string) => leftOut.has(name) || leftOut.has(name.replace(/^(?:torka|färsk|mal|rökt|hel|koncentrera)\p{L}* /u, ""));

@@ -46,7 +46,6 @@ export const foodTable = `
 1487 | Korv falukorv fett 19% kött 58% | 2026-06-29 | 254 | 12.7 | 19.3 | 7.9 | 0 | 0
 970 | Gris fläskfilé rå | 2026-06-29 | 107 | 20.6 | 2.6 | 0 | 0 | 0
 961 | Nöt grytbitar rå | 2026-06-29 | 145 | 20.6 | 6.9 | 0 | 0 | 0
-953 | Nöt högrev rå fett bortskuret | 2026-06-29 | 145 | 20.6 | 6.9 | 0 | 0 | 10
 1173 | Kyckling bröstfilé rå u. skinn | 2026-06-29 | 104 | 23.1 | 1.2 | 0 | 0 | 0
 1171 | Kyckling ben rå m. skinn | 2026-06-29 | 198 | 19.3 | 13.5 | 0 | 0 | 42
 1167 | Kyckling lår rå m. skinn | 2026-06-29 | 196 | 18.9 | 13.5 | 0 | 0 | 25

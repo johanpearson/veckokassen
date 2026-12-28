@@ -2,10 +2,11 @@ import { inBaseUnit, type Quantity } from "./added-quantities.ts";
 import { foodTable } from "./foods.ts";
 import { headingsIn } from "./headings.ts";
 import type { Unit } from "./ingredient-words.ts";
-import { leftOut, wareTable } from "./nutrition-wares.ts";
+import { isLeftOutWare, wareTable } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Nutrients, type NutritionWare, readWares } from "./read-wares.ts";
 import type { AmountRow, RecipeToBuy } from "./recipe-cost.ts";
+import { isSameWare } from "./same-ware.ts";
 import { isTapWater, productOf } from "./shopping-list.ts";
 
 export type RecipeNutrition =
@@ -17,10 +18,10 @@ export type RecipeNutrition =
 type Clear = Extract<AmountRow, { readonly status: "clear" }>;
 type Counted = Nutrients | "leftOut" | "nothing" | "unknown";
 
-const estimatedWares = readWares({ wares: wareTable, foods: foodTable });
+const nutritionWares = readWares({ wares: wareTable, foods: foodTable });
 
 /** What one of the recipe's own portions holds. Not known at all when a single row is not, since the sum would be too low. */
-export function nutritionOf({ servings, ingredients }: RecipeToBuy, wares = estimatedWares): RecipeNutrition {
+export function nutritionOf({ servings, ingredients }: RecipeToBuy, wares = nutritionWares): RecipeNutrition {
   const areHeadings = headingsIn(ingredients.map(({ original }) => original));
   const rows = ingredients
     .filter(({ status }, index) => status !== "skipped" || !areHeadings[index])
@@ -39,9 +40,9 @@ export function nutritionOf({ servings, ingredients }: RecipeToBuy, wares = esti
 
 function countedIn(row: Clear, wares: ReadonlyMap<string, NutritionWare>): Counted {
   const written = row.item.trim().toLowerCase().replace(/\s+/gu, " ");
-  const names = written.split(" och ").filter((name) => !isTapWater(name));
+  const names = written.split(" och ").filter((name) => !isTapWater(name) && name !== "grillspett");
   if (names.length === 0) return "nothing";
-  const isLeftOut = names.every((name) => leftOut.has(name));
+  const isLeftOut = names.every(isLeftOutWare);
   const { amount, unit } = row;
   if (!amount || !unit) return isLeftOut ? "nothing" : "unknown";
   // An egg yolk is on the list as an egg, but does not hold the same.
@@ -55,22 +56,18 @@ interface Portion {
   readonly quantity: Quantity;
 }
 
-const isCooked = (original: string) => /(?<!\p{L})(?:ny|färdig)?kokta?(?!\p{L})/iu.test(original);
-const isPeeled = (original: string) => /(?<!\p{L})(?:hand)?skala(?:de|t|d)(?!\p{L})/iu.test(original);
-
-/** Whether the values are for the ware as the row has it. */
-const isSame = ({ isDry, mustBePeeled }: NutritionWare, original: string) => !(isDry && isCooked(original)) && (!mustBePeeled || isPeeled(original));
-
 /** undefined when it is not certain what the values are for, or how much it weighs. */
 function eaten(ware: NutritionWare | undefined, { name, original, quantity }: Portion): Nutrients | undefined {
-  if (!ware || !isSame(ware, original)) return undefined;
-  const grams = gramsOf(quantity, name, ware) * ware.edible;
+  // Without the name, since "torkade vita bönor" are just that.
+  const note = original.toLowerCase().replace(name, "");
+  if (!ware || !isSameWare(ware, { note, quantity })) return undefined;
+  const grams = gramsOf(quantity, name, ware) * (note.includes("skalad vikt") ? 1 : ware.edible);
   if (Number.isNaN(grams)) return undefined;
   const { kcal, protein, fat, carbohydrates, fiber } = ware.perGram;
   return { kcal: kcal * grams, protein: protein * grams, fat: fat * grams, carbohydrates: carbohydrates * grams, fiber: fiber * grams };
 }
 
-/** Not a number when a conversion is missing. The weights in prices.ts are per package. */
+/** Not a number when a conversion is missing. The weights in prices.ts are per package: 1 burk kokosmjölk is 400 ml there, and the ware has the grams per ml. */
 function gramsOf(quantity: Quantity, name: string, { grams }: NutritionWare): number {
   const { amount, unit } = inBaseUnit(quantity);
   if (unit === "g") return amount;

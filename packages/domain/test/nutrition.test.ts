@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { nutritionOf, parseIngredient, type AmountRow } from "../src/index.ts";
 import { productFor } from "../src/products.ts";
-import { leftOut, wareTable } from "../src/nutrition-wares.ts";
+import { wareTable } from "../src/nutrition-wares.ts";
 import { foodTable } from "../src/foods.ts";
 import { readWares } from "../src/read-wares.ts";
 
@@ -16,6 +16,8 @@ const foods = `
   7 | Lax hel | 2026-01-01 | 200 | 20 | 14 | 0 | 0 | 35
   8 | Räka | 2026-01-01 | 80 | 18 | 1 | 0 | 0 | 60
   9 | Kokosmjölk | 2026-01-01 | 170 | 1 | 18 | 0 | 1 | 0
+  10 | Kikärtor konserv | 2026-01-01 | 120 | 7 | 3 | 16 | 5 | 0
+  11 | Bönor vita torkade | 2026-01-01 | 300 | 20 | 2 | 45 | 18 | 0
 `;
 const wares = readWares({
   foods,
@@ -23,13 +25,15 @@ const wares = readWares({
   potatis | 1
   smör | 2
   mjölk | 3 | 1 dl = 100 g
-  ris | 4 | okokt
+  ris | 4
   ägg | 5
   äggula | 6 | 1 st = 20 g
   äggulor | 6 | 1 st = 20 g
   laxfilé | 7 | utan avfall
   räkor | 8 | utan avfall, skalade
   kokosmjölk | 9 | 1 dl = 100 g
+  kikärtor | 10
+  torkade vita bönor | 11
   honung | 99
 `,
 });
@@ -68,6 +72,11 @@ test.each([
   ["skalade räkor har inget avfall", "400 g räkor, skalade", 80],
   ["äggula är inte ett helt ägg", "4 äggulor", 60],
   ["okokt ris", "400 g ris", 350],
+  ["vara som heter torkad", "400 g torkade vita bönor", 300],
+  ["ris som uttryckligen är okokt", "400 g ris (okokt)", 350],
+  ["skalad vikt har inget avfall", "400 g potatis (skalad vikt)", 80],
+  ["burk med samma storlek som prislistans", "1 burk kokosmjölk (400 ml)", (400 * 1.7) / 4],
+  ["vikt i gram med styckvikt i en anteckning", "600 g laxfilé (à 150 g)", 300],
 ])("BR-4-A räknar om mängden till gram: %s", (_name, original, expected) => {
   expect(kcal(original)).toBeCloseTo(expected);
 });
@@ -81,6 +90,19 @@ test.each([
   ["räkor som kan ha skal", "400 g räkor"],
   ["ett val mellan två varor", "2 msk smör eller mjölk"],
   ["en osäker rad", "lite av varje"],
+  ["en annan fetthalt än värdena kan gälla", "2 dl mjölk (0,5 %)"],
+  ["en mager variant", "2 dl mjölk, mager"],
+  ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
+  ["tillagat ris", "400 g ris, tillagat"],
+  ["förkokt ris", "400 g ris (förkokt)"],
+  ["stekt fisk, eftersom värdena gäller rå", "400 g laxfilé, stekt"],
+  ["en styckvara med egen vikt", "4 laxfiléer (ca 600 g)"],
+  ["en styckvara med samma vikt som en vanlig burk", "4 laxfiléer (400 g)"],
+  ["en burk med annan storlek än prislistans", "1 burk kokosmjölk (165 ml)"],
+  ["olja som maten friteras i", "5 dl smör till fritering"],
+  ["ett val i en anteckning", "2 dl mjölk (eller 1 dl grädde)"],
+  ["räkor som helst är skalade", "400 g räkor (gärna skalade)"],
+  ["räkor där bara en del är skalad", "500 g räkor, 200 g skalade"],
 ])("BR-4-B visar ingen siffra utan säger vilken rad det gäller: %s", (_name, original) => {
   expect(nutrition("1 kg potatis", original)).toEqual({ kind: "unknown", rows: [original] });
 });
@@ -99,14 +121,28 @@ test("BR-4-C kryddor och fond med mängd men utan näringsvärde räknas inte me
   expect(nutrition("400 g ris", "2 tsk torkad oregano", "2 msk kalvfond")).toMatchObject({ kind: "known", perPortion: { kcal: 350 }, leftOut: ["2 tsk torkad oregano", "2 msk kalvfond"] });
 });
 
+test.each(["2 tsk chilipulver", "1 tsk timjan", "1 tsk torkad rosmarin", "1 krm muskotnöt", "1 tsk rökt paprikapulver", "1 tsk mald spiskummin", "1 tsk mald ingefära", "1 kanelstång", "1 tsk örtsalt", "2 msk oxfond", "2 msk koncentrerad kalvfond"])(
+  "BR-4-C känner igen kryddor och fond som inte finns i prislistan: %s",
+  (original) => {
+    expect(nutrition("400 g ris", original)).toMatchObject({ kind: "known", leftOut: [original] });
+  },
+);
+
+test("BR-4-C grillspett är inte mat och nämns inte", () => {
+  expect(nutrition("400 g ris", "8 grillspett")).toMatchObject({ kind: "known", leftOut: [] });
+});
+
 test("BR-4-A varje kopplad vara finns i appen och har hämtade värden", () => {
   const real = readWares({ wares: wareTable, foods: foodTable });
   const names = wareTable.trim().split("\n").map((line) => line.split("|")[0]?.trim() ?? "");
   expect(names.filter((name) => !productFor(name))).toEqual([]);
   expect(names.filter((name) => !real.has(name))).toEqual([]);
-  expect([...leftOut].filter((name) => !productFor(name))).toEqual([]);
 });
 
 test.each(["  smör | 2 | 1 dl", "  smör", "  smör | två"])("BR-4-A en felskriven koppling stoppar allt: %s", (line) => {
   expect(() => readWares({ wares: line, foods })).toThrow("Wrong ware");
+});
+
+test.each(["2 | Smör | 2026-01-01 | 750 | 0 | 80 | 1 | 0", "2 | Smör | 2026-01-01 | 750 | noll | 80 | 1 | 0 | 0"])("BR-4-A ett felskrivet livsmedel stoppar allt: %s", (line) => {
+  expect(() => readWares({ wares: "smör | 2", foods: line })).toThrow("Wrong food");
 });
