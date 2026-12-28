@@ -75,7 +75,9 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
     2. Lägg till `PUSH_KEY` på samma ställe som `RECEPTAPI_KEY`. Värdet är hela raden, från `{` till `}`.
     3. Lägg till `VITE_PUSH_KEY` i GitHub som variable, på samma ställe som `VITE_SUPABASE_KEY`. Kör sedan Deploy under Actions, så att reglaget syns i Min profil.
-    4. Notiserna skickas sist i jobbet **Hämta priser**. Svaret säger hur många mobiler som fick en (`sent`), togs bort (`removed`) och misslyckades (`failed`). `noKey` betyder att `PUSH_KEY` saknas.
+    4. Notiserna om nedsatta varor skickas sist i jobbet **Hämta priser**. Svaret säger hur många mobiler som fick en (`sent`), togs bort (`removed`) och misslyckades (`failed`). `noKey` betyder att `PUSH_KEY` saknas.
+
+    Notiser om inköpslistan skickas av `meddela-listan` med samma nyckel, när någon i hushållet trycker på Meddela.
 
     Behåll båda värdena som de är. Byter du dem måste alla slå av och på notiserna igen.
 

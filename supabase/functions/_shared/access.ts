@@ -1,6 +1,6 @@
 export type Access = "member" | "no-household" | "signed-out";
 
-/** Asks the database as the caller, so the same rules decide here as in the rest of the app. This function has no key of its own. */
+/** Asks the database as the caller, so the same rules decide here as in the rest of the app. Never with a key of our own. */
 export async function accessOf({ headers }: Request): Promise<Access> {
   const authorization = headers.get("authorization");
   const apikey = headers.get("apikey");

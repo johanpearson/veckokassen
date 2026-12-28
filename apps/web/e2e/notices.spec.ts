@@ -1,35 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { acceptInvite, callSupabase, chooseStartTab, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn, tabs } from "./accounts";
-import { goTo, title } from "./open-list";
+import { noticesOn } from "./delivered-notices";
+import { title } from "./open-list";
+import { openProfile } from "./open-profile";
+import { isListening, usePushService } from "./push-service";
 import { showWholePage } from "./whole-page";
 
 const toggle = (page: Page) => page.getByRole("switch", { name: "Notiser om nedsatta varor" });
 const isOn = (page: Page, on: boolean) => expect(toggle(page)).toHaveAttribute("aria-checked", String(on));
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const phonesOf = async ({ token }: { token: string }): Promise<{ endpoint: string }[]> => (await callSupabase("/rest/v1/phones?select=endpoint", {}, token)).json();
-/** The test browser has no push service, so this stands in for it. answer is what the person says when the phone asks. */
-async function usePushService(page: Page, answer: NotificationPermission = "granted") {
-  await page.addInitScript((said) => {
-    const saved = "test-subscription";
-    const subscription = (endpoint: string) => ({ endpoint, toJSON: () => ({ endpoint, keys: { p256dh: "p".repeat(87), auth: "a".repeat(22) } }), unsubscribe: async () => (localStorage.removeItem(saved), true) });
-    const read = () => localStorage.getItem(saved);
-    Object.defineProperty(Notification, "permission", { get: () => localStorage.getItem("test-permission") ?? "default" });
-    Notification.requestPermission = async () => (localStorage.setItem("test-permission", said), said);
-    PushManager.prototype.getSubscription = async () => (read() ? subscription(read() ?? "") : null) as PushSubscription | null;
-    PushManager.prototype.subscribe = async () => {
-      localStorage.setItem(saved, `https://fcm.googleapis.com/fcm/send/${crypto.randomUUID()}`);
-      return subscription(read() ?? "") as unknown as PushSubscription;
-    };
-  }, answer);
-}
-/** Not read in the page, which is loaded again after signing out. */
-const isListening = async (page: Page) => (await page.context().storageState()).origins.some(({ localStorage: saved }) => saved.some(({ name }) => name === "test-subscription"));
-async function openProfile(page: Page, account: { email: string }) {
-  await signIn(page, account, "familj");
-  await goTo(page, "Min profil");
-  await expect(title(page)).toHaveText("Min profil");
-}
 async function turnOn(page: Page) {
   await isOn(page, false);
   await toggle(page).click();
@@ -136,37 +117,12 @@ test("BR-18-B tas man bort ur hushållet är notiserna avstängda i nästa", asy
   await isOn(page, false);
 });
 
-/** As when the push service hands over a notice. */
-async function deliver(page: Page, notice: object) {
-  const session = await page.context().newCDPSession(page);
-  const registrationId = new Promise<string>((resolve) => session.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => registrations[0] && resolve(registrations[0].registrationId)));
-  await session.send("ServiceWorker.enable");
-  await session.send("ServiceWorker.deliverPushMessage", { origin: new URL(page.url()).origin, registrationId: await registrationId, data: JSON.stringify(notice) });
-}
-
-/** The parts of the service worker that the test looks at. The test browser may not show notices, so shown has what it was asked to show. */
-interface Worker {
-  shown: string[];
-  readonly registration: { showNotification: (title: string, options: { readonly body: string }) => Promise<void> };
-}
-
 test("BR-18-B notisen visar varor och butik, och ett tryck på den öppnar appen på Hem", async ({ page, context }) => {
   await signIn(page, await createAccountWithHousehold(), "familj");
-  await page.evaluate(async () => void (await navigator.serviceWorker.ready));
-  const [worker] = context.serviceWorkers();
-  if (!worker) throw new Error("the app has no service worker");
-  await worker.evaluate(() => {
-    const self = globalThis as unknown as Worker;
-    self.shown = [];
-    self.registration.showNotification = async (heading, { body }) => void self.shown.push(`${heading} | ${body}`);
-  });
-  await deliver(page, { title: "Nedsatt i era butiker", body: "ICA Exempel: kaffe" });
-  const shown = () => worker.evaluate(() => (globalThis as unknown as Worker).shown);
+  const { deliver, shown, press: pressNotice } = await noticesOn(page, context);
+  await deliver({ title: "Nedsatt i era butiker", body: "ICA Exempel: kaffe" });
   await expect.poll(shown).toEqual(["Nedsatt i era butiker | ICA Exempel: kaffe"]);
-  await worker.evaluate(() => {
-    const notification = { close: () => (globalThis as unknown as Worker).shown.pop() };
-    dispatchEvent(Object.assign(new Event("notificationclick"), { notification, waitUntil: () => {} }));
-  });
+  await pressNotice();
   await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
   await expect(tabs(page).locator("[aria-current=page]")).toHaveText("Hem");
   expect(await shown()).toEqual([]);

@@ -9,6 +9,8 @@ export interface Subscription extends PhoneKeys {
 interface Surroundings {
   /** The private key as JSON, see docs/SETUP.md. */
   readonly key: string;
+  /** How long the service keeps the notice for a phone that is turned off. */
+  readonly secondsToWait: number;
   readonly fetch: (request: Request) => Promise<Response>;
 }
 
@@ -20,8 +22,8 @@ const asPart = (part: object) => base64url.write(encoder.encode(JSON.stringify(p
 // The services want to know who sends.
 const sender = "https://johanpearson.github.io/veckokassen/";
 const hoursToSign = 12;
-/** Until the next fetch. After that the phone gets newer offers instead. */
-const secondsToWait = 3 * 24 * 60 * 60;
+// So that one that never answers leaves time for the others.
+const maxMsPerPhone = 5000;
 
 /** Says that it is us, as RFC 8292 says. */
 async function authorizationFor({ endpoint }: Subscription, { key }: Surroundings): Promise<string> {
@@ -38,7 +40,7 @@ export async function send(phone: Subscription, text: string, surroundings: Surr
   const response = await surroundings.fetch(
     new Request(phone.endpoint, {
       method: "POST",
-      headers: { authorization: await authorizationFor(phone, surroundings), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: String(secondsToWait) },
+      headers: { authorization: await authorizationFor(phone, surroundings), "content-encoding": "aes128gcm", "content-type": "application/octet-stream", ttl: String(surroundings.secondsToWait) },
       body: await encrypted(text, phone),
       // The address is checked in the database, and must not lead anywhere else.
       redirect: "error",
@@ -48,3 +50,7 @@ export async function send(phone: Subscription, text: string, surroundings: Surr
   if (!response.ok) throw new Error(`the service answered ${response.status}`);
   return "sent";
 }
+
+/** undefined without our key. */
+export const senderWith = (key: string | undefined, secondsToWait: number) =>
+  key ? (phone: Subscription, text: string) => send(phone, text, { key, secondsToWait, fetch: (question) => fetch(question, { signal: AbortSignal.timeout(maxMsPerPhone) }) }) : undefined;
