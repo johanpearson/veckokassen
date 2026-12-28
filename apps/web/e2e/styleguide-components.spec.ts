@@ -35,13 +35,12 @@ test("BR-13-A ett val i Segmented går att byta med tryck och tangentbord", asyn
   await expect.poll(() => distance(group.locator(".segmented-mark"), group.locator("label").first())).toBeLessThan(1);
 });
 
-test("BR-13-A en Chip säger om den är vald, och raden med chips skrollar i sidled", async ({ page }) => {
+test("BR-13-A en Chip säger om den är vald", async ({ page }) => {
   const chips = page.getByRole("group", { name: "Önskemål" });
   const quick = chips.getByRole("button", { name: "Snabbt" });
   await expect(quick).toHaveAttribute("aria-pressed", "false");
   await quick.click();
   await expect(quick).toHaveAttribute("aria-pressed", "true");
-  expect(await chips.evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
 });
 
 test("BR-13-A uppskattade priser skrivs med ca, och extrapriser och egna priser har ett ord", async ({ page }) => {

@@ -75,7 +75,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 - `Dock` ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
 - `CheckRow` sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
 - `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas. Ångra för en rensad vecka ligger kvar tills någon stänger den. Toasten ligger ovanför allt annat längst ner och tar ingen egen höjd.
-- `Carousel` och `ChipRow` går ut till sidans kant, så att det som skrollar inte klipps vid marginalen. De ligger direkt på sidan eller i ett ark, inte i ett kort, eftersom de räknar med marginalen `--page-margin`.
+- `ChipRow` radbryter, så att alla val syns utan att skrolla i sidled.
+- `Carousel` går ut till sidans kant, så att korten inte klipps vid marginalen. Den ligger direkt på sidan eller i ett ark, inte i ett kort, eftersom den räknar med marginalen `--page-margin`.
 - Ett ord delas bara när det är bredare än hela raden. Behöver det mer plats får ett `BentoCard` hela bredden, och priset i `CheckRow` hamnar under namnet. Använd inte `hyphens: auto`, eftersom vissa mobiler inte kan avstava svenska.
 - Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
 
