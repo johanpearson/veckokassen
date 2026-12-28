@@ -70,6 +70,16 @@ export async function openTab(page: Page, name: "Hem" | "Recept" | "Lista" | "Hu
   await tabs(page).getByRole("link", { name }).click();
 }
 
+/** The app reloads the page itself, after "Logga in" is already shown. A page that is opened before that is done stops the other. */
+export async function signOut(page: Page) {
+  await openTab(page, "Hushåll");
+  await page.getByRole("link", { name: "Min profil" }).click();
+  const reloadedByApp = page.waitForEvent("load");
+  await page.getByRole("button", { name: "Logga ut" }).click();
+  await reloadedByApp;
+  await expect(page.getByRole("heading")).toHaveText("Logga in");
+}
+
 /** At Planera, where most of the tests start. */
 export async function signIn(page: Page, account: { email: string }, path = "planera") {
   await page.goto(path);

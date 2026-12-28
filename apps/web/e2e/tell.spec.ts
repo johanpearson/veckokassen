@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { type Account, callFunction, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
+import { type Account, callFunction, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn, signOut } from "./accounts";
 import { openBasket } from "./basket";
 import { call, chooseRecipe, suggestNothing } from "./choose-recipe";
 import { openMenu, sheet } from "./list-sheets";
@@ -210,11 +210,7 @@ test("BR-22-A Meddela syns inte för den som är ensam, och ändringarna raderas
   await page.reload();
   await expect(tell(page)).toBeVisible();
 
-  await openTab(page, "Hushåll");
-  await page.getByRole("link", { name: /Min profil/ }).click();
-  await page.getByRole("button", { name: "Logga ut" }).click();
-  // The app starts again when it is done.
-  await expect(page.getByLabel("E-postadress")).toBeVisible();
+  await signOut(page);
   await openMat(page, account);
   await expect(box(page, "mjölk")).toBeVisible();
   await expect(tell(page)).toHaveCount(0);

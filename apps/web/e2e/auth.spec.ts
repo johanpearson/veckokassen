@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { callSupabase, createAccount, createAccountWithHousehold, createHousehold, newEmail, openTab, password, signIn, tabs } from "./accounts";
+import { callSupabase, createAccount, createAccountWithHousehold, createHousehold, newEmail, openTab, password, signIn, signOut, tabs } from "./accounts";
 
 const fillIn = async (page: Page, email: string, secret: string) => {
   await page.getByLabel("E-postadress").fill(email);
@@ -14,13 +14,7 @@ const expireToken = (page: Page) =>
     localStorage.setItem("veckokassen-auth", JSON.stringify({ ...session, expires_at: 1 }));
   });
 const signOutForGood = async (page: Page) => {
-  // The app reloads the page itself, after "Logga in" is already shown. Two reloads at once stop each other.
-  const reloadedByApp = page.waitForEvent("load");
-  await openTab(page, "Hushåll");
-  await page.getByRole("link", { name: "Min profil" }).click();
-  await page.getByRole("button", { name: "Logga ut" }).click();
-  await reloadedByApp;
-  await expect(page.getByRole("heading")).toHaveText("Logga in");
+  await signOut(page);
   await page.reload();
   await expect(page.getByRole("heading")).toHaveText("Logga in");
 };
