@@ -31,6 +31,13 @@ const setStorePrices = async (runner: Account, account: Account, is_on: boolean)
 const openWeek = async (page: Page, name: string) => (await openWeeks(page)).getByRole("link", { name }).click();
 const showAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
+/** The switch shows the choice at once. Then it is saved, and the list is fetched again. */
+async function changePrices(page: Page, household: string) {
+  const answers = ["/rpc/households_in_app", "/household_invites"].map((path) => page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(path) && response.request().method() !== "OPTIONS"));
+  await pricesFor(page, household).click();
+  await Promise.all(answers);
+}
+
 /** As on a slow network, so that the second press comes while the first is being saved. */
 async function pressTwice(page: Page, runner: Account) {
   const { name } = await createInvited(runner);
@@ -80,7 +87,7 @@ test("BR-21-B nya hushåll har butikernas priser avstängda, och den som driver 
   const household = page.getByRole("list", { name: "Hushåll", exact: true }).getByRole("listitem").filter({ hasText: name });
   await expect(household).toHaveText(`${name}1 personBara uppskattade priser`);
   await expectOn(page, name, false);
-  await pricesFor(page, name).click();
+  await changePrices(page, name);
   await expect(household).toHaveText(`${name}1 personButikernas priser`);
   await expectOn(page, name, true);
   await showAgain(phone);
@@ -88,7 +95,7 @@ test("BR-21-B nya hushåll har butikernas priser avstängda, och den som driver 
   await expect(phone.getByRole("link", { name: "Köper ofta" })).toBeVisible();
   await expect(estimated(phone)).toHaveCount(0);
 
-  await pricesFor(page, name).click();
+  await changePrices(page, name);
   await expect(household).toContainText("Bara uppskattade priser");
   await showAgain(phone);
   await expect(estimated(phone)).toBeVisible();
