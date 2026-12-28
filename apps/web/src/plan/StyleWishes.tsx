@@ -1,5 +1,6 @@
 import { type StyleWishes as Wishes, wishedStyles } from "@veckokassen/domain";
 import { planTexts } from "./plan.texts";
+import { WishedNutrition } from "./WishedNutrition";
 
 interface StyleWishesProps {
   wishes: Wishes;
@@ -18,6 +19,7 @@ export function StyleWishes({ wishes, onChange }: StyleWishesProps) {
           </button>
         ))}
       </div>
+      <WishedNutrition wishes={wishes} />
     </fieldset>
   );
 }

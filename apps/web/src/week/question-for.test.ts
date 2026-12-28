@@ -5,7 +5,7 @@ import { questionFor } from "./question-for";
 import type { WeekPlan } from "./week-plan";
 
 const now = Date.parse("2026-12-26T12:00:00Z");
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900 };
 const fetched = (id: string, change: Partial<AnyRecipe> = {}): AnyRecipe => ({
   id, title: id, minutes: 45, servings: 4, url: "https://www.exempel.se", householdId: "a", receptapiSlug: id, statedAllergies: [], addedAt: "2026-12-25T12:00:00Z",
   ingredients: [{ status: "clear", original: "2 dl ris", item: "ris", amount: 2, unit: "dl" }], tags: ["vego"] satisfies RecipeTag[], hearts: [], ...change,

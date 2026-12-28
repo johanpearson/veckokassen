@@ -95,6 +95,30 @@ test("BR-1-A ett standardval som inte sparades innan man gick vidare sägs på V
   await expect(page.getByRole("alert")).toHaveText("Ditt senaste val sparades inte. Försök igen under Planera eller Standardval.");
 });
 
+const wishes = (page: Page) => page.getByRole("group", { name: "Gärna" });
+const source = (page: Page) => page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" });
+
+test("BR-4-E önskemål om näring sparas som standardval, är ifyllda på Planera, och visar gränsen och källan", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold(), "standardval");
+  await expect(value(page, "Vuxna")).toBeVisible();
+  await pressAndSave(page, "Snabbt");
+  await expect(source(page)).toHaveCount(0);
+  for (const name of ["Kalorisnålt", "Fiberrikt"]) await pressAndSave(page, name);
+  await expect(page.getByText("Högst 500 kcal per portion. Minst 1,5 g fiber per 100 kcal.")).toBeVisible();
+  await expect(source(page)).toBeVisible();
+  await wishes(page).scrollIntoViewIfNeeded();
+  await expect(wishes(page)).toHaveScreenshot("nutrition-wishes.png");
+  await expectToWorkOnPhones(page);
+
+  await openPlan(page);
+  await expectSummary(page, "2 vuxna och 7 middagar. Gärna snabbt, kalorisnålt, fiberrikt.");
+  await expect(source(page)).toBeVisible();
+  await expectToWorkOnPhones(page);
+  await openChoices(page);
+  await expect(wishes(page).getByRole("button", { name: "Kalorisnålt" })).toHaveAttribute("aria-pressed", "true");
+  await expectToWorkOnPhones(page);
+});
+
 test("BR-13-A Standardval ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planEveryWeek(account, { children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, nöt: 1, snabb: true, priceLevel: "cheapest" });

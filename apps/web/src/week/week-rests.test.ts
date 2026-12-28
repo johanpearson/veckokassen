@@ -4,7 +4,7 @@ import type { WeekPlan } from "./week-plan";
 import { restsIn } from "./week-rests";
 import { weekTexts } from "./week.texts";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900 };
 const recipe = (id: string, rows: [item: string, amount: number, unit: "dl" | "st" | "kruka"][], tags: SavedRecipe["tags"] = ["vego"]): SavedRecipe => ({
   id, title: id, minutes: 45, servings: 2, url: null, householdId: null, receptapiSlug: null, statedAllergies: [], addedAt: "2026-12-01T00:00:00Z", tags,
   ingredients: rows.map(([item, amount, unit]) => ({ status: "clear", original: item, item, amount, unit })),

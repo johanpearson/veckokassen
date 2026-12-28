@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import { WeekChoices } from "./WeekChoices";
+import { WishedNutrition } from "./WishedNutrition";
 
 interface ChangeForWeekProps {
   plan: LoadedPlan;
@@ -22,7 +23,14 @@ export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) 
           {isChanging ? planTexts.done : planTexts.change}
         </button>
       </div>
-      {isChanging ? <WeekChoices plan={plan} daysLeft={daysLeft} onChange={onChange} /> : <p>{planTexts.summary({ ...plan, dinners: Math.min(plan.dinners, daysLeft) })}</p>}
+      {isChanging ? (
+        <WeekChoices plan={plan} daysLeft={daysLeft} onChange={onChange} />
+      ) : (
+        <>
+          <p>{planTexts.summary({ ...plan, dinners: Math.min(plan.dinners, daysLeft) })}</p>
+          <WishedNutrition wishes={plan} />
+        </>
+      )}
       <p className="support">{planTexts.onlyThisWeek}</p>
     </div>
   );

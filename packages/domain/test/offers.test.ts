@@ -11,7 +11,7 @@ const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableR
   ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
-  ({ recipes: [], dinners: 1, frequencies: free, styles: { snabb: false, enkel: false, långkok: false, matlåda: false }, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "budget", portions: 2, lunchboxes: 0, ...changes });
+  ({ recipes: [], dinners: 1, frequencies: free, styles: { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false }, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "budget", portions: 2, lunchboxes: 0, ...changes });
 function suggested(changes: Partial<SuggestionRequest>) {
   const answer = suggest(requestOf(changes));
   if (answer === "tooFew") throw new Error("Ingen vecka");

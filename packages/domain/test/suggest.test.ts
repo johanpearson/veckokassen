@@ -7,7 +7,7 @@ const recipe = (id: string, tags: readonly RecipeTag[], changes: Partial<Plannab
 const many = (count: number, tag: RecipeTag, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${tag} ${index + 1}`, [tag], changes));
 
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
-const noStyle: StyleWishes = { snabb: false, enkel: false, långkok: false, matlåda: false };
+const noStyle: StyleWishes = { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
 const plenty = [...many(8, "fisk"), ...many(8, "vego"), ...many(8, "kyckling"), ...many(8, "nöt"), ...many(8, "fläsk")];
 
 type Wishes = Partial<Omit<SuggestionRequest, "frequencies" | "styles">> & { readonly frequencies?: Partial<Frequencies>; readonly styles?: Partial<StyleWishes> };

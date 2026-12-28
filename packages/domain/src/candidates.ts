@@ -46,8 +46,11 @@ const follows = ({ frequencies, exclusions }: SuggestionRequest) => (recipe: Pla
 export type Compare = (a: PlannableRecipe, b: PlannableRecipe) => number;
 
 /** Those with a chosen style, then the others, then the reserve, and after them all those that the household had lately, last week's at the end. */
-export const byKind = ({ styles }: SuggestionRequest): Compare => {
-  const place = (recipe: PlannableRecipe) => (recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * 4 + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
+export const byKind = ({ recipes, styles }: SuggestionRequest): Compare => {
+  const countedPlace = (recipe: PlannableRecipe) => (recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * 4 + (recipe.isReserve ? 2 : 0) + (hasWishedStyle(recipe, styles) ? 0 : 1);
+  // Counted once for each recipe, since sorting asks many times.
+  const places = new Map(recipes.map((recipe) => [recipe, countedPlace(recipe)]));
+  const place = (recipe: PlannableRecipe) => places.get(recipe) ?? countedPlace(recipe);
   return (a, b) => place(a) - place(b);
 };
 
