@@ -100,6 +100,8 @@ test.each([
   ["en annan fetthalt i en vara som bara liknar", "150 g fetaost (10 %)"],
   ["en mager variant", "2 dl mjölk, mager"],
   ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
+  ["torra kikärtor", "400 g kikärtor (torra)"],
+  ["blötlagda kikärtor", "400 g kikärtor (lagda i blöt)"],
   ["tillagat ris", "400 g ris, tillagat"],
   ["förkokt ris", "400 g ris (förkokt)"],
   ["stekt fisk, eftersom värdena gäller rå", "400 g laxfilé, stekt"],

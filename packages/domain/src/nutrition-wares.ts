@@ -29,29 +29,29 @@ export const wareTable = `
   färsk babyspenat | 4941 | 1 dl = 15 g
   gräslök | 378
   färsk gräslök | 378
-  lök | 344
+  lök | 344 | 1 dl = 60 g
   paprika | 392
   sötpotatis | 3765
   grön paprika | 350
-  gul lök | 344
+  gul lök | 344 | 1 dl = 60 g
   gurka | 339
   haricots verts | 331
   färsk koriander | 7193
   lime | 572
-  morötter | 289
+  morötter | 289 | 1 dl = 45 g
   palsternackor | 290
   färsk persilja | 352
   potatis | 4457
   mjölig potatis | 4457
-  purjolök | 354
+  purjolök | 354 | 1 dl = 40 g
   rotselleri | 292
   röd paprika | 351
-  rödlök | 4947
+  rödlök | 4947 | 1 dl = 60 g
   sallad | 3938
   selleri | 321
   sockerärtor | 359
   tomater | 364
-  vitkål | 370
+  vitkål | 370 | 1 dl = 35 g
   vitlök | 371
   zucchini | 362
   äpplen | 588
@@ -78,7 +78,7 @@ export const wareTable = `
   matlagningsgrädde | 1717 | 1 dl = 101 g
   matyoghurt | 6113
   mjölk | 123 | 1 dl = 103 g
-  mozzarella | 2255
+  mozzarella | 2255 | 1 dl = 50 g
   ost | 96
   parmesan | 103
   smör | 29
@@ -112,7 +112,7 @@ export const wareTable = `
   kidneybönor | 3816 | 1 dl = 70 g
   kikärtor | 3815 | 1 dl = 70 g
   kokosmjölk | 7266 | 1 dl = 98 g
-  krossade tomater | 422
+  krossade tomater | 422 | 1 dl = 100 g
   lasagneplattor | 845
   majonnäs | 50
   majs | 400 | 1 dl = 65 g
@@ -137,7 +137,7 @@ export const wareTable = `
   spiskummin | 7199
   ströbröd | 188
   svarta bönor | 3817 | 1 dl = 70 g
-  svarta oliver | 402
+  svarta oliver | 402 | 1 st = 4 g
   tomatpuré | 410
   tonfisk i vatten | 1278
   torkade gula ärtor | 891
@@ -149,11 +149,11 @@ export const wareTable = `
   äppelcidervinäger | 1967 | 1 dl = 101 g
   balsamvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
   bröd | 3791 | som vitt formbröd
-  fetaost | 94 | som salladsost
-  lagrad ost | 97 | som hårdost
+  fetaost | 94 | 1 dl = 60 g, som salladsost
+  lagrad ost | 97 | 1 skiva = 10 g, som hårdost
   risvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
   rårörda lingon | 3147 | som lingonsylt
-  salladslök | 354 | som purjolök
+  salladslök | 354 | 1 dl = 30 g, som purjolök
   salsa | 462 | 1 dl = 105 g, som tomatsalsa
 `;
 
@@ -164,9 +164,9 @@ export const wareTable = `
 const leftOut: ReadonlySet<string> = new Set(
   `
     basilika, cayennepeppar, chiliflakes, chilipulver, citronpeppar, curry, dill, dragon, fiskfond, flingsalt, fänkålsfrön, garam masala, grovsalt,
-    gräslök, grönsaksfond, gurkmeja, havssalt, hummerfond, hönsfond, kalvfond, kanel, kapris, kanelstång, kanelstänger, kardemumma, koriander, korianderfrön,
+    gräslök, grönsaksfond, gurkmeja, havssalt, hummerfond, hönsfond, kalvfond, kanel, kanelstång, kanelstänger, kapris, kardemumma, koriander, korianderfrön,
     kryddnejlika, kryddnejlikor, kryddpeppar, kryddpepparkorn, kummin, kycklingfond, körvel, lagerblad, lökpulver, mald ingefära, mejram, muskot,
-    muskotnöt, oregano, oxfond, paprikapulver, peppar, persilja, rosmarin, röd currypasta, rosépeppar, saffran, salt, salvia, skaldjursfond, spiskummin, stjärnanis,
+    muskotnöt, oregano, oxfond, paprikapulver, peppar, persilja, rosmarin, rosépeppar, röd currypasta, saffran, salt, salvia, skaldjursfond, spiskummin, stjärnanis,
     svampfond, svartpeppar, timjan, viltfond, vitlökspulver, vitpeppar, örtsalt`
     .trim()
     .split(/,\s+/u),

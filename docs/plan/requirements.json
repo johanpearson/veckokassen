@@ -102,7 +102,7 @@
      "id": "BR-4-A",
      "given": "att varje rad i ett recept går att räkna om till gram och har näringsvärden",
      "when": "receptet visas",
-     "then": "syns kcal, protein, fett, kolhydrater och fiber per portion, med Livsmedelsverket som källa. En vara får räknas som ett näraliggande livsmedel, och då säger appen vilken rad det gäller och vad den räknades som"
+     "then": "syns kcal, protein, fett, kolhydrater och fiber per portion, med Livsmedelsverket som källa. En vara får räknas som ett liknande livsmedel, och då säger appen vilken rad det gäller och vad den räknades som"
     },
     {
      "id": "BR-4-B",

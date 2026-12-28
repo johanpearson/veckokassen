@@ -9,7 +9,7 @@ interface Noted {
 
 /** The values are for the raw ware with its usual fat, and for the first of two wares. What is only fried in is mostly not eaten. */
 const changes = new Set(
-  `eller lätt light mager magert magra torkad torkat torkade tillagad tillagat tillagade färdiglagad färdiglagat kokt kokta nykokt nykokta förkokt förkokta färdigkokt
+  `eller lätt light mager magert magra torkad torkat torkade torr torrt torra blöt blötlagd blötlagda tillagad tillagat tillagade färdiglagad färdiglagat kokt kokta nykokt nykokta förkokt förkokta färdigkokt
   färdigkokta stekt stekta färdigstekt grillad grillat grillade rökt rökta fritera fritering`.split(/\s+/u),
 );
 const isChanged = ({ note }: Noted) => note.includes("%") || (note.match(/\p{L}+/gu) ?? []).some((word) => changes.has(word));

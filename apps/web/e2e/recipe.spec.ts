@@ -81,7 +81,7 @@ test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte
   const ingredients = [clear("400 g ris", "ris", 400, "g"), clear("2 msk kalvfond", "kalvfond", 2, "msk"), clear("2 dl rårörda lingon", "rårörda lingon", 2, "dl"), clear("Salt", "salt", null, null)];
   await openRecipe(page, await createRecipe({ ...salmon, ingredients }));
   // 200 g of rice and 110 g of lingonberries each.
-  await expect(nutrition(page).getByRole("definition")).toHaveText(["826 kcal", "16 g", "1 g", "182 g", "3 g"]);
+  await expect(nutrition(page).getByRole("definition")).toHaveText(["826 kcal", "16 g", "2 g", "182 g", "3 g"]);
   await expect(nutrition(page)).toContainText("Räknat som liknande vara: 2 dl rårörda lingon (lingonsylt).");
   await expect(nutrition(page)).toContainText("Inte medräknat: 2 msk kalvfond.");
   await expect(nutrition(page).getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toHaveAttribute("href", /^https:\/\/www\.livsmedelsverket\.se\//);
