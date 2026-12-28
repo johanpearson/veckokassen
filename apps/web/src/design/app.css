@@ -715,7 +715,7 @@ a.text-button {
   list-style: none;
 }
 
-.recipe-list a {
+.recipe-list li a {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1627,7 +1627,7 @@ h2 + .link-rows {
 }
 
 /* A long site name breaks instead of making the page wider than the screen. */
-.choose-list .support {
+:is(.choose-list, .recipe-list) .support {
   overflow-wrap: anywhere;
 }
 

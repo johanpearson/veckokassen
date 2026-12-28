@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { recall, remember, restoreScroll } from "../navigation/memory";
+import { NutritionSourceFor } from "../recipes/NutritionSourceFor";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { Attribution } from "../stores/Attribution";
 import { ChooseList } from "./ChooseList";
@@ -50,6 +51,7 @@ export function SuggestedList({ recipes, everyRecipe, suggestion, week, swapping
           </button>
         )}
       </div>
+      <NutritionSourceFor recipes={showsAll ? recipes : shown} />
       {store?.chain && (
         <div className="from-source">
           <Attribution />

@@ -10,7 +10,7 @@ export function RecipeCard({ recipe }: { recipe: SavedRecipe }) {
       <a href={`${recipesUrl}/${recipe.id}`}>
         <Plate {...plateOf(recipe)} />
         <h2>{recipe.title}</h2>
-        <span className="support">{recipesTexts.from(recipe)}</span>
+        <span className="support">{recipesTexts.facts(recipe)}</span>
       </a>
     </li>
   );

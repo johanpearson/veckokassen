@@ -1,4 +1,5 @@
 import { offersIn, portionsFor, type StoreWithPrices } from "@veckokassen/domain";
+import { nutritionTexts } from "../recipes/nutrition.texts";
 import { recipePriceText } from "../recipes/price.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Week } from "./use-week";
@@ -12,14 +13,15 @@ interface RecipeFactsProps {
   store: StoreWithPrices | undefined;
 }
 
-/** The time, the lunch boxes, the price and the source, and what is cheaper than usual. */
+/** The time, the lunch boxes, the price, the kcal and the source, and what is cheaper than usual. */
 export function RecipeFacts({ recipe, plan, lunchboxes, store }: RecipeFactsProps) {
-  if (!plan) return <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: undefined })}</span>;
+  const nutrition = nutritionTexts.perPortion(recipe);
+  if (!plan) return <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: undefined, nutrition })}</span>;
   const portions = portionsFor(plan, lunchboxes);
   const offers = offersIn(recipe, { portions, store });
   return (
     <>
-      <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: recipePriceText(recipe, portions, store) })}</span>
+      <span className="support">{weekTexts.facts({ recipe, lunchboxes, price: recipePriceText(recipe, portions, store), nutrition })}</span>
       {offers.length > 0 && <p className="offer">{weekTexts.offers(offers)}</p>}
     </>
   );
