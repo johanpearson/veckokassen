@@ -2234,7 +2234,7 @@
    "group": "Supabase",
    "summary": "Skickar en notis till andra i hushållet om vad som har ändrats på listan",
    "auth": "Inloggad medlem i ett hushåll",
-   "description": "Körs bara när någon trycker på Skicka. memberId är mottagaren, eller null för alla andra. listId är null för Mat. Avsändarens namn, listans namn och mottagarnas mobiler läses ur databasen. Bara mobiler med notiser om listan påslagna får något, och aldrig avsändarens egna. Ingen annans mobiladress får gå att läsa som medlem, varken i svaret eller med ett direkt anrop till databasen. Hur funktionen läser adresserna avgörs i Q-meddela. Texten är högst 300 tecken. Ett hushåll kan skicka högst 10 gånger i timmen, och räknaren ligger i schemat private. Krypteringen och utskicket flyttas från skicka-notiser till _shared. En olevererad notis slängs efter 12 timmar. Notisen bär listId, så att service workern öppnar rätt lista. Notiser utan listId öppnar Hem som i dag. Texten hamnar aldrig i loggen.",
+   "description": "Körs bara när någon trycker på Skicka. memberId är mottagaren, eller null för alla andra. listId är null för Mat. Avsändarens namn, listans namn och mottagarnas mobiler läses ur databasen. Bara mobiler med notiser om listan påslagna får något, och aldrig avsändarens egna. Ingen annans mobiladress får gå att läsa som medlem, varken i svaret eller med ett direkt anrop till databasen. Funktionen använder nyckeln med full åtkomst bara till två databasfunktioner: en som lämnar mobilerna för ett utskick som databasen redan har godkänt för den inloggade, och en som tar bort en mobil som inte längre tar emot. Se Q-meddela. Texten är högst 300 tecken. Ett hushåll kan skicka högst 10 gånger i timmen, och räknaren ligger i schemat private. Krypteringen och utskicket flyttas från skicka-notiser till _shared. En olevererad notis slängs efter 12 timmar. Notisen bär listId, så att service workern öppnar rätt lista. Notiser utan listId öppnar Hem som i dag. Texten hamnar aldrig i loggen.",
    "request": {
     "listId": null,
     "memberId": null,
@@ -2424,7 +2424,7 @@
    "group": "Supabase",
    "summary": "Raderar den inloggades konto",
    "auth": "Inloggad, även utan hushåll",
-   "description": "Den enda funktionen som använder nyckeln med full åtkomst. Kontot är alltid det som inloggningstjänsten säger att anroparen har. Först anropas leave_household som anroparen, sedan raderas kontot. Med andHousehold har personen sagt ja till att hushållet raderas.",
+   "description": "Använder nyckeln med full åtkomst. Det gör annars bara meddela-listan och de schemalagda jobben. Kontot är alltid det som inloggningstjänsten säger att anroparen har. Först anropas leave_household som anroparen, sedan raderas kontot. Med andHousehold har personen sagt ja till att hushållet raderas.",
    "request": {
     "andHousehold": false
    },
@@ -4362,7 +4362,8 @@
   {
    "id": "Q-meddela",
    "question": "Får meddela-listan använda nyckeln med full åtkomst för att läsa mottagarnas mobiladresser?",
-   "priority": "blocking",
+   "priority": "low",
+   "answer": "Ja, 28 december 2026, men bara till två databasfunktioner. Den ena lämnar mobilerna för ett utskick som databasen redan har godkänt för den inloggade. Den andra tar bort en mobil som inte längre tar emot.",
    "related": [
     "BR-22"
    ],
