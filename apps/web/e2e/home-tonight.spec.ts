@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { pressAndSave } from "./check-item";
@@ -26,6 +27,14 @@ async function openHome(page: Page, account: Account, shown = "Ugnslax") {
   await expect(page.getByRole("link", { name: /kvar att handla$|^Allt är handlat$/ })).toBeVisible();
 }
 
+async function expectToFit(page: Page) {
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  for (const width of [390, 375, 360]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+}
+
 test("BR-14-B kortet säger hur många av kvällens varor som saknas, utan det som är avbockat eller hemma, och leder till listan", async ({ page }) => {
   await openHome(page, await createWeek());
   await expect(tonight(page)).toHaveText("3 varor saknas till i kväll");
@@ -40,7 +49,7 @@ test("BR-14-B kortet säger hur många av kvällens varor som saknas, utan det s
   await openTab(page, "Lista");
   await page.getByRole("checkbox", { name: /^laxfilé/ }).click();
   await openTab(page, "Hem");
-  await expect(tonight(page)).toHaveText("Allt finns till i kväll");
+  await expect(tonight(page)).toHaveText("Inget att handla till i kväll");
   await expect(page.getByRole("link", { name: /1 vara kvar att handla$/ })).toBeVisible();
 });
 
@@ -51,10 +60,7 @@ test("BR-14-B kvällens kort och början av karusellen syns utan skroll i 390 ×
   expect(card.y + card.height).toBeLessThanOrEqual(dock.y);
   // A part of the next one shows that there are more.
   expect(await left(page, 1)).toBeLessThan(390 - 24);
-  for (const width of [390, 375, 360]) {
-    await page.setViewportSize({ width, height: 844 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
+  await expectToFit(page);
 });
 
 test("BR-14-B karusellen stannar vid varje dag, och med tangentbordet syns dagen man står på", async ({ page }) => {
@@ -81,4 +87,30 @@ test("BR-14-B med en enda dag kvar fyller kortet bredden, och det finns inget at
   await expect(nextCard(page)).toBeHidden();
   expect((await cards(page).first().boundingBox())?.width).toBe(350);
   await expect(tonight(page)).toHaveCount(0);
+  await expectToFit(page);
+});
+
+test("BR-14-B veckans sista dag håller också på små mobiler, utan axe-fel", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2021, 0, 3, 12));
+  await openHome(page, await createWeek(["Mån", "Tis"]), "Ingen middag planerad");
+  await expect(page.getByText("I dag är veckans sista dag.")).toBeVisible();
+  await expect(cards(page)).toHaveCount(0);
+  await expectToFit(page);
+});
+
+test("BR-14-B kortet säger inget antal förrän listan är hämtad efter att kvällens rätt har bytts", async ({ page }) => {
+  await openHome(page, await createWeek());
+  let goOn = () => {};
+  const waiting = new Promise<void>((resolve) => (goOn = resolve));
+  await page.route("**/rest/v1/recipes*", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await cards(page).filter({ hasText: "Pasta" }).getByRole("button").first().click();
+  await page.getByRole("button", { name: "Flytta till en annan dag" }).click();
+  await page.getByRole("button", { name: /^Onsdag/ }).click();
+  await expect(title(page)).toHaveText("Pasta");
+  await expect(page.getByRole("banner").getByRole("link")).toHaveText(["Visa receptet", "Visa inköpslistan"]);
+  goOn();
+  await expect(tonight(page)).toHaveText("2 varor saknas till i kväll");
 });

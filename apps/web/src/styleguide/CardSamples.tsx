@@ -5,9 +5,9 @@ import { Carousel } from "../components/Carousel";
 import { Price } from "../components/Price";
 import { Surface } from "../components/Surface";
 import type { LatestChange } from "../design/latest-change";
-import { Plate } from "../plates/Plate";
 import { samples } from "../plates/samples";
 import { cardSampleTexts as texts } from "./component-samples.texts";
+import { DaySample } from "./DaySample";
 
 export const CardSamples = ({ onChange }: { onChange: (latest: LatestChange) => void }) => (
   <>
@@ -32,24 +32,19 @@ export const CardSamples = ({ onChange }: { onChange: (latest: LatestChange) => 
       </BentoCard>
     </BentoGrid>
     <Carousel title={texts.week}>
-      {texts.days.map((day, index) => {
-        const recipe = samples[index];
-        return (
-          recipe && (
-            <li key={day}>
-              <Surface look="milk" className="day-sample">
-                <Plate {...recipe} />
-                <span>
-                  <strong>{day}</strong>
-                  <button type="button" onClick={() => onChange({ text: texts.pressed(day) })}>
-                    {recipe.title}
-                  </button>
-                </span>
-              </Surface>
-            </li>
-          )
-        );
-      })}
+      {texts.days.map((day, index) => (
+        <DaySample key={day} day={day} recipe={samples[index]} onChange={onChange} />
+      ))}
+    </Carousel>
+    <Carousel
+      title={texts.oneDay}
+      action={
+        <button type="button" className="text-button" onClick={() => onChange({ text: texts.pressed(texts.change) })}>
+          {texts.change}
+        </button>
+      }
+    >
+      <DaySample day={texts.days[0]} recipe={samples[0]} onChange={onChange} />
     </Carousel>
   </>
 );

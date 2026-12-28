@@ -23,7 +23,8 @@ export const homeTexts = {
   /** undefined when we can't know. */
   missingTonight: (count: number | undefined) => {
     if (count === undefined) return "Visa inköpslistan";
-    if (count === 0) return "Allt finns till i kväll";
+    // Not that everything is there, since a ware can be taken off the list without being bought.
+    if (count === 0) return "Inget att handla till i kväll";
     return count === 1 ? "1 vara saknas till i kväll" : `${count} varor saknas till i kväll`;
   },
   rest: "Resten av veckan",

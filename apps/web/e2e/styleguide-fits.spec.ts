@@ -29,7 +29,7 @@ for (const width of [360, 375, 390]) {
   test(`BR-13-A karusellen går ända ut till skärmkanten i ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("styleguide");
-    const row = page.locator(".carousel-row");
+    const row = page.locator(".carousel-row").first();
     expect(await row.boundingBox()).toMatchObject({ x: 0, width });
     // At rest, the first card starts where everything else does.
     expect(await row.getByRole("listitem").first().boundingBox()).toMatchObject({ x: 20 });

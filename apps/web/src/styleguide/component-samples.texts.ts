@@ -84,6 +84,8 @@ export const cardSampleTexts = {
   saved: "Ni sparar 42 kr",
   week: "Resten av veckan och rätter som inte har fått någon dag",
   days: ["Fredag", "Lördag", "Söndag", "Måndag"],
+  oneDay: "En enda dag kvar, med en knapp vid rubriken",
+  change: "Ändra",
   pressed: (day: string) => `Du tryckte på ${day.toLowerCase()}`,
 };
 

@@ -122,7 +122,7 @@ test("BR-13-A inget rör sig när mobilen har minskad rörelse", async ({ page }
     page.getByRole("dialog").getByRole("button", { name: "Stäng" }),
   ];
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".carousel-row")).toHaveCSS("scroll-behavior", "auto");
+  await expect(page.locator(".carousel-row").first()).toHaveCSS("scroll-behavior", "auto");
   for (const target of presses) {
     await target.click();
     expect(await moving()).toBe(0);

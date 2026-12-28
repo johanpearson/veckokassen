@@ -23,6 +23,7 @@ function showFocused({ target }: FocusEvent) {
 export function Carousel({ title, heading: Heading = "h3", action, children }: CarouselProps) {
   const id = useId();
   const row = useRef<HTMLUListElement>(null);
+  // onFocus on a list is not allowed by the linter.
   useEffect(() => {
     const cards = row.current;
     cards?.addEventListener("focusin", showFocused);
