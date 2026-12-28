@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold, fillAndSignIn, openTab } from "./accounts";
+import { openBasket } from "./basket";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
@@ -61,6 +62,7 @@ test("BR-7 listan går att läsa utan nät även när appen har stängts, och s�
   await page.close();
   await context.setOffline(true);
   const reopened = await openAppAgain(context);
+  await openBasket(reopened);
   await expect(items(reopened)).toContainText(allRows, { ignoreCase: true });
   await expect(basket(reopened)).toHaveText("1 av 3 i korgen");
   await expect(box(reopened, "drakfrukt 600 g")).toBeChecked();
@@ -86,11 +88,13 @@ test("BR-7, BR-8 avbockningar utan nät syns direkt, finns kvar när appen har s
   await context.setOffline(true);
   await expect(notice(page)).toHaveText(offlineNotice);
   await box(page, "drakfrukt 600 g").click();
+  await openBasket(page);
   await box(page, "salt").click();
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
   await page.close();
 
   const reopened = await openAppAgain(context);
+  await openBasket(reopened);
   await expect(box(reopened, "drakfrukt 600 g")).toBeChecked();
   await expect(box(reopened, "salt")).not.toBeChecked();
   // The changes are sent from any screen.
@@ -99,11 +103,13 @@ test("BR-7, BR-8 avbockningar utan nät syns direkt, finns kvar när appen har s
   await context.setOffline(false);
   await sent;
   await goTo(reopened, "Till inköpslistan");
+  await openBasket(reopened);
   await expect(box(reopened, "drakfrukt 600 g")).toBeChecked();
   await expect(notice(reopened)).toHaveCount(0);
 
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
   await expect(basket(family)).toHaveText("1 av 3 i korgen");
+  await openBasket(family);
   await expect(box(family, "drakfrukt 600 g")).toBeChecked();
 });
 
@@ -114,6 +120,7 @@ test("BR-8 ändringar av olika varor finns kvar båda, och för samma vara gäll
   await context.setOffline(true);
   await box(page, "drakfrukt 600 g").click();
   // Checked and then not: the last one is the one that counts.
+  await openBasket(page);
   await box(page, "salt").click();
   await box(page, "salt").click();
   await pressAndSave(family, "gul lök 1 kg");
@@ -133,6 +140,7 @@ test("BR-7 när servern inte svarar är varan ändå avbockad, och skickas av si
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 503 }));
   await box(page, "salt").click();
   await expect(notice(page)).toHaveText(unreachableNotice);
+  await openBasket(page);
   await expect(box(page, "salt")).toBeChecked();
   await page.unroute("**/rest/v1/checked_items*");
   await page.clock.fastForward(20_000);
@@ -183,6 +191,7 @@ test("BR-7 en vara som ändras medan den skickas får den senaste ändringen", a
     await route.continue();
   });
   await box(page, "salt").click();
+  await openBasket(page);
   await box(page, "salt").click();
   const undone = page.waitForResponse((response) => response.request().method() === "DELETE");
   send();

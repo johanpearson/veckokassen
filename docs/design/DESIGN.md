@@ -2,7 +2,7 @@
 
 Johan godkände utseendet 28 december 2026. Hela appen har färgerna, typografin, dockan och arken. Sidan `/styleguide` visar grunden och komponenterna, utan konto.
 
-Skärmarnas layout byggs om en i taget, #209 till #219. En skärm som inte är ombyggd följer [Skärmarnas innehåll](#skärmarnas-innehåll) längre ner.
+Skärmarnas layout byggs om en i taget, #209 till #219. [Ombyggda skärmar](#ombyggda-skärmar) säger hur de blev. En skärm som inte är ombyggd följer [Skärmarnas innehåll](#skärmarnas-innehåll) längre ner.
 
 ## Riktningen
 
@@ -73,12 +73,16 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 - Allt som går att svepa eller dra går även att göra med knapp.
 - `Sheet` används för alla ark, menyer och frågor. Det dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
 - `Dock` ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
-- `CheckRow` sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
+- `CheckRow` är 44 px hög med en rad text. Kryssrutan, priset och menyn står i linje med namnets första rad. Den sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
 - `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas. Ångra för en rensad vecka ligger kvar tills någon stänger den. Toasten ligger ovanför allt annat längst ner och tar ingen egen höjd.
 - `ChipRow` radbryter, så att alla val syns utan att skrolla i sidled.
 - `Carousel` går ut till sidans kant, så att korten inte klipps vid marginalen. Den ligger direkt på sidan eller i ett ark, inte i ett kort, eftersom den räknar med marginalen `--page-margin`.
 - Ett ord delas bara när det är bredare än hela raden. Behöver det mer plats får ett `BentoCard` hela bredden, och priset i `CheckRow` hamnar under namnet. Använd inte `hyphens: auto`, eftersom vissa mobiler inte kan avstava svenska.
 - Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
+
+## Ombyggda skärmar
+
+**Lista** (#209): varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
 ## Undvik
 

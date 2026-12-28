@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { addStore, type Campaign } from "./add-store";
+import { openBasket } from "./basket";
 import { pressAndSave } from "./check-item";
 import { call, chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { goToRecipes, haveIt, openSum, sheet } from "./list-sheets";
@@ -70,15 +71,16 @@ test("BR-6-A en annan butik kan väljas för hela hushållet, bara den veckan, o
   await openShop(page, account);
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Lidl Exempel");
   await page.getByRole("checkbox", { name: /^potatis/ }).click();
-  await expect(page.getByRole("status").filter({ hasText: "i korgen" })).toHaveText("1 av 7 i korgen");
+  await expect(page.getByRole("status").filter({ hasText: "av 7 i korgen" })).toHaveText("1 av 7 i korgen");
   await openSum(page);
   await stores(page).filter({ hasText: "ICA" }).click();
   await expect(title(page)).toHaveText("ICA Exempel");
   await expect(title(page)).toBeFocused();
+  await openBasket(page);
   await expect(row(page, "potatis")).toHaveText("potatis 2 kg ca 28 kr");
   await expect(row(page, "crème")).toHaveText("crème fraiche 2 dl 12 kr");
   // The size of the package is another, but the recipes need as much as before.
-  await expect(page.getByRole("status").filter({ hasText: "i korgen" })).toHaveText("1 av 7 i korgen");
+  await expect(page.getByRole("status").filter({ hasText: "av 7 i korgen" })).toHaveText("1 av 7 i korgen");
   await page.reload();
   for (const phone of [page, family]) await expect(title(phone)).toHaveText("ICA Exempel");
   await expectNoAxeErrors(page);

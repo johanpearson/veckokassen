@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
+import { basketSummary, openBasket } from "./basket";
 import { chooseRecipe } from "./choose-recipe";
 import { openMenu, sheet } from "./list-sheets";
 import { listening } from "./listening";
@@ -103,6 +104,7 @@ test("BR-16-D att ta bort en lista med varor kräver en bekräftelse, och en tom
   await expect(page.getByRole("dialog", { name: "Ta bort Apoteket?" })).toContainText("1 vara försvinner för hela hushållet.");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "Avbryt" }).click();
+  await openBasket(page);
   await expect(rows(page)).toHaveCount(1);
   await expect.poll(() => saved(account)).toEqual([{ name: "Apoteket", own_items: [{ text: "plåster" }] }]);
   await removeList(page, "Apoteket");
@@ -265,6 +267,7 @@ test("BR-13-A listflikarna, en egen lista och dess meny ser ut som senast godkä
   await write(page, "plåster", "schampo", "2 tandkräm");
   await page.getByRole("checkbox").first().click();
   await expect(page.getByRole("main").getByRole("status")).toHaveText("1 av 3 i korgen");
+  await expect(basketSummary(page)).toHaveText("I korgen 1");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);
   await expect(page).toHaveScreenshot("own-list.png");

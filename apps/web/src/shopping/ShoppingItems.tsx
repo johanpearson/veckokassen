@@ -10,10 +10,8 @@ import type { LatestOnList } from "./latest-on-list";
 import type { NewPlace } from "./list-changes";
 import type { ListRow } from "./list-rows";
 import type { PriceSource } from "./list-stores";
-import { nextToBuy } from "./next-to-buy";
-import { shoppingTexts } from "./shopping.texts";
-import { useFocus } from "./use-focus";
 import { useItemMenu } from "./use-item-menu";
+import { useRowActions } from "./use-row-actions";
 
 interface ShoppingItemsProps extends Pick<CorrectPriceFieldsProps, "sources"> {
   toBuy: readonly ListRow[];
@@ -26,37 +24,11 @@ interface ShoppingItemsProps extends Pick<CorrectPriceFieldsProps, "sources"> {
   children: ReactNode;
 }
 
-const boxOf = (key: string) => `box ${key}`;
-
 export function ShoppingItems({ toBuy, store, sources, atHome, onMove, onLatest, children }: ShoppingItemsProps) {
   const { menu, openMenu, closeMenu } = useItemMenu(toBuy);
   /** As the list was when it was opened, so that the person never writes a price for another store if the list changes meanwhile. */
   const [correcting, setCorrecting] = useState<Pick<CorrectPriceFieldsProps, "item" | "sources">>();
-  const { refFor, focusOn } = useFocus();
-  const buttonRef = ({ key }: ListRow) => refFor(key);
-
-  const move = (row: ListRow, place: NewPlace) => onMove(row, place, store);
-  const check = (row: ListRow, isNowChecked: boolean) => {
-    onLatest(undefined);
-    focusOn(boxOf(isNowChecked ? nextToBuy(toBuy, row.key) : row.key));
-    move(row, isNowChecked ? "basket" : "list");
-  };
-  const putBack = (row: ListRow, place: "basket" | "list") => {
-    focusOn(row.key);
-    onLatest(undefined);
-    move(row, place);
-  };
-  const undoFor = (row: ListRow) => () => putBack(row, row.isChecked ? "basket" : "list");
-  const haveIt = (row: ListRow) => {
-    focusOn(row.key);
-    onLatest({ text: shoppingTexts.isAtHome(row.item), gone: row.key, undo: undoFor(row) });
-    move(row, "home");
-  };
-  const remove = (row: ListRow) => {
-    focusOn(nextToBuy(toBuy, row.key));
-    onLatest({ text: shoppingTexts.isRemoved(row.item), gone: row.key, undo: undoFor(row) });
-    move(row, "removed");
-  };
+  const { settling, boxRef, buttonRef, check, haveIt, putBack, remove } = useRowActions({ toBuy, move: (row, place) => onMove(row, place, store), onLatest });
   const watch = async ({ item }: ListRow) => onLatest({ text: await watchFromList({ ware: item.name }) });
   const more = (row: ListRow) => {
     onLatest(undefined);
@@ -67,8 +39,8 @@ export function ShoppingItems({ toBuy, store, sources, atHome, onMove, onLatest,
     <>
       <div className="shopping">
         {children}
-        <ItemGroups toBuy={toBuy} store={store} actions={{ boxRef: ({ key }) => refFor(boxOf(key)), buttonRef, onCheck: check, onMore: more }} />
-        <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={(row) => putBack(row, "list")} />
+        <ItemGroups toBuy={toBuy} settling={settling} store={store} actions={{ boxRef, buttonRef, onCheck: check, onHaveIt: haveIt, onMore: more }} />
+        <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={putBack} />
       </div>
       {menu && <ItemMenu row={menu} sources={sources} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, sources })} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
       {correcting && <CorrectPriceDialog {...correcting} onSaved={(paid) => onLatest({ text: correctPriceTexts.saved(paid) })} onClose={() => setCorrecting(undefined)} />}

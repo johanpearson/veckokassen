@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
+import { openBasket } from "./basket";
 import { chooseRecipe } from "./choose-recipe";
 import { haveIt, sheet } from "./list-sheets";
 import { monday, openList } from "./open-list";
@@ -58,10 +59,11 @@ test("BR-17-A en känd kod bockar av raden utan nät, visar butikens pris och st
   await context.setOffline(true);
   await scan(page, salmon);
   await expect(page.getByText("Laxfilé, 89 kr, ligger i korgen")).toBeVisible();
-  await expect(box(page, "laxfilé")).toBeChecked();
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
   await expect(camera(page)).toHaveCount(0);
   await expect(scanButton(page)).toBeFocused();
+  await openBasket(page);
+  await expect(box(page, "laxfilé")).toBeChecked();
   expect(await camerasOn(page)).toEqual([false]);
   await context.setOffline(false);
   await expect.poll(() => get(account, "purchases?select=item,kronor")).toEqual([{ item: "laxfilé", kronor: 89 }]);
@@ -78,6 +80,7 @@ test("BR-17-B en okänd kod väljs från listan, och hushållets andra mobil kä
   await scan(page, crispbread);
   await expect(question(page)).toContainText("Vi minns koden till nästa gång.");
   await question(page).getByRole("button", { name: /^Ris/ }).click();
+  await openBasket(page);
   await expect(box(page, "ris")).toBeChecked();
   await expect.poll(() => codes(account)).toEqual([{ code: crispbread, ware: "ris" }]);
   await box(page, "ris").click();
@@ -92,6 +95,7 @@ test("BR-17-B en okänd kod väljs från listan, och hushållets andra mobil kä
   await codesOnPhone(family);
   await context.setOffline(true);
   await scan(family, crispbread);
+  await openBasket(family);
   await expect(box(family, "ris")).toBeChecked();
 });
 
@@ -105,6 +109,7 @@ test("BR-17-B det man skriver stryks om det står på listan och läggs annars t
   await expect(answer(page)).toBeFocused();
   await say(page, " Ris ");
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
+  await openBasket(page);
   await expect(box(page, "ris")).toBeChecked();
 
   await scan(page, crispbread);
@@ -156,6 +161,7 @@ test("BR-17-B en kod som blev kopplad fel rättas med Fel vara, och det som bock
   await question(page).getByRole("button", { name: /^Ris/ }).click();
   await expect.poll(() => codes(account)).toEqual([{ code: salmon, ware: "ris" }]);
   await expect.poll(() => get(account, "own_items?select=text")).toEqual([]);
+  await openBasket(page);
   await expect(box(page, "ris")).toBeChecked();
 
   await box(page, "ris").click();
@@ -175,6 +181,7 @@ test("BR-17-A en vara som finns hemma läggs i korgen när den skannas, och Fel 
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
   await scan(page, salmon);
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
+  await openBasket(page);
   await expect(box(page, "laxfilé")).toBeChecked();
   await sayItIsWrong(page, "0 av 1 i korgen");
   await question(page).getByRole("button", { name: "Stäng" }).click();
@@ -278,6 +285,7 @@ test("BR-13-A, BR-17 skanningen ser ut som senast godkända skärmbild, utan axe
   await say(page, "knäckebröd");
   await expect(wrong(page)).toBeVisible();
   await expect(page).toHaveScreenshot("scanned.png");
+  await openBasket(page);
   await box(page, "knäckebröd").click();
   await page.getByRole("button", { name: /^Mer om knäckebröd/ }).click();
   await sheet(page).getByRole("button", { name: /^Ta bort från listan/ }).click();

@@ -41,10 +41,11 @@
   color: var(--color-white);
 }
 
+/* The box, the price and the button are in line with the first line of the name, however long it is. */
 .check-row-front {
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   background: var(--color-milk);
   transition: translate var(--spring-long);
 }
@@ -53,10 +54,10 @@
   display: flex;
   flex: 1;
   gap: var(--space-m);
-  align-items: center;
+  align-items: flex-start;
   min-width: 0;
-  min-height: 52px;
-  padding: var(--space-s) 0 var(--space-s) var(--space-l);
+  /* 44px with one line. */
+  padding: 11px 0 11px var(--space-l);
   cursor: pointer;
 }
 
@@ -67,6 +68,8 @@
   place-items: center;
   width: 24px;
   height: 24px;
+  /* Taller than the line. */
+  margin: -1px 0;
 }
 
 .check-row-box > * {
@@ -107,8 +110,8 @@
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-m);
-  align-items: center;
+  gap: 0 var(--space-m);
+  align-items: flex-start;
   min-width: 0;
 }
 
@@ -118,8 +121,15 @@
   overflow-wrap: break-word;
 }
 
+/* The database has the names in lower case. */
+.check-row-name::first-letter {
+  text-transform: uppercase;
+}
+
 .check-row small {
-  display: block;
+  flex-basis: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--color-muted);
   font: var(--font-support);
 }
@@ -129,18 +139,20 @@
   text-decoration: line-through;
 }
 
-/* Too narrow for a badge beside the number, so that the name gets more room. */
+/* The badge goes above the number when the name would get less than half. */
 .check-row .price {
   flex: none;
-  max-width: 88px;
+  max-width: 50%;
+  /* The badge is taller than the line. */
+  margin: -1px 0;
 }
 
 .check-row button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: var(--radius-round);

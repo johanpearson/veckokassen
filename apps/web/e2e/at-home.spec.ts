@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
+import { basketSummary, openBasket } from "./basket";
 import { box, clickAndSave, pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { listening } from "./listening";
@@ -110,6 +111,7 @@ test("BR-7 en lista som sparades i mobilen före Har hemma fungerar utan nät, o
     // What the app does when another tab has saved.
     dispatchEvent(new StorageEvent("storage", { key }));
   });
+  await openBasket(page);
   await expect(box(page, "ris 1 kg")).toBeChecked();
   await expect(box(page, "salt")).toBeChecked();
   await expect(atHome(page)).toHaveCount(0);
@@ -123,6 +125,7 @@ test("SYN-4-A, BR-13-A gruppen Har hemma ser ut som senast godkända skärmbild,
   await chooseRecipe(account, "Aaa ett", ["2 kg potatis", "600 g laxfilé", "2 dl ris", "1 tsk spiskummin", `1 st ${"drakfrukt".repeat(6)}`]);
   await openList(page, account);
   await pressAndSave(page, "potatis 2 kg");
+  await expect(basketSummary(page)).toHaveText("I korgen 1");
   for (const ware of ["ris", "spiskummin"]) await clickAndSave(page, await haveIt(page, ware));
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(page).toHaveScreenshot("at-home.png");

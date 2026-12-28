@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountWithHousehold } from "./accounts";
 import { addStore } from "./add-store";
+import { openBasket } from "./basket";
 import { chooseRecipe } from "./choose-recipe";
 import { haveIt, openMenu } from "./list-sheets";
 import { monday, openList } from "./open-list";
@@ -32,6 +33,7 @@ test("BR-20-A det som bockas av sparas med dag, butik och priset som visades, oc
 
   for (const name of ["potatis", "gul lök", "salt"]) await box(page, name).click();
   await expect.poll(() => bought(account)).toEqual([onion, potatoes, salt]);
+  await openBasket(page);
   await box(page, "salt").click();
   await expect.poll(() => bought(account)).toEqual([onion, potatoes]);
   await (await haveIt(page, "gul lök")).click();
@@ -52,6 +54,7 @@ test("BR-20-A en rad som är både receptets och hushållets egen är ett köp, 
   const noStore = { bought_on: day, chain: null, store_id: null };
   const milk = { item: "mjölk", ...noStore, kronor: 45, is_estimated: true };
   await box(page, "tandkräm").click();
+  await openBasket(page);
   await box(page, "mjölk").click();
   await expect.poll(() => bought(account)).toEqual([milk, { item: "tandkräm", ...noStore, kronor: null, is_estimated: false }]);
   await box(page, "tandkräm").click();

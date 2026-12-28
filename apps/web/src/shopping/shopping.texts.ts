@@ -24,6 +24,9 @@ const groups: Record<ShopGroup, string> = {
   other: "Övrigt",
 };
 
+/** Shorter than the headings that they lead to, so that all of them fit on two lines. */
+const chips: Record<ShopGroup, string> = { ...groups, produce: "Grönt", dairy: "Mejeri" };
+
 const weightsAndVolumes = new Set(["g", "kg", "ml", "dl", "l"]);
 /** Packages of a weight or volume are counted, so that nobody looks for a package of 1 kg when there are two of 500 g. */
 function packsText({ packs, pack }: Purchase, hasUnmeasured: boolean): string {
@@ -44,9 +47,6 @@ const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
 /** An own ware without an amount and a price is only its name. */
 const rowQuantity = ({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)) => (item.isAnyPack && !purchase ? "" : quantityIn(item, purchase));
-
-/** Before the price, for those that are not just the store's or our own. */
-const labels: Partial<Record<StorePurchase["kind"], string>> = { offer: "Extrapris", corrected: "Ert pris" };
 
 /** "Kräver kort och köp av 2." */
 function termsText({ count, needsCard }: OfferPurchase["terms"]): string {
@@ -82,6 +82,8 @@ export const shoppingTexts = {
   withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Tryck på Välj recept och ge varje matlåda en rätt.`,
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
   groups,
+  jumpTo: "Hoppa till",
+  chips,
   atHomeGroup: "Har hemma, räknas inte in",
   inBasketGroup: "I korgen",
   /** The recipes can have the same ware with the same amount. */
@@ -91,6 +93,7 @@ export const shoppingTexts = {
   haveIt: "Har hemma",
   aboutHaveIt: "Räknas inte i summan",
   isAtHome: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} finns hemma`,
+  isInBasket: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} ligger i korgen`,
   remove: "Ta bort från listan",
   aboutRemove: "Räknas inte som köpt",
   isRemoved: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} är borttagen, inte köpt`,
@@ -119,7 +122,6 @@ export const shoppingTexts = {
   /** In the packages of the store that the purchase is from. */
   rowQuantity,
   price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
-  labels,
   offer: offerText,
   quantity: quantityOf,
   unreachable: "Vi når inte listan. Kontrollera nätet och försök igen.",

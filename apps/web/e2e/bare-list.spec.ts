@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold, openTab } from "./accounts";
 import { addStore } from "./add-store";
+import { basketSummary, openBasket } from "./basket";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, nextWeek, planWeek } from "./choose-recipe";
 import { haveIt, openMenu, openSum, openWeeks, sheet } from "./list-sheets";
@@ -98,6 +99,7 @@ test("BR-7-C går veckan över budget syns det utan att öppna något", async ({
 test("BR-7-C varje vara har en meny med Har hemma och Rätta priset, och Ångra lägger tillbaka varan som den var", async ({ page }) => {
   await openIca(page);
   await pressAndSave(page, "salt");
+  await openBasket(page);
   await openMenu(page, "potatis");
   const menu = sheet(page, "Potatis 2 × 1 kg");
   await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna", "Bevaka priset Läggs under Köper ofta", "Ta bort från listan Räknas inte som köpt"]);
@@ -124,9 +126,10 @@ test("BR-7-C avbockade varor samlas längst ner, och med tangentbordet står man
   await openIca(page);
   await box(page, "potatis 2 × 1 kg 22 kr").focus();
   await page.keyboard.press("Space");
-  await expect(inBasket(page)).toHaveText([/^potatis/i]);
   await expect(page.getByRole("heading", { level: 2 }).last()).toHaveText("I korgen");
   await expect(page.getByRole("checkbox", { name: /^laxfilé/ })).toBeFocused();
+  await openBasket(page);
+  await expect(inBasket(page)).toHaveText([/^potatis/i]);
   // The last one has nothing after it, so the one before is next.
   for (const name of ["salt", "drakfrukt", "crème", "laxfilé"]) {
     await page.getByRole("checkbox", { name: new RegExp(`^${name}`) }).focus();
@@ -142,6 +145,7 @@ test("BR-7-C avbockade varor samlas längst ner, och med tangentbordet står man
 test("BR-7-C märket för extrapris försvinner när varan är avbockad, men priset och vad det kräver syns", async ({ page }) => {
   await openIca(page);
   await pressAndSave(page, "laxfilé 600 g Extrapris 89 kr Laxfilé Naturell. Kräver kort\\.");
+  await openBasket(page);
   await expect(inBasket(page)).toHaveText("laxfilé 600 g 89 kr Laxfilé Naturell. Kräver kort.");
 });
 
@@ -174,6 +178,7 @@ test("BR-7-C med fingret står listan still när en vara läggs tillbaka från k
   await page.setViewportSize({ width: 390, height: 420 });
   const potatoes = page.getByRole("checkbox", { name: /^potatis/ });
   await potatoes.tap();
+  await openBasket(page);
   await expect(inBasket(page)).toHaveCount(1);
   await potatoes.tap();
   await expect(inBasket(page)).toHaveCount(0);
@@ -207,6 +212,7 @@ test("BR-13-A den avskalade listan ser ut som senast godkända skärmbild, utan 
   ]);
   await openList(page, account, "ICA Supermarket");
   for (const name of [/^potatis/, /^ris/]) await page.getByRole("checkbox", { name }).click();
+  await expect(basketSummary(page)).toHaveText("I korgen 2");
   await expect(basket(page)).toHaveText("2 av 8 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);

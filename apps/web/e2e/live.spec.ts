@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test, type WebSocketRoute } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { type Account, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
+import { openBasket } from "./basket";
 import { box, pressAndSave } from "./check-item";
 import { call, chooseRecipe, thisWeek } from "./choose-recipe";
 import { listening } from "./listening";
@@ -25,6 +26,7 @@ async function openTwoPhones(page: Page, browser: Browser) {
   const fetchedAgain = page.waitForResponse((response) => response.url().includes("/rest/v1/checked_items") && response.request().method() === "GET");
   await pressAndSave(page, "gul lök 1 kg");
   await fetchedAgain;
+  for (const phone of [page, family]) await openBasket(phone);
   await expect(box(family, "gul lök 1 kg")).toBeChecked();
   return { account, family };
 }

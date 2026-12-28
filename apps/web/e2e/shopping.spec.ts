@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
+import { basketSummary, openBasket } from "./basket";
 import { box, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
@@ -60,14 +61,17 @@ test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den 
   await pressAndSave(page, "potatis 2 kg");
   await pressAndSave(page, "salt");
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
+  await openBasket(page);
   await expect(page.getByText("potatis 2 kg", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
   await page.reload();
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
+  await openBasket(page);
   await expect(box(page, "potatis 2 kg")).toBeChecked();
   await expect(box(page, "gul lök 1 kg")).not.toBeChecked();
 
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
   await expect(basket(family)).toHaveText("2 av 3 i korgen");
+  await openBasket(family);
   await pressAndSave(family, "potatis 2 kg");
   await page.reload();
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
@@ -88,6 +92,7 @@ test("BR-7 när veckan ändras är bara varor med samma mängd fortfarande avboc
   await goToRecipes(page);
   await page.getByRole("button", { name: "Ta bort Aaa två" }).click();
   await goTo(page, "Till inköpslistan");
+  await openBasket(page);
   await expect(items(page)).toHaveCount(3);
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
   await expect(box(page, "drakfrukt 600 g")).not.toBeChecked();
@@ -160,6 +165,7 @@ test("BR-13-A Inköpslistan ser ut som senast godkända skärmbild, utan axe-fel
   await chooseRecipe(account, "Aaa tre", ["2 burk kidneybönor", "salt och svartpeppar", `1 st ${"drakfrukt".repeat(6)}`]);
   await openList(page, account);
   for (const name of ["potatis 2 kg", "gul lök 1 kg", "morötter 1 kg"]) await pressAndSave(page, name);
+  await expect(basketSummary(page)).toHaveText("I korgen 3");
   await expect(basket(page)).toHaveText("3 av 18 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);
