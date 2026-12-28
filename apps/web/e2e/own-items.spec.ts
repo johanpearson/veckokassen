@@ -45,7 +45,7 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
   await openEmptyList(family, await createAccountInHouseholdOf(account));
   await isListening;
   await openEmptyList(page, account);
-  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara längst ner.")).toBeVisible();
   await write(page, "2 kaffe", "Tandkräm");
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue("");

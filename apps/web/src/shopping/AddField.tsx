@@ -1,4 +1,6 @@
 import { type FormEvent, type ReactNode, useRef } from "react";
+import "../components/Surface.css";
+import "./AddField.css";
 import { shoppingTexts } from "./shopping.texts";
 
 interface AddFieldProps {
@@ -7,6 +9,7 @@ interface AddFieldProps {
   children: ReactNode;
 }
 
+/** Above the dock, near the thumb. */
 export function AddField({ onAdd, children }: AddFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const add = (event: FormEvent) => {
@@ -18,11 +21,12 @@ export function AddField({ onAdd, children }: AddFieldProps) {
     input.current.value = "";
   };
   return (
-    <div className="add-ware">
+    <section className="add-ware surface-glass" aria-label={shoppingTexts.newWare}>
       <form onSubmit={add}>
-        <input ref={input} aria-label={shoppingTexts.add} placeholder={shoppingTexts.add} maxLength={200} autoComplete="off" enterKeyHint="done" />
+        {/* Not "done", which closes the keyboard. */}
+        <input ref={input} aria-label={shoppingTexts.add} placeholder={shoppingTexts.add} maxLength={200} autoComplete="off" enterKeyHint="enter" />
       </form>
       {children}
-    </div>
+    </section>
   );
 }

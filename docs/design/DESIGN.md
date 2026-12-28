@@ -84,6 +84,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Lista** (#209): varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
+**Listans summa och fält** (#210): överst visar ett mjölkvitt kort butiken och summan. Hela kortet är en knapp som öppnar jämförelsen. Märket "Ni sparar 15 kr" är skillnaden mot den näst billigaste butiken. Det visas bara när butiken på skärmen är billigast, ingen av de två summorna är osäker och båda har pris på samma varor. Är något pris i summorna uppskattat står det "ca". Fältet för nya varor flyter ovanför dockan, och tangentbordet är öppet mellan varorna. En toast ligger ovanför fältet. Då är fältet mjölkvitt i stället för glas, så att högst två ytor är suddiga samtidigt.
+
 **Hem** (#212): överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
 
 ## Undvik

@@ -71,6 +71,7 @@ type StoreTotal = Pick<StoreChoice, "store" | "cost">;
 export const shoppingTexts = {
   title: "Inköpslista",
   add: "Lägg till en vara",
+  newWare: "Ny vara",
   added: (text: string) => `${text} ligger på listan`,
   recipes: "Välj recept",
   week: (week: Week) => `Vecka ${weekNumber(week)}`,

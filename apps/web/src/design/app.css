@@ -742,9 +742,19 @@ html:has(.week-bar, .bottom-bar, .toast.surface-glass) {
   scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }
 
+html:has(.add-ware) {
+  scroll-padding-bottom: calc(var(--dock-room) + var(--add-ware-room));
+}
+
+html:has(.add-ware):has(.toast.surface-glass) {
+  scroll-padding-bottom: calc(var(--dock-room) + var(--add-ware-room) + 88px);
+}
+
 /* These are always seen, so the page does not have to scroll for them. */
-:is(.dock, .week-bar, .bottom-bar, .toast) :is(a, button) {
-  scroll-margin-bottom: calc(-1 * (var(--dock-room) + 88px));
+:is(.dock, .week-bar, .bottom-bar, .toast) :is(a, button),
+.add-ware > button,
+.add-ware > form > input {
+  scroll-margin-bottom: calc(-1 * (var(--dock-room) + var(--add-ware-room) + 88px));
 }
 
 .add-row {
@@ -1610,87 +1620,8 @@ h2 + .link-rows {
   padding: 0;
 }
 
-.shopping-top {
-  position: relative;
-  display: grid;
-  gap: 8px;
-  padding: calc(16px + env(safe-area-inset-top)) 20px 0;
-}
-
-.shopping-top div {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.shopping-top h1 {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font: var(--font-section);
-  letter-spacing: var(--tracking-section);
-}
-
-.shopping-top button {
-  flex: none;
-  /* 44px to press, without a taller field. */
-  margin: -11px 0;
-  padding: 11px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: var(--font-label);
-  text-decoration: underline;
-}
-
-/* The whole field can be pressed. */
-.shopping-top button::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-}
-
-.shopping-total {
-  font: var(--font-total);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-total);
-}
-
-.over-budget {
-  font: var(--font-label);
-}
-
 .shopping-main {
   flex: 1;
-}
-
-.add-ware {
-  display: flex;
-  gap: 8px;
-  padding: 14px 20px 4px;
-}
-
-.add-ware form {
-  flex: 1;
-}
-
-.add-ware > button {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 54px;
-  height: 50px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--color-pine);
-  color: var(--color-white);
-}
-
-.add-ware > button svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
 }
 
 /* What the camera sees, with a line to hold the barcode at. */
@@ -1717,22 +1648,6 @@ h2 + .link-rows {
   width: 100%;
   height: 100%;
   object-fit: cover;
-}
-
-.add-ware input {
-  width: 100%;
-  height: 50px;
-  padding: 0 14px;
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
-  color: inherit;
-  font: inherit;
-}
-
-.add-ware input::placeholder {
-  color: var(--color-muted);
-  opacity: 1;
 }
 
 /* Stays in sight, so that the count shows however far down in the shop you are. */

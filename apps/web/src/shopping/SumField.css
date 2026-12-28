@@ -1,0 +1,58 @@
+.shopping-top {
+  padding: calc(var(--space-m) + env(safe-area-inset-top)) var(--page-margin) 0;
+}
+
+.sum-card {
+  position: relative;
+  padding: var(--space-m) var(--space-l);
+}
+
+.sum-card > div {
+  display: flex;
+  gap: var(--space-m);
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.sum-card h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: var(--font-label);
+  letter-spacing: 0;
+}
+
+.sum-card button {
+  flex: none;
+  /* 44px to press, without a taller field. */
+  margin: -11px 0;
+  padding: 11px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: var(--font-label);
+  text-decoration: underline;
+}
+
+/* The whole field can be pressed. */
+.sum-card button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.shopping-total {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
+  align-items: center;
+}
+
+.shopping-total strong {
+  font: var(--font-total);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-total);
+}
+
+.over-budget {
+  font: var(--font-label);
+}

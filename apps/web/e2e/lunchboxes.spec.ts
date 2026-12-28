@@ -156,7 +156,7 @@ test("BR-3-B utan planerad vecka säger listan inget om matlådor, inte heller m
   const account = await createAccountWithHousehold();
   await planWeek(account, { lunchboxes: 10 });
   await signIn(page, account, `vecka-${thisWeek}/inkopslista`);
-  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara längst ner.")).toBeVisible();
   await expect(page.getByText("saknar rätt")).toHaveCount(0);
   await page.getByRole("textbox", { name: "Lägg till en vara" }).fill("Kaffe");
   await page.keyboard.press("Enter");

@@ -39,6 +39,8 @@
   --dock-height: 60px;
   /* All that the dock covers at the bottom of the screen. */
   --dock-room: calc(var(--dock-height) + 2 * var(--space-m) + env(safe-area-inset-bottom));
+  /* The field for a new ware on the list, above the dock. */
+  --add-ware-room: calc(58px + var(--space-s));
   --page-margin: 20px;
   /* Between rows. */
   --line: 1px solid rgb(22 24 23 / 0.12);

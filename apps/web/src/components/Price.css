@@ -7,7 +7,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* The numbers end where those in a badge do. */
 .price strong {
+  padding-right: var(--space-s);
   font-weight: 600;
   white-space: nowrap;
 }

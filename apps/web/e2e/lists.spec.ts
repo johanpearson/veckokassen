@@ -67,7 +67,7 @@ test("BR-16-D en ny lista och dess varor syns på den andra mobilen inom 2 sekun
   await expect(sheet(page)).toHaveCount(0);
   await expect(tab(page, "Apoteket")).toHaveAttribute("aria-pressed", "true");
   await expect(tab(page, "Apoteket")).toBeFocused();
-  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara längst ner.")).toBeVisible();
   await expect(lists(family)).toHaveText(["Mat", "Apoteket"], live);
   await expect(tab(family, "Mat")).toHaveAttribute("aria-pressed", "true");
   await tab(family, "Apoteket").click();
