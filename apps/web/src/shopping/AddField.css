@@ -1,0 +1,55 @@
+/* Only what is directly in it, since the camera has a sheet in here too. */
+.add-ware {
+  display: flex;
+  gap: var(--space-s);
+  margin: 0 var(--space-m) var(--space-s);
+  padding: 6px;
+  border-radius: var(--radius-sheet);
+}
+
+/* At most two blurred surfaces at once, and the dock and the message are the others. */
+.week-bottom:has(.toast.surface-glass) .add-ware {
+  background: var(--color-milk);
+  backdrop-filter: none;
+}
+
+.add-ware > form {
+  flex: 1;
+  min-width: 0;
+}
+
+.add-ware > form > input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--space-l);
+  border: 1px solid var(--color-control);
+  border-radius: var(--radius-round);
+  background: var(--color-milk);
+  color: inherit;
+  font: inherit;
+}
+
+.add-ware > form > input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.add-ware > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-pine);
+  color: var(--color-white);
+}
+
+.add-ware > button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}

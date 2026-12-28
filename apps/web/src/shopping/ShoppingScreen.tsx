@@ -53,9 +53,6 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       )}
       <main className="shopping-main">
         <ListTabs lists={lists} shown={shown} tabRef={tabRef} onShow={show} onMake={make} />
-        <AddField onAdd={addWare}>
-          <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onLatest={setLatest} />
-        </AddField>
         {shown ? (
           <BasketBar toBuy={toBuy} isKnown>
             {tell}
@@ -73,6 +70,9 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       {!shown && <AboutPrices hasEstimates={cost.estimated > 0} hasPrimat={choice !== undefined} list={list} />}
       <div className="week-bottom">
         <Toast ref={latestRef} latest={ifStillTrue(latest, toBuy)} onClose={() => setLatest(undefined)} />
+        <AddField onAdd={addWare}>
+          <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onLatest={setLatest} />
+        </AddField>
         <Tabs shown="list" />
       </div>
     </div>

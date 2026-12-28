@@ -1507,6 +1507,15 @@
        ]
       },
       {
+       "id": "sparar",
+       "type": "stat",
+       "label": "Ni sparar ca",
+       "value": "54 kr",
+       "satisfies": [
+        "BR-7-C"
+       ]
+      },
+      {
        "type": "stat",
        "label": "Budget kvar",
        "value": "108 kr"

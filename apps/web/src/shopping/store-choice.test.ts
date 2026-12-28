@@ -38,3 +38,21 @@ test("BR-6-C ett pris utan butik räknas in i summan, och skiljer inte butikerna
   const stores = [storeWith("a", undefined), storeWith("b", undefined)].map((store) => ({ ...store, householdPrices }));
   expect(listPrices(items, { stores, withoutStore })).toMatchObject({ choice: undefined, cost: { toBuy: 40 } });
 });
+
+test("BR-7-C besparingen är skillnaden mot den näst billigaste, och finns bara när den visade butiken är billigast", () => {
+  const savedIn = (...stores: ListStore[]) => storeChoice(items, stores)?.saved;
+  expect(savedIn(storeWith("a", 50), storeWith("b", 40), storeWith("c", 45))).toBe(5);
+  expect(savedIn(storeWith("a", 50, true), storeWith("b", 40))).toBeUndefined();
+  expect(savedIn(storeWith("a", 40), storeWith("b", 40))).toBeUndefined();
+  expect(savedIn(storeWith("a", 40))).toBeUndefined();
+});
+
+test("BR-7-C utan säkra summor, eller när butikerna saknar pris på olika varor, finns ingen besparing", () => {
+  // Our own estimate is all that b has.
+  expect(storeChoice(items, [storeWith("a", 5), storeWith("b", undefined)])?.saved).toBeUndefined();
+  const exotic: ShoppingItem = { name: "drakfrukt", group: "other", quantities: [{ amount: 400, unit: "g" }], hasUnmeasured: false };
+  const withExotic = (store: ListStore): ListStore => ({ ...store, prices: [...store.prices, { ...facts, ware: "drakfrukt", amount: 400, price: 30 }] });
+  // Without its price in b, the sums are not for the same wares.
+  expect(storeChoice([...items, exotic], [withExotic(storeWith("a", 40)), storeWith("b", 50)])?.saved).toBeUndefined();
+  expect(storeChoice([...items, exotic], [storeWith("a", 40), storeWith("b", 50)])?.saved).toBe(10);
+});

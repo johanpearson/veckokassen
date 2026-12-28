@@ -21,5 +21,5 @@ export const listsTexts = {
     confirm: "Ta bort listan",
     cancel: "Avbryt",
   }),
-  empty: "Listan är tom. Skriv en vara överst.",
+  empty: "Listan är tom. Skriv en vara längst ner.",
 };
