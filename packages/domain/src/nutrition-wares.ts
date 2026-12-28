@@ -7,11 +7,12 @@
  * "utan avfall": the food is the whole fish or has its shell, but the ware does not.
  * "skalade": only counted when the row says that they are peeled.
  *
+ * "säger ben": only counted when the row says whether it has bones, since they are a large part of the weight.
  * "som lingonsylt": the food is only similar, and the recipe says what the ware was counted as. Only when that can not change a portion much.
  *
  * These have no food that is close enough, so a recipe with one of them gets no nutrition:
- * hel kyckling, fläskkarré and fläskkotletter (with or without bone), högrev (only has values without its fat), lövbiff, kokt skinka, knäckebröd, müsli, flingor,
- * schalottenlök, barbecuesås, juice, kaffe and te.
+ * hel kyckling (depends on the skin), högrev (only has values without its fat), knäckebröd, müsli, flingor,
+ * schalottenlök, juice, kaffe and te.
  * After a change, run `npm run foods`, which fetches the values into foods.ts.
  */
 export const wareTable = `
@@ -148,9 +149,14 @@ export const wareTable = `
   äggnudlar | 870
   äppelcidervinäger | 1967 | 1 dl = 101 g
   balsamvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
+  barbecuesås | 1971 | 1 dl = 115 g, som grillsås
   bröd | 3791 | som vitt formbröd
   fetaost | 94 | 1 dl = 60 g, som salladsost
+  fläskkarré | 978 | säger ben
+  fläskkotletter | 971 | som kotlett med fettkant
+  kokt skinka | 1010 | som rökt skinka
   lagrad ost | 97 | 1 skiva = 10 g, som hårdost
+  lövbiff | 954 | som innanlår av nöt
   risvinäger | 1966 | 1 dl = 101 g, som vanlig vinäger
   rårörda lingon | 3147 | som lingonsylt
   salladslök | 354 | 1 dl = 30 g, som purjolök

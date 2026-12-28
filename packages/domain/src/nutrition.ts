@@ -6,7 +6,7 @@ import { isLeftOutWare, wareTable } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Nutrients, type NutritionWare, readWares } from "./read-wares.ts";
 import type { AmountRow, RecipeToBuy } from "./recipe-cost.ts";
-import { isSameWare } from "./same-ware.ts";
+import { hasNoWasteLeft, isSameWare } from "./same-ware.ts";
 import { isTapWater, productOf } from "./shopping-list.ts";
 
 export type RecipeNutrition =
@@ -42,6 +42,9 @@ export function nutritionOf({ servings, ingredients }: RecipeToBuy, wares = nutr
   };
 }
 
+/** "benfri fläskkarré" and "fläskkarré med ben" are fläskkarré, with and without a waste. */
+const withoutBones = (name: string) => name.replace(/^benfri(?:a|tt)? | (?:med|utan) ben$/gu, "");
+
 function countedIn(row: Clear, wares: ReadonlyMap<string, NutritionWare>): Counted {
   const written = row.item.trim().toLowerCase().replace(/\s+/gu, " ");
   const names = written.split(" och ").filter((name) => !isTapWater(name) && name !== "grillspett");
@@ -50,7 +53,7 @@ function countedIn(row: Clear, wares: ReadonlyMap<string, NutritionWare>): Count
   const { amount, unit } = row;
   if (!amount || !unit) return isLeftOut ? "nothing" : "unknown";
   // An egg yolk is on the list as an egg, but does not hold the same.
-  const name = wares.has(written) ? written : productOf(written, unit).name;
+  const name = wares.has(written) ? written : productOf(withoutBones(written), unit).name;
   return eaten(wares.get(name), { name, original: row.original, quantity: { amount, unit } }) ?? (isLeftOut ? "leftOut" : "unknown");
 }
 
@@ -65,7 +68,7 @@ function eaten(ware: NutritionWare | undefined, { name, original, quantity }: Po
   // Without the name, since "torkade vita bönor" are just that.
   const note = original.toLowerCase().replace(name, "");
   if (!ware || !isSameWare(ware, { note, quantity })) return undefined;
-  const grams = gramsOf(quantity, name, ware) * (note.includes("skalad vikt") ? 1 : ware.edible);
+  const grams = gramsOf(quantity, name, ware) * (hasNoWasteLeft({ note }) ? 1 : ware.edible);
   return Number.isNaN(grams) ? undefined : { grams, perGram: ware.perGram, similarTo: ware.similarTo };
 }
 

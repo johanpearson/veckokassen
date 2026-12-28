@@ -129,9 +129,14 @@ export const foodTable = `
 1941 | Vetemjöl | 2026-06-29 | 352 | 8.5 | 1.9 | 72.4 | 3.6 | 0
 870 | Nudlar äggnudlar okokta | 2026-06-29 | 377 | 14 | 4.2 | 68.2 | 2.9 | 0
 1967 | Äppelcidervinäger ättiksyra 7% | 2026-06-29 | 30 | 0.4 | 0 | 7 | 0 | 0
+1971 | Grillsås | 2026-06-29 | 100 | 1.5 | 6.9 | 8 | 0 | 0
 3791 | Bröd vitt fibrer ca 5% typ formfranska | 2026-06-29 | 249 | 8.6 | 3 | 44 | 4.8 | 0
 94 | Salladsost fett 22% | 2026-06-29 | 272 | 16.7 | 22.1 | 2.1 | 0 | 0
+978 | Gris fläskkarré rå | 2026-06-29 | 171 | 17.8 | 11.2 | 0 | 0 | 35
+971 | Gris fläskkotlett rå fettkant 5 mm | 2026-06-29 | 185 | 19.4 | 12 | 0 | 0 | 25
+1010 | Gris skinka skivad rökt fett 1-3% | 2026-06-29 | 99 | 18.4 | 2.2 | 1.3 | 0 | 0
 97 | Ost hårdost fett 31% | 2026-06-29 | 392 | 25.2 | 31.2 | 3.3 | 0 | 0
+954 | Nöt innanlår rå | 2026-06-29 | 111 | 23.8 | 1.6 | 0 | 0 | 0
 3147 | Lingonsylt lättsockrad | 2026-06-29 | 111 | 0.3 | 0.2 | 26 | 1.3 | 0
 462 | Tomatsalsa kall | 2026-06-29 | 25 | 1.2 | 0.2 | 3.8 | 1.6 | 1
 `;
