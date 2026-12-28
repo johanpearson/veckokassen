@@ -74,6 +74,27 @@ test("BR-11-C receptet öppnas från Våra recept och visar källa, ingredienser
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Våra recept");
 });
 
+const nutrition = (page: Page) => page.locator("section").filter({ has: page.getByRole("heading", { name: "Näring per portion" }) });
+
+test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte är medräknat", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const ingredients = [clear("400 g ris", "ris", 400, "g"), clear("2 msk kalvfond", "kalvfond", 2, "msk"), clear("Salt", "salt", null, null)];
+  await openRecipe(page, await createRecipe({ ...salmon, ingredients }));
+  // 200 g of rice each.
+  await expect(nutrition(page).getByRole("definition")).toHaveText(["704 kcal", "16 g", "1 g", "154 g", "2 g"]);
+  await expect(nutrition(page)).toContainText("Inte medräknat: 2 msk kalvfond.");
+  await expect(nutrition(page).getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toHaveAttribute("href", /^https:\/\/www\.livsmedelsverket\.se\//);
+  await expect(nutrition(page).getByRole("link", { name: "Licens CC BY 4.0" })).toHaveAttribute("href", /creativecommons\.org\/licenses\/by\/4\.0/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  for (const target of await nutrition(page).getByRole("link").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+});
+
+test("BR-4-B ett recept som inte går att räkna visar ingen siffra utan säger vilken rad det gäller", async ({ page }) => {
+  await openRecipe(page, await createRecipe());
+  await expect(nutrition(page)).toContainText("på: 800 g kokt potatis, 2 förp ärtor och jordnötter till servering.");
+  await expect(nutrition(page).getByRole("definition")).toHaveCount(0);
+});
+
 for (const kind of ["från nätet", "gemensamt"]) {
   test(`BR-12-A hjärtat och anteckningarna på ett recept ${kind} syns för den andra i hushållet, BR-8-C men inte för andra`, async ({ page, browser }) => {
     const recipe = await createRecipe();

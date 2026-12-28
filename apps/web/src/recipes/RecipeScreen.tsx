@@ -9,6 +9,7 @@ import { OwnRecipeScreen } from "./OwnRecipeScreen";
 import { ReceptApiLinkFor } from "./ReceptApiLinkFor";
 import { RecipeField } from "./RecipeField";
 import { RecipeIngredients } from "./RecipeIngredients";
+import { RecipeNutrition } from "./RecipeNutrition";
 import { RecipeNotes } from "./RecipeNotes";
 import { RecipeTags } from "./RecipeTags";
 import { recipeTexts } from "./recipe.texts";
@@ -56,6 +57,7 @@ export function RecipeScreen({ id, isEditing, recipeUrl, week }: RecipeScreenPro
         </div>
         <RecipeIngredients recipe={recipe} week={week} />
         <p className="support">{recipeTexts.allergy(recipe)}</p>
+        <RecipeNutrition recipe={recipe} />
         {recipe.steps && (
           <section>
             <h2>{recipeTexts.steps}</h2>

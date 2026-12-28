@@ -1,0 +1,8 @@
+{
+  "name": "@veckokassen/nutrition-source",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc"
+  }
+}

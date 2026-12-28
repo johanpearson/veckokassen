@@ -1,0 +1,30 @@
+import { nutritionOf } from "@veckokassen/domain";
+import { NutritionSource } from "./NutritionSource";
+import { nutritionTexts } from "./nutrition.texts";
+import type { SavedRecipe } from "./saved-recipes";
+
+export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
+  const nutrition = nutritionOf(recipe);
+  return (
+    <section>
+      <h2>{nutritionTexts.title}</h2>
+      {nutrition.kind === "unknown" ? (
+        <p className="support">{nutritionTexts.unknown(nutrition.rows)}</p>
+      ) : (
+        <>
+          <dl className="nutrients">
+            {nutritionTexts.values(nutrition.perPortion).map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="support">{nutritionTexts.counted}</p>
+          {nutrition.leftOut.length > 0 && <p className="support">{nutritionTexts.leftOut(nutrition.leftOut)}</p>}
+          <NutritionSource />
+        </>
+      )}
+    </section>
+  );
+}

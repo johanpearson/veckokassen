@@ -13,6 +13,7 @@
     "test": "vitest run",
     "build": "npm run build -w apps/web",
     "starter-recipes": "node supabase/starter-recipes/write-migration.ts",
+    "foods": "node packages/nutrition-source/src/write-foods.ts",
     "db:start": "supabase start && supabase migration up",
     "test:db": "npm run db:start && supabase test db",
     "test:e2e": "npm run db:start && npm run test:e2e -w apps/web --"
