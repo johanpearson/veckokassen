@@ -34,6 +34,8 @@ const days = (page: Page) => page.getByRole("main").getByRole("listitem");
 const sheet = (page: Page) => page.getByRole("dialog", { name: "Ändra veckan" });
 const chosenRecipes = async ({ token }: Account): Promise<unknown[]> => (await callSupabase("/rest/v1/week_recipes?select=recipe_id,added_at,day&order=added_at", {}, token)).json();
 const expectAccessible = async (page: Page) => {
+  // A sheet that moves is between two pixels.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
