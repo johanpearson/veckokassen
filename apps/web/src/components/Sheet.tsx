@@ -4,7 +4,7 @@ import { sheetTexts } from "../design/sheet.texts";
 import { useClosing } from "../design/use-closing";
 import "./Sheet.css";
 import "./Surface.css";
-import { useDrag } from "./use-drag";
+import { type Drop, useDrag } from "./use-drag";
 
 interface SheetProps {
   /** Open it with showModal. */
@@ -18,7 +18,7 @@ interface SheetProps {
 }
 
 /** Far enough, or a quick flick. */
-const isDraggedAway = (offset: number, speed: number) => offset > 96 || (offset > 24 && speed > 0.5);
+const isDraggedAway = ({ offset, speed }: Drop) => offset > 96 || (offset > 24 && speed > 0.4);
 
 /** Choices that come up from the bottom. Dragged down by its top, so that the content under it can scroll. */
 export function Sheet({ ref, title, children, onClose, isBusy = false }: SheetProps) {
@@ -27,8 +27,8 @@ export function Sheet({ ref, title, children, onClose, isBusy = false }: SheetPr
   const { offset, handlers } = useDrag({
     axis: "y",
     canStart: () => !isBusy,
-    onDrop: (dropped, speed) => {
-      if (isDraggedAway(dropped, speed)) close();
+    onDrop: (drop) => {
+      if (isDraggedAway(drop)) close();
     },
   });
   const down = Math.max(0, offset);

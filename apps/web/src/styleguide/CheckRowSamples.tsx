@@ -10,7 +10,7 @@ type Ware = (typeof checkRowWares)[number];
 const without = (wares: readonly Ware[], ware: Ware) => wares.filter((other) => other !== ware);
 
 export function CheckRowSamples({ onChange }: { onChange: (latest: LatestChange | undefined) => void }) {
-  const [checked, setChecked] = useState(checkRowWares.filter((ware) => "isChecked" in ware) as readonly Ware[]);
+  const [checked, setChecked] = useState<readonly Ware[]>(checkRowWares.filter((ware) => "isChecked" in ware));
   const [toBuy, setToBuy] = useState<readonly Ware[]>(checkRowWares);
   const [shown, setShown] = useState<Ware>(checkRowWares[0]);
   const menu = useRef<HTMLDialogElement>(null);

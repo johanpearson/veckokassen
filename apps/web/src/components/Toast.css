@@ -12,6 +12,10 @@
   translate: 0 var(--space-l);
 }
 
+.toast:focus {
+  outline: none;
+}
+
 .toast.surface-glass {
   padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-l);
   opacity: 1;

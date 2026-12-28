@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Toast } from "../components/Toast";
 import type { LatestChange } from "../design/Latest";
 import { CardSamples } from "./CardSamples";
@@ -13,7 +13,6 @@ import { ToastSamples } from "./ToastSamples";
 export function ComponentSamples() {
   const [latest, setLatest] = useState<LatestChange>();
   const [isBusy, setIsBusy] = useState(false);
-  const close = useCallback(() => setLatest(undefined), []);
   const beBusy = (change: LatestChange) => {
     setLatest(change);
     setIsBusy(true);
@@ -31,7 +30,7 @@ export function ComponentSamples() {
       <CheckRowSamples onChange={setLatest} />
 
       <h2>{choiceSampleTexts.heading}</h2>
-      <ChoiceSamples />
+      <ChoiceSamples onChange={setLatest} />
 
       <h2>{priceSampleTexts.heading}</h2>
       <PriceSamples />
@@ -41,7 +40,7 @@ export function ComponentSamples() {
 
       <h2>{toastSampleTexts.heading}</h2>
       <ToastSamples onChange={setLatest} onBusy={beBusy} />
-      <Toast latest={latest} isBusy={isBusy} onClose={close} />
+      <Toast latest={latest} isBusy={isBusy} onClose={() => setLatest(undefined)} />
     </>
   );
 }

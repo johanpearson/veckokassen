@@ -72,7 +72,7 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 - Allt som går att svepa eller dra går även att göra med knapp.
 - `Sheet` dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
 - `CheckRow` sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
-- `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus.
+- `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas.
 - Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
 
 ## Undvik i det nya

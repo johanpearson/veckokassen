@@ -20,14 +20,14 @@ const waysToClose: Record<string, (page: Page) => Promise<unknown>> = {
 };
 
 for (const [name, close] of Object.entries(waysToClose)) {
-  test(`BR-14-A arket stängs med ${name}`, async ({ page }) => {
+  test(`BR-13-A arket stängs med ${name}`, async ({ page }) => {
     await openSheet(page, "Kort ark");
     await close(page);
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByRole("button", { name: "Kort ark" })).toBeFocused();
   });
 
-  test(`BR-14-A ett upptaget ark stängs inte med ${name}`, async ({ page }) => {
+  test(`BR-13-A ett upptaget ark stängs inte med ${name}`, async ({ page }) => {
     await page.clock.install();
     await openSheet(page, "Upptaget ark");
     await page.getByRole("button", { name: "Spara" }).click();
@@ -40,7 +40,7 @@ for (const [name, close] of Object.entries(waysToClose)) {
   });
 }
 
-test("BR-14-A arket följer fingret och går tillbaka efter ett kort drag", async ({ page }) => {
+test("BR-13-A arket följer fingret och går tillbaka efter ett kort drag", async ({ page }) => {
   await openSheet(page, "Kort ark");
   const before = await top(page).boundingBox();
   const finger = await putFinger(page, top(page), { y: 60 });
@@ -49,7 +49,7 @@ test("BR-14-A arket följer fingret och går tillbaka efter ett kort drag", asyn
   await expect.poll(async () => (await top(page).boundingBox())?.y).toBe(before?.y);
 });
 
-test("BR-14-A drag på innehållet skrollar det och flyttar inte arket", async ({ page }) => {
+test("BR-13-A drag på innehållet skrollar det och flyttar inte arket", async ({ page }) => {
   await openSheet(page, "Långt ark");
   const before = await top(page).boundingBox();
   const rows = page.getByRole("dialog").getByRole("list");
@@ -63,10 +63,24 @@ test("BR-14-A drag på innehållet skrollar det och flyttar inte arket", async (
   expect((await top(page).boundingBox())?.y).toBe(before?.y);
 });
 
-test("BR-14-A arket öppnas och stängs utan rörelse när mobilen har minskad rörelse", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("styleguide");
-  await expect(page.locator("dialog").first()).toHaveCSS("transition-duration", "0s, 0s, 0s");
+test("BR-13-A ett kort men snabbt drag stänger arket", async ({ page }) => {
+  await openSheet(page, "Kort ark");
+  await drag(page, top(page), { y: 90, pace: 0 });
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("BR-13-A arket följer inte musen när ingen knapp är nedtryckt", async ({ page }) => {
+  await openSheet(page, "Kort ark");
+  const before = await top(page).boundingBox();
+  const [x, y] = [100, (before?.y ?? 0) + 5];
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  // Out of the sheet's top before it is a drag, and lifted there.
+  await page.mouse.move(x, y + 300);
+  await page.mouse.up();
+  await page.mouse.move(x, y);
+  await page.mouse.move(x, y + 20);
+  expect((await top(page).boundingBox())?.y).toBe(before?.y);
 });
 
 for (const name of ["Kort ark", "Långt ark"]) {

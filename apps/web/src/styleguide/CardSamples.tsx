@@ -1,3 +1,4 @@
+import { Badge } from "../components/Badge";
 import { BentoCard } from "../components/BentoCard";
 import { BentoGrid } from "../components/BentoGrid";
 import { Carousel } from "../components/Carousel";
@@ -22,6 +23,12 @@ export const CardSamples = ({ onChange }: { onChange: (latest: LatestChange) => 
       </BentoCard>
       <BentoCard title={texts.sum}>
         <Price kind="estimated" kronor={texts.sumKronor} />
+      </BentoCard>
+      <BentoCard title={texts.store}>
+        <span className="type-section">{texts.storeName}</span>
+      </BentoCard>
+      <BentoCard title={texts.sum}>
+        <Badge tone="sage">{texts.saved}</Badge>
       </BentoCard>
     </BentoGrid>
     <Carousel title={texts.week}>

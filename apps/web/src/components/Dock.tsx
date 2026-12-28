@@ -16,7 +16,7 @@ export function Dock({ tabs, shown }: DockProps) {
     <nav className="dock" aria-label={tabsTexts.label}>
       <Surface look="glass" className="dock-glass">
         <div className="dock-tabs">
-          <span className="dock-mark" style={{ width: `${100 / tabs.length}%`, translate: `${index * 100}%` }} />
+          {index !== -1 && <span className="dock-mark" style={{ width: `${100 / tabs.length}%`, translate: `${index * 100}%` }} />}
           {tabs.map(({ url, text, icon: Icon }) => (
             <a key={url} href={url} aria-current={url === shown ? "page" : undefined}>
               <Icon size={22} aria-hidden="true" />

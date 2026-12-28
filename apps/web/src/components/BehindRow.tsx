@@ -1,23 +1,22 @@
 import { Check, House, Undo2 } from "lucide-react";
 import { checkRowTexts as texts } from "./check-row.texts";
 
-interface BehindRowProps {
-  isToRight: boolean;
-  /** Something happens if the finger is lifted now. */
+export interface BehindRowProps {
+  /** What a swipe does. */
+  action: "check" | "uncheck" | "haveIt";
+  /** It happens if the finger is lifted now. */
   isReady: boolean;
-  isChecked: boolean;
 }
 
-const checkIcons = { check: Check, uncheck: Undo2 };
+const icons = { check: Check, uncheck: Undo2, haveIt: House };
 
-/** What a swipe does, on the side that the row leaves. */
-export function BehindRow({ isToRight, isReady, isChecked }: BehindRowProps) {
-  const action = isChecked ? "uncheck" : "check";
-  const Icon = isToRight ? checkIcons[action] : House;
+/** On the side that the row leaves. */
+export function BehindRow({ action, isReady }: BehindRowProps) {
+  const Icon = icons[action];
   return (
-    <span className={`check-row-behind ${isToRight ? "to-right" : "to-left"}`} data-ready={isReady} aria-hidden="true">
+    <span className={`check-row-behind ${action === "haveIt" ? "to-left" : "to-right"}`} data-ready={isReady} aria-hidden="true">
       <Icon size={20} />
-      {isToRight ? texts[action] : texts.haveIt}
+      {texts[action]}
     </span>
   );
 }

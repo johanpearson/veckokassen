@@ -21,11 +21,11 @@ interface CheckRowProps {
 
 /** Something to buy. A swipe to the right checks it, and one to the left puts it among what is at home. */
 export function CheckRow({ name, about, children, isChecked, onCheck, onHaveIt, onMore }: CheckRowProps) {
-  const { offset, isReady, handlers } = useSwipe({ onRight: () => onCheck(!isChecked), onLeft: onHaveIt });
+  const { offset, behind, handlers, onTransitionEnd } = useSwipe({ isChecked, onCheck, onHaveIt });
   return (
     <li className="check-row" {...handlers}>
-      {offset !== 0 && <BehindRow isToRight={offset > 0} isReady={isReady} isChecked={isChecked} />}
-      <div className="check-row-front" style={offset === 0 ? undefined : { translate: `${offset}px`, transition: "none" }}>
+      {behind && <BehindRow {...behind} />}
+      <div className="check-row-front" style={offset === 0 ? undefined : { translate: `${offset}px`, transition: "none" }} onTransitionEnd={onTransitionEnd}>
         <label>
           <span className="check-row-box">
             <input type="checkbox" checked={isChecked} onChange={(event) => onCheck(event.target.checked)} />

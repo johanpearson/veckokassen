@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectToWorkOnPhones } from "./works-on-phones";
 
 const left = async (target: Locator) => (await target.boundingBox())?.x ?? 0;
 
@@ -43,12 +44,12 @@ test("BR-13-A en Chip säger om den är vald, och raden med chips skrollar i sid
   expect(await chips.evaluate((row) => row.scrollWidth > row.clientWidth)).toBe(true);
 });
 
-test("BR-7-A uppskattade priser skrivs med ca, och extrapriser och egna priser har ett ord", async ({ page }) => {
+test("BR-13-A uppskattade priser skrivs med ca, och extrapriser och egna priser har ett ord", async ({ page }) => {
   await expect(page.locator(".price-samples .price")).toHaveText(["32 kr", "Extrapris 25 kr", "ca 24 kr", "Ert pris 1 249 kr"]);
 });
 
 test("BR-13-A karusellen stannar vid varje kort och går att bläddra med knappar", async ({ page }) => {
-  const carousel = page.getByRole("region", { name: "Resten av veckan" });
+  const carousel = page.getByRole("region", { name: /Resten av veckan/ });
   const cards = carousel.getByRole("listitem");
   const first = await left(cards.nth(0));
   const isAtStart = (card: number) => async () => Math.abs((await left(cards.nth(card))) - first) < 1;
@@ -102,11 +103,54 @@ test("BR-13-A högst två suddiga ytor syns samtidigt", async ({ page }) => {
   await expect.poll(blurred).toBe(1);
 });
 
-test("BR-13-A markeringar och karusell rör sig inte när mobilen har minskad rörelse", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".dock-mark")).toHaveCSS("transition-duration", "0s");
-  await expect(page.locator(".segmented-mark").first()).toHaveCSS("transition-duration", "0s");
-  await expect(page.locator(".carousel-row")).toHaveCSS("scroll-behavior", "auto");
+test("BR-13-A fokus hamnar på toasten när den tryckta knappen försvinner", async ({ page }) => {
   await page.getByRole("button", { name: "Med Ångra" }).click();
-  await expect(page.locator(".toast")).toHaveCSS("transition-duration", "0s, 0s");
+  await page.getByRole("button", { name: "Ångra", exact: true }).click();
+  await expect(page.locator(".toast")).toBeFocused();
+  await page.getByRole("button", { name: "Stäng meddelandet" }).click();
+  await expect(page.locator(".toast")).toBeFocused();
+});
+
+test("BR-13-A inget rör sig när mobilen har minskad rörelse", async ({ page }) => {
+  const moving = () => page.evaluate(() => document.getAnimations().length);
+  const presses = [
+    page.getByRole("link", { name: "Lista" }),
+    page.getByText("Nästa vecka"),
+    page.getByRole("button", { name: "Snabbt" }),
+    page.getByRole("checkbox").first(),
+    page.getByRole("button", { name: "Med Ångra" }),
+    page.getByRole("button", { name: "Kort ark" }),
+    page.getByRole("dialog").getByRole("button", { name: "Stäng" }),
+  ];
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".carousel-row")).toHaveCSS("scroll-behavior", "auto");
+  for (const target of presses) {
+    await target.click();
+    expect(await moving()).toBe(0);
+  }
+});
+
+const states: Record<string, (page: Page) => Promise<void>> = {
+  "en toast": (page) => page.getByRole("button", { name: "Med Ångra" }).click(),
+  "en upptagen toast": (page) => page.getByRole("button", { name: "Upptaget", exact: true }).click(),
+  "menyn för en rad": (page) => page.getByRole("button", { name: /^Mer om Mellanmjölk/ }).click(),
+  "ett upptaget ark": async (page) => {
+    await page.getByRole("button", { name: "Upptaget ark" }).click();
+    await page.getByRole("button", { name: "Spara" }).click();
+  },
+};
+
+for (const [name, show] of Object.entries(states)) {
+  test(`BR-13-B ${name} fungerar på små mobiler`, async ({ page }) => {
+    // Without the time that axe otherwise has to wait for.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await show(page);
+    await expectToWorkOnPhones(page);
+  });
+}
+
+test("BR-13-B kryssrutor och val är minst 44 px höga", async ({ page }) => {
+  const heights = await page.locator("label").evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().height));
+  expect(heights.length).toBeGreaterThan(5);
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
 });

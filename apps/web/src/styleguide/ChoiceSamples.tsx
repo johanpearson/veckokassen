@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Chip } from "../components/Chip";
 import { ChipRow } from "../components/ChipRow";
 import { Segmented } from "../components/Segmented";
+import type { LatestChange } from "../design/Latest";
 import { choiceSampleTexts as texts } from "./component-samples.texts";
 
-export function ChoiceSamples() {
+export function ChoiceSamples({ onChange }: { onChange: (latest: LatestChange) => void }) {
   const [week, setWeek] = useState<(typeof texts.week)[number]["value"]>("this");
   const [order, setOrder] = useState<(typeof texts.order)[number]["value"]>("place");
   const [wishes, setWishes] = useState<readonly string[]>([texts.wish[0]]);
@@ -17,6 +18,13 @@ export function ChoiceSamples() {
         {texts.wish.map((wish) => (
           <Chip key={wish} isChosen={wishes.includes(wish)} onPress={() => toggle(wish)}>
             {wish}
+          </Chip>
+        ))}
+      </ChipRow>
+      <ChipRow label={texts.places}>
+        {texts.place.map((place) => (
+          <Chip key={place} onPress={() => onChange({ text: texts.pressed(place) })}>
+            {place}
           </Chip>
         ))}
       </ChipRow>

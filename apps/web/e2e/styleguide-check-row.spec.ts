@@ -10,14 +10,14 @@ test.beforeEach(async ({ page }) => {
   await row(page).scrollIntoViewIfNeeded();
 });
 
-test("BR-7-B svep åt höger bockar av varan, och ett till ångrar", async ({ page }) => {
+test("BR-13-A svep åt höger bockar av varan, och ett till ångrar", async ({ page }) => {
   await drag(page, row(page), { x: 130 });
   await expect(box(page)).toBeChecked();
   await drag(page, row(page), { x: 130 });
   await expect(box(page)).not.toBeChecked();
 });
 
-test("BR-7-B svep åt vänster lägger varan i Har hemma, och det går att ångra", async ({ page }) => {
+test("BR-13-A svep åt vänster lägger varan i Har hemma, och det går att ångra", async ({ page }) => {
   await drag(page, row(page), { x: -130 });
   await expect(row(page)).toBeHidden();
   await expect(page.getByRole("status").filter({ hasText: tomatoes })).toBeVisible();
@@ -25,7 +25,7 @@ test("BR-7-B svep åt vänster lägger varan i Har hemma, och det går att ångr
   await expect(row(page)).toBeVisible();
 });
 
-test("BR-7-B allt som går att svepa går att göra med knapp", async ({ page }) => {
+test("BR-13-A allt som går att svepa går att göra med knapp", async ({ page }) => {
   await box(page).check();
   await expect(box(page)).toBeChecked();
   await page.getByRole("button", { name: `Mer om ${tomatoes}` }).click();
@@ -33,7 +33,7 @@ test("BR-7-B allt som går att svepa går att göra med knapp", async ({ page })
   await expect(row(page)).toBeHidden();
 });
 
-test("BR-7-B ett kort svep gör ingenting", async ({ page }) => {
+test("BR-13-A ett kort svep gör ingenting", async ({ page }) => {
   const before = await box(page).boundingBox();
   const finger = await putFinger(page, row(page), { x: 60 });
   expect((await box(page).boundingBox())?.x).toBeCloseTo((before?.x ?? 0) + 60, 0);
@@ -43,14 +43,14 @@ test("BR-7-B ett kort svep gör ingenting", async ({ page }) => {
 });
 
 for (const [edge, fromX, x] of [["vänstra", 28, 130], ["högra", 362, -130]] as const) {
-  test(`BR-7-B svep från ${edge} skärmkanten lämnas till Androids bakåtgest`, async ({ page }) => {
+  test(`BR-13-A svep från ${edge} skärmkanten lämnas till Androids bakåtgest`, async ({ page }) => {
     await drag(page, row(page), { fromX, x });
     await expect(row(page)).toBeVisible();
     await expect(box(page)).not.toBeChecked();
   });
 }
 
-test("BR-7-B lodrät skroll som börjar på en rad ger inget svep, även om fingret sedan går åt sidan", async ({ page }) => {
+test("BR-13-A lodrät skroll som börjar på en rad ger inget svep, även om fingret sedan går åt sidan", async ({ page }) => {
   const before = await box(page).boundingBox();
   const finger = await putFinger(page, row(page), { x: 100, y: -160 });
   const during = await box(page).boundingBox();
@@ -60,10 +60,11 @@ test("BR-7-B lodrät skroll som börjar på en rad ger inget svep, även om fing
   await expect(box(page)).not.toBeChecked();
 });
 
-test("BR-7-B raden byter läge utan rörelse när mobilen har minskad rörelse", async ({ page }) => {
-  const front = row(page).locator(".check-row-front");
-  await expect(front).toHaveCSS("transition-duration", "0.38s");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(front).toHaveCSS("transition-duration", "0s");
-  await expect(row(page).locator(".check-row-box svg")).toHaveCSS("transition-duration", "0s");
+test("BR-13-A färgen bakom raden syns tills raden är tillbaka", async ({ page }) => {
+  const behind = row(page).locator(".check-row-behind");
+  const finger = await putFinger(page, row(page), { x: 130 });
+  await expect(behind).toHaveText("Bocka av");
+  await finger.lift();
+  expect(await behind.allTextContents()).toEqual(["Bocka av"]);
+  await expect(behind).toHaveCount(0);
 });

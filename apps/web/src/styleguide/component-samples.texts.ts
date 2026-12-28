@@ -48,6 +48,9 @@ export const choiceSampleTexts = {
   ],
   wishes: "Önskemål",
   wish: ["Vegetariskt", "Snabbt", "Barnens favoriter", "Något som räcker till matlådor hela veckan", "Fisk"],
+  places: "Avdelningar",
+  place: ["Frukt och grönt", "Mejeri", "Skafferi"],
+  pressed: (place: string) => `Du tryckte på ${place}`,
 } as const;
 
 export const priceSampleTexts = {
@@ -76,7 +79,10 @@ export const cardSampleTexts = {
   leftCount: "14 varor",
   sum: "Hela veckan",
   sumKronor: 1248,
-  week: "Resten av veckan",
+  store: "Billigaste butiken för hela listan",
+  storeName: "Stormarknaden vid Järnvägstorget",
+  saved: "Ni sparar 42 kr",
+  week: "Resten av veckan och rätter som inte har fått någon dag",
   days: ["Fredag", "Lördag", "Söndag", "Måndag"],
   pressed: (day: string) => `Du tryckte på ${day.toLowerCase()}`,
 };

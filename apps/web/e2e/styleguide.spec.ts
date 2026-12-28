@@ -13,6 +13,9 @@ test("BR-13-A /styleguide visar grunden utan konto och utan Supabase", async ({ 
 
 test("BR-13-A /styleguide ser ut som senast godkända skärmbild", async ({ page }) => {
   await page.goto("styleguide");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  // The font decides how high the page is.
+  await page.evaluate(async () => void (await document.fonts.ready));
   await showWholePage(page);
   await expect(page).toHaveScreenshot("styleguide.png");
 });
