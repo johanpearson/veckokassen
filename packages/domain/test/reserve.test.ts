@@ -9,7 +9,7 @@ const recipe = (id: string, changes: Partial<PlannableRecipe> = {}): PlannableRe
 const some = (name: string, count: number, changes: Partial<PlannableRecipe> = {}) => Array.from({ length: count }, (_, index) => recipe(`${name} ${index + 1}`, changes));
 const reserve = (count: number, changes: Partial<PlannableRecipe> = {}) => some("reserv", count, { isReserve: true, ...changes });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
-const styles = { snabb: false, enkel: false, långkok: false, matlåda: false };
+const styles = { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
   ({ recipes: [], dinners: 7, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "any", portions: 2, lunchboxes: 0, ...changes });
 function suggested(changes: Partial<SuggestionRequest>) {

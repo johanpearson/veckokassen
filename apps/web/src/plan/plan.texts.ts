@@ -1,4 +1,5 @@
 import { type ChildAge, countedTypes, type Frequency, wishedStyles } from "@veckokassen/domain";
+import { nutritionTexts } from "../recipes/nutrition.texts";
 import { tagsTexts } from "../recipes/tags.texts";
 import type { WeekPlan } from "../week/week-plan";
 import { weekNumber, weekTexts } from "../week/week.texts";
@@ -7,7 +8,8 @@ const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
 
 const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda" };
+const { kalorisnål, proteinrik, fiberrik } = nutritionTexts.traits;
+const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåda: "Bra matlåda", kalorisnål: kalorisnål.name, proteinrik: proteinrik.name, fiberrik: fiberrik.name };
 
 /** "1 vuxen", "2 vuxna". Nothing for 0. */
 const counted = ([count, one, more]: readonly [number, string, string]) => (count === 0 ? [] : [`${count} ${count === 1 ? one : more}`]);

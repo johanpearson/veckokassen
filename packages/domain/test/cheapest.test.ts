@@ -14,7 +14,7 @@ const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest => ({
   recipes: [],
   dinners: 2,
   frequencies: free,
-  styles: { snabb: false, enkel: false, långkok: false, matlåda: false },
+  styles: { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false },
   exclusions: { allergies: [], dislikes: [] },
   seed: 1,
   priceLevel: "cheapest",
@@ -89,7 +89,7 @@ describe("BR-5-B så billigt som möjligt", () => {
       recipe("förra", ["1 g salt"], { weeksAgo: 1 }),
       lentils,
     ];
-    const styles = { snabb: false, enkel: true, långkok: false, matlåda: false };
+    const styles = { snabb: false, enkel: true, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
     expect(suggested({ recipes, frequencies: { ...free, fisk: 1 } }).week.toSorted()).toEqual(["dyr fisk", "linser"]);
     expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, styles }).week.toSorted()).toEqual(["dyr fisk", "enkel"]);
     expect(suggested({ recipes }).week).not.toContain("förra");

@@ -6,7 +6,7 @@ import { choicesOf, limitsFor, replacementIn, suggestionFor } from "./suggestion
 import type { WeekPlan } from "./week-plan";
 import { storeIn } from "./week-store";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "any", budget: 900 };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900 };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   id: `vego ${index}`,
   title: `Vego ${index}`,

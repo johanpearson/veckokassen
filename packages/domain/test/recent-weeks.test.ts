@@ -7,7 +7,7 @@ const recipe = (id: string, wares: readonly string[], changes: Partial<Plannable
 });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
-  ({ recipes: [], dinners: 1, frequencies: free, styles: { snabb: false, enkel: false, långkok: false, matlåda: false }, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "budget", portions: 2, lunchboxes: 0, ...changes });
+  ({ recipes: [], dinners: 1, frequencies: free, styles: { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false }, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "budget", portions: 2, lunchboxes: 0, ...changes });
 function suggested(request: SuggestionRequest) {
   const answer = suggest(request);
   if (answer === "tooFew") throw new Error("Ingen vecka");

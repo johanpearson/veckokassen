@@ -7,7 +7,7 @@ import type { WeekPlan } from "./week-plan";
 import { budgetOf } from "./week-budget";
 import { itemsFor } from "./week-items";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 2, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, priceLevel: "budget", budget: 100 };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 2, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "budget", budget: 100 };
 const recipe = (id: string, rows: [item: string, amount: number, unit: "g" | "dl" | "st"][], change: Partial<AnyRecipe> = {}): AnyRecipe => ({
   id,
   title: id,

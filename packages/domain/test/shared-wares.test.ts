@@ -10,7 +10,7 @@ function row(original: string) {
 const recipe = (id: string, rows: readonly string[], changes: Partial<PlannableRecipe> = {}): PlannableRecipe =>
   ({ id, tags: ["vego"], minutes: 45, servings: 2, ingredients: rows.map(row), statedAllergies: [], isSaved: false, isNew: false, isReserve: false, weeksAgo: undefined, ...changes });
 const free: Frequencies = { fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null };
-const styles = { snabb: false, enkel: true, långkok: false, matlåda: false };
+const styles = { snabb: false, enkel: true, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
 const requestOf = (changes: Partial<SuggestionRequest>): SuggestionRequest =>
   ({ recipes: [], dinners: 2, frequencies: free, styles, exclusions: { allergies: [], dislikes: [] }, seed: 1, priceLevel: "any", portions: 2, lunchboxes: 0, ...changes });
 function suggested(changes: Partial<SuggestionRequest>) {
