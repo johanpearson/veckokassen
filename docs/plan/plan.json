@@ -423,6 +423,15 @@
      ]
     },
     {
+     "id": "pr-notis-lista",
+     "type": "toggle",
+     "label": "Notiser om inköpslistan",
+     "checked": false,
+     "satisfies": [
+      "BR-22-D"
+     ]
+    },
+    {
      "id": "pr-losen",
      "type": "button",
      "label": "Byt lösenord",
@@ -1440,6 +1449,17 @@
      "toast": "Citron är borttagen, inte köpt. Ångra"
     },
     {
+     "id": "li-meddela",
+     "type": "button",
+     "label": "Meddela",
+     "satisfies": [
+      "BR-22-A",
+      "BR-22-B",
+      "BR-22-E"
+     ],
+     "toast": "Skickat till Vuxen 2"
+    },
+    {
      "id": "li-jamfor",
      "type": "button",
      "label": "Jämför butiker",
@@ -2150,6 +2170,46 @@
    "on_failure": "En mobil som inte längre tar emot (404 eller 410) tas bort. Vid andra fel får mobilen samma varor nästa gång, och de andra påverkas inte. Jobbet blir rött i GitHub.",
    "satisfies": [
     "BR-18-B"
+   ]
+  },
+  {
+   "id": "meddela-listan",
+   "kind": "http",
+   "method": "POST",
+   "path": "/functions/v1/meddela-listan",
+   "group": "Supabase",
+   "summary": "Skickar en notis till andra i hushållet om vad som har ändrats på listan",
+   "auth": "Inloggad medlem i ett hushåll",
+   "description": "Körs bara när någon trycker på Skicka. to är en medlem, eller null för alla andra. listId är null för Mat. Funktionen läser avsändarens namn, listans namn och mottagarnas mobiler ur databasen, så att appen aldrig får någon annans mobiladress. Bara mobiler med notiser om listan påslagna får något, och aldrig avsändarens egna. Texten är högst 300 tecken. Databasen har en gräns för hur ofta ett hushåll kan skicka. Texten krypteras och skickas som i skicka-notiser, och hamnar aldrig i loggen.",
+   "request": {
+    "listId": null,
+    "to": null,
+    "text": "Nytt: mjölk, kaffe. Borttaget: ost"
+   },
+   "responses": {
+    "200": {
+     "description": "Vilka medlemmar som fick notisen på minst en mobil, eller problem: noKey, tooMany eller failed.",
+     "body": {
+      "reached": [
+       "8d0f7c1e-3b52-4a53-9c43-2f1f6f0f9a11"
+      ]
+     }
+    },
+    "400": {
+     "description": "Tom eller för lång text."
+    },
+    "401": {
+     "description": "Inte inloggad."
+    },
+    "403": {
+     "description": "Kontot hör inte till något hushåll, eller mottagaren eller listan finns inte i hushållet."
+    }
+   },
+   "satisfies": [
+    "BR-22-B",
+    "BR-22-C",
+    "BR-22-D",
+    "BR-22-E"
    ]
   },
   {
@@ -3016,10 +3076,11 @@
   {
    "id": "Phone",
    "name": "Phone",
-   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa.",
+   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa. Varje mobil har ett val för nedsatta varor och ett för inköpslistan.",
    "satisfies": [
     "BR-18-B",
-    "BR-8-C"
+    "BR-8-C",
+    "BR-22-D"
    ],
    "fields": [
     {
@@ -3040,6 +3101,16 @@
     {
      "name": "auth",
      "type": "text",
+     "required": true
+    },
+    {
+     "name": "wants_offers",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "name": "wants_list",
+     "type": "boolean",
      "required": true
     }
    ],
@@ -4110,6 +4181,16 @@
    "satisfies": [
     "BR-21"
    ]
+  },
+  {
+   "id": "D-meddela",
+   "title": "Notiser om listan skickas bara när någon trycker",
+   "status": "accepted",
+   "context": "Listan delas i realtid, men den som inte har appen öppen märker inte att något är nytt.",
+   "rationale": "Johan sa ja 28 december 2026. En notis för varje vara hade blivit för många. Mobilen minns personens egna ändringar, så databasen behöver ingen historik över vem som ändrade vad. Ändringar från en annan mobil kommer därför inte med. Första versionen gäller bara egna varor, eftersom ett receptbyte kan ändra många rader på en gång.",
+   "satisfies": [
+    "BR-22"
+   ]
   }
  ],
  "open_questions": [
@@ -4364,7 +4445,7 @@
   {
    "id": "M4",
    "title": "4. Som en riktig app",
-   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner och sist förslag ur historiken.",
+   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner, förslag ur historiken och sist notiser om inköpslistan.",
    "includes": [
     "hem",
     "val",
@@ -4375,7 +4456,8 @@
     "familj",
     "profil",
     "admin",
-    "job-notiser"
+    "job-notiser",
+    "meddela-listan"
    ]
   },
   {
