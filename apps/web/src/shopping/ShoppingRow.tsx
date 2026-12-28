@@ -21,7 +21,7 @@ interface ShoppingRowProps extends RowActions {
 }
 
 /** The color of an offer is for what is left to find in the shop. */
-const kindOf = ({ kind }: StorePurchase, isChecked: boolean) => (isChecked && kind === "offer" ? "fetched" : kind);
+const shownKind = ({ kind }: StorePurchase, isChecked: boolean) => (isChecked && kind === "offer" ? "fetched" : kind);
 
 /** What the campaign asks for, or that no recipe says how much. */
 const aboutItem = (item: ShoppingItem, purchase: StorePurchase | undefined) => (purchase?.kind === "offer" ? shoppingTexts.offer(purchase) : item.quantities.length === 0 && shoppingTexts.noAmount);
@@ -42,7 +42,7 @@ export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onHaveIt, 
       boxRef={boxRef(row)}
       moreRef={buttonRef(row)}
     >
-      {purchase && <Price kind={kindOf(purchase, isChecked)} kronor={purchase.kronor} />}
+      {purchase && <Price kind={shownKind(purchase, isChecked)} kronor={purchase.kronor} />}
     </CheckRow>
   );
 }

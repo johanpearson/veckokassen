@@ -97,6 +97,34 @@ test("BR-7-B bocken fjädrar fram innan varan flyttas till korgen", async ({ pag
   await expect(basketSummary(page)).toHaveText("I korgen 1");
 });
 
+test("BR-7-B med mindre rörelse flyttas varan till korgen direkt", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openWares(page);
+  const isLeft = await box(page, "salt").evaluate(async (input: HTMLInputElement) => {
+    input.click();
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return input.isConnected;
+  });
+  expect(isLeft).toBe(false);
+});
+
+test("BR-7-B en bock som ändras fram och tillbaka får fjädra klart", async ({ page }) => {
+  await openWares(page);
+  const isLeft = await box(page, "salt").evaluate(async (input: HTMLInputElement) => {
+    const wait = (time: number) => new Promise((resolve) => setTimeout(resolve, time));
+    input.click();
+    await wait(100);
+    input.click();
+    await wait(100);
+    input.click();
+    // The first one is ready after 380 ms, and the last one after 580.
+    await wait(260);
+    return input.isConnected && input.checked;
+  });
+  expect(isLeft).toBe(true);
+  await expect(basketSummary(page)).toHaveText("I korgen 1");
+});
+
 test("BR-7-B svep åt höger bockar av, och Ångra lägger tillbaka varan", async ({ page }) => {
   await openWares(page);
   const before = await page.evaluate(() => scrollY);
@@ -154,6 +182,9 @@ test("BR-7-B, SYN-4-A, BR-16-A svep utan nät syns direkt och når de andra i hu
   await expect(basket(family)).toHaveText("0 av 4 i korgen");
   await withoutNetwork(context, async () => {
     await expect(page.getByRole("alert")).toContainText("Du är utan nät.");
+    await swipe(page, "salt", "right", "1 av 4");
+    await undo(page).click();
+    await expect(basket(page)).toHaveText("0 av 4 i korgen");
     await swipe(page, "potatis 2 kg", "right", "1 av 4");
     await swipe(page, "ris 1 kg", "left", "1 av 3");
     await expect(basket(family)).toHaveText("0 av 4 i korgen");
@@ -173,4 +204,18 @@ test("BR-7-B med tangentbordet hamnar man på den hopfällda korgen när den sis
   await expect(basketSummary(page)).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(box(page, "salt")).toBeChecked();
+});
+
+test("BR-7-B med tangentbordet hamnar nästa vara ovanför rutan med Ångra", async ({ page }) => {
+  await openWares(page, ["600 g potatis", "600 g laxfilé", "1 l mjölk", "2 dl ris", "600 g drakfrukt", "salt"]);
+  await page.setViewportSize({ width: 390, height: 480 });
+  await box(page, "potatis 2 kg").focus();
+  for (const next of ["laxfilé 2 × 500 g", "mjölk 1 l", "ris 1 kg", "salt", "drakfrukt 600 g"]) {
+    await page.keyboard.press("Space");
+    await expect(box(page, next)).toBeFocused();
+    await expect(async () => {
+      const [shown, toast] = await Promise.all([row(page, next), page.locator(".toast")].map((each) => each.boundingBox()));
+      expect(shown!.y + shown!.height).toBeLessThanOrEqual(toast!.y);
+    }).toPass({ timeout: 3000 });
+  }
 });

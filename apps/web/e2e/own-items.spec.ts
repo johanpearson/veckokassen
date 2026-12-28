@@ -145,11 +145,13 @@ test("BR-16-B egna varor syns i båda veckorna och är kvar nästa dag, men inte
   // Also on a phone that has not heard anything since yesterday.
   await openAgainNextDay(page);
   await expect(rows(page)).toHaveText([/^kaffe/i]);
+  await expect(basketSummary(page)).toHaveCount(0);
   const family = await browser.newPage();
   await family.clock.setFixedTime(new Date(2020, 11, 29, 8));
   await signIn(family, account);
   await openTab(family, "Lista");
   await expect(rows(family)).toHaveText([/^kaffe/i]);
+  await expect(basketSummary(family)).toHaveCount(0);
 });
 
 test("BR-16-B finns ett pris i butiken eller hos oss visas det och räknas in, annars syns varan utan pris", async ({ page }) => {
