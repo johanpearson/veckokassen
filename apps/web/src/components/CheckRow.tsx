@@ -31,11 +31,13 @@ export function CheckRow({ name, about, children, isChecked, onCheck, onHaveIt, 
             <input type="checkbox" checked={isChecked} onChange={(event) => onCheck(event.target.checked)} />
             <Check size={18} strokeWidth={3} aria-hidden="true" />
           </span>
-          <span className="check-row-name">
-            {name}
-            {about && <small> {about}</small>}
-          </span>{" "}
-          {children}
+          <span className="check-row-text">
+            <span className="check-row-name">
+              {name}
+              {about && <small> {about}</small>}
+            </span>{" "}
+            {children}
+          </span>
         </label>
         <button type="button" aria-label={texts.more(name)} aria-haspopup="dialog" onClick={onMore}>
           <EllipsisVertical size={20} aria-hidden="true" />

@@ -102,11 +102,20 @@
   scale: 1;
 }
 
-.check-row-name {
+/* The price goes under the name when a word needs its room. */
+.check-row-text {
+  display: flex;
   flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-m);
+  align-items: center;
   min-width: 0;
-  hyphens: auto;
-  overflow-wrap: anywhere;
+}
+
+.check-row-name {
+  flex: 1 1 min-content;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .check-row small {

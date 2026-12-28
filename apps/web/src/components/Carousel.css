@@ -32,11 +32,13 @@
 .carousel-row {
   display: flex;
   gap: var(--space-m);
-  margin: 0;
-  padding: var(--space-xs) 0;
+  /* Out to the sides of the screen, or the cards are cut off beside them. */
+  margin: 0 calc(-1 * var(--page-margin));
+  padding: var(--space-xs) var(--page-margin);
   list-style: none;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-padding: 0 var(--page-margin);
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }

@@ -4,7 +4,7 @@
   gap: var(--space-m);
   max-width: 480px;
   margin: 0 auto;
-  padding: calc(var(--space-xl) + env(safe-area-inset-top)) 20px calc(var(--space-xl) + env(safe-area-inset-bottom));
+  padding: calc(var(--space-xl) + env(safe-area-inset-top)) var(--page-margin) calc(var(--space-xl) + env(safe-area-inset-bottom));
 }
 
 .styleguide h2 {

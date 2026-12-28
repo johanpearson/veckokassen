@@ -73,6 +73,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 - `Sheet` dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
 - `CheckRow` sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
 - `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas.
+- `Carousel` och `ChipRow` går ut till sidans kant, så att det som skrollar inte klipps vid marginalen. De ligger direkt på sidan eller i ett ark, inte i ett kort, eftersom de räknar med marginalen `--page-margin`.
+- Ett ord delas bara när det är bredare än hela raden. Behöver det mer plats får ett `BentoCard` hela bredden, och priset i `CheckRow` hamnar under namnet. Använd inte `hyphens: auto`, eftersom vissa mobiler inte kan avstava svenska.
 - Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
 
 ## Undvik i det nya
