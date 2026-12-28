@@ -352,8 +352,11 @@ test("BR-13-A Välj recept ser ut som senast godkända skärmbild, utan axe-fel,
   const account = await createAccountWithHousehold();
   await planWeek(account, { fisk: 2, vego: 2, nöt: 1 });
   await signIn(page, account);
+  // The week shows before it is saved, and until then its recipes cannot be changed.
+  const saved = page.waitForResponse((response) => response.url().endsWith("/rpc/change_week") && response.request().method() === "POST");
   await page.getByRole("link", { name: "Hitta recept" }).click();
   await expect(count(page)).toHaveText("7 av 7 valda");
+  await (await saved).finished();
   await page.getByRole("button", { name: /^Ta bort / }).nth(6).click();
   await expect(count(page)).toHaveText("6 av 7 valda");
   await page.evaluate(() => window.scrollTo(0, 0));
