@@ -152,6 +152,18 @@ test("BR-3-B en ensam rätt får alla även om den inte är märkt, och de lådo
   await expect(page.getByText("saknar rätt")).toHaveCount(0);
 });
 
+test("BR-3-B utan planerad vecka säger listan inget om matlådor, inte heller med en egen vara", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { lunchboxes: 10 });
+  await signIn(page, account, `vecka-${thisWeek}/inkopslista`);
+  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
+  await expect(page.getByText("saknar rätt")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "Lägg till en vara" }).fill("Kaffe");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("checkbox", { name: /kaffe/i })).toBeVisible();
+  await expect(page.getByText("saknar rätt")).toHaveCount(0);
+});
+
 test("BR-3-B tas rätten bort flyttas lådorna till en annan, eller så säger appen att de saknar rätt", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await planLunchboxes(account, { "Aaa gryta": ["nöt", "matlåda"], "Aaa soppa": ["vego", "matlåda"] });
