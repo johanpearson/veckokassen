@@ -31,20 +31,6 @@
  },
  "synthetic_requirements": [
   {
-   "id": "SYN-2",
-   "title": "Privata viktuppgifter",
-   "statement": "Vikt och mål ska bara kunna läsas av personen själv.",
-   "normative_strength": "must",
-   "why": "Hushållet delar recept och lista, men vikt är känsligt även inom familjen.",
-   "verification_note": "Databastest: en annan medlem i samma hushåll får noll rader.",
-   "acceptance_criteria": [
-    {
-     "id": "SYN-2-A",
-     "text": "Andra medlemmar ser portionsstorleken men aldrig vikt eller mål."
-    }
-   ]
-  },
-  {
    "id": "SYN-3",
    "title": "Allergier och ogillat",
    "statement": "Hushållet ska kunna utesluta ingredienser helt.",
@@ -1070,6 +1056,7 @@
    "group": "Recept",
    "satisfies": [
     "BR-12",
+    "BR-4",
     "BR-8-A"
    ],
    "elements": [
@@ -1113,44 +1100,72 @@
      "type": "card",
      "title": "Portioner",
      "satisfies": [
-      "BR-4-C",
-      "BR-3-A",
-      "SYN-2-A"
+      "BR-3-A"
      ],
      "elements": [
       {
        "type": "table",
        "columns": [
         "Vem",
-        "Portion",
-        "kcal"
+        "Portion"
        ],
        "rows": [
         [
          "Vuxen 1",
-         "0,9",
-         "549"
+         "1,0"
         ],
         [
          "Vuxen 2",
-         "1,0",
-         "610"
+         "1,0"
         ],
         [
          "Barn 1-3 år",
-         "0,4",
-         "244"
+         "0,4"
         ],
         [
          "2 matlådor",
-         "2,0",
-         "1 220"
+         "2,0"
         ]
        ]
       },
       {
        "type": "text",
-       "text": "Totalt 4,3 portioner. Ta undan barnets del innan du saltar och kryddar starkt."
+       "text": "Totalt 4,4 portioner. Ta undan barnets del innan du saltar och kryddar starkt."
+      }
+     ]
+    },
+    {
+     "id": "naring",
+     "type": "card",
+     "title": "Näring per portion",
+     "satisfies": [
+      "BR-4-A",
+      "BR-4-B",
+      "BR-4-C"
+     ],
+     "elements": [
+      {
+       "type": "table",
+       "columns": [
+        "Energi",
+        "Protein",
+        "Fett",
+        "Kolhydrater",
+        "Fiber"
+       ],
+       "rows": [
+        [
+         "610 kcal",
+         "45 g",
+         "24 g",
+         "46 g",
+         "14 g"
+        ]
+       ]
+      },
+      {
+       "type": "text",
+       "text": "Uträknat av appen. Näringsvärden från Livsmedelsverket, CC BY 4.0. Inte medräknat: 2 tsk chilipulver."
       }
      ]
     },
@@ -1928,9 +1943,7 @@
      "title": "Medlemmar",
      "items": [
       {
-       "title": "Vuxen 1",
-       "subtitle": "Har ett eget mål, bara synligt för personen",
-       "goto": "mal"
+       "title": "Vuxen 1"
       },
       {
        "title": "Vuxen 2"
@@ -1949,175 +1962,6 @@
      "toast": "Länken är kopierad och gäller i 7 dagar",
      "satisfies": [
       "BR-8-A"
-     ]
-    }
-   ]
-  },
-  {
-   "device": "mobile",
-   "id": "mal",
-   "title": "Mitt mål",
-   "group": "Familj",
-   "satisfies": [
-    "BR-4",
-    "SYN-2"
-   ],
-   "description": "Räkneexempel: Mifflin-St Jeor ger 1 840 kcal i vila, gånger aktivitet 1,5 blir 2 760. 0,5 kg per vecka motsvarar cirka 550 kcal per dag.",
-   "elements": [
-    {
-     "type": "heading",
-     "text": "Mitt mål",
-     "level": 1
-    },
-    {
-     "type": "alert",
-     "tone": "info",
-     "text": "Bara du ser den här sidan.",
-     "id": "privat",
-     "satisfies": [
-      "SYN-2-A"
-     ]
-    },
-    {
-     "type": "row",
-     "elements": [
-      {
-       "type": "input",
-       "label": "Vikt, kg",
-       "value": "90"
-      },
-      {
-       "type": "input",
-       "label": "Längd, cm",
-       "value": "180"
-      }
-     ]
-    },
-    {
-     "type": "row",
-     "elements": [
-      {
-       "type": "input",
-       "label": "Ålder",
-       "value": "38"
-      },
-      {
-       "type": "select",
-       "label": "Kön i formeln",
-       "options": [
-        "Man",
-        "Kvinna"
-       ],
-       "value": "Man"
-      }
-     ]
-    },
-    {
-     "type": "select",
-     "label": "Aktivitet",
-     "options": [
-      "Låg",
-      "Medel",
-      "Hög"
-     ],
-     "value": "Medel"
-    },
-    {
-     "type": "select",
-     "label": "Takt per vecka",
-     "options": [
-      "Håll vikten",
-      "0,25 kg",
-      "0,5 kg",
-      "0,75 kg"
-     ],
-     "value": "0,5 kg"
-    },
-    {
-     "id": "resultat",
-     "type": "card",
-     "title": "Per dag",
-     "satisfies": [
-      "BR-4-A"
-     ],
-     "elements": [
-      {
-       "type": "row",
-       "elements": [
-        {
-         "type": "stat",
-         "label": "Energi",
-         "value": "2 210 kcal"
-        },
-        {
-         "type": "stat",
-         "label": "Protein",
-         "value": "140 g"
-        }
-       ]
-      },
-      {
-       "type": "row",
-       "elements": [
-        {
-         "type": "stat",
-         "label": "Fett",
-         "value": "74 g"
-        },
-        {
-         "type": "stat",
-         "label": "Kolhydrat",
-         "value": "246 g"
-        }
-       ]
-      }
-     ]
-    },
-    {
-     "type": "text",
-     "text": "En uppskattning för friska vuxna. Prata med vården vid sjukdom, graviditet eller amning."
-    },
-    {
-     "type": "button",
-     "label": "Spara",
-     "variant": "primary",
-     "goto": "familj"
-    },
-    {
-     "type": "button",
-     "label": "Visa exempel: för snabb takt",
-     "variant": "link",
-     "goto": "mal#stopp"
-    }
-   ],
-   "states": [
-    {
-     "id": "stopp",
-     "label": "För snabb takt",
-     "satisfies": [
-      "BR-4-B"
-     ],
-     "elements": [
-      {
-       "type": "heading",
-       "text": "Den takten är för snabb",
-       "level": 1
-      },
-      {
-       "id": "stopptext",
-       "type": "alert",
-       "tone": "error",
-       "text": "1,5 kg per vecka sparas inte. Appen tillåter högst 0,75 kg per vecka. Prova 0,5 kg.",
-       "satisfies": [
-        "BR-4-B"
-       ]
-      },
-      {
-       "type": "button",
-       "label": "Använd 0,5 kg",
-       "variant": "primary",
-       "goto": "mal"
-      }
      ]
     }
    ]
@@ -2799,46 +2643,6 @@
    ]
   },
   {
-   "id": "NutritionGoal",
-   "name": "NutritionGoal",
-   "description": "Privat. Läses bara av ägaren.",
-   "satisfies": [
-    "BR-4",
-    "SYN-2-A"
-   ],
-   "fields": [
-    {
-     "name": "user_id",
-     "type": "uuid",
-     "required": true
-    },
-    {
-     "name": "weight_kg",
-     "type": "numeric",
-     "required": true,
-     "pii": true
-    },
-    {
-     "name": "pace",
-     "type": "numeric",
-     "required": true,
-     "pii": true
-    },
-    {
-     "name": "kcal",
-     "type": "int",
-     "required": true,
-     "pii": true
-    }
-   ],
-   "relations": [
-    {
-     "to": "Member",
-     "cardinality": "1..1"
-    }
-   ]
-  },
-  {
    "id": "Recipe",
    "name": "Recipe",
    "description": "Från startpaketet (tomt household_id), från en länk eller eget (tomt source_url). own_steps finns bara utan source_url, eftersom sajternas steg aldrig sparas. tags är mattyp och stil. Tomt betyder att ingen har valt, och då föreslår appen utifrån ingredienserna. annat är till exempel lamm. Snabbt räknas från tiden och sparas inte. Samma länk i ett hushåll ger ett recept, men samma sida kan finnas en gång till från ReceptAPI, eftersom bara det receptet ska raderas när de tar bort det. receptapi_slug finns bara på recept från ReceptAPI, och stated_allergies är deras egen uppgift, som bara får utesluta fler recept.",
@@ -3028,7 +2832,7 @@
   {
    "id": "Item",
    "name": "Item",
-   "description": "Basvara med schablonpris och näring från Livsmedelsverket",
+   "description": "Basvara med schablonpris och näring från Livsmedelsverket. Finns i koden, inte som tabell. slv_nummer saknas när inget livsmedel säkert motsvarar varan",
    "satisfies": [
     "BR-6-C",
     "BR-7-A"
@@ -3046,8 +2850,8 @@
     },
     {
      "name": "slv_nummer",
-     "type": "int",
-     "required": true
+     "type": "int?",
+     "required": false
     },
     {
      "name": "base_price",
@@ -3989,7 +3793,7 @@
    "id": "slv",
    "name": "Livsmedelsverket",
    "kind": "external",
-   "description": "Öppen data, CC BY 4.0. Importeras en gång och källan anges i appen.",
+   "description": "Öppen data, CC BY 4.0. Hämtas för hand med npm run foods, bara för livsmedel som är kopplade till en vara. Värdena ligger i packages/domain/src/foods.ts och kopplingarna i nutrition-wares.ts. Källan anges i appen, se docs/sources/livsmedelsverket.md.",
    "depends_on": [
     {
      "to": "domain",
@@ -4575,11 +4379,14 @@
   },
   {
    "id": "M5",
-   "title": "5. Mål och näring",
-   "description": "Import från Livsmedelsverket, kalorier, makron och portioner per person.",
+   "title": "5. Näring",
+   "description": "Import från Livsmedelsverket och näring per portion på recepten. Därefter sökning på näring och önskemål om näring i planeringen. Appen har inga viktmål och ger inga råd.",
    "includes": [
-    "mal",
-    "NutritionGoal",
+    "recept",
+    "receptbank",
+    "forslag",
+    "val",
+    "standardval",
     "slv"
    ]
   }
@@ -4637,27 +4444,14 @@
    ]
   },
   {
-   "id": "V2",
-   "title": "Näring mot handräknat facit",
-   "type": "unit",
-   "given": "90 kg, 180 cm, 38 år, man, aktivitet 1,5 och 0,5 kg per vecka",
-   "when": "målet räknas ut",
-   "then": "blir det 2 210 kcal, och 1,5 kg per vecka avvisas",
-   "satisfies": [
-    "BR-4-A",
-    "BR-4-B"
-   ]
-  },
-  {
    "id": "V3",
    "title": "Hushåll är isolerade",
    "type": "integration",
    "given": "två hushåll i en lokal Supabase",
    "when": "medlem i A läser varje tabell",
-   "then": "returneras inga rader från B och ingen annans viktmål",
+   "then": "returneras inga rader från B",
    "satisfies": [
-    "BR-8-C",
-    "SYN-2-A"
+    "BR-8-C"
    ]
   },
   {

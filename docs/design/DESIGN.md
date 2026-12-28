@@ -4,6 +4,8 @@ Godkänd 23 december 2026. Bilderna i `screens/` är facit. Exakta mått, texter
 
 **Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan). Tills en skärm är ombyggd gäller den gamla bilden.
 
+**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna.
+
 ## Känslan
 
 Självsäker, snabb och matglad. Stor typografi, tydliga färgfält, mycket vitt. Maten står för färgen.

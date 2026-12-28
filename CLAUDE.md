@@ -5,7 +5,7 @@ Matplanerare för en familj: gör veckans val, välj bland 10-15 recept från n�
 ## Läs innan du bygger
 
 - `docs/plan/requirements.json`: kraven (BR-*) med acceptanskriterier. Sanningen om vad som ska byggas.
-- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din issue gäller. Fyra extra krav (SYN-*) ligger också här.
+- `docs/plan/plan.json`: skärmar, gränssnitt, flöden, datamodell, beslut, risker, etapper. Läs den del som din issue gäller. Tre extra krav (SYN-*) ligger också här.
 - `docs/design/DESIGN.md` och `docs/design/screens/`: utseendet. Vid konflikt vinner designen över planens prototyp om utseende, och planen om funktion.
 - GitHub Issues: det som ska byggas nu, en PR per issue. Se `docs/agents/issue-tracker.md`.
 
@@ -20,6 +20,7 @@ apps/web                  skärmar, offline-kö, Supabase-klient
 packages/domain           planerare, näring, pris, inköpslista, ingredienstolk
 packages/recipe-sources   läser schema.org/Recipe, en liten fil per sajt
 packages/price-sources    läser priser från Primat, en butik i taget
+packages/nutrition-source hämtar näringsvärden från Livsmedelsverket, körs för hand
 supabase/                 migrationer, RLS, databastester, edge functions
 .github/workflows/        ci, deploy, indexera-recept, hamta-priser
 ```
@@ -82,7 +83,6 @@ Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det f
 - Hemligheter ligger bara i GitHub Secrets och Supabase. Aldrig i kod, loggar, tester eller commits. Be aldrig Johan klistra in en hemlighet i chatten.
 - Webbappen får bara den publika nyckeln. Nyckeln med full åtkomst används bara i schemalagda jobb och aldrig i workflows som körs på PR från forkar.
 - RLS på varje tabell i samma migration som skapar den, plus ett test med två hushåll där det ena får noll rader från det andra. Sätt även uttryckliga rättigheter (GRANT) per tabell och kontrollera Supabase aktuella krav för nya projekt.
-- `NutritionGoal` läses bara av ägaren, inte av hushållet.
 - Vem som helst kan skapa ett konto, så ett konto utan hushåll får inte läsa eller skriva något. Första hushållet skapas av Johan enligt `docs/SETUP.md`. Nya hushåll skapas bara med en inbjudan från den som driver appen, och resten av familjen kommer in via hushållets egen inbjudan. Vem som driver appen sätts på konto-id i `private.app_runners`.
 - Hämtade priser och recept läses bara av medlemmar i ett hushåll. Skriv dem aldrig till repot eller till publika byggartefakter.
 - `importera-recept` tar bara https, kräver medlemskap i ett hushåll, blockerar privata och interna adresser även efter omdirigering, och har gräns för storlek och tid.

@@ -1,7 +1,7 @@
 {
  "source": "brief",
  "confirmed": true,
- "note": "Från chatten 23 december 2026, rättat efter första granskningen.",
+ "note": "Från chatten 23 december 2026, rättat efter första granskningen. BR-4 skrevs om 27 december 2026: viktmål och egna portioner utgick.",
  "brief": "Matplanerare/veckokasse. Jag vill välja antal vuxna och barn, måltider, matlådor, antal dagar, typ av mat och hur ofta (t.ex. fisk 2 ggr i veckan), och om maten ska vara enkel, snabb, långkok eller bra för matlådor. Valfri viktnedgång med startvikt och takt som ger kalorier och makron. Budget, även så billigt som möjligt. Butiker för att hitta kampanjer. För 7 dagar får jag 10-15 recept att välja på, sedan en inköpslista med estimerat pris.\n\nInitialt bara för mig och familjen, kanske kompisar senare, inget monetärt. Måste vara gratis att hosta. Uppskattade priser är okej. Lidl, City Gross och ICA finns nära. Recept och inköpslista ska kunna delas inom familjen. Byggs med Claude Code i GitHub, gärna med Supabase.\n\nEfter granskning 1: hitta recept online är halva poängen, men man ska också kunna spara recept man gillar och lägga till egna. Publikt repo. Middag och matlådor räcker först. En butik per vecka, den billigaste. Inloggning ska fungera med vilken e-postadress som helst, utan krav på Gmail. Appen heter Veckokassen och ska kännas super modern och proffsig, utan AI-slop.",
  "requirements": [
   {
@@ -93,28 +93,40 @@
   },
   {
    "id": "BR-4",
-   "title": "Viktmål per person",
-   "statement": "En vuxen ska kunna ange startvikt och takt och få kalorier och makron uträknade.",
+   "title": "Näring",
+   "statement": "Recepten ska visa näring per portion, gå att söka fram på näring och gå att önska efter näring när veckan planeras. Det är ren information: appen har inga viktmål och ger inga råd.",
    "normative_strength": "must",
-   "verification_note": "Enhetstest mot handräknade exempel, inklusive gränsfall för takt och lägsta intag.",
+   "verification_note": "Enhetstest mot handräknade exempel, och E2E på receptet, sökningen och planeringen.",
    "acceptance_criteria": [
     {
      "id": "BR-4-A",
-     "given": "att en vuxen fyllt i vikt, längd, ålder och takt",
-     "when": "målet sparas",
-     "then": "visas dagligt mål för kalorier, protein, fett och kolhydrater"
+     "given": "att varje rad i ett recept går att räkna om till gram och har näringsvärden",
+     "when": "receptet visas",
+     "then": "syns kcal, protein, fett, kolhydrater och fiber per portion, med Livsmedelsverket som källa"
     },
     {
      "id": "BR-4-B",
-     "given": "att takten är för snabb eller intaget för lågt",
-     "when": "användaren försöker spara",
-     "then": "stoppas målet med en förklaring och ett rimligare förslag"
+     "given": "att en rad inte går att räkna om till gram, eller att varan saknar näringsvärden",
+     "when": "receptet visas",
+     "then": "syns ingen siffra, och appen säger vilken rad det gäller"
     },
     {
      "id": "BR-4-C",
-     "given": "att en i hushållet har viktmål",
-     "when": "ett recept visas",
-     "then": "anpassas bara den personens portion"
+     "given": "att receptet har salt, kryddor, fond eller vatten",
+     "when": "näringen räknas ut",
+     "then": "stoppar de inte uträkningen. De som har en mängd men saknar näringsvärden räknas inte med, och appen säger vilka de är"
+    },
+    {
+     "id": "BR-4-D",
+     "given": "recept med uträknad näring i Våra recept",
+     "when": "användaren filtrerar på kalorisnålt, proteinrikt eller fiberrikt",
+     "then": "visas bara recept som når gränsen, och gränsen går att läsa i appen"
+    },
+    {
+     "id": "BR-4-E",
+     "given": "att veckan ska planeras",
+     "when": "användaren önskar kalorisnålt, proteinrikt eller fiberrikt",
+     "then": "får sådana recept förtur utan att andra utesluts"
     }
    ]
   },
