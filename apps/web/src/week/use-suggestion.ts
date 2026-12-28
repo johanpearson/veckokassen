@@ -7,19 +7,22 @@ import { planLeft } from "./plan-left";
 import { type LatestSwap, swapIn, type Swapping, withSwap } from "./swap-in";
 import { swappedOut } from "./swapped-out";
 import type { Week } from "./use-week";
+import { forgetWeekToFill, isAskedToFill } from "./week-to-fill";
 
 interface Memory {
   readonly suggestion: Suggestion;
+  /** The person has asked for a week, but no week follows the choices. */
+  readonly isWaiting?: boolean;
 }
 
 /** The same for everyone in the household, so that two phones do not fill the week with different recipes. */
 export const seedOf = (week: string) => Number(week.replace("-W", ""));
 const anySeed = () => Math.floor(Math.random() * 2 ** 31);
 
-/** What was shown here before, for example on the way back from a recipe. undefined when it is for another week or other choices. */
+/** What was shown here before, for example on the way back from a recipe. undefined when it is for another week or other choices, or when the person has asked for a new one. */
 export function rememberedFor(week: Week): Suggestion | undefined {
   const { suggestion } = recall<Memory>();
-  if (suggestion?.week !== week.name) return undefined;
+  if (suggestion?.week !== week.name || isAskedToFill(week.name)) return undefined;
   return !week.plan || suggestion.choices === choicesOf(week) ? suggestion : undefined;
 }
 
@@ -43,13 +46,14 @@ const anotherFor = (week: Week, recipes: readonly AnyRecipe[]): Shown | undefine
 const layOut = (week: Week, ids: readonly string[], recipes: readonly AnyRecipe[]) =>
   week.recipeIds !== undefined && week.replaceWith(laidOut(ids.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }));
 
-/** Remembers the suggestion. True the first time since the screen was opened, and again for new choices when nothing could be suggested before. */
-function isFirstShown(week: Week, suggestion: Suggestion): boolean {
+/** Remembers the suggestion. True once after the person has asked for it, or for the next choices when nothing could be suggested then. */
+function isToBeFilled(week: Week, suggestion: Suggestion): boolean {
   if (rememberedFor(week)?.seed === suggestion.seed) return false;
-  const before = recall<Memory>().suggestion;
-  const isFirst = before?.week !== week.name || before.count === 0;
-  remember({ suggestion } satisfies Memory);
-  return isFirst;
+  const isAsked = isAskedToFill(week.name) || recall<Memory>().isWaiting === true;
+  const isWaiting = isAsked && suggestion.count === 0;
+  forgetWeekToFill();
+  remember({ suggestion, isWaiting } satisfies Memory);
+  return isAsked && !isWaiting;
 }
 
 /** Not after a choice that was not saved. The person must read about it, and the week would not follow it. Nor when somebody has just cleared the week. */
@@ -87,13 +91,13 @@ function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["sw
   };
 }
 
-/** The suggestions stay while the person opens recipes and changes the week. An empty week is filled the first time they are shown. */
+/** The suggestions stay while the person opens recipes and changes the week. An empty week is only filled when the person has asked for it. */
 export function useSuggestion({ recipes, week }: { readonly recipes: readonly AnyRecipe[]; readonly week: Week }) {
   const [{ suggestion, weekIds, latestSwap }, setLatest] = useState<Shown>(() => firstFor(week, recipes));
 
   useEffect(() => {
-    const isFirst = suggestion !== undefined && isFirstShown(week, suggestion);
-    if (isFirst && canBeFilled(week)) layOut(week, weekIds, recipes);
+    const isAsked = suggestion !== undefined && isToBeFilled(week, suggestion);
+    if (isAsked && canBeFilled(week)) layOut(week, weekIds, recipes);
   });
 
   const suggestAnother = () => {

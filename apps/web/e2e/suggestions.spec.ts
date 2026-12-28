@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 import { expectPlan, openChoices } from "./plan-screen";
 
@@ -40,6 +41,13 @@ const openWithEveryRecipe = async (page: Page, account: Account) => {
 const savedWeek = async ({ token }: Account, week = thisWeek): Promise<string[]> => {
   const rows: { recipe_id: string }[] = await (await callSupabase(`/rest/v1/week_recipes?week=eq.${week}&select=recipe_id`, {}, token)).json();
   return rows.map(({ recipe_id: id }) => id).toSorted();
+};
+/** The suggestions are there, but nothing is chosen. */
+const expectNothingPlanned = async (page: Page, account: Account, week = thisWeek) => {
+  await expect(titles(page)).toHaveCount(10);
+  await page.waitForLoadState("networkidle");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  expect(await savedWeek(account, week)).toEqual([]);
 };
 /** Something that is not in the starter pack, without choosing it for the week. */
 const saveRecipe = async (account: Account, name: string, tags: string[]) => {
@@ -192,6 +200,30 @@ test("BR-2-A den som tömmer veckan får den inte ifylld igen förrän nästa g�
   await expect(count(page)).toHaveText("1 av 1 valda");
 });
 
+test("BR-2-F Välj recept på inköpslistan visar förslag men planerar inte veckan, förrän någon trycker på Hitta recept", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await signIn(page, account, `vecka-${thisWeek}/inkopslista`);
+  await goToRecipes(page);
+  await expectNothingPlanned(page, account);
+
+  await goTo(page, "Planera");
+  await goTo(page, "Hitta recept");
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
+});
+
+test("BR-2-F den som går till listan innan förslagen har kommit får inte veckan ifylld senare", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await signIn(page, account);
+  await page.route("**/rest/v1/recipes*", () => {});
+  await goTo(page, "Hitta recept");
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await page.getByRole("navigation").getByRole("link", { name: "Lista" }).click();
+  await page.unroute("**/rest/v1/recipes*");
+  await goToRecipes(page);
+  await expectNothingPlanned(page, account);
+});
+
 test("BR-2-A två mobiler som öppnar en tom vecka samtidigt fyller den inte dubbelt", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   const family = await createAccountInHouseholdOf(account);
@@ -201,12 +233,14 @@ test("BR-2-A två mobiler som öppnar en tom vecka samtidigt fyller den inte dub
   expect(await savedWeek(account)).toHaveLength(7);
 });
 
-test("BR-2-A det som låg i förra veckan föreslås inte igen, BR-1-A nästa vecka får ett eget förslag", async ({ page }) => {
+test("BR-2-A det som låg i förra veckan föreslås inte igen, BR-2-F att titta på nästa vecka planerar den inte, BR-1-A men den får ett eget förslag", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await openSuggestions(page, account);
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
   await press(page, "Nästa vecka");
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
+  await expectNothingPlanned(page, account, nextWeek);
+  await press(page, "Föreslå en ny vecka");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect.poll(async () => (await savedWeek(account, nextWeek)).length).toBe(7);
   const last = await savedWeek(account);

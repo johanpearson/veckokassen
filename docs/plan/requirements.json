@@ -67,6 +67,12 @@
      "given": "en vecka med valda recept",
      "when": "användaren rensar veckan",
      "then": "försvinner recepten och deras varor för hela hushållet, och det går att ångra direkt"
+    },
+    {
+     "id": "BR-2-F",
+     "given": "en tom vecka",
+     "when": "någon öppnar receptvalet utan att ha tryckt på Hitta recept, till exempel från inköpslistan",
+     "then": "visas förslagen, men veckan och inköpslistan är tomma tills någon väljer ett recept eller ber om en vecka"
     }
    ]
   },

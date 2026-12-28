@@ -5,6 +5,7 @@ import { Tabs } from "../navigation/Tabs";
 import { firstDayToPlan, nextWeekAfter, weekOf, weekToPlan } from "../week/iso-week";
 import { lastShownWeek, rememberWeek } from "../week/last-shown-week";
 import { useNewWeek } from "../week/use-new-week";
+import { askToFill } from "../week/week-to-fill";
 import { weekUrl } from "../week/week-url";
 import { WeekSwitch } from "../week/WeekSwitch";
 import { ChangeForWeek } from "./ChangeForWeek";
@@ -35,7 +36,7 @@ export function PlanScreen() {
       {choices.problem === "unreachable" && <RetryButton className="text-button" />}
       {/* The choices would move it, and then a press at that moment is lost. */}
       {(choices.plan || choices.problem) && (
-        <a className="main-button" href={weekUrl(week)}>
+        <a className="main-button" href={weekUrl(week)} onClick={() => askToFill(week)}>
           {planTexts.findRecipes}
         </a>
       )}
