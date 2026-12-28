@@ -19,6 +19,7 @@ const foods = `
   10 | Kikärtor konserv | 2026-01-01 | 120 | 7 | 3 | 16 | 5 | 0
   11 | Bönor vita torkade | 2026-01-01 | 300 | 20 | 2 | 45 | 18 | 0
   12 | Salladsost | 2026-01-01 | 260 | 16 | 22 | 1 | 0 | 0
+  13 | Karré | 2026-01-01 | 200 | 18 | 14 | 0 | 0 | 40
 `;
 const wares = readWares({
   foods,
@@ -39,6 +40,8 @@ const wares = readWares({
   fetaost | 12 | som salladsost
   bananer | 1 | 1 st = 100 g
   bacon | 2 | 1 skiva = 10 g
+  fläskkarré | 13 | säger ben
+  fläskkotletter | 13 | som kotlett med fettkant
 `,
 });
 
@@ -76,6 +79,13 @@ test.each([
   ["skalade räkor har inget avfall", "400 g räkor, skalade", 80],
   ["äggula är inte ett helt ägg", "4 äggulor", 60],
   ["okokt ris", "400 g ris", 350],
+  ["benfri karré har inget avfall", "1 kg benfri fläskkarré", 500],
+  ["benfri i en anteckning", "1 kg fläskkarré (benfri)", 500],
+  ["karré utan ben", "1 kg fläskkarré utan ben", 500],
+  ["karré med ben", "1 kg fläskkarré med ben", 300],
+  ["kotletter har ben när raden inte säger något", "4 fläskkotletter", (500 * 0.6 * 2) / 4],
+  ["kotletter som helst är benfria kan ha ben", "4 fläskkotletter, gärna benfria", 150],
+  ["benfria kotletter", "4 benfria fläskkotletter", 250],
   ["styck, med vår egen vikt", "4 bananer", 64],
   ["skiva, med vår egen vikt", "4 skivor bacon", 75],
   ["vara som heter torkad", "400 g torkade vita bönor", 300],
@@ -100,6 +110,10 @@ test.each([
   ["en annan fetthalt i en vara som bara liknar", "150 g fetaost (10 %)"],
   ["en mager variant", "2 dl mjölk, mager"],
   ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
+  ["karré som inte säger om den har ben", "1 kg fläskkarré"],
+  ["karré som helst är benfri", "1 kg fläskkarré, gärna benfri"],
+  ["karré som inte är benfri", "1 kg fläskkarré (inte benfri)"],
+  ["filé med ben, eftersom vi inte vet hur mycket som är ben", "600 g laxfilé med ben"],
   ["torra kikärtor", "400 g kikärtor (torra)"],
   ["blötlagda kikärtor", "400 g kikärtor (lagda i blöt)"],
   ["tillagat ris", "400 g ris, tillagat"],

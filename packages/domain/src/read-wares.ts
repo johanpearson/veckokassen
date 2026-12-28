@@ -16,6 +16,7 @@ export interface NutritionWare {
   /** How many grams one of each unit is. Only the units that someone has given a value for. */
   readonly grams: ReadonlyMap<Unit, number>;
   readonly mustBePeeled: boolean;
+  readonly mustSayBones: boolean;
   /** What the values are for, when it is only a similar ware. */
   readonly similarTo: string | undefined;
 }
@@ -43,7 +44,7 @@ export function readWares(tables: Tables): ReadonlyMap<string, NutritionWare> {
 
 const linesOf = (table: string) => table.trim().split("\n").map((line) => line.trim().split(" | "));
 
-const flags = ["utan avfall", "skalade"];
+const flags = ["utan avfall", "skalade", "säger ben"];
 
 /** Anything it does not understand stops everything, so that a slip is put right before anyone sees it. */
 function readWare(cells: readonly string[]) {
@@ -53,7 +54,7 @@ function readWare(cells: readonly string[]) {
   const similarTo = [...words].find((word) => word.startsWith("som "));
   const weights = [...words].filter((word) => !flags.includes(word) && word !== similarTo).map(readWeight);
   if (!number || others.length > 0) throw new Error(`Wrong ware: ${cells.join(" | ")}`);
-  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), mustBePeeled: words.has("skalade"), similarTo: similarTo?.replace("som ", "") };
+  return { name, number, grams: new Map(weights), hasNoWaste: words.has("utan avfall"), mustBePeeled: words.has("skalade"), mustSayBones: words.has("säger ben"), similarTo: similarTo?.replace("som ", "") };
 }
 
 /** "1 dl = 92 g", "1 st = 17 g" or "1 skiva = 15 g". */

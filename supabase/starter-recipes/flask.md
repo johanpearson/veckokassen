@@ -24,7 +24,7 @@
 ## 55. Pulled pork med kålsallad och bröd
 270 min, 4 portioner: fläsk, matlåda, långkok
 
-- 1,2 kg fläskkarré
+- 1,2 kg fläskkarré (benfri)
 - 1 msk paprikapulver
 - 2 tsk spiskummin
 - 2 gula lökar
@@ -218,7 +218,7 @@
 ## 65. Fläskkarré i ugn med äpple och lök
 180 min, 4 portioner: fläsk, matlåda, långkok
 
-- 1 kg fläskkarré
+- 1 kg fläskkarré (benfri)
 - 2 msk smör
 - 3 gula lökar
 - 3 äpplen

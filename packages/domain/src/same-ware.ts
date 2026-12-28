@@ -25,5 +25,18 @@ function hasOwnSize({ note, quantity }: Noted): boolean {
 
 const isPeeled = (row: Noted) => /(?<!\p{L}|gärna )(?:hand)?skala(?:de|t|d)(?!\p{L})/u.test(row.note) && sizesIn(row).length < 2;
 
+const boneless = "benfri(?:a|tt)?|utan ben";
+const withBones = "med ben";
+const says = (words: string, { note }: Pick<Noted, "note">) => new RegExp(`(?<!\\p{L}|(?:gärna|helst|inte) )(?:${words})(?!\\p{L})`, "u").test(note);
+
+/** products.ts has "fläskkarré", not "benfri fläskkarré" or "fläskkarré med ben". */
+export const withoutBones = (name: string) => name.replace(new RegExp(`^(?:${boneless}) | (?:${boneless}|${withBones})$`, "gu"), "");
+
+/** Whether the weight is only what is eaten, also for a ware that has waste. */
+export const hasNoWasteLeft = (row: Pick<Noted, "note">) => row.note.includes("skalad vikt") || says(boneless, row);
+
+/** A fillet with bones has a waste that nobody has given. */
+const hasKnownBones = ({ mustSayBones, edible }: NutritionWare, row: Noted) => (says(withBones, row) ? edible < 1 : !mustSayBones || says(boneless, row));
+
 /** Whether the values and weights are for the ware as the row has it. */
-export const isSameWare = ({ mustBePeeled }: NutritionWare, row: Noted): boolean => !isChanged(row) && !hasOwnSize(row) && (!mustBePeeled || isPeeled(row));
+export const isSameWare = (ware: NutritionWare, row: Noted): boolean => !isChanged(row) && !hasOwnSize(row) && (!ware.mustBePeeled || isPeeled(row)) && hasKnownBones(ware, row);
