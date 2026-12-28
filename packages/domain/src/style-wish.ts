@@ -4,8 +4,9 @@ import { hasTraits, nutritionTraits } from "./nutrition-traits.ts";
 import type { RecipeToBuy } from "./recipe-cost.ts";
 import type { RecipeTag, styles } from "./recipe-tags.ts";
 
-/** Quick is counted from the time, the next three are tags, and the rest come from the nutrition. In the same order as on the screen. The database has the same words, see supabase/tests/tags.test.ts. */
+/** Quick is counted from the time, and the others are tags. */
 const cookingStyles = ["snabb", "enkel", "långkok", "matlåda"] as const satisfies readonly ("snabb" | (typeof styles)[number])[];
+/** In the same order as on the screen. The database has the same words, see supabase/tests/tags.test.ts. */
 export const wishedStyles = [...cookingStyles, ...nutritionTraits] as const;
 export type WishedStyle = (typeof wishedStyles)[number];
 export type StyleWishes = Readonly<Record<WishedStyle, boolean>>;
