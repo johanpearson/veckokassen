@@ -46,7 +46,7 @@ for (const width of [360, 375, 390]) {
   });
 }
 
-for (const place of [".bento-card .type-section", ".check-row-name"]) {
+for (const place of [".bento-card .type-section", ".check-row-name", ".chip"]) {
   test(`BR-13-A ett ord som är bredare än raden delas hellre än att sticka ut ur ${place}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto("styleguide");
