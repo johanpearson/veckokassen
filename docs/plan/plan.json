@@ -423,6 +423,15 @@
      ]
     },
     {
+     "id": "pr-notis-lista",
+     "type": "toggle",
+     "label": "Notiser om inköpslistan",
+     "checked": false,
+     "satisfies": [
+      "BR-22-D"
+     ]
+    },
+    {
      "id": "pr-losen",
      "type": "button",
      "label": "Byt lösenord",
@@ -1440,6 +1449,14 @@
      "toast": "Citron är borttagen, inte köpt. Ångra"
     },
     {
+     "id": "li-meddela",
+     "type": "button",
+     "label": "Meddela",
+     "satisfies": [
+      "BR-22-A"
+     ]
+    },
+    {
      "id": "li-jamfor",
      "type": "button",
      "label": "Jämför butiker",
@@ -1851,6 +1868,63 @@
        ]
       }
      ]
+    },
+    {
+     "id": "meddela",
+     "label": "Arket Meddela",
+     "satisfies": [
+      "BR-22-B",
+      "BR-22-D",
+      "BR-22-E"
+     ],
+     "elements": [
+      {
+       "type": "heading",
+       "text": "Meddela om Mat",
+       "level": 1
+      },
+      {
+       "id": "me-till",
+       "type": "select",
+       "label": "Till",
+       "options": [
+        "Alla andra",
+        "Vuxen 2"
+       ],
+       "value": "Alla andra",
+       "satisfies": [
+        "BR-22-B"
+       ]
+      },
+      {
+       "id": "me-text",
+       "type": "textarea",
+       "label": "Meddelande",
+       "value": "Nytt: mjölk, kaffe. Borttaget: ost",
+       "satisfies": [
+        "BR-22-B"
+       ]
+      },
+      {
+       "id": "me-nas-inte",
+       "type": "alert",
+       "tone": "info",
+       "text": "Vuxen 3 har inte slagit på notiser om inköpslistan.",
+       "satisfies": [
+        "BR-22-D"
+       ]
+      },
+      {
+       "id": "me-skicka",
+       "type": "button",
+       "label": "Skicka",
+       "toast": "Skickat till Vuxen 2",
+       "satisfies": [
+        "BR-22-B",
+        "BR-22-E"
+       ]
+      }
+     ]
     }
    ]
   },
@@ -2141,7 +2215,7 @@
    "schedule": "Sist i jobbet hamta-priser, även när en butik misslyckades",
    "trigger": "GitHub Actions startar en egen edge function, så att ett fel här aldrig stoppar priserna. Den hemliga nyckeln (PUSH_KEY) finns bara i Supabase.",
    "steps": [
-    "Fråga databasen (phones_to_tell) efter mobilerna och kampanjerna i deras hushålls butiker, med isTold på dem som mobilen redan vet om",
+    "Fråga databasen (phones_to_tell) efter mobilerna med notiser om nedsatta varor påslagna och kampanjerna i deras hushålls butiker, med isTold på dem som mobilen redan vet om",
     "Välj den bästa kampanjen per vara och butik med watchedOffers. Är den billigare än det mobilen redan vet om varan kommer varan med. Allt nytt samlas i en notis med bara varor och butik",
     "Kryptera texten (RFC 8291) och skicka den till webbläsarens egen tjänst. Databasen tar bara emot adresser hos Google, Mozilla, Apple och Microsoft",
     "Spara vad mobilen vet (save_told), även när inget var nytt. Samma produkt i samma butik med samma slutdatum är samma kampanj, också om slutdatumet saknades först. Den glöms åtta dagar efter att den senast var nedsatt",
@@ -2150,6 +2224,56 @@
    "on_failure": "En mobil som inte längre tar emot (404 eller 410) tas bort. Vid andra fel får mobilen samma varor nästa gång, och de andra påverkas inte. Jobbet blir rött i GitHub.",
    "satisfies": [
     "BR-18-B"
+   ]
+  },
+  {
+   "id": "meddela-listan",
+   "kind": "http",
+   "method": "POST",
+   "path": "/functions/v1/meddela-listan",
+   "group": "Supabase",
+   "summary": "Skickar en notis till andra i hushållet om vad som har ändrats på listan",
+   "auth": "Inloggad medlem i ett hushåll",
+   "description": "Körs bara när någon trycker på Skicka. memberId är mottagaren, eller null för alla andra. listId är null för Mat. Avsändarens namn, listans namn och mottagarnas mobiler läses ur databasen. Bara mobiler med notiser om listan påslagna får något, och aldrig avsändarens egna. Ingen annans mobiladress får gå att läsa som medlem, varken i svaret eller med ett direkt anrop till databasen. Hur funktionen läser adresserna avgörs i Q-meddela. Texten är högst 300 tecken. Ett hushåll kan skicka högst 10 gånger i timmen, och räknaren ligger i schemat private. Krypteringen och utskicket flyttas från skicka-notiser till _shared. En olevererad notis slängs efter 12 timmar. Notisen bär listId, så att service workern öppnar rätt lista. Notiser utan listId öppnar Hem som i dag. Texten hamnar aldrig i loggen.",
+   "request": {
+    "listId": null,
+    "memberId": null,
+    "text": "Nytt: mjölk, kaffe. Borttaget: ost"
+   },
+   "responses": {
+    "200": {
+     "description": "Vilka medlemmar som fick notisen på minst en mobil, eller problem: noKey, tooMany eller failed.",
+     "body": {
+      "reached": [
+       "8d0f7c1e-3b52-4a53-9c43-2f1f6f0f9a11"
+      ]
+     }
+    },
+    "400": {
+     "description": "Tom eller för lång text."
+    },
+    "401": {
+     "description": "Inte inloggad."
+    },
+    "403": {
+     "description": "Kontot hör inte till något hushåll, eller mottagaren eller listan finns inte i hushållet."
+    }
+   },
+   "satisfies": [
+    "BR-22-B",
+    "BR-22-C",
+    "BR-22-D",
+    "BR-22-E"
+   ]
+  },
+  {
+   "id": "nas-om-listan",
+   "kind": "rpc",
+   "group": "Supabase",
+   "summary": "who_hears_of_list()",
+   "description": "Säger ja eller nej för varje annan medlem med konto i det egna hushållet: har personen minst en mobil med notiser om listan påslagna? Den lämnar aldrig ut antalet mobiler eller deras adresser. Arket Meddela visar svaret.",
+   "satisfies": [
+    "BR-22-D"
    ]
   },
   {
@@ -3016,10 +3140,11 @@
   {
    "id": "Phone",
    "name": "Phone",
-   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa.",
+   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa. Varje mobil har ett val för nedsatta varor och ett för inköpslistan. Mobiler från före BR-22 behåller nedsatta varor och har inköpslistan avstängd. save_my_phone sparar valen.",
    "satisfies": [
     "BR-18-B",
-    "BR-8-C"
+    "BR-8-C",
+    "BR-22-D"
    ],
    "fields": [
     {
@@ -3040,6 +3165,16 @@
     {
      "name": "auth",
      "type": "text",
+     "required": true
+    },
+    {
+     "name": "wants_offers",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "name": "wants_list",
+     "type": "boolean",
      "required": true
     }
    ],
@@ -4110,6 +4245,16 @@
    "satisfies": [
     "BR-21"
    ]
+  },
+  {
+   "id": "D-meddela",
+   "title": "Notiser om listan skickas bara när någon trycker",
+   "status": "accepted",
+   "context": "Listan delas i realtid, men den som inte har appen öppen märker inte att något är nytt.",
+   "rationale": "Johan sa ja 28 december 2026. En notis för varje vara hade blivit för många. Mobilen minns personens egna ändringar, så databasen behöver ingen historik över vem som ändrade vad. Ändringar från en annan mobil kommer därför inte med. Första versionen gäller bara egna varor, eftersom ett receptbyte kan ändra många rader på en gång.",
+   "satisfies": [
+    "BR-22"
+   ]
   }
  ],
  "open_questions": [
@@ -4212,6 +4357,19 @@
    "related": [
     "BR-14",
     "BR-7-C"
+   ]
+  },
+  {
+   "id": "Q-meddela",
+   "question": "Får meddela-listan använda nyckeln med full åtkomst för att läsa mottagarnas mobiladresser?",
+   "priority": "blocking",
+   "related": [
+    "BR-22"
+   ],
+   "context": "CLAUDE.md tillåter nyckeln bara i schemalagda jobb, och radera-konto är enda undantaget. Utan nyckeln måste databasen lämna ut adresserna till anroparen, och då kan vilken medlem som helst läsa dem med ett direkt anrop. Rekommendation: ja, men bara till två databasfunktioner. Den ena lämnar mobilerna för ett utskick som databasen redan har godkänt för den inloggade. Den andra tar bort en mobil som inte längre tar emot.",
+   "options": [
+    "Ja, bara till de två databasfunktionerna",
+    "Nej, hitta ett annat sätt"
    ]
   }
  ],
@@ -4364,7 +4522,7 @@
   {
    "id": "M4",
    "title": "4. Som en riktig app",
-   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner och sist förslag ur historiken.",
+   "description": "Först rättningar i det som finns. Sedan flikar, Hem, dagar, standardval och profil. Därefter egna varor och listor, skanning och bevakning, statistik, vänner, förslag ur historiken och sist notiser om inköpslistan.",
    "includes": [
     "hem",
     "val",
@@ -4375,7 +4533,8 @@
     "familj",
     "profil",
     "admin",
-    "job-notiser"
+    "job-notiser",
+    "meddela-listan"
    ]
   },
   {

@@ -602,6 +602,43 @@
      "text": "Adminvyn visar namn, antal medlemmar och prisval, men inte vad hushållen planerar eller handlar."
     }
    ]
+  },
+  {
+   "id": "BR-22",
+   "title": "Meddela hushållet om listan",
+   "statement": "En person ska kunna skicka en notis till andra i hushållet om vad hen har ändrat på inköpslistan.",
+   "normative_strength": "should",
+   "verification_note": "Databastest på mottagarna, E2E på knappen och arket, prov med en riktig notis mellan två mobiler.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-22-A",
+     "given": "egna varor som personen har lagt till eller tagit bort på den här mobilen sedan hen senast meddelade",
+     "when": "hen öppnar listan",
+     "then": "visas knappen Meddela, annars inte. Avbockningar och ändringar från recepten räknas inte. Är en rad ihopslagen räknas bara den egna varan"
+    },
+    {
+     "id": "BR-22-B",
+     "given": "arket Meddela",
+     "when": "personen skickar",
+     "then": "går en notis med avsändarens namn, listans namn och ändringarna till alla andra, som är förvalt, eller till en vald person. Texten går att ändra först"
+    },
+    {
+     "id": "BR-22-C",
+     "given": "en notis om listan",
+     "when": "mottagaren trycker på den",
+     "then": "öppnas den listan"
+    },
+    {
+     "id": "BR-22-D",
+     "text": "Notiser om listan har ett eget reglage i Min profil och är avstängda från början. Arket visar vilka som inte går att nå."
+    },
+    {
+     "id": "BR-22-E",
+     "given": "att nätet är borta, att gränsen för antal utskick är nådd eller att notisen inte gick fram till någon",
+     "when": "personen skickar",
+     "then": "säger appen det direkt och behåller ändringarna. Inget skickas senare av sig självt"
+    }
+   ]
   }
  ]
 }
