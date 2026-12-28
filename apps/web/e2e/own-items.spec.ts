@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
+import { basketSummary, openBasket } from "./basket";
 import { chooseRecipe } from "./choose-recipe";
 import { openMenu, openWeeks, sheet } from "./list-sheets";
 import { listening } from "./listening";
@@ -53,8 +54,11 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
   await expect(family.getByRole("heading", { level: 2 })).toHaveText(["Skafferi och frys", "Övrigt"]);
   await expect(page.getByText("Listan är tom")).toHaveCount(0);
   await box(page, "kaffe").click();
+  await expect(basket(family)).toHaveText("1 av 2 i korgen", live);
+  await openBasket(family);
   await expect(box(family, "kaffe")).toBeChecked(live);
   await remove(family, "tandkräm");
+  await openBasket(page);
   await expect(rows(page)).toHaveCount(1, live);
 });
 
@@ -77,6 +81,7 @@ test("BR-16-A det man skriver utan nät finns kvar när appen har stängts, skic
   // Next week has never been fetched, but what the household has written is there.
   await (await openWeeks(reopened)).getByRole("link", { name: /nästa vecka/ }).click();
   await expect(reopened.getByRole("alert")).toContainText("Vi når inte listan.");
+  await openBasket(reopened);
   await expect(rows(reopened)).toHaveCount(2);
 
   // The first answer is lost, so everything is sent again.
@@ -92,6 +97,7 @@ test("BR-16-A det man skriver utan nät finns kvar när appen har stängts, skic
   await reopened.evaluate(() => dispatchEvent(new Event("online")));
   await expect.poll(() => saved(account)).toEqual([{ text: "3 bananer", place: "basket", marked_on: "2020-12-28" }, { text: "kaffe", place: null, marked_on: null }]);
   await reopened.reload();
+  await openBasket(reopened);
   await expect(rows(reopened)).toHaveCount(2);
 });
 
@@ -121,6 +127,7 @@ test("BR-16-A skickas en vara igen ändrar det inte vad någon annan har gjort m
   await expect(page.getByRole("alert")).toContainText("Vi når inte servern.");
   await page.unroute("**/rest/v1/own_items*");
   await page.evaluate(() => dispatchEvent(new Event("online")));
+  await openBasket(page);
   await expect(box(page, "kaffe")).toBeChecked();
   expect(await saved(account)).toEqual([{ text: "kaffe", place: "basket", marked_on: "2020-12-28" }]);
 });
@@ -131,17 +138,20 @@ test("BR-16-B egna varor syns i båda veckorna och är kvar nästa dag, men inte
   await write(page, "kaffe", "tvål");
   await box(page, "tvål").click();
   await (await openWeeks(page)).getByRole("link", { name: /nästa vecka/ }).click();
+  await openBasket(page);
   await expect(rows(page)).toHaveText([/^kaffe/i, /^tvål/i]);
   await expect(box(page, "tvål")).toBeChecked();
   await expect.poll(() => placesOf(account)).toEqual([null, "basket"]);
   // Also on a phone that has not heard anything since yesterday.
   await openAgainNextDay(page);
   await expect(rows(page)).toHaveText([/^kaffe/i]);
+  await expect(basketSummary(page)).toHaveCount(0);
   const family = await browser.newPage();
   await family.clock.setFixedTime(new Date(2020, 11, 29, 8));
   await signIn(family, account);
   await openTab(family, "Lista");
   await expect(rows(family)).toHaveText([/^kaffe/i]);
+  await expect(basketSummary(family)).toHaveCount(0);
 });
 
 test("BR-16-B finns ett pris i butiken eller hos oss visas det och räknas in, annars syns varan utan pris", async ({ page }) => {
@@ -166,6 +176,7 @@ test("BR-16-C en egen vara som också finns i ett recept står på en egen rad, 
   // Each is pressed for itself.
   await box(page, "mjölk 1 l ca 15 kr Egen vara").click();
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
+  await openBasket(page);
   await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^ris/i, /Egen vara$/]);
   await page.getByRole("button", { name: "Mer om mjölk 1 l, egen vara" }).click();
   await sheet(page).getByRole("button", { name: /^Ta bort från listan/ }).click();
@@ -178,6 +189,7 @@ test("BR-16-C en egen vara som också finns i ett recept står på en egen rad, 
   await expect.poll(() => placesOf(account)).toEqual(["basket"]);
   // The recipe's part stays in the basket the next day.
   await openAgainNextDay(page);
+  await openBasket(page);
   await expect(box(page, "mjölk 1 l")).toBeChecked();
   // And when it is needed again, only that is left to buy.
   await write(page, "1 l mjölk");
@@ -201,6 +213,7 @@ test("BR-16-E Ta bort från listan gäller egna varor och receptvaror, räknas i
     await expect(page.getByRole("button", { name: new RegExp(`^Mer om ${name}`) })).toBeFocused();
   }
   await box(page, "kaffe").click();
+  await openBasket(page);
   await remove(page, "kaffe");
   await undo(page).click();
   await expect(box(page, "kaffe")).toBeChecked();
@@ -255,6 +268,7 @@ test("BR-13-A listan med egna varor ser ut som senast godkända skärmbild, utan
   await openList(page, account, "ICA Supermarket");
   await write(page, "mjölk", "2 kaffe", "blöjor strl 4", "tvål");
   await box(page, "tvål").click();
+  await expect(basketSummary(page)).toHaveText("I korgen 1");
   await expect(basket(page)).toHaveText("1 av 9 i korgen");
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await showWholePage(page);

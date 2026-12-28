@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { acceptInvite, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, newEmail, openTab, password, runSql, signIn, tabs } from "./accounts";
+import { openBasket } from "./basket";
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
@@ -80,6 +81,7 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await expect(members(page)).toHaveText(["Vuxen 1Du, ägare", /^Vuxen 2/]);
   await expect(invites(page)).toHaveCount(0);
   await openTab(page, "Lista");
+  await openBasket(page);
   await expect(page.getByRole("checkbox", { name: "salt" })).toBeChecked();
 });
 

@@ -738,12 +738,12 @@ a.text-button {
 }
 
 /* What gets the focus is not under these either. */
-html:has(.week-bar, .bottom-bar) {
+html:has(.week-bar, .bottom-bar, .toast.surface-glass) {
   scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }
 
 /* These are always seen, so the page does not have to scroll for them. */
-:is(.dock, .week-bar, .bottom-bar) :is(a, button) {
+:is(.dock, .week-bar, .bottom-bar, .toast) :is(a, button) {
   scroll-margin-bottom: calc(-1 * (var(--dock-room) + 88px));
 }
 
@@ -1882,7 +1882,15 @@ html:has(.basket) {
 }
 
 .shopping h2 {
-  margin: 22px 0 2px;
+  margin: var(--space-l) 0 var(--space-s);
+}
+
+.shopping h2:focus {
+  outline: none;
+}
+
+.shopping > .chip-row {
+  margin-top: var(--space-xs);
 }
 
 .shopping > p {
@@ -1897,48 +1905,67 @@ html:has(.basket) {
 .shopping ul {
   margin: 0;
   padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-milk);
   list-style: none;
 }
 
-.shopping li {
-  display: flex;
-  gap: 4px;
+.shopping .folded {
+  margin: var(--space-s) 0 0;
+  border: 0;
+}
+
+.shopping .folded summary {
+  flex-direction: row;
+  gap: var(--space-s);
   align-items: center;
-  border-bottom: var(--line);
+  justify-content: flex-start;
+  min-height: 48px;
+}
+
+.shopping .folded h2 {
+  margin: 0;
+}
+
+.shopping .folded summary span {
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .shopping .text-button {
   flex: none;
   min-width: 44px;
-  margin-right: -8px;
-  padding: 0 8px;
+  padding: 0 var(--space-l);
   font: var(--font-support);
   font-weight: 600;
 }
 
+.shopping > .text-button {
+  padding: 0;
+}
+
 .at-home li {
-  min-height: 48px;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding-left: var(--space-l);
+}
+
+.at-home li + li {
+  border-top: var(--line);
 }
 
 .at-home li span {
   flex: 1;
   min-width: 0;
   color: var(--color-muted);
+  overflow-wrap: anywhere;
 }
 
-.shopping label {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 26px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: baseline;
-  padding: 13px 0;
-  cursor: pointer;
-}
-
-/* The button stays in line with the price, however long the name is. */
-.shopping li:has(label) {
-  align-items: start;
+/* The database has the names in lower case. */
+.at-home li span::first-letter {
+  text-transform: uppercase;
 }
 
 .more-button {
@@ -1962,88 +1989,7 @@ html:has(.basket) {
   stroke-width: 2;
 }
 
-.shopping :is(input, label svg) {
-  align-self: start;
-  grid-row: 1;
-  grid-column: 1;
-}
-
-.shopping input {
-  width: 26px;
-  height: 26px;
-  margin: 0;
-  border: 2px solid var(--color-control);
-  border-radius: 7px;
-  appearance: none;
-}
-
-.shopping input:checked {
-  border-color: var(--color-pine);
-  background: var(--color-pine);
-}
-
-.shopping label svg {
-  justify-self: center;
-  /* The middle of the box, which is 26px high. */
-  margin-top: 5px;
-  fill: none;
-  stroke: var(--color-white);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 3;
-  pointer-events: none;
-}
-
-.shopping li span {
-  overflow-wrap: anywhere;
-}
-
-/* The first line has its middle where the box and the button have theirs. */
-.shopping label > :is(span, strong) {
-  margin-top: 2px;
-}
-
-.shopping label span {
-  text-decoration: line-through transparent;
-}
-
-/* The database has the names in lower case. */
-.shopping li span::first-letter {
-  text-transform: uppercase;
-}
-
-.shopping label strong {
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-}
-
-.shopping label .badge {
-  margin-right: 8px;
-}
-
-/* Its own line, so that a long name has the whole width and the price stays where it is. */
-.shopping label small {
-  grid-column: 2 / -1;
-  margin-top: -8px;
-  overflow-wrap: anywhere;
-  color: var(--color-muted);
-  font: var(--font-support);
-}
-
-.shopping input:checked ~ :is(span, strong) {
-  color: var(--color-muted);
-}
-
-.shopping input:checked ~ span {
-  text-decoration-color: currentcolor;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .shopping :is(input, label span) {
-    transition: 200ms;
-    transition-property: background-color, border-color, color, text-decoration-color;
-  }
-
   .toggle::before,
   .toggle::after {
     transition: 150ms;

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callFunction, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
+import { openBasket } from "./basket";
 import { call, chooseRecipe, suggestNothing } from "./choose-recipe";
 import { openMenu, sheet } from "./list-sheets";
 import { monday } from "./open-list";
@@ -69,6 +70,7 @@ test("BR-22-A Meddela syns bara när personen har lagt till eller tagit bort egn
   await expect(box(page, "ost")).toBeVisible();
   // What somebody else has written, and what is ticked off.
   await box(page, "ost").click();
+  await openBasket(page);
   await expect(box(page, "ost")).toBeChecked();
   await expect(tell(page)).toHaveCount(0);
   await box(page, "ost").click();

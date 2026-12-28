@@ -12,8 +12,16 @@ interface PriceProps {
 /** What something costs, and how we know it. */
 export const Price = ({ kind, kronor }: PriceProps) => (
   <span className="price">
-    {kind === "offer" && <Badge tone="terracotta">{priceTexts.offer}</Badge>}{" "}
-    {kind === "corrected" && <Badge tone="mist">{priceTexts.corrected}</Badge>}{" "}
+    {kind === "offer" && (
+      <>
+        <Badge tone="terracotta">{priceTexts.offer}</Badge>{" "}
+      </>
+    )}
+    {kind === "corrected" && (
+      <>
+        <Badge tone="mist">{priceTexts.corrected}</Badge>{" "}
+      </>
+    )}
     {kind === "estimated" ? <Badge tone="ochre">{priceText(kronor)}</Badge> : <strong>{kronorText(kronor)}</strong>}
   </span>
 );
