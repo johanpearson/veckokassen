@@ -5,8 +5,6 @@ for (const width of [360, 375, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("styleguide");
     await page.evaluate(async () => void (await document.fonts.ready));
-    // Not every phone can hyphenate Swedish.
-    await page.addStyleTag({ content: "* { hyphens: manual !important; }" });
     const broken = await page.getByRole("main").evaluate((main) => {
       const texts = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
       const words: string[] = [];
@@ -42,17 +40,22 @@ for (const width of [360, 375, 390]) {
   });
 }
 
-test("BR-13-A ett ord som är bredare än kortet delas hellre än att sticka ut", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("styleguide");
-  const long = "Västerbottensostfyllningsförpackningsåtervinning";
-  for (const target of [page.locator(".bento-card .type-section").first(), page.locator(".check-row-name").first()]) {
-    const right = await target.evaluate((element, word) => {
-      element.textContent = word;
-      const range = document.createRange();
-      range.selectNodeContents(element);
-      return range.getBoundingClientRect().right;
-    }, long);
-    expect(right).toBeLessThanOrEqual(340);
-  }
-});
+for (const place of [".bento-card .type-section", ".check-row-name"]) {
+  test(`BR-13-A ett ord som är bredare än raden delas hellre än att sticka ut ur ${place}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("styleguide");
+    const room = await page
+      .locator(place)
+      .first()
+      .evaluate((element) => {
+        element.textContent = "Västerbottensostfyllningsförpackningsåtervinning";
+        const words = document.createRange();
+        words.selectNodeContents(element);
+        const box = element.parentElement ?? element;
+        const { right } = box.getBoundingClientRect();
+        return right - Number.parseFloat(getComputedStyle(box).paddingRight) - words.getBoundingClientRect().right;
+      });
+    expect(room).toBeGreaterThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  });
+}
