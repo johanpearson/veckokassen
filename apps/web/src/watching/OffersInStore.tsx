@@ -10,7 +10,7 @@ export function OffersInStore({ store, offers }: StoreOffers) {
   return (
     <section aria-labelledby={id}>
       <h2 id={id}>{watchedTexts.onOfferIn(store)}</h2>
-      <ul className="watched-offers">
+      <ul className="surface-milk watched-offers">
         {offers.map((offer) => (
           <li key={offer.ware}>
             <a href={watchedUrl}>

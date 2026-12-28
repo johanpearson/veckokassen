@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Carousel } from "../components/Carousel";
 import { Sources } from "../shopping/Sources";
 import { WatchedOffers } from "../watching/WatchedOffers";
 import type { StoreOffers } from "../watching/store-offers";
@@ -7,12 +8,11 @@ import { rememberWeek } from "../week/last-shown-week";
 import { weekTexts } from "../week/week.texts";
 import { planUrl } from "../week/week-url";
 import { ChangeWeek } from "./ChangeWeek";
-import { DayRow } from "./DayRow";
+import { DayCard } from "./DayCard";
 import { DishMenu } from "./DishMenu";
 import { EmptyDayMenu } from "./EmptyDayMenu";
 import { homeTexts } from "./home.texts";
 import type { HomeDish } from "./home-dishes";
-import { icons } from "./icons";
 import { LeftToBuy } from "./LeftToBuy";
 import { TodayTop } from "./TodayTop";
 import type { HomeWeek } from "./use-home-week";
@@ -30,11 +30,11 @@ interface PlannedWeekProps {
 
 export function PlannedWeek({ week, dishes, date, about, offers, onChange }: PlannedWeekProps) {
   const today = daysSinceMonday(date) + 1;
-  const menu = { week, onChange, className: "day-row" };
-  const rowFor = (name: string, dish: HomeDish) => (
+  const menu = { week, onChange, className: "surface-milk day-card" };
+  const cardFor = (name: string, dish: HomeDish) => (
     <li key={dish.id}>
       <DishMenu {...menu} dish={dish} today={today}>
-        <DayRow name={name} dish={dish} title={dish.title} text={homeTexts.facts(dish)} icon={icons.more} />
+        <DayCard name={name} dish={dish} />
       </DishMenu>
     </li>
   );
@@ -45,25 +45,21 @@ export function PlannedWeek({ week, dishes, date, about, offers, onChange }: Pla
       <main className="content home">
         <LeftToBuy week={week} />
         {about}
-        <div className="home-heading">
-          <h2>{homeTexts.rest}</h2>
-          <ChangeWeek week={week} onClear={onChange} />
-        </div>
-        {daysLeft.length === 0 && <p>{homeTexts.lastDay}</p>}
-        <ul className="day-list">
+        <Carousel title={homeTexts.rest} heading="h2" action={<ChangeWeek week={week} onClear={onChange} />}>
           {daysLeft.map(({ name, day }) => {
             const dish = dishes.find((each) => each.day === day);
-            if (dish) return rowFor(name, dish);
+            if (dish) return cardFor(name, dish);
             return (
               <li key={name}>
                 <EmptyDayMenu {...menu} day={day}>
-                  <DayRow name={name} title={homeTexts.noDinner} text={homeTexts.add} icon={icons.plus} />
+                  <DayCard name={name} />
                 </EmptyDayMenu>
               </li>
             );
           })}
-          {dishes.filter(({ day }) => day === null).map((dish) => rowFor(homeTexts.withoutDay, dish))}
-        </ul>
+          {dishes.filter(({ day }) => day === null).map((dish) => cardFor(homeTexts.withoutDay, dish))}
+        </Carousel>
+        {daysLeft.length === 0 && <p>{homeTexts.lastDay}</p>}
         <WatchedOffers offers={offers} />
         <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(date))}>
           {homeTexts.planNext}

@@ -31,6 +31,8 @@ export interface FetchedList extends Marks, Partial<ListPrices> {
   readonly budget?: number;
   /** The week's recipes, in the order of the days. Phones can have lists from before it existed. */
   readonly dishes?: readonly DishOnPhone[];
+  /** The dishes have changed on this phone since the items were fetched. */
+  readonly isBeforeDishes?: boolean;
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
 }

@@ -11,11 +11,14 @@ interface Dinners {
   readonly firstDay?: number;
 }
 
+/** The rows that end up on the list. */
+export const clearRows = ({ ingredients }: Pick<SavedRecipe, "ingredients">) => ingredients.filter((row) => row.status === "clear");
+
 /** What to buy for the week, or for the rest of it. */
 export function itemsFor({ recipes, dishes, plan, firstDay = 1 }: Dinners): { readonly items: readonly ShoppingItem[]; readonly lunchboxesWithoutDish: number } {
   const { inDish, withoutDish } = lunchboxesIn(plan.lunchboxes, dishes);
   const rowsOf = (some: readonly WeekDish[]) =>
-    recipes.filter(({ id }) => some.some((dish) => dish.id === id)).flatMap((recipe) => forPortions(recipe, portionsFor(plan, inDish.get(recipe.id))).filter((row) => row.status === "clear"));
+    recipes.filter(({ id }) => some.some((dish) => dish.id === id)).flatMap((recipe) => forPortions({ ...recipe, ingredients: clearRows(recipe) }, portionsFor(plan, inDish.get(recipe.id))));
   const left = dishes.filter(({ day }) => (day ?? firstDay) >= firstDay);
   return { items: shoppingList(rowsOf(left), rowsOf(dishes)), lunchboxesWithoutDish: withoutDish };
 }

@@ -4,8 +4,8 @@ import type { SavedRecipe } from "../recipes/saved-recipes";
 import { chooseFor } from "../week/day-to-fill";
 import { weekTexts } from "../week/week.texts";
 import { weekUrl } from "../week/week-url";
-import { DayRow } from "./DayRow";
 import { homeTexts } from "./home.texts";
+import { SuggestedDish } from "./SuggestedDish";
 import { useDaySuggestions } from "./use-day-suggestions";
 import type { HomeWeek } from "./use-home-week";
 
@@ -45,7 +45,7 @@ export function EmptyDayMenu({ week, day, onChange, className, children }: Empty
             recipes.map((recipe) => (
               <li key={recipe.id}>
                 <button type="button" className="recipe-row" onClick={() => add(recipe)}>
-                  <DayRow dish={recipe} title={recipe.title} text={homeTexts.facts(recipe)} />
+                  <SuggestedDish dish={recipe} />
                 </button>
               </li>
             ))}
