@@ -26,17 +26,23 @@ for (const width of [360, 375, 390]) {
     expect(broken).toEqual([]);
   });
 
-  test(`BR-13-A rader som skrollar i sidled går ända ut till skärmkanten i ${width} px`, async ({ page }) => {
+  test(`BR-13-A karusellen går ända ut till skärmkanten i ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("styleguide");
-    const rows = page.locator(".carousel-row, .chip-row");
-    await expect(rows).toHaveCount(3);
-    const sides = await rows.evaluateAll((all) => all.map((row) => [row.getBoundingClientRect().left, row.getBoundingClientRect().right]));
-    expect(sides).toEqual([[0, width], [0, width], [0, width]]);
-    // At rest, what is in them starts where everything else does.
-    const starts = await rows.evaluateAll((all) => all.map((row) => row.firstElementChild?.getBoundingClientRect().left));
-    expect(starts).toEqual([20, 20, 20]);
+    const row = page.locator(".carousel-row");
+    expect(await row.boundingBox()).toMatchObject({ x: 0, width });
+    // At rest, the first card starts where everything else does.
+    expect(await row.getByRole("listitem").first().boundingBox()).toMatchObject({ x: 20 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+
+  test(`BR-13-A alla chips syns utan att skrolla i sidled i ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("styleguide");
+    const chips = page.locator(".chip");
+    await expect(chips).toHaveCount(8);
+    const outside = await chips.evaluateAll((all) => all.filter((chip) => chip.getBoundingClientRect().left < 20 || chip.getBoundingClientRect().right > innerWidth - 20).map((chip) => chip.textContent));
+    expect(outside).toEqual([]);
   });
 }
 

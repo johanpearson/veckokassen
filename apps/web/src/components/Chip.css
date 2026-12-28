@@ -1,6 +1,5 @@
 .chip {
-  flex: none;
-  max-width: 280px;
+  max-width: 100%;
   min-width: 44px;
   min-height: 44px;
   padding: var(--space-s) var(--space-l);
@@ -20,17 +19,12 @@
   color: var(--color-white);
 }
 
-/* Out to the sides of the screen, or the chips are cut off beside them. Over and under is room for the outline around what has the focus. */
 .chip-row {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: var(--space-s);
   min-width: 0;
-  margin: calc(-1 * var(--space-s)) calc(-1 * var(--page-margin));
-  padding: var(--space-s) var(--page-margin);
+  margin: 0;
+  padding: 0;
   border: 0;
-  overflow-x: auto;
-  scroll-padding: 0 var(--page-margin);
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
