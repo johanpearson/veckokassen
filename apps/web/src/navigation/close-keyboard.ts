@@ -7,5 +7,5 @@ let { innerWidth: width, innerHeight: height } = window;
 addEventListener("resize", () => {
   const isClosed = innerWidth === width && innerHeight - height > keyboard;
   ({ innerWidth: width, innerHeight: height } = window);
-  if (isClosed && document.activeElement instanceof HTMLElement && document.activeElement.matches(":is(input, textarea)")) document.activeElement.blur();
+  if (isClosed) document.querySelector<HTMLElement>(":is(input, textarea):focus")?.blur();
 });

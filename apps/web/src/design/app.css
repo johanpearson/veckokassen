@@ -1993,6 +1993,11 @@ html:has(.basket) {
   overflow-wrap: anywhere;
 }
 
+/* The first line has its middle where the box and the button have theirs. */
+.shopping label > :is(span, strong) {
+  margin-top: 2px;
+}
+
 .shopping label span {
   text-decoration: line-through transparent;
 }

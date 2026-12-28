@@ -36,9 +36,9 @@ test("BR-13-A menyn står i linje med namnet och kryssrutan, även när namnet t
   for (const width of widths) {
     await page.setViewportSize({ width, height: 844 });
     const lineHeight = 22;
-    expect((await rows(page).filter({ hasText: "kidneybönor" }).locator("label span").boundingBox())?.height).toBeGreaterThanOrEqual(2 * lineHeight - 1);
+    expect((await rows(page).filter({ hasText: "kidneybönor" }).locator("label > span").boundingBox())?.height).toBeGreaterThanOrEqual(2 * lineHeight - 1);
     for (const row of await rows(page).all()) {
-      const line = await middleOfLine(row.locator("label span"));
+      const line = await middleOfLine(row.locator("label > span"));
       expect(Math.abs((await middle(row.getByRole("button"))) - line)).toBeLessThan(2);
       expect(Math.abs((await middle(row.getByRole("checkbox"))) - line)).toBeLessThan(2);
     }

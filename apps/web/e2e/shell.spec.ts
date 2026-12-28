@@ -40,10 +40,25 @@ test("BR-14-A dockan syns hel på varje huvudskärm och skymmer inte det sista i
     await openTab(page, tab);
     await expect(tabs(page).getByRole("link")).toHaveText([...mainScreens]);
     await expect(tabs(page)).toBeInViewport({ ratio: 1 });
-    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-    expect(await bottomOf(page.getByRole("main"))).toBeLessThanOrEqual(await topOf(tabs(page)));
+    // Again until everything is loaded, since the page grows then.
+    await expect(async () => {
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      expect(await bottomOf(page.getByRole("main"))).toBeLessThanOrEqual(await topOf(tabs(page)));
+    }).toPass({ timeout: 5000 });
   }
 });
+
+for (const width of [360, 375]) {
+  test(`BR-13-A inget sticker ut på huvudskärmarna i ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await start(page);
+    for (const tab of mainScreens) {
+      await openTab(page, tab);
+      await page.waitForLoadState("networkidle");
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+}
 
 test("BR-14-A dockan skymmer inte det som får fokus", async ({ page }) => {
   await start(page);
@@ -80,6 +95,9 @@ test("BR-14-A dockan kommer tillbaka när tangentbordet stängs, fast fältet ha
   await page.setViewportSize({ width: 390, height: 545 });
   await expect(field).toBeFocused();
   await expect(page.locator(".dock")).toBeHidden();
+  // A keyboard is up for longer than a frame, so the page has always seen the low viewport.
+  await page.waitForFunction(() => innerHeight === 545);
+  await page.evaluate(() => new Promise(requestAnimationFrame));
   await closeKeyboard(page);
   await expect(page.locator(".dock")).toBeVisible();
   await expect(field).toHaveValue("mjölk");
