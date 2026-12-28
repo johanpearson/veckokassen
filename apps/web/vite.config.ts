@@ -14,9 +14,8 @@ const fillServiceWorker: Plugin = {
     handler(_options, bundle) {
       const { "sw.js": worker, "index.html": page, ...app } = bundle;
       if (worker?.type !== "chunk" || page?.type !== "asset") this.error("sw.js or index.html is missing from the build");
-      // Every browser with service workers reads woff2.
-      // Every browser with service workers reads woff2. File names change with the content.
-      const files = Object.keys(app).filter((file) => !file.endsWith(".woff"));
+      // Every browser with service workers reads woff2, and nobody needs the styleguide offline. File names change with the content.
+      const files = Object.keys(app).filter((file) => !/\.woff$|\/StyleguideScreen-/.test(file));
       const contents = `const APP_FILES=${JSON.stringify(files)},APP_PAGE=${JSON.stringify(String(page.source))};${worker.code}`;
       const version = createHash("sha256").update(contents).digest("hex").slice(0, 12);
       worker.code = `const APP_VERSION="${version}";${contents}`;

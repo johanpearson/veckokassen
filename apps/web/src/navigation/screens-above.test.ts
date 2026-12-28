@@ -25,6 +25,6 @@ test.each([
   expect(screensAbove(path)).toEqual(above);
 });
 
-test.each(["", "inbjudan", "nytt-hushall", "tallrikar", "recept/42", "vecka-hej"])("BR-14-A %j har ingenting bakom sig", (path) => {
+test.each(["", "inbjudan", "nytt-hushall", "tallrikar", "styleguide", "recept/42", "vecka-hej"])("BR-14-A %j har ingenting bakom sig", (path) => {
   expect(screensAbove(path)).toEqual([]);
 });

@@ -7,10 +7,17 @@ const src = fileURLToPath(new URL("../", import.meta.url));
 const design = readFileSync(new URL("../../../../docs/design/DESIGN.md", import.meta.url), "utf8");
 const tokens = readFileSync(new URL("tokens.css", import.meta.url), "utf8");
 
-test("BR-13-A tokens har samma färger som DESIGN.md", () => {
-  const documented = [...design.matchAll(/^\| `(\w+)` \| (#\w{6}) \|/gm)].map(([, name, hex]) => `${name} ${hex}`);
-  const actual = [...tokens.matchAll(/--color-(\w+): (#\w{6});/g)].map(([, name, hex]) => `${name} ${hex}`);
-  expect(documented).toHaveLength(10);
+/** Both parts of each file say the same colors until the whole app has the new look. */
+const [newDesign = "", oldDesign = ""] = design.split("## Det gamla utseendet");
+const [oldTokens = "", newTokens = ""] = tokens.split(":root:has(.new-design)");
+
+test.each([
+  { look: "gamla", documentation: oldDesign, css: oldTokens, count: 10 },
+  { look: "nya", documentation: newDesign, css: newTokens, count: 15 },
+])("BR-13-A $look tokens har samma färger som DESIGN.md", ({ documentation, css, count }) => {
+  const documented = [...documentation.matchAll(/^\| `(\w+)` \| (#\w{6}) \|/gm)].map(([, name, hex]) => `${name} ${hex}`);
+  const actual = [...css.matchAll(/--color-(\w+): (#\w{6});/g)].map(([, name, hex]) => `${name} ${hex}`);
+  expect(documented).toHaveLength(count);
   expect(actual).toEqual(documented);
 });
 

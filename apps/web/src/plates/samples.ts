@@ -1,5 +1,5 @@
 /** Made-up recipes: the ten plates in the design, one of each kind of dish, and one with foods we have no drawing for. Grams per ingredient. */
-export const samples: Record<string, Record<string, number>> = {
+const gramsByRecipe: Record<string, Record<string, number>> = {
   "Ugnslax med dill och potatis": { Laxfilé: 600, Potatis: 800, "Crème fraiche": 200, Dill: 20, Citron: 100, "Gul lök": 150 },
   "Kycklinggryta med kokos": { Kycklingfilé: 600, Ris: 300, Kokosmjölk: 400, "Röd chili": 15, Koriander: 20 },
   Linsbolognese: { Spaghetti: 400, "Röda linser": 300, "Krossade tomater": 400, "Gul lök": 150, Basilika: 20 },
@@ -22,3 +22,8 @@ export const samples: Record<string, Record<string, number>> = {
   "Hamburgare med klyftpotatis": { Hamburgerbröd: 400, Nötfärs: 600, Potatis: 1000, Tomater: 200 },
   "Recept med okända råvaror": { Drakfrukt: 400, Kronärtskocka: 300, Persilja: 20 },
 };
+
+export const samples = Object.entries(gramsByRecipe).map(([title, grams]) => ({
+  title,
+  ingredients: Object.entries(grams).map(([name, amount]) => ({ name, grams: amount })),
+}));

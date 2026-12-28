@@ -4199,7 +4199,58 @@
    "title": "Utseende",
    "status": "accepted",
    "context": "Se [Veckokassen design](https://claude.ai/artifact/YL3mhvetGeL2pjnKuk6RFt).",
-   "rationale": "Familjen Grotesk, vit yta, rödbeta som handlingsfärg och gult bara för extrapriser. Varje recept får en tecknad tallrik som ritas efter råvarorna, i stället för foton. Inga gradienter, emojis, glaseffekter eller AI-chattar.",
+   "rationale": "Familjen Grotesk, vit yta, rödbeta som handlingsfärg och gult bara för extrapriser. Varje recept får en tecknad tallrik som ritas efter råvarorna, i stället för foton. Inga gradienter, emojis, glaseffekter eller AI-chattar. Ersätts av D-utseende-2 när #207 är klar.",
+   "satisfies": [
+    "BR-13"
+   ]
+  },
+  {
+   "id": "D-utseende-2",
+   "title": "Nytt utseende: tallgrönt, varmt vitt och glas",
+   "status": "accepted",
+   "context": "Etapp 6. Det gamla utseendet är vitt, vinrött och gult, utan glas.",
+   "rationale": "Johan sa ja 28 december 2026. Tallgrönt är handlingsfärg. Salvia betyder besparing, terrakotta extrapris och varning, ockra uppskattat pris och dimblått information. Familjen Grotesk och de tecknade tallrikarna är kvar. Hela appen byter samtidigt, så att familjen aldrig ser två paletter. Värdena står i docs/design/DESIGN.md och visas på /styleguide.",
+   "satisfies": [
+    "BR-13"
+   ]
+  },
+  {
+   "id": "D-glas",
+   "title": "Glas bara på det som flyter",
+   "status": "accepted",
+   "context": "Oskärpa är tung för mobilen, och text på genomskinliga ytor kan bli svår att läsa.",
+   "options": [
+    {
+     "name": "Vitt med 0,88 bakom text",
+     "pros": [
+      "Stödtext får minst 4,5:1 även över den mörkaste tallriken"
+     ],
+     "cons": [
+      "Mindre av innehållet lyser igenom"
+     ]
+    },
+    {
+     "name": "Vitt med 0,72",
+     "pros": [
+      "Mer glas"
+     ],
+     "cons": [
+      "Stödtext får bara 3,6:1 över mörkt innehåll"
+     ]
+    }
+   ],
+   "chosen": "Vitt med 0,88 bakom text",
+   "rationale": "Bara dockan, inmatningsfältet, toasten och arken har oskärpa, och högst två sådana ytor syns samtidigt. Kort är mjölkvita utan oskärpa.",
+   "satisfies": [
+    "BR-13-B"
+   ]
+  },
+  {
+   "id": "D-rorelse",
+   "title": "Rörelse med CSS, utan bibliotek",
+   "status": "accepted",
+   "context": "Dockan, arken och listans svep ska kännas fjädrande.",
+   "rationale": "Två fjädrar med CSS linear(), 200 och 380 ms, räcker tillsammans med pekarhändelser. Biblioteket motion läggs inte till. Rörelsen är av vid prefers-reduced-motion.",
    "satisfies": [
     "BR-13"
    ]
@@ -4549,6 +4600,15 @@
     "val",
     "standardval",
     "slv"
+   ]
+  },
+  {
+   "id": "M6",
+   "title": "6. Ny design",
+   "description": "Först grunden på /styleguide och komponenterna där. Sedan byter hela appen färger, docka och ark på en gång. Därefter tallrikarna och inköpslistan.",
+   "includes": [
+    "lista",
+    "pwa"
    ]
   }
  ],
