@@ -1,10 +1,7 @@
-import type { StorePurchase } from "@veckokassen/domain";
 import type { ListRow } from "../shopping/list-rows";
 import { correctPriceTexts } from "../shopping/correct-price.texts";
-import { shoppingTexts } from "../shopping/shopping.texts";
 
 const capitalized = (ware: string) => correctPriceTexts.wareName({ name: ware });
-const nameOf = ({ item }: Pick<ListRow, "item">) => capitalized(item.name);
 
 export const scanTexts = {
   scan: "Skanna streckkod",
@@ -27,7 +24,10 @@ export const scanTexts = {
   orChoose: "Eller välj från listan",
   addAsBought: "Lägg till som köpt",
   wrongWare: "Fel vara",
-  /** "Laxfilé, 89 kr, ligger i korgen" */
-  isInBasket: (row: ListRow, purchase: StorePurchase | undefined) => `${nameOf(row)}${purchase ? `, ${shoppingTexts.price(purchase)},` : ""} ligger i korgen`,
-  wasInBasket: (row: ListRow) => `${nameOf(row)} ligger redan i korgen`,
+  tryAgain: "Försök igen",
+  scanOn: "Skanna vidare",
+  aboutCamera: "Varan bockas av när koden har lästs.",
+  nameOf: ({ item }: Pick<ListRow, "item">) => capitalized(item.name),
+  isInBasket: "Ligger i korgen",
+  wasInBasket: "Ligger redan i korgen",
 };

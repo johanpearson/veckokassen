@@ -1624,32 +1624,6 @@ h2 + .link-rows {
   flex: 1;
 }
 
-/* What the camera sees, with a line to hold the barcode at. */
-.camera {
-  position: relative;
-  height: 210px;
-  overflow: hidden;
-  border-radius: var(--radius-field);
-  background: var(--color-ink);
-}
-
-.camera::after {
-  content: "";
-  position: absolute;
-  top: calc(50% - 1.5px);
-  right: 12%;
-  left: 12%;
-  height: 3px;
-  background: var(--color-white);
-}
-
-.camera video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 /* Stays in sight, so that the count shows however far down in the shop you are. */
 .basket {
   position: sticky;
