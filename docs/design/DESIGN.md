@@ -1,6 +1,6 @@
 # Design
 
-Johan godkände ett nytt utseende 28 december 2026. Sidan `/styleguide` visar grunden, utan konto. Komponenterna kommer dit i #206 och byts in i hela appen i #207.
+Johan godkände ett nytt utseende 28 december 2026. Sidan `/styleguide` visar grunden och komponenterna, utan konto. Komponenterna byts in i hela appen i #207.
 
 **Alla skärmar har ännu det gamla utseendet.** Bygger du något i dem före #207 gäller [Det gamla utseendet](#det-gamla-utseendet) längre ner. Där står också det som inte ändras: tallriken, texterna och vad varje skärm innehåller. Säger de två delarna olika gäller den här för allt nytt.
 
@@ -63,6 +63,17 @@ Priser och antal använder `tabular-nums`.
 ## Ny rörelse
 
 Två fjädrar med CSS `linear()`: `--spring-short` (200 ms) och `--spring-long` (380 ms). De är 0 s vid `prefers-reduced-motion`. Rörelse används bara när den förklarar något.
+
+## Komponenter
+
+De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
+
+- Ikonerna kommer från `lucide-react`.
+- Allt som går att svepa eller dra går även att göra med knapp.
+- `Sheet` dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
+- `CheckRow` sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
+- `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas.
+- Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
 
 ## Undvik i det nya
 

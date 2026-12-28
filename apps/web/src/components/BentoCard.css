@@ -1,0 +1,24 @@
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-m);
+}
+
+.bento-card {
+  display: grid;
+  gap: var(--space-s);
+  align-content: space-between;
+  justify-items: start;
+  padding: var(--space-l);
+  overflow-wrap: anywhere;
+}
+
+.bento-card-wide {
+  grid-column: 1 / -1;
+}
+
+.bento-card h3 {
+  margin: 0;
+  color: var(--color-muted);
+  font: var(--font-support);
+}

@@ -1,0 +1,145 @@
+/* Sideways is ours, and up and down is for the browser to scroll. */
+.check-row {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+
+.check-row + .check-row {
+  border-top: 1px solid var(--color-bg);
+}
+
+.check-row-behind {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  padding: 0 var(--space-l);
+  font-weight: 600;
+}
+
+.check-row-behind.to-right {
+  background: var(--color-sageTint);
+  color: var(--color-sage);
+}
+
+.check-row-behind.to-left {
+  justify-content: flex-end;
+  background: var(--color-mistTint);
+  color: var(--color-mist);
+}
+
+/* Something happens if the finger is lifted now. */
+.check-row-behind.to-right[data-ready="true"] {
+  background: var(--color-sage);
+  color: var(--color-white);
+}
+
+.check-row-behind.to-left[data-ready="true"] {
+  background: var(--color-mist);
+  color: var(--color-white);
+}
+
+.check-row-front {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--color-milk);
+  transition: translate var(--spring-long);
+}
+
+.check-row label {
+  display: flex;
+  flex: 1;
+  gap: var(--space-m);
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: var(--space-s) 0 var(--space-s) var(--space-l);
+  cursor: pointer;
+}
+
+.check-row-box {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+
+.check-row-box > * {
+  grid-area: 1 / 1;
+}
+
+.check-row input {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  border: 2px solid var(--color-control);
+  border-radius: var(--space-s);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    background-color var(--spring-short),
+    border-color var(--spring-short);
+}
+
+.check-row input:checked {
+  border-color: var(--color-pine);
+  background: var(--color-pine);
+}
+
+.check-row-box svg {
+  color: var(--color-white);
+  pointer-events: none;
+  scale: 0;
+  transition: scale var(--spring-long);
+}
+
+.check-row input:checked + svg {
+  scale: 1;
+}
+
+.check-row-name {
+  flex: 1;
+  min-width: 0;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.check-row small {
+  display: block;
+  color: var(--color-muted);
+  font: var(--font-support);
+}
+
+.check-row label:has(:checked) .check-row-name {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+/* Too narrow for a badge beside the number, so that the name gets more room. */
+.check-row .price {
+  flex: none;
+  max-width: 88px;
+}
+
+.check-row button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: var(--color-muted);
+}
+
+/* Inside, since the row cuts what is outside it. */
+.check-row :focus-visible {
+  outline-offset: -3px;
+}

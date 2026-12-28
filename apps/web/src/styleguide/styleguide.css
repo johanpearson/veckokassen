@@ -202,16 +202,91 @@
   gap: var(--space-m);
 }
 
+/* Above the dock. */
 .glass {
   position: sticky;
-  bottom: calc(var(--space-m) + env(safe-area-inset-bottom));
+  bottom: calc(var(--dock-height) + 2 * var(--space-m) + env(safe-area-inset-bottom));
   display: grid;
   gap: var(--space-xs);
   margin-top: var(--space-m);
   padding: var(--space-m) var(--space-l);
-  border: var(--glass-edge);
+}
+
+/* The dock and the toast are already two blurred surfaces. */
+.styleguide:has(.toast.surface-glass) .glass {
+  backdrop-filter: none;
+}
+
+.sample-button {
+  min-height: 48px;
+  padding: var(--space-m) var(--space-xl);
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-pine);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.sample-button[aria-disabled="true"] {
+  background: var(--color-milk);
+  color: var(--color-muted);
+}
+
+.sample-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sample-rows button {
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.check-row-samples {
   border-radius: var(--radius-card);
-  background: var(--glass-fill);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: var(--glass-filter);
+  gap: 0;
+  overflow: hidden;
+}
+
+.badge-samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+.price-samples li {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.surface-sample {
+  padding: var(--space-l);
+}
+
+.day-sample {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: center;
+  height: 100%;
+  padding: var(--space-m);
+}
+
+.day-sample strong {
+  display: block;
+}
+
+.day-sample button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
 }

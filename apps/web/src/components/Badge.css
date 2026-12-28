@@ -1,0 +1,29 @@
+.badge {
+  display: inline-block;
+  padding: 3px var(--space-s);
+  border-radius: var(--radius-field);
+  font: var(--font-support);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.badge-sage {
+  background: var(--color-sageTint);
+  color: var(--color-sage);
+}
+
+.badge-terracotta {
+  background: var(--color-terracottaTint);
+  color: var(--color-terracotta);
+}
+
+.badge-ochre {
+  background: var(--color-ochreTint);
+  color: var(--color-ochre);
+}
+
+.badge-mist {
+  background: var(--color-mistTint);
+  color: var(--color-mist);
+}

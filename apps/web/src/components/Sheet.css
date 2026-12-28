@@ -1,0 +1,94 @@
+/* As much below the screen as the spring goes too far, or the page is seen under it. */
+dialog.pull-sheet {
+  --below: 40px;
+  width: min(480px, 100%);
+  max-width: none;
+  max-height: calc(88% + var(--below));
+  margin: auto auto calc(-1 * var(--below));
+  padding: 0 0 var(--below);
+  border-bottom: 0;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  color: var(--color-ink);
+  gap: 0;
+  overflow: hidden;
+  translate: 0 100%;
+  transition:
+    translate var(--spring-long),
+    display var(--spring-long) allow-discrete,
+    overlay var(--spring-long) allow-discrete;
+}
+
+dialog.pull-sheet[open] {
+  translate: 0 0;
+}
+
+.pull-sheet::backdrop {
+  background: var(--backdrop);
+  opacity: 0;
+  transition:
+    opacity var(--spring-long),
+    display var(--spring-long) allow-discrete,
+    overlay var(--spring-long) allow-discrete;
+}
+
+.pull-sheet[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.pull-sheet[open] {
+    translate: 0 100%;
+  }
+
+  .pull-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.pull-sheet-top {
+  flex: none;
+  padding: var(--space-xl) 72px var(--space-m) 20px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Shows that it can be dragged. */
+.pull-sheet-top::before {
+  position: absolute;
+  top: var(--space-s);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--color-control);
+  content: "";
+}
+
+.pull-sheet-top h2 {
+  letter-spacing: var(--tracking-section);
+}
+
+.pull-sheet-content {
+  display: grid;
+  gap: var(--space-m);
+  min-height: 0;
+  padding: var(--space-xs) 20px calc(var(--space-xl) + env(safe-area-inset-bottom));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+}
+
+.pull-sheet-close {
+  position: absolute;
+  top: var(--space-m);
+  right: var(--space-m);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: none;
+  color: inherit;
+}
