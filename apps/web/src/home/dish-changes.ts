@@ -1,5 +1,5 @@
 import type { SavedRecipe } from "../recipes/saved-recipes";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { clearWeek, type Move, moveDish, restoreWeek, saveChoice } from "../week/week-recipes";
 import { homeTexts } from "./home.texts";
 import type { HomeDish } from "./home-dishes";

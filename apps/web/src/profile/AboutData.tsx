@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { RowContent } from "../design/RowContent";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { profileTexts } from "./profile.texts";
 
 const { title, text } = profileTexts.data;

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { RetryButton } from "../account/RetryButton";
-import { Latest, type LatestChange } from "../design/Latest";
+import { Toast } from "../components/Toast";
+import type { LatestChange } from "../design/latest-change";
 import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
 import { Tabs } from "../navigation/Tabs";
@@ -24,7 +25,7 @@ export function WatchedScreen() {
       back={{ href: familyUrl, name: watchedTexts.back }}
       tabs={
         <div className="week-bottom">
-          <Latest ref={latestRef} latest={latest} />
+          <Toast ref={latestRef} latest={latest} onClose={() => setLatest(undefined)} />
           <Tabs shown="family" />
         </div>
       }

@@ -1,5 +1,5 @@
 import type { RefObject } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { weekTexts } from "../week/week.texts";
 import { homeTexts } from "./home.texts";
 import type { HomeDish } from "./home-dishes";

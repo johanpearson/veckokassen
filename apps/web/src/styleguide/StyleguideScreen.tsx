@@ -22,7 +22,7 @@ function Spring({ length }: { length: "short" | "long" }) {
 /** Test page for the new design. Nothing in the app links to it. */
 export function StyleguideScreen() {
   return (
-    <main className="new-design styleguide">
+    <main className="styleguide">
       <h1>{texts.title}</h1>
       <p>{texts.intro}</p>
 

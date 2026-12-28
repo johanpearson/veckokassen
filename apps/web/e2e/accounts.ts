@@ -64,7 +64,11 @@ export async function fillAndSignIn(page: Page, account: { email: string }) {
 
 /** The way between the main screens. Only for an account with a household. */
 export const tabs = (page: Page) => page.getByRole("navigation", { name: "Flikar" });
-export const openTab = (page: Page, name: "Hem" | "Recept" | "Lista" | "Hushåll") => tabs(page).getByRole("link", { name }).click();
+/** The dock is hidden while someone writes, so the keyboard is closed first. */
+export async function openTab(page: Page, name: "Hem" | "Recept" | "Lista" | "Hushåll") {
+  await page.locator(":root").evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await tabs(page).getByRole("link", { name }).click();
+}
 
 /** At Planera, where most of the tests start. */
 export async function signIn(page: Page, account: { email: string }, path = "planera") {

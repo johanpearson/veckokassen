@@ -16,7 +16,7 @@ export function RowsSheetSample({ button, title, names }: RowsSheetSampleProps) 
         {button}
       </button>
       <Sheet ref={sheet} title={title}>
-        <ul className="sample-rows">
+        <ul>
           {names.map((name) => (
             <li key={name}>
               <button type="button" onClick={() => sheet.current?.close()}>

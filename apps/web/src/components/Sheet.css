@@ -1,15 +1,14 @@
 /* As much below the screen as the spring goes too far, or the page is seen under it. */
-dialog.pull-sheet {
+dialog.sheet {
   --below: 40px;
   width: min(480px, 100%);
   max-width: none;
   max-height: calc(88% + var(--below));
   margin: auto auto calc(-1 * var(--below));
   padding: 0 0 var(--below);
-  border-bottom: 0;
+  border-width: 1px 0 0;
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   color: var(--color-ink);
-  gap: 0;
   overflow: hidden;
   translate: 0 100%;
   transition:
@@ -18,11 +17,19 @@ dialog.pull-sheet {
     overlay var(--spring-long) allow-discrete;
 }
 
-dialog.pull-sheet[open] {
+dialog.sheet[open] {
+  display: flex;
+  flex-direction: column;
   translate: 0 0;
 }
 
-.pull-sheet::backdrop {
+/* On its way out. What is behind it can be pressed at once. */
+.sheet:not([open]),
+.sheet:not([open])::backdrop {
+  pointer-events: none;
+}
+
+.sheet::backdrop {
   background: var(--backdrop);
   opacity: 0;
   transition:
@@ -31,21 +38,21 @@ dialog.pull-sheet[open] {
     overlay var(--spring-long) allow-discrete;
 }
 
-.pull-sheet[open]::backdrop {
+.sheet[open]::backdrop {
   opacity: 1;
 }
 
 @starting-style {
-  dialog.pull-sheet[open] {
+  dialog.sheet[open] {
     translate: 0 100%;
   }
 
-  .pull-sheet[open]::backdrop {
+  .sheet[open]::backdrop {
     opacity: 0;
   }
 }
 
-.pull-sheet-top {
+.sheet-top {
   flex: none;
   padding: var(--space-xl) 72px var(--space-m) var(--page-margin);
   cursor: grab;
@@ -54,7 +61,7 @@ dialog.pull-sheet[open] {
 }
 
 /* Shows that it can be dragged. */
-.pull-sheet-top::before {
+.sheet-top::before {
   position: absolute;
   top: var(--space-s);
   left: calc(50% - 18px);
@@ -65,11 +72,11 @@ dialog.pull-sheet[open] {
   content: "";
 }
 
-.pull-sheet-top h2 {
+.sheet-top h2 {
   letter-spacing: var(--tracking-section);
 }
 
-.pull-sheet-content {
+.sheet-content {
   display: grid;
   gap: var(--space-m);
   min-height: 0;
@@ -78,7 +85,7 @@ dialog.pull-sheet[open] {
   overscroll-behavior: contain;
 }
 
-.pull-sheet-close {
+.sheet-close {
   position: absolute;
   top: var(--space-m);
   right: var(--space-m);

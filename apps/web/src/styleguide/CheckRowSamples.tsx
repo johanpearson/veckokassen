@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { CheckRow } from "../components/CheckRow";
 import { Price } from "../components/Price";
 import { Sheet } from "../components/Sheet";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { checkRowSampleTexts as texts, checkRowWares } from "./component-samples.texts";
 
 type Ware = (typeof checkRowWares)[number];

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Chip } from "../components/Chip";
 import { ChipRow } from "../components/ChipRow";
 import { Segmented } from "../components/Segmented";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import { choiceSampleTexts as texts } from "./component-samples.texts";
 
 export function ChoiceSamples({ onChange }: { onChange: (latest: LatestChange) => void }) {

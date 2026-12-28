@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
 import { NameSheet } from "../design/NameSheet";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { icons } from "../home/icons";
 import { listsTexts } from "./lists.texts";
 import type { OwnList } from "./own-list";

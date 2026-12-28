@@ -6,7 +6,7 @@ license: Complete terms in LICENSE.txt
 
 # Frontend Design
 
-**In this repo the direction is already approved.** `docs/design/DESIGN.md` wins over everything below. Its first part is the new look, which `/styleguide` shows and new components follow. Until #207 is merged, the screens of the app follow "Det gamla utseendet" in the same file and the images in `docs/design/screens/`. So do not propose new palettes, typefaces or concepts. Use this skill for craft, for self-critique, and for screens the design does not cover, in the same style.
+**In this repo the direction is already approved.** `docs/design/DESIGN.md` wins over everything below. `/styleguide` shows it. The images in `docs/design/screens/` have the old colors, so follow them only for what a screen contains. So do not propose new palettes, typefaces or concepts. Use this skill for craft, for self-critique, and for screens the design does not cover, in the same style.
 
 Approach this as the design lead at a design studio known for giving every client a distinct visual identity that is not mistaken for anyone else's. This client has already rejected proposals that felt cliché or templated, and is paying for a distinctive point of view: make deliberate, opinionated choices about palette, typography, and layout that are specific to this brief, and take aesthetic risk if justified.
 

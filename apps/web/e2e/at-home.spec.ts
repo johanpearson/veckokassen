@@ -132,6 +132,8 @@ test("SYN-4-A, BR-13-A gruppen Har hemma ser ut som senast godkända skärmbild,
   expect(await page.getByRole("dialog").evaluate((sheet) => sheet.scrollWidth)).toBe(360);
   await have.click();
   await expect(atHome(page)).toHaveCount(3);
+  // Its buttons are measured too as long as it can be seen.
+  await expect(page.getByRole("dialog")).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.locator("button:visible, main label, a:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });

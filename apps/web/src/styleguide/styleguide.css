@@ -205,7 +205,7 @@
 /* Above the dock. */
 .glass {
   position: sticky;
-  bottom: calc(var(--dock-height) + 2 * var(--space-m) + env(safe-area-inset-bottom));
+  bottom: var(--dock-room);
   display: grid;
   gap: var(--space-xs);
   margin-top: var(--space-m);
@@ -230,22 +230,6 @@
 .sample-button[aria-disabled="true"] {
   background: var(--color-milk);
   color: var(--color-muted);
-}
-
-.sample-rows {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sample-rows button {
-  width: 100%;
-  min-height: 52px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  text-align: left;
 }
 
 .check-row-samples {

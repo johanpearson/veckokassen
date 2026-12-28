@@ -27,7 +27,6 @@ export const correctPriceTexts = {
   notSaved: "Priset sparades inte. Kontrollera nätet och försök igen.",
   saving: "Sparar.",
   save: "Spara",
-  cancel: "Avbryt",
   remove: "Ta bort ert pris",
   /** The list can suggest another store afterwards, so say which one it was. */
   saved: ({ ware, store, kronor }: PaidInStore) => `Ert pris för ${ware}${inStore(store)} är ${kronor === undefined ? "borttaget" : "sparat"}.`,

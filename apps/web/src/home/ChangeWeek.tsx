@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { rememberWeek } from "../week/last-shown-week";
 import { weekTexts } from "../week/week.texts";
 import { planUrl, weekUrl } from "../week/week-url";

@@ -1,6 +1,6 @@
 import { ownWare } from "@veckokassen/domain";
 import { type FormEvent, useState } from "react";
-import type { LatestChange } from "../design/Latest";
+import type { LatestChange } from "../design/latest-change";
 import type { Watching } from "./use-watched";
 import { watchedTexts } from "./watched.texts";
 import type { Saved } from "./watched-wares";

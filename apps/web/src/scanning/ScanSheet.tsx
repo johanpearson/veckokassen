@@ -1,5 +1,5 @@
 import { type ReactNode, type RefObject, useEffect } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { Camera } from "./Camera";
 import { scanTexts } from "./scan.texts";
 import { UnknownCode } from "./UnknownCode";

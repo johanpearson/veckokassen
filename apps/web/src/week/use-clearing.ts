@@ -14,6 +14,9 @@ export interface Clearing {
   readonly isCleared: boolean;
   readonly clear: () => Promise<void>;
   readonly undo: () => Promise<void>;
+  /** Until the person closes the message. The week is still cleared then, and is not filled with suggestions. */
+  readonly offersUndo: boolean;
+  readonly closeUndo: () => void;
 }
 
 /** A second press can find the week empty, and must not lose what the first one took away. */
@@ -23,11 +26,13 @@ const toUndo = (dishes: readonly SavedDish[]) => (before: readonly SavedDish[] =
 export function useClearing({ name, show }: { readonly name: string; readonly show: ShowDishes }): Clearing {
   const [cleared, setCleared] = useState<readonly SavedDish[]>();
   const [isBusy, setIsBusy] = useState(false);
+  const [isClosed, setIsClosed] = useState(false);
 
   /** The work returns false when it was not saved. */
   const during = async (work: () => Promise<boolean>) => {
     if (isBusy) return;
     setIsBusy(true);
+    setIsClosed(false);
     if (!(await work())) show(() => ({ problem: "failed" }));
     setIsBusy(false);
   };
@@ -50,5 +55,5 @@ export function useClearing({ name, show }: { readonly name: string; readonly sh
       show((current) => withDishes(current, cleared));
       return true;
     });
-  return { isBusy, isCleared: cleared !== undefined, clear, undo };
+  return { isBusy, isCleared: cleared !== undefined, clear, undo, offersUndo: cleared !== undefined && !isClosed, closeUndo: () => setIsClosed(true) };
 }

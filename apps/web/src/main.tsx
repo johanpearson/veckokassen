@@ -2,6 +2,7 @@ import { type ReactNode, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import "./design/app.css";
+import "./navigation/close-keyboard";
 import { PlatesScreen } from "./plates/PlatesScreen";
 import { missingTexts } from "./styleguide/missing.texts";
 

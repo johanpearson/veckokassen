@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { Invites } from "../family/Invites";
 import type { InviteList } from "../family/use-invites";
 import { HouseholdRow } from "./HouseholdRow";

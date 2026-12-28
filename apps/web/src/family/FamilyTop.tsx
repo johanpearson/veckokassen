@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import type { Family } from "./family";
 import { familyTexts } from "./family.texts";
 import { Invites } from "./Invites";
@@ -27,7 +27,6 @@ export function FamilyTop({ family, setInvites, reload }: FamilyTopProps) {
           </>
         )}
       </header>
-      {/* Not in the header, which makes text white. */}
       {family && (
         <Sheet ref={sheet} title={familyTexts.invitesTitle}>
           <Invites kind={familyInvites} invites={family.invites} setInvites={setInvites} reload={reload} />

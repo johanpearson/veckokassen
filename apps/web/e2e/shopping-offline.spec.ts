@@ -233,6 +233,7 @@ test("BR-7 när man loggar ut försvinner listan från mobilen, och väntande ä
   await expect(dialog).toContainText("Det du har ändrat på listan har inte skickats än. Loggar du ut nu försvinner det.");
   await expectNoAxeErrors(page);
   await dialog.getByRole("button", { name: "Avbryt" }).click();
+  await expect(dialog).toBeHidden();
   expect(await savedOnPhone(page)).toContain("veckokassen-list");
   await page.getByRole("button", { name: "Logga ut" }).click();
   await dialog.getByRole("button", { name: "Logga ut" }).click();

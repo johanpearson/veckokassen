@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { icons } from "../home/icons";
 import type { MemberChange } from "./change-member";
 import { ChangeMemberDialog } from "./ChangeMemberDialog";

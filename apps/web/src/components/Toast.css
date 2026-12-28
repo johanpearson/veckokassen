@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 2;
   right: var(--page-margin);
-  bottom: calc(var(--dock-height) + 2 * var(--space-m) + env(safe-area-inset-bottom));
+  bottom: var(--dock-room);
   left: var(--page-margin);
   display: flex;
   align-items: center;

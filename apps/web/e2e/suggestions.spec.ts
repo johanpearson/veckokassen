@@ -135,6 +135,7 @@ test("BR-2-A ett recept som redan ligger i veckan rörs inte, och går att byta 
 
   await press(page, "Föreslå en ny vecka");
   await press(page, "Behåll veckan");
+  await expect(page.getByRole("dialog")).toBeHidden();
   await expect(count(page)).toHaveText("1 av 7 valda");
   await press(page, "Föreslå en ny vecka");
   await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();

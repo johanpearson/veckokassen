@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <!-- icon-192.png and icon-512.png are this drawing. Android may crop everything outside the plate. -->
-  <path fill="#8A1446" d="M0 0h100v100H0z" />
+  <path fill="#1B3B2B" d="M0 0h100v100H0z" />
   <g transform="translate(50 50) scale(.76)">
     <circle r="49" fill="#fff" />
     <circle r="38.5" fill="#F3EFF1" />

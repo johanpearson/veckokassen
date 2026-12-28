@@ -1,5 +1,6 @@
 import type { ShoppingItem, StorePurchase, StoreWithPrices } from "@veckokassen/domain";
 import type { RefCallback } from "react";
+import { Badge } from "../components/Badge";
 import { icons } from "../home/icons";
 import type { ListRow } from "./list-rows";
 import { rowPurchase } from "./on-list";
@@ -18,7 +19,7 @@ interface ShoppingRowProps extends RowActions {
   store: StoreWithPrices | undefined;
 }
 
-/** Yellow is for what is left to find in the shop. */
+/** The color of an offer is for what is left to find in the shop. */
 const labelOf = ({ kind }: StorePurchase, isChecked: boolean) => (isChecked && kind === "offer" ? undefined : shoppingTexts.labels[kind]);
 
 /** What the campaign asks for, or that no recipe says how much. */
@@ -43,7 +44,7 @@ export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onMore }: 
             {" "}
             {label && (
               <>
-                <em className={purchase.kind}>{label}</em>{" "}
+                <Badge tone={purchase.kind === "offer" ? "terracotta" : "mist"}>{label}</Badge>{" "}
               </>
             )}
             {shoppingTexts.price(purchase)}

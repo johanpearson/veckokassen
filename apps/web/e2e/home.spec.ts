@@ -34,11 +34,13 @@ const days = (page: Page) => page.getByRole("main").getByRole("listitem");
 const sheet = (page: Page) => page.getByRole("dialog", { name: "Ändra veckan" });
 const chosenRecipes = async ({ token }: Account): Promise<unknown[]> => (await callSupabase("/rest/v1/week_recipes?select=recipe_id,added_at,day&order=added_at", {}, token)).json();
 const expectAccessible = async (page: Page) => {
+  // A sheet that moves is between two pixels.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.locator("a:visible, button:visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  for (const target of await page.locator(":is(.home, .home-top, .tab-bar) :is(a, button):visible").all()) expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  for (const target of await page.locator(":is(.home, .home-top, .dock) :is(a, button):visible").all()) expect((await target.boundingBox())?.width).toBeGreaterThanOrEqual(44);
   await page.setViewportSize({ width: 390, height: 844 });
 };
 

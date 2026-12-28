@@ -10,7 +10,7 @@ interface PageProps {
   children: ReactNode;
 }
 
-/** The frame of a screen: the colored field with the title, and the content below. */
+/** The frame of a screen: the title, and the content below. */
 export function Page({ title, intro, link, tabs, children }: PageProps) {
   return (
     <div className="page">

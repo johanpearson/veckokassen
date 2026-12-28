@@ -78,13 +78,13 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.getByRole("banner").getByRole("link", { name: "Hem" }).focus();
   const howOften = ["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].flatMap((type) => ["0", "1", "2", "3", "Fritt"].map((choice) => `${type} ${choice}`));
   const controls = [
-    { control: page.getByRole("banner").getByRole("link", { name: "Hem" }), outlineColor: "rgb(26, 23, 25)" },
+    { control: page.getByRole("banner").getByRole("link", { name: "Hem" }), outlineColor: "rgb(22, 24, 23)" },
     ...["Den här veckan", "Nästa vecka", "Klar", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", "Färre: Matlådor", "Fler: Matlådor", ...howOften, "Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Kalorisnålt", "Proteinrikt", "Fiberrikt", "Budget i kronor", "Så billigt som möjligt", "Spelar ingen roll"].map((name) => ({
       control: page.getByRole("button", { name }),
-      outlineColor: "rgb(26, 23, 25)",
+      outlineColor: "rgb(22, 24, 23)",
     })),
-    { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(26, 23, 25)" },
-    ...["Hem", "Recept", "Lista", "Hushåll"].map((name) => ({ control: tabs(page).getByRole("link", { name }), outlineColor: "rgb(26, 23, 25)" })),
+    { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(22, 24, 23)" },
+    ...["Hem", "Recept", "Lista", "Hushåll"].map((name) => ({ control: tabs(page).getByRole("link", { name }), outlineColor: "rgb(22, 24, 23)" })),
   ];
   await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
   for (const { control, outlineColor } of controls) {

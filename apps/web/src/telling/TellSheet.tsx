@@ -1,5 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Sheet } from "../design/Sheet";
+import { Sheet } from "../components/Sheet";
 import { NoticeFields } from "./NoticeFields";
 import type { Other } from "./others";
 import { Recipients } from "./Recipients";
