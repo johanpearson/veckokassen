@@ -58,6 +58,14 @@ select ok(pg_temp.save_phone('bo', true, true), 'det andra hushållet har sina e
 select pg_temp.be_the_function();
 select set_eq($$select split_part(endpoint, '/', 4) from public.phones_to_tell()$$, array['adam', 'ali-old', 'anna', 'bo'], 'BR-22-D den som bara vill veta om listan får inget om nedsatta varor');
 
+-- Who can be reached. Yes or no, never how many phones or their addresses.
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select results_eq('select * from public.who_hears_of_list() order by 1', $$values ('aaaaaaaa-0000-0000-0000-000000000002'::uuid, true), ('aaaaaaaa-0000-0000-0000-000000000003', false)$$, 'BR-22-D ja eller nej för de andra med konto, inte barnet och inte personen själv');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
+select is_empty('select * from public.who_hears_of_list()', 'BR-8-C ett annat hushåll får noll rader');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select is_empty('select * from public.who_hears_of_list()', 'BR-8-C och ett konto utan hushåll också');
+
 -- What may be sent.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 insert into approved values ('everyone', public.claim_list_notice(null, null)), ('ali', public.claim_list_notice('dddddddd-0000-0000-0000-00000000000a', 'aaaaaaaa-0000-0000-0000-000000000002'));
@@ -109,7 +117,7 @@ select throws_ok(query, '42501', null, 'BR-8-C en medlem kan inte läsa andras m
 select set_eq($$select split_part(endpoint, '/', 4) from public.phones$$, array['anna'], 'BR-8-C bara de egna syns');
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok(query, '42501', null, 'BR-8-C en utloggad kan inte: ' || query)
-  from unnest(array['select public.claim_list_notice(null, null)', 'select * from public.phones_for_list_notice(gen_random_uuid())', $$select public.save_my_phone('x', 'x', 'x', true, true)$$]) as query;
+  from unnest(array['select public.claim_list_notice(null, null)', 'select * from public.who_hears_of_list()', 'select * from public.phones_for_list_notice(gen_random_uuid())', $$select public.save_my_phone('x', 'x', 'x', true, true)$$]) as query;
 
 reset role;
 select * from finish();

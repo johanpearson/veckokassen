@@ -1,5 +1,6 @@
-import { type ReactNode, type RefObject, useEffect, useId } from "react";
+import { type ReactNode, type RefObject, useId } from "react";
 import { sheetTexts } from "./sheet.texts";
+import { useClosing } from "./use-closing";
 
 interface SheetProps {
   /** Open it with showModal. */
@@ -8,23 +9,16 @@ interface SheetProps {
   /** Rows with links and buttons. */
   children: ReactNode;
   onClose?: () => void;
+  /** Stays open meanwhile. */
+  isBusy?: boolean;
 }
 
-/** Choices that come up from the bottom. Closes with the button, Escape and a press outside. */
-export function Sheet({ ref, title, children, onClose }: SheetProps) {
+/** Choices that come up from the bottom. */
+export function Sheet({ ref, title, children, onClose, isBusy = false }: SheetProps) {
   const id = useId();
-  const close = () => ref.current?.close();
-  useEffect(() => {
-    const sheet = ref.current;
-    /** The sheet itself is only pressed outside its content. */
-    const closeOutside = ({ target }: MouseEvent) => {
-      if (target === sheet) sheet?.close();
-    };
-    sheet?.addEventListener("click", closeOutside);
-    return () => sheet?.removeEventListener("click", closeOutside);
-  }, [ref]);
+  const { close, cancel } = useClosing(ref, isBusy);
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby={id} onClose={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby={id} onCancel={cancel} onClose={onClose}>
       <div>
         <h2 id={id}>{title}</h2>
         {children}

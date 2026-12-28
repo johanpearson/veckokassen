@@ -5,11 +5,12 @@ import { BasketBar, type BasketBarProps } from "./BasketBar";
 import { WeekOnList } from "./WeekOnList";
 
 /** Also the week that the recipes are for, and what is wrong with it. */
-export function MatBasket({ week, thisWeek, nextWeek, ...basket }: BasketBarProps & Weeks & { week: Week }) {
+export function MatBasket({ week, thisWeek, nextWeek, children, ...basket }: BasketBarProps & Weeks & { week: Week }) {
   const { problem } = week;
   return (
     <>
       <BasketBar {...basket}>
+        {children}
         <WeekOnList week={week} thisWeek={thisWeek} nextWeek={nextWeek} />
       </BasketBar>
       {/* The list says itself when it cannot be reached. */}
