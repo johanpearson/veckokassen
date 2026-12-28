@@ -81,7 +81,7 @@ Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det f
 ## Säkerhet, extra viktigt eftersom repot är publikt
 
 - Hemligheter ligger bara i GitHub Secrets och Supabase. Aldrig i kod, loggar, tester eller commits. Be aldrig Johan klistra in en hemlighet i chatten.
-- Webbappen får bara den publika nyckeln. Nyckeln med full åtkomst används bara i schemalagda jobb och aldrig i workflows som körs på PR från forkar.
+- Webbappen får bara den publika nyckeln. Nyckeln med full åtkomst används bara i schemalagda jobb, i `radera-konto` och i `meddela-listan` (bara till två databasfunktioner, se `Q-meddela` i planen), och aldrig i workflows som körs på PR från forkar.
 - RLS på varje tabell i samma migration som skapar den, plus ett test med två hushåll där det ena får noll rader från det andra. Sätt även uttryckliga rättigheter (GRANT) per tabell och kontrollera Supabase aktuella krav för nya projekt.
 - Vem som helst kan skapa ett konto, så ett konto utan hushåll får inte läsa eller skriva något. Första hushållet skapas av Johan enligt `docs/SETUP.md`. Nya hushåll skapas bara med en inbjudan från den som driver appen, och resten av familjen kommer in via hushållets egen inbjudan. Vem som driver appen sätts på konto-id i `private.app_runners`.
 - Hämtade priser och recept läses bara av medlemmar i ett hushåll. Skriv dem aldrig till repot eller till publika byggartefakter.
