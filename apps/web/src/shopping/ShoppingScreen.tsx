@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Latest } from "../design/Latest";
 import { Tabs } from "../navigation/Tabs";
 import { Scan } from "../scanning/Scan";
+import { Tell } from "../telling/Tell";
 import type { Week } from "../week/use-week";
 import type { Weeks } from "../week/WeekSwitch";
 import { forgetWeekToFill } from "../week/week-to-fill";
@@ -29,6 +30,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const { lists, shown } = useOwnLists();
   const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, codes, move, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
   const [latest, setLatest] = useState<LatestOnList>();
+  const latestRef = useRef<HTMLDivElement>(null);
   const { tabRef, show, make, remove } = useListActions({ change: changeList, onLatest: setLatest });
   const { choice, cost, prices } = listPrices(toBuy.map(({ item }) => item), list);
   const isEmpty = toBuy.length + atHome.length === 0;
@@ -37,6 +39,11 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
     add(text);
     setLatest({ text: shoppingTexts.added(text) });
   };
+  const sayTold = (text: string) => {
+    setLatest({ text });
+    latestRef.current?.focus();
+  };
+  const tell = <Tell listId={shown?.id} onTold={sayTold} />;
   return (
     <div className="page">
       {shown ? (
@@ -49,7 +56,15 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
         <AddField onAdd={addWare}>
           <Scan rows={{ toBuy, atHome }} store={prices.store} codes={codes} onMove={move} rowFor={rowFor} onRemember={remember} onLatest={setLatest} />
         </AddField>
-        {shown ? <BasketBar toBuy={toBuy} isKnown /> : <MatBasket week={week} {...weeks} toBuy={toBuy} isKnown={list !== undefined} />}
+        {shown ? (
+          <BasketBar toBuy={toBuy} isKnown>
+            {tell}
+          </BasketBar>
+        ) : (
+          <MatBasket week={week} {...weeks} toBuy={toBuy} isKnown={list !== undefined}>
+            {tell}
+          </MatBasket>
+        )}
         <ShoppingItems key={shown?.id} toBuy={toBuy} {...prices} atHome={atHome} onMove={move} onLatest={setLatest}>
           <Refused outcome={outcome} />
           {shown ? <AboutOwnList {...about} /> : <AboutList week={week} {...about} />}
@@ -57,7 +72,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       </main>
       {!shown && <AboutPrices hasEstimates={cost.estimated > 0} hasPrimat={choice !== undefined} list={list} />}
       <div className="week-bottom">
-        <Latest latest={ifStillTrue(latest, toBuy)} />
+        <Latest ref={latestRef} latest={ifStillTrue(latest, toBuy)} />
         <Tabs shown="list" />
       </div>
     </div>

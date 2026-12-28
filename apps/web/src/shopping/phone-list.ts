@@ -5,6 +5,8 @@ import type { CodeChange, KnownCodes } from "./barcodes";
 import type { ListPrices } from "./list-stores";
 import { type Mark, type Marks, placeOf, type Quantities } from "./checked-items";
 import type { OwnChange, OwnItem } from "./own-item";
+import type { Other } from "../telling/others";
+import { type Untold, withUntold } from "./untold";
 import { type ListChange, type OwnList, withListChanges } from "./own-list";
 
 // GitHub Pages gives all of an owner's projects the same storage, so the name must be ours alone.
@@ -48,6 +50,9 @@ interface Saved {
   /** What the barcodes are, and what someone has said about them that the database does not have yet, at most once for each code. Phones can lack them, from before they existed. */
   readonly codes?: KnownCodes;
   readonly waitingCodes?: readonly CodeChange[];
+  /** What the person has not told the others about, and who they were when we last asked. Phones can lack them, from before they existed. */
+  readonly untold?: readonly Untold[];
+  readonly others?: readonly Other[];
   /** The id of the one that was shown last. undefined is Mat. */
   readonly shownList?: string | undefined;
 }
@@ -149,7 +154,13 @@ export const withWaiting = (marks: Marks, waiting: readonly Mark[]): Marks => wa
 
 const withOwnChange = (own: readonly OwnItem[], { id, item }: OwnChange): readonly OwnItem[] => [...own.filter((other) => other.id !== id), ...(item ? [item] : [])];
 
-export const addWaitingOwn = (change: OwnChange) => save({ waitingOwn: [...(phoneList().waitingOwn ?? []).filter(({ id }) => id !== change.id), change] });
+export function addWaitingOwn(change: OwnChange) {
+  const { waitingOwn = [], untold = [] } = phoneList();
+  save({ waitingOwn: [...waitingOwn.filter(({ id }) => id !== change.id), change], untold: withUntold({ own: ownNow(phoneList()), untold }, change) });
+}
+
+export const keepOthers = (others: readonly Other[]) => save({ others });
+export const forgetTold = (told: readonly Untold[]) => save({ untold: (phoneList().untold ?? []).filter(({ id }) => !told.some((other) => other.id === id)) });
 
 /** The database has answered. The same item can have been changed again while we waited. */
 export function settleOwn(change: OwnChange, isSaved: boolean) {
