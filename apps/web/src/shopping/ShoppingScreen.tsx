@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Latest } from "../design/Latest";
 import { Tabs } from "../navigation/Tabs";
 import { Scan } from "../scanning/Scan";
 import type { Week } from "../week/use-week";
 import type { Weeks } from "../week/WeekSwitch";
+import { forgetWeekToFill } from "../week/week-to-fill";
 import { AboutList } from "./AboutList";
 import { AboutOwnList } from "./AboutOwnList";
 import { AboutPrices } from "./AboutPrices";
@@ -24,6 +25,7 @@ import { useShoppingList } from "./use-shopping-list";
 
 /** Mat is always made from the week's recipes, so it follows when they change. The other lists only have what the household has written. */
 export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
+  useEffect(forgetWeekToFill, []);
   const { lists, shown } = useOwnLists();
   const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, codes, move, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
   const [latest, setLatest] = useState<LatestOnList>();

@@ -881,7 +881,8 @@
      "type": "list",
      "title": "Förslag",
      "satisfies": [
-      "BR-2-A"
+      "BR-2-A",
+      "BR-2-F"
      ],
      "items": [
       {
