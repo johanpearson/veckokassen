@@ -31,6 +31,43 @@ const setStorePrices = async (runner: Account, account: Account, is_on: boolean)
 const openWeek = async (page: Page, name: string) => (await openWeeks(page)).getByRole("link", { name }).click();
 const showAgain = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 
+/** As on a slow network, so that the second press comes while the first is being saved. */
+async function pressTwice(page: Page, runner: Account) {
+  const { name } = await createInvited(runner);
+  await signIn(page, runner, "profil/hushall");
+  await expectOn(page, name, false);
+  await page.route("**/rpc/households_in_app", async (route) => {
+    await new Promise((done) => setTimeout(done, 1500));
+    await route.continue();
+  });
+  await pricesFor(page, name).click();
+  await expectOn(page, name, true);
+  await pricesFor(page, name).click();
+  return name;
+}
+
+test("BR-21-B ett tryck medan det förra valet sparas gäller också", async ({ page }) => {
+  const runner = await createRunner();
+  let fetches = 0;
+  page.on("response", (response) => (fetches += response.url().endsWith("households_in_app") ? 1 : 0));
+  const name = await pressTwice(page, runner);
+  await expectOn(page, name, false);
+  // When the screen opened, and after each of the two was saved.
+  await expect.poll(() => fetches, { timeout: 10_000 }).toBe(3);
+  await expectOn(page, name, false);
+  await page.reload();
+  await expectOn(page, name, false);
+});
+
+test("BR-21-B går det andra valet inte att spara visas det första, som sparades", async ({ page }) => {
+  const runner = await createRunner();
+  let saves = 0;
+  await page.route("**/rpc/set_store_prices", (route) => (++saves === 1 ? route.continue() : route.fulfill({ status: 400, json: {}, headers: { "access-control-allow-origin": "*" } })));
+  const name = await pressTwice(page, runner);
+  await expect(page.getByRole("alert")).toHaveText("Det sparades inte. Kontrollera nätet och försök igen.");
+  await expectOn(page, name, true);
+});
+
 test("BR-21-B nya hushåll har butikernas priser avstängda, och den som driver appen slår på och av dem", async ({ page, browser }) => {
   const runner = await createRunner();
   const { account, name } = await createInvited(runner);
