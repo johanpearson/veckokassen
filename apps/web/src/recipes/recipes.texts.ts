@@ -1,4 +1,5 @@
 import { isOwn } from "./is-own";
+import { nutritionTexts } from "./nutrition.texts";
 import type { SavedRecipe } from "./saved-recipes";
 import { siteOf } from "./site-of";
 
@@ -24,6 +25,8 @@ export const recipesTexts = {
     if (recipe.url) return siteOf(recipe.url);
     return isOwn(recipe) ? "Eget recept" : "Veckokassen";
   },
+  /** "620 kcal/portion, exempel.se" */
+  facts: (recipe: SavedRecipe) => [nutritionTexts.perPortion(recipe), recipesTexts.from(recipe)].filter(Boolean).join(", "),
   writeOwn: "Skriv ett eget recept",
   minutes: (minutes: number) => `${minutes} min`,
   servings: (servings: number) => `${servings.toLocaleString("sv-SE")} ${servings === 1 ? "portion" : "portioner"}`,

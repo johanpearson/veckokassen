@@ -13,3 +13,14 @@ test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {
   );
   expect(nutritionTexts.leftOut(["2 msk kalvfond"])).toBe("Inte medräknat: 2 msk kalvfond.");
 });
+
+const rice = { status: "clear", original: "400 g ris", item: "ris", amount: 400, unit: "g" } as const;
+
+test("BR-4-A en rad i en lista visar kcal per portion, avrundat som på receptet", () => {
+  const text = nutritionTexts.perPortion({ servings: 4, ingredients: [rice] });
+  expect(text).toBe("352\u00a0kcal/portion");
+});
+
+test("BR-4-B ett recept som inte går att räkna får ingen text", () => {
+  expect(nutritionTexts.perPortion({ servings: 4, ingredients: [rice, { status: "clear", original: "1 st drakfrukt", item: "drakfrukt", amount: 1, unit: "st" }] })).toBe("");
+});
