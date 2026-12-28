@@ -88,6 +88,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Hem** (#212): överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
 
+**Hems matlådor** (#213): under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

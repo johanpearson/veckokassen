@@ -27,9 +27,10 @@ export function useShoppingList(week: string, other?: OwnList) {
       if (!navigator.onLine) setOutcome("unreachable");
       // The saved list is shown meanwhile, so say that it is old before the request gives up.
       const tooSlow = setTimeout(setOutcome, 5000, "unreachable");
-      void refreshList().then((refreshed) => {
+      return refreshList().then((refreshed) => {
         clearTimeout(tooSlow);
         setOutcome(afterRefresh(refreshed));
+        return refreshed;
       });
     };
     return { refresh, refreshPart: { checked_items: refreshChecked, own_items: refreshOwn } };

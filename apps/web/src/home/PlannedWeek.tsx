@@ -14,6 +14,7 @@ import { EmptyDayMenu } from "./EmptyDayMenu";
 import { homeTexts } from "./home.texts";
 import type { HomeDish } from "./home-dishes";
 import { LeftToBuy } from "./LeftToBuy";
+import { PlannedLunchboxes } from "./PlannedLunchboxes";
 import { TodayTop } from "./TodayTop";
 import type { HomeWeek } from "./use-home-week";
 
@@ -60,6 +61,7 @@ export function PlannedWeek({ week, dishes, date, about, offers, onChange }: Pla
           {dishes.filter(({ day }) => day === null).map((dish) => cardFor(homeTexts.withoutDay, dish))}
         </Carousel>
         {daysLeft.length === 0 && <p>{homeTexts.lastDay}</p>}
+        <PlannedLunchboxes week={week} />
         <WatchedOffers offers={offers} />
         <a className="outline-button" href={planUrl} onClick={() => rememberWeek(nextWeekAfter(date))}>
           {homeTexts.planNext}

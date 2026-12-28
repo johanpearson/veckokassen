@@ -28,6 +28,8 @@ export const homeTexts = {
     return count === 1 ? "1 vara saknas till i kväll" : `${count} varor saknas till i kväll`;
   },
   rest: "Resten av veckan",
+  lunchboxes: "Planerade matlådor",
+  onlyPlanned: "Så många har ni planerat. Appen vet inte hur många som är kvar.",
   lastDay: "I dag är veckans sista dag.",
   noDinner: "Ingen middag",
   add: "Lägg till en rätt",

@@ -1,0 +1,18 @@
+.lunchboxes.planned-lunchboxes {
+  padding: 0 var(--space-l) var(--space-m);
+}
+
+.planned-lunchboxes .folded {
+  margin: 0;
+  border: 0;
+}
+
+.planned-lunchboxes .folded summary::after {
+  right: var(--space-xs);
+}
+
+/* It is on a card already. */
+.lunchboxes.planned-lunchboxes details + output:not(:empty) {
+  margin: var(--space-s) 0;
+  padding: 0;
+}
