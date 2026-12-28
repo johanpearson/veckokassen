@@ -146,7 +146,7 @@ test("BR-7 utan valda recept säger listan vad man kan göra, och bakåt leder t
   const account = await createAccountWithHousehold();
   await suggestNothing(account);
   await openList(page, account);
-  await expect(page.getByText("Inga recept är valda för vecka 53. Välj recept, så fylls listan, eller skriv en vara överst.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: "Välj recept" })).toHaveAttribute("href", /vecka-2020-W53$/);
   await expectNoAxeErrors(page);
   await page.evaluate(() => void setTimeout(() => history.back()));

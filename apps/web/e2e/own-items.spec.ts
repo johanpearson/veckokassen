@@ -44,14 +44,14 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
   await openEmptyList(family, await createAccountInHouseholdOf(account));
   await isListening;
   await openEmptyList(page, account);
-  await expect(page.getByText("Inga recept är valda för vecka 53.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
   await write(page, "2 kaffe", "Tandkräm");
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue("");
   await expect(page.getByText("Tandkräm ligger på listan")).toBeVisible();
   await expect(rows(family)).toHaveText([/^kaffe 2 st Egen vara$/i, /^tandkräm Egen vara$/i], live);
   await expect(family.getByRole("heading", { level: 2 })).toHaveText(["Skafferi och frys", "Övrigt"]);
-  await expect(page.getByText("Inga recept är valda")).toHaveCount(0);
+  await expect(page.getByText("Listan är tom")).toHaveCount(0);
   await box(page, "kaffe").click();
   await expect(box(family, "kaffe")).toBeChecked(live);
   await remove(family, "tandkräm");
@@ -61,7 +61,7 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
 test("BR-16-A det man skriver utan nät finns kvar när appen har stängts, skickas när nätet är tillbaka och blir aldrig dubbelt", async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   await openEmptyList(page, account);
-  await expect(page.getByText("Inga recept är valda")).toBeVisible();
+  await expect(page.getByText("Listan är tom")).toBeVisible();
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await context.setOffline(true);
   await write(page, "kaffe", "3 bananer");

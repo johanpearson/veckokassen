@@ -221,7 +221,7 @@ test("BR-7 utan nät och utan sparad lista säger appen det", async ({ page, con
   await goTo(page, "Till inköpslistan");
   await expect(notice(page)).toHaveText("Vi når inte listan. Kontrollera nätet och försök igen.");
   await context.setOffline(false);
-  await expect(page.getByText("Inga recept är valda för vecka 1.")).toBeVisible();
+  await expect(page.getByText("Listan är tom. Skriv en vara överst.")).toBeVisible();
 });
 
 test("BR-7 när man loggar ut försvinner listan från mobilen, och väntande ändringar först efter en fråga", async ({ page, context }) => {

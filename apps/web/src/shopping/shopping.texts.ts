@@ -79,7 +79,6 @@ export const shoppingTexts = {
   shown: "Visas nu",
   loading: "Hämtar listan.",
   nothingLeft: "Inga fler varor behövs den här veckan.",
-  empty: (week: Week) => `Inga recept är valda för vecka ${weekNumber(week)}. Välj recept, så fylls listan, eller skriv en vara överst.`,
   withoutDish: (lunchboxes: number) => `${lunchboxesTexts.count(lunchboxes)} saknar rätt och är inte med på listan. Tryck på Välj recept och ge varje matlåda en rätt.`,
   inBasket: (items: readonly { readonly isChecked: boolean }[]) => `${items.filter(({ isChecked }) => isChecked).length} av ${items.length} i korgen`,
   groups,
