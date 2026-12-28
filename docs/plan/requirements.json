@@ -612,15 +612,15 @@
    "acceptance_criteria": [
     {
      "id": "BR-22-A",
-     "given": "egna varor som personen har lagt till eller tagit bort sedan hen senast meddelade",
+     "given": "egna varor som personen har lagt till eller tagit bort på den här mobilen sedan hen senast meddelade",
      "when": "hen öppnar listan",
-     "then": "visas knappen Meddela. Avbockningar och ändringar från recepten räknas inte"
+     "then": "visas knappen Meddela, annars inte. Avbockningar och ändringar från recepten räknas inte. Är en rad ihopslagen räknas bara den egna varan"
     },
     {
      "id": "BR-22-B",
      "given": "arket Meddela",
      "when": "personen skickar",
-     "then": "går en notis med listans namn och ändringarna till alla andra eller till en vald person. Texten går att ändra först"
+     "then": "går en notis med avsändarens namn, listans namn och ändringarna till alla andra, som är förvalt, eller till en vald person. Texten går att ändra först"
     },
     {
      "id": "BR-22-C",
@@ -634,7 +634,7 @@
     },
     {
      "id": "BR-22-E",
-     "given": "att nätet är borta eller att notisen inte gick fram till någon",
+     "given": "att nätet är borta, att gränsen för antal utskick är nådd eller att notisen inte gick fram till någon",
      "when": "personen skickar",
      "then": "säger appen det direkt och behåller ändringarna. Inget skickas senare av sig självt"
     }
