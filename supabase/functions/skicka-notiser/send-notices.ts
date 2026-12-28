@@ -1,7 +1,7 @@
 import { type WatchedOffer, watchedOffers } from "@veckokassen/domain";
 import type { Database, Phone, StoreWithOffers } from "./database.ts";
 import { type News, noticeTexts } from "./notice.texts.ts";
-import type { Subscription } from "./push.ts";
+import type { Subscription } from "../_shared/push.ts";
 
 export type { Phone, StoreWithOffers } from "./database.ts";
 

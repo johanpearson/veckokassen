@@ -1,7 +1,7 @@
 import type { WatchedPrice } from "@veckokassen/domain";
 import type { NearbyStore } from "@veckokassen/price-sources";
 import { callDatabase } from "../_shared/call-database.ts";
-import type { Subscription } from "./push.ts";
+import type { Subscription } from "../_shared/push.ts";
 
 interface Offer extends WatchedPrice {
   /** The phone knows about it already. */

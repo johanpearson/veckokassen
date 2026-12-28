@@ -6,7 +6,7 @@ export interface Caller {
 /** The key of a job comes alone, without an authorization. */
 const signedInAs = ({ headers }: Request) => Object.fromEntries([...headers].filter(([name]) => name === "authorization" || name === "apikey"));
 
-/** Asks as the caller, so the same rules decide here as in the rest of the app. The functions have no key of their own to the database. */
+/** Asks as the caller, so the same rules decide here as in the rest of the app. Only meddela-listan ever asks with a key of its own. */
 export async function callDatabase({ request, supabaseUrl }: Caller, path: string, body?: object) {
   const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
     headers: { ...signedInAs(request), "content-type": "application/json" },

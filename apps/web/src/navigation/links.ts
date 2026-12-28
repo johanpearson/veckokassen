@@ -1,3 +1,6 @@
+import { showList } from "../shopping/phone-list";
+import { thisWeek } from "../week/iso-week";
+import { shoppingUrl } from "../week/week-url";
 import { askFirst, goTo } from "./navigation";
 
 /** Links to other sites, to a new tab and so on are left to the browser. */
@@ -15,5 +18,21 @@ document.addEventListener("click", (event) => {
   askFirst(() => goTo({ path: link.pathname, isTab: link.closest("nav") !== null }));
 });
 
-/** From a pressed notice, see offline/service-worker.ts. */
-navigator.serviceWorker?.addEventListener("message", () => askFirst(() => goTo({ path: import.meta.env.BASE_URL, isTab: true })));
+/** null is Mat. One that is gone shows Mat too, see use-own-lists.ts. */
+function openList(listId: string | null) {
+  showList(listId ?? undefined);
+  goTo({ path: shoppingUrl(thisWeek()), isTab: true });
+}
+
+/** From a pressed notice, see offline/service-worker.ts. Without a listId it is about offers, which are on Hem. */
+navigator.serviceWorker?.addEventListener("message", ({ data: { listId } }: MessageEvent<{ readonly listId?: string | null }>) =>
+  askFirst(() => (listId === undefined ? goTo({ path: import.meta.env.BASE_URL, isTab: true }) : openList(listId))),
+);
+
+/** The same when the notice opened the app. */
+const askedList = new URLSearchParams(location.search).get("lista");
+if (askedList !== null) {
+  // Or Hem would open the list again after a reload.
+  history.replaceState(history.state, "", location.pathname);
+  openList(askedList || null);
+}

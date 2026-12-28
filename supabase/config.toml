@@ -53,6 +53,9 @@ verify_jwt = false
 [functions.skicka-notiser]
 verify_jwt = false
 
+[functions.meddela-listan]
+verify_jwt = false
+
 [functions.sok-varor]
 verify_jwt = false
 

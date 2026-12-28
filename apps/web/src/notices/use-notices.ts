@@ -1,23 +1,36 @@
 import { useEffect, useState } from "react";
-import { hasNotices, startNotices, stopNotices } from "./phone-notices";
+import { onNetworkChange } from "../shopping/sync-list";
 import type { noticesTexts } from "./notices.texts";
+import { changeNotices, noticeChoices, type NoticeChoices, startNotices, stopNotices } from "./phone-notices";
 
-/** For this phone only. isOn is undefined until we know. */
+/** Call it directly from a press, see startNotices. */
+async function save(next: NoticeChoices, isListening: boolean) {
+  if (isListening) return next.offers || next.list ? changeNotices(next) : stopNotices().then(() => "saved" as const);
+  return startNotices(next);
+}
+
+/** For this phone only. choices is undefined until we know. */
 export function useNotices() {
-  const [isOn, setIsOn] = useState<boolean>();
+  const [choices, setChoices] = useState<NoticeChoices>();
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<keyof typeof noticesTexts.problems>();
-  useEffect(() => void hasNotices().then(setIsOn), []);
+  useEffect(() => {
+    // What has been changed here meanwhile is newer.
+    const load = () => void noticeChoices().then((saved) => setChoices((now) => now ?? saved));
+    load();
+    return onNetworkChange(load);
+  }, []);
 
-  const change = async () => {
-    // The switch is not disabled, because it would lose its focus.
-    if (isBusy) return;
+  const change = async (kind: keyof NoticeChoices) => {
+    // The switches are not disabled, because they would lose their focus.
+    if (isBusy || !choices) return;
     setIsBusy(true);
     setProblem(undefined);
-    const outcome = isOn ? await stopNotices() : await startNotices();
-    setIsOn(outcome === "on");
-    if (outcome === "denied" || outcome === "failed") setProblem(outcome);
+    const next = { ...choices, [kind]: !choices[kind] };
+    const outcome = await save(next, choices.offers || choices.list);
+    if (outcome === "saved") setChoices(next);
+    else if (outcome !== "dismissed") setProblem(outcome);
     setIsBusy(false);
   };
-  return { isOn, problem, change };
+  return { choices, problem, change };
 }

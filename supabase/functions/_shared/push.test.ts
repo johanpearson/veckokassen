@@ -27,7 +27,7 @@ test("BR-18-B texten krypteras som i exemplet i RFC 8291", async () => {
 async function sendWith(answerTo: () => Response) {
   const key = await crypto.subtle.exportKey("jwk", (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"])).privateKey);
   const asked: Request[] = [];
-  const outcome = await send(phone, "Kaffe", { key: JSON.stringify(key), fetch: async (request) => (asked.push(request), answerTo()) });
+  const outcome = await send(phone, "Kaffe", { key: JSON.stringify(key), secondsToWait: 3600, fetch: async (request) => (asked.push(request), answerTo()) });
   return { outcome, key, asked };
 }
 
@@ -36,7 +36,7 @@ test("BR-18-B anropet är signerat med vår nyckel och gäller bara mobilens ege
   expect(outcome).toBe("sent");
   expect(request).toMatchObject({ url: phone.endpoint, method: "POST", redirect: "error" });
   expect(request?.headers.get("content-encoding")).toBe("aes128gcm");
-  expect(Number(request?.headers.get("ttl"))).toBeGreaterThan(0);
+  expect(request?.headers.get("ttl")).toBe("3600");
   const [, head, claims, signature = "", shared = ""] = /^vapid t=([\w-]+)\.([\w-]+)\.([\w-]+), k=([\w-]+)$/.exec(request?.headers.get("authorization") ?? "") ?? [];
   const { d: _, ...open } = key;
   expect(verify("sha256", Buffer.from(`${head}.${claims}`), { key: createPublicKey({ key: { ...open }, format: "jwk" }), dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url"))).toBe(true);

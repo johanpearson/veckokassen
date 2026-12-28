@@ -1,13 +1,13 @@
 import { useHasStorePrices } from "../account/store-prices";
 import { noticesTexts } from "./notices.texts";
-import { NoticesSwitch } from "./NoticesSwitch";
+import { NoticesSwitches } from "./NoticesSwitches";
 import { canShowNotices, hasKey } from "./phone-notices";
 
-export function NoticesRow() {
-  // Without the stores' prices there is nothing to tell.
+export function NoticesRows() {
   const hasStorePrices = useHasStorePrices();
-  if (!hasKey || !hasStorePrices) return null;
-  if (canShowNotices()) return <NoticesSwitch />;
+  if (!hasKey) return null;
+  // Without the stores' prices there are no offers to tell about.
+  if (canShowNotices()) return <NoticesSwitches kinds={hasStorePrices ? ["offers", "list"] : ["list"]} />;
   return (
     <div className="link-row">
       <span>
