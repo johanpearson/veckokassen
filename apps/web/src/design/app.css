@@ -706,6 +706,23 @@ a.text-button {
   opacity: 1;
 }
 
+.trait-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.trait-filter fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.no-match .text-button {
+  padding: 0;
+}
+
 .recipe-list ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
