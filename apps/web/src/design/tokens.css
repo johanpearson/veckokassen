@@ -160,6 +160,7 @@
   --radius-sheet: 28px;
   --radius-round: 999px;
   --dock-height: 60px;
+  --page-margin: 20px;
 
   /* Thinner glass makes muted text too weak over the darkest plates, see glass.test.ts. */
   --glass-fill: rgb(255 255 255 / 0.88);

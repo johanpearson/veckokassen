@@ -1,20 +1,24 @@
 .bento-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-m);
 }
 
+/* Half the width, or all of it when a word needs more. */
 .bento-card {
   display: grid;
+  flex: 1 1 min-content;
+  min-width: calc(50% - var(--space-m) / 2);
   gap: var(--space-s);
   align-content: space-between;
   justify-items: start;
   padding: var(--space-l);
-  overflow-wrap: anywhere;
+  hyphens: auto;
+  overflow-wrap: break-word;
 }
 
 .bento-card-wide {
-  grid-column: 1 / -1;
+  min-width: 100%;
 }
 
 .bento-card h3 {
