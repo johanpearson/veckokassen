@@ -617,8 +617,7 @@ a.text-button {
   padding: 0;
 }
 
-/* Only the button covers what is behind it. */
-/* What gets the focus is not under these either. */
+/* What gets the focus is not under these. */
 html:has(.week-bar, .toast.surface-glass) {
   scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }

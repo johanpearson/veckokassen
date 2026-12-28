@@ -19,8 +19,8 @@ export function AddRecipe({ onClose }: { onClose: () => void }) {
     fetchLink(String(new FormData(event.currentTarget).get("link")).trim());
   };
   const close = () => {
-    // Or the shared link is fetched again the next time.
-    remember({ shared: undefined });
+    // A shared link that could not be fetched yet is kept, see useImport.
+    if (status === "fetching") remember({ shared: undefined });
     onClose();
   };
   return (

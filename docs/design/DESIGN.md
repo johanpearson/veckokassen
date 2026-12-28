@@ -92,7 +92,7 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Skanna** (#211): ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.
 
-**Våra recept** (#214): överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att fem eller sex syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen.
+**Våra recept** (#214): överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. De har stödtextens storlek, så att varje grupp får plats på en rad i 360 px. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att minst fyra syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen, men en delad länk som inte gick att hämta utan nät är kvar.
 
 ## Undvik
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountWithHousehold, openTab, password, signIn, tabs } from "./accounts";
-import { addSheet, fetchLink, writeOwn } from "./add-recipe";
+import { fetchLink, writeOwn } from "./add-recipe";
 
 /** Signed in at Hem, with recipes called Gryta 01 and so on. */
 async function start(page: Page, { recipes }: { recipes: number }) {
@@ -227,8 +227,8 @@ test("BR-11-B en hämtning som blir klar när man har öppnat något annat stör
     await route.fulfill({ json: { title: "Sen", minutes: 1, servings: 1, url: "https://www.exempel.se/", ingredients: [] }, headers: { "access-control-allow-origin": "*" } });
   });
   await fetchLink(page, "https://www.exempel.se/");
-  await addSheet(page).getByRole("button", { name: "Stäng" }).click();
-  await follow(page, "Gryta 01");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
   const late = page.waitForResponse("**/functions/v1/importera-recept");

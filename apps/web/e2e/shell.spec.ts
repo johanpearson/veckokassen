@@ -86,8 +86,6 @@ test("BR-14-A sidan ligger still när en länk i dockan eller i raden ovanför f
   await expectToStay(tabs(page).getByRole("link", { name: "Lista" }));
   await page.goto("vecka-2020-W53");
   await expectToStay(page.getByRole("link", { name: "Till inköpslistan" }));
-  await openTab(page, "Recept");
-  await expectToStay(page.getByRole("button", { name: "Lägg till recept" }));
 });
 
 test("BR-14-A dockan döljs när ett textfält har fokus, utan att något flyttar sig, och inte för en kryssruta", async ({ page }) => {

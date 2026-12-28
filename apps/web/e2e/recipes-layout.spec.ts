@@ -47,6 +47,10 @@ test("BR-11-B plusknappen öppnar ett ark med en länk och ett eget recept, som 
   await openAdd(page);
   await expect(linkField(page)).toBeFocused();
   await expect(addSheet(page).getByRole("link", { name: "Skriv eget" })).toBeVisible();
+  for (const width of [375, 360]) {
+    await page.setViewportSize({ width, height: 740 });
+    expect(await page.locator(".sheet-content").evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+  }
   for (const target of await addSheet(page).locator("button, input, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
