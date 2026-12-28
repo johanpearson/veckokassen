@@ -103,7 +103,9 @@ Vad varje skärm innehåller och i vilken ordning. Bilderna i `screens/` och kä
 Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det gäller även egna recept.
 
 - Kant (r 49), botten (r 38,5) och enkla former för råvarorna i en 100 x 100 viewBox.
-- `source/Plate.dc.html` har tio färdiga tallrikar och hjälpfunktioner för former.
+- Kanterna är salvia, terrakotta, ockra eller benvitt. Bottnarna är dimblå eller salvia i mellanton, eftersom både ljus och mörk mat syns mot dem. Vilken tallrik det blir beror på receptets huvudråvara.
+- `plates.test.ts` räknar ut att varje råvara skiljer sig från varje botten. Titta ändå i listans storlek när en färg ändras.
+- `source/Plate.dc.html` har tio färdiga tallrikar och hjälpfunktioner för former, men med de gamla färgerna.
 - I appen byggs tallriken av titeln och receptets största råvaror. Samma recept ger alltid samma tallrik.
 - Titeln avgör vilken sorts rätt det är. En soppa eller gryta fyller tallriken med såsens färg, en gratäng, paj, pizza, pannkaka eller tortilla ritas som sig själv, och i en bowl eller sallad får varje råvara sin del. Annars ligger huvudråvaran till höger med två tillbehör bredvid.
 - Det som står i titeln syns alltid. En okänd råvara ritas bara när det inte finns annat än garnering att rita. Hellre få tydliga former än många.

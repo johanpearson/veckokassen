@@ -54,27 +54,27 @@
   --spring-short: 200ms linear(0, 0.046, 0.153, 0.288, 0.427, 0.558, 0.672, 0.767, 0.842, 0.9, 0.942, 0.972, 0.992, 1.005, 1.011, 1.015, 1.015, 1.014, 1.012, 1.01, 1);
   --spring-long: 380ms linear(0, 0.06, 0.198, 0.368, 0.537, 0.688, 0.811, 0.904, 0.969, 1.011, 1.035, 1.045, 1.046, 1.041, 1.034, 1.026, 1.019, 1.012, 1.007, 1.003, 1);
 
-  /* The plates, from docs/design/source/Plate.dc.html. */
-  --rim-salmon: #24406B;
-  --well-salmon: #31558C;
-  --rim-chicken: #3B2A63;
-  --well-chicken: #51408A;
-  --rim-lentils: #A9C7E0;
-  --well-lentils: #C9DEEE;
-  --rim-cod: #8A1446;
-  --well-cod: #A82A5E;
-  --rim-beef: #F2C230;
-  --well-beef: #86200F;
-  --rim-pork: #2F6F62;
-  --well-pork: #3F8A7A;
-  --rim-pasta: #F47F5E;
-  --well-pasta: #FBE9DF;
-  --rim-halloumi: #D8D2C6;
-  --well-halloumi: #F4F0E7;
-  --rim-meatballs: #1F3C5C;
-  --well-meatballs: #DCE6EE;
-  --rim-neutral: var(--color-control);
-  --well-neutral: #F3EFF1;
+  /* The plates. The food is from docs/design/source/Plate.dc.html, and has to be seen against every well. */
+  --rim-salmon: #E0D5BF;
+  --well-salmon: #5F7F93;
+  --rim-chicken: #4F7557;
+  --well-chicken: #86A38E;
+  --rim-lentils: #C08F3C;
+  --well-lentils: #7F9CAE;
+  --rim-cod: #A65B3E;
+  --well-cod: #7F9CAE;
+  --rim-beef: #C08F3C;
+  --well-beef: #86A38E;
+  --rim-pork: #C27F62;
+  --well-pork: #6D8DA1;
+  --rim-pasta: #C27F62;
+  --well-pasta: #7F9CAE;
+  --rim-halloumi: #4F7557;
+  --well-halloumi: #7F9CAE;
+  --rim-meatballs: #E0D5BF;
+  --well-meatballs: #86A38E;
+  --rim-neutral: #B9C4B4;
+  --well-neutral: #6D8DA1;
   --sauce-green: #6E9E45;
   --sauce-yellowPea: #DDB54A;
   --sauce-curry: #EFA51F;

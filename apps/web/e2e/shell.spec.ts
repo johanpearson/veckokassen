@@ -107,14 +107,18 @@ test("BR-14-A dockan kommer tillbaka när tangentbordet stängs, fast fältet ha
   await openTab(page, "Lista");
   const field = page.getByRole("textbox", { name: "Lägg till en vara" });
   await field.fill("mjölk");
+  // A keyboard is up for seconds. Here it is so quick that the browser can join all the sizes into one event, so wait until the page has been told.
+  const told = await page.evaluateHandle(() => {
+    const latest = { height: 0 };
+    addEventListener("resize", () => (latest.height = innerHeight));
+    return latest;
+  });
   await openKeyboard(page);
   // The row with suggestions above the keys comes and goes.
   await page.setViewportSize({ width: 390, height: 545 });
+  await page.waitForFunction(({ height }) => height === 545, told);
   await expect(field).toBeFocused();
   await expect(page.locator(".dock")).toBeHidden();
-  // A keyboard is up for longer than a frame, so the page has always seen the low viewport.
-  await page.waitForFunction(() => innerHeight === 545);
-  await page.evaluate(() => new Promise(requestAnimationFrame));
   await closeKeyboard(page);
   await expect(page.locator(".dock")).toBeVisible();
   await expect(field).toHaveValue("mjölk");
