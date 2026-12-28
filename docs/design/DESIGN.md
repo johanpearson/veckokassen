@@ -4,7 +4,7 @@ Godkänd 23 december 2026. Bilderna i `screens/` är facit. Exakta mått, texter
 
 **Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan). Tills en skärm är ombyggd gäller den gamla bilden.
 
-**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan.
+**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Under sökfältet i Våra recept finns filtren Kalorisnålt, Proteinrikt och Fiberrikt, med samma knappar som önskemålen i Planera. Gränsen står under knapparna när ett filter är på.
 
 ## Känslan
 

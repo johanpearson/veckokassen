@@ -21,6 +21,9 @@ export const recipesTexts = {
   tabs: { all: "Alla", web: "Från nätet", own: "Egna" },
   search: "Sök rätt eller ingrediens",
   noMatch: "Inget recept här matchar sökningen.",
+  noTraitMatch: "Inget recept här matchar filtren.",
+  noSearchAndTraitMatch: "Inget recept här matchar både sökningen och filtren.",
+  clearTraits: "Ta bort filtren",
   from: (recipe: SavedRecipe) => {
     if (recipe.url) return siteOf(recipe.url);
     return isOwn(recipe) ? "Eget recept" : "Veckokassen";

@@ -24,3 +24,9 @@ test("BR-4-A en rad i en lista visar kcal per portion, avrundat som på receptet
 test("BR-4-B ett recept som inte går att räkna får ingen text", () => {
   expect(nutritionTexts.perPortion({ servings: 4, ingredients: [rice, { status: "clear", original: "1 st drakfrukt", item: "drakfrukt", amount: 1, unit: "st" }] })).toBe("");
 });
+
+test("BR-4-D gränserna för de valda filtren och antalet recept utan näring går att läsa", () => {
+  expect(nutritionTexts.limits(["kalorisnål"])).toBe("Högst 500 kcal per portion.");
+  expect(nutritionTexts.limits(["proteinrik", "fiberrik"])).toBe("Minst 20 procent av energin från protein. Minst 1,5 g fiber per 100 kcal.");
+  expect(nutritionTexts.missing(1)).toBe("1 recept saknar uträknad näring och visas inte.");
+});

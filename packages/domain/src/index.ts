@@ -81,3 +81,5 @@ export { nutritionOf } from "./nutrition.ts";
 export { foodNumbersIn } from "./read-wares.ts";
 export type { Nutrients } from "./read-wares.ts";
 export { wareTable } from "./nutrition-wares.ts";
+export { hasTraits, nutritionLimits, nutritionTraits } from "./nutrition-traits.ts";
+export type { NutritionTrait } from "./nutrition-traits.ts";
