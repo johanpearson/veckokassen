@@ -1,0 +1,19 @@
+/* Out to the sides of the card. */
+.missing-tonight {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+  min-height: 52px;
+  margin: var(--space-m) calc(-1 * var(--space-l)) calc(-1 * var(--space-l));
+  border-top: var(--line);
+  padding: 0 var(--space-l);
+  color: inherit;
+  font: var(--font-label);
+  text-decoration: none;
+}
+
+/* Inside, since the card cuts what is outside it. */
+.missing-tonight:focus-visible {
+  outline-offset: -3px;
+}

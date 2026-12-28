@@ -7,7 +7,7 @@
   align-items: center;
 }
 
-.carousel-top h3 {
+.carousel-top :is(h2, h3) {
   flex: 1;
   min-width: 0;
   margin: 0;
@@ -16,7 +16,7 @@
   overflow-wrap: anywhere;
 }
 
-.carousel-top button {
+.carousel-go {
   display: grid;
   flex: none;
   place-items: center;
@@ -27,6 +27,11 @@
   border-radius: var(--radius-round);
   background: none;
   color: inherit;
+}
+
+/* Nowhere to go. */
+.carousel:not(:has(.carousel-row > li + li)) .carousel-go {
+  display: none;
 }
 
 .carousel-row {
@@ -48,6 +53,14 @@
   flex: none;
   width: 78%;
   scroll-snap-align: start;
+}
+
+.carousel-row > li:only-child {
+  width: 100%;
+}
+
+.carousel-row:empty {
+  display: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {

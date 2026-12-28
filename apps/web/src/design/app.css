@@ -68,7 +68,7 @@ h1 {
   margin: 0 auto;
 }
 
-:is(.day-row, .top-more, .left-to-buy, .link-row) > svg {
+:is(.top-more, .link-row) > svg {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
@@ -795,44 +795,6 @@ html:has(.week-bar, .bottom-bar, .toast.surface-glass) {
   text-decoration: none;
 }
 
-.top-field.home-top {
-  position: relative;
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-  overflow: hidden;
-  padding-bottom: 0;
-}
-
-.home-top > p {
-  margin: 0;
-  font: var(--font-support);
-}
-
-.home-top > p:first-of-type {
-  position: relative;
-  min-height: 44px;
-  font: var(--font-label);
-  line-height: 44px;
-}
-
-/* The text is under the plate, never on it. */
-.has-plate > p:first-of-type {
-  margin-bottom: 176px;
-}
-
-.home-top h1 {
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.home-top > .plate {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) - 24px);
-  right: -44px;
-  width: 264px;
-}
-
 .top-buttons {
   display: flex;
   gap: 6px;
@@ -851,10 +813,6 @@ html:has(.week-bar, .bottom-bar, .toast.surface-glass) {
   color: var(--color-white);
   font: var(--font-label);
   text-decoration: none;
-}
-
-.home-top > .top-button {
-  margin-top: 8px;
 }
 
 .top-field.family-top h1 + p {
@@ -983,32 +941,6 @@ h2 + .link-rows {
   margin-top: 6px;
 }
 
-.left-to-buy {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  min-height: 72px;
-  margin: 0 0 12px;
-  border-radius: var(--radius-card);
-  padding: var(--space-m) var(--space-l);
-  background: var(--color-milk);
-  color: var(--color-ink);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.left-to-buy strong {
-  font: var(--font-section);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: var(--tracking-section);
-  white-space: nowrap;
-}
-
-.left-to-buy span {
-  flex: 1;
-}
-
-.home-heading,
 .week-choices-heading {
   display: flex;
   gap: 12px;
@@ -1016,7 +948,7 @@ h2 + .link-rows {
   justify-content: space-between;
 }
 
-:is(.home-heading, .week-choices-heading) > .text-button {
+.week-choices-heading > .text-button {
   min-width: 44px;
   text-align: right;
   padding: 0;
@@ -1034,13 +966,7 @@ h2 + .link-rows {
   margin-top: 0;
 }
 
-.day-list {
-  margin: -12px 0 14px;
-  padding: 0;
-  list-style: none;
-}
-
-:is(.day-row, .recipe-row) {
+.recipe-row {
   display: grid;
   grid-template-columns: 34px 58px minmax(0, 1fr) 24px;
   gap: 14px;
@@ -1053,10 +979,6 @@ h2 + .link-rows {
   color: inherit;
   font: inherit;
   text-align: left;
-}
-
-.day-row {
-  border-bottom: var(--line);
 }
 
 .sheet li > .recipe-row {
@@ -1096,29 +1018,11 @@ h2 + .link-rows {
   font: var(--font-support);
 }
 
-.day {
-  font-weight: 600;
-}
-
-:is(.day-row, .recipe-row) strong {
+.recipe-row strong {
   display: block;
   overflow-wrap: anywhere;
   font-weight: 600;
   line-height: 1.25;
-}
-
-.day-plate {
-  display: block;
-  aspect-ratio: 1;
-}
-
-.day-plate:empty {
-  border: 2px dashed var(--color-control);
-  border-radius: 50%;
-}
-
-.day-row > svg {
-  color: var(--color-control);
 }
 
 .outline-button {
@@ -2492,8 +2396,10 @@ html:has(.basket) {
 
 /* On Hem. */
 .watched-offers {
-  margin: 0 0 14px;
-  padding: 0;
+  margin: var(--space-s) 0 14px;
+  border-radius: var(--radius-card);
+  padding: 0 var(--space-l);
+  background: var(--color-milk);
   list-style: none;
 }
 
@@ -2503,10 +2409,13 @@ html:has(.basket) {
   align-items: center;
   min-height: 56px;
   padding: 10px 0;
-  border-bottom: var(--line);
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
+}
+
+.watched-offers li + li {
+  border-top: var(--line);
 }
 
 .watched-offers a > span:first-child {

@@ -5,6 +5,7 @@ import { EmptyDayMenu } from "./EmptyDayMenu";
 import { homeTexts } from "./home.texts";
 import { HomeTop } from "./HomeTop";
 import { icons } from "./icons";
+import { MissingTonight } from "./MissingTonight";
 import type { HomeWeek } from "./use-home-week";
 
 interface TodayTopProps {
@@ -40,6 +41,7 @@ export function TodayTop({ week, date, today, onChange }: TodayTopProps) {
           </svg>
         </DishMenu>
       </div>
+      <MissingTonight week={week} dish={dish} />
     </HomeTop>
   );
 }

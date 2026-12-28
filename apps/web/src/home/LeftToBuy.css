@@ -1,0 +1,22 @@
+.left-to-buy {
+  display: flex;
+  gap: var(--space-m);
+  align-items: center;
+  min-height: 52px;
+  border-radius: var(--radius-card);
+  padding: var(--space-s) var(--space-l);
+  background: var(--color-milk);
+  color: inherit;
+  text-decoration: none;
+}
+
+.left-to-buy strong {
+  font: var(--font-section);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-section);
+  white-space: nowrap;
+}
+
+.left-to-buy span {
+  flex: 1;
+}

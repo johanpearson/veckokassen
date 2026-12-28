@@ -84,6 +84,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Lista** (#209): varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
+**Hem** (#212): överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.
@@ -98,7 +100,7 @@ Vad varje skärm innehåller och i vilken ordning. Bilderna i `screens/` och kä
 
 - Utgå från 390 px. Rader delas av tunna linjer, inte av kort i kort. Respektera `safe-area-inset`.
 - Fast docka längst ner: Hem, Recept, Lista, Hushåll.
-- Hem har dagens tallrik stor och delvis utanför skärmen. Texten ligger under tallriken, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
+- Text ligger under en tallrik, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
 - Val för en rad och jämförelser öppnas i ett ark. Bekräftelser visas som toast, med Ångra när något har tagits bort.
 - Mörkt läge ingår inte i första versionen.
 
