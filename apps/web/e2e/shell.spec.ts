@@ -1,9 +1,10 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, openTab, signIn, tabs } from "./accounts";
+import { writeOwn } from "./add-recipe";
 import { chooseRecipe } from "./choose-recipe";
 import { drag } from "./drag";
 import { openMenu, sheet } from "./list-sheets";
-import { goTo, monday, title } from "./open-list";
+import { monday, title } from "./open-list";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -86,7 +87,7 @@ test("BR-14-A sidan ligger still när en länk i dockan eller i raden ovanför f
   await page.goto("vecka-2020-W53");
   await expectToStay(page.getByRole("link", { name: "Till inköpslistan" }));
   await openTab(page, "Recept");
-  await expectToStay(page.getByRole("link", { name: "Skriv ett eget recept" }));
+  await expectToStay(page.getByRole("button", { name: "Lägg till recept" }));
 });
 
 test("BR-14-A dockan döljs när ett textfält har fokus, utan att något flyttar sig, och inte för en kryssruta", async ({ page }) => {
@@ -132,7 +133,7 @@ test("BR-14-A sidan krymper när tangentbordet kommer upp", async ({ page }) => 
 test("BR-13-A en fråga är ett ark som går att dra ner, och då händer inget", async ({ page }) => {
   await start(page);
   await openTab(page, "Recept");
-  await goTo(page, "Skriv ett eget recept");
+  await writeOwn(page);
   await page.getByLabel("Titel").fill("Halvklar");
   await page.getByRole("link", { name: "Avbryt" }).click();
   const question = page.getByRole("dialog", { name: "Lämna utan att spara?" });

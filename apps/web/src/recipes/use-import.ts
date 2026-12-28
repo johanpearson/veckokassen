@@ -5,7 +5,7 @@ import { type ImportedRecipe, type ImportError, importRecipe } from "./import-re
 import { recipesUrl } from "./recipes-url";
 
 /** A link from another app, or "" when what was shared had none. */
-interface Shared {
+export interface Shared {
   shared: string;
 }
 

@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
+import { fetchLink, linkField, linkStatus } from "./add-recipe";
 import { showWholePage } from "./whole-page";
 
 const recipe = {
@@ -27,10 +28,6 @@ const openRecipes = async (page: Page, account?: { email: string }) => {
   await openTab(page, "Recept");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Våra recept");
 };
-const fetchLink = async (page: Page, link: string) => {
-  await page.getByLabel("Klistra in länken").fill(link);
-  await page.getByRole("button", { name: "Hämta" }).click();
-};
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test("BR-11-B funktionen svarar bara den som är inloggad och med i ett hushåll", async () => {
@@ -45,8 +42,8 @@ test("BR-11-B funktionen svarar bara den som är inloggad och med i ett hushåll
 test("BR-11-B appen når funktionen och förklarar att länken inte går att använda", async ({ page }) => {
   await openRecipes(page);
   await fetchLink(page, "http://exempel.se/recept");
-  await expect(page.getByRole("status")).toHaveText("Länken går inte att använda. Kopiera hela adressen från sidan. Den ska börja med https://.");
-  await expect(page.getByLabel("Klistra in länken")).toHaveValue("http://exempel.se/recept");
+  await expect(linkStatus(page)).toHaveText("Länken går inte att använda. Kopiera hela adressen från sidan. Den ska börja med https://.");
+  await expect(linkField(page)).toHaveValue("http://exempel.se/recept");
 });
 
 for (const { status, text } of [
@@ -60,7 +57,7 @@ for (const { status, text } of [
     await openRecipes(page);
     await answerWith(page, { status });
     await fetchLink(page, recipe.url);
-    await expect(page.getByRole("status")).toContainText(text);
+    await expect(linkStatus(page)).toContainText(text);
   });
 }
 
@@ -68,7 +65,7 @@ test("BR-11-B utan nät säger appen vad som är fel", async ({ page, context })
   await openRecipes(page);
   await context.setOffline(true);
   await fetchLink(page, recipe.url);
-  await expect(page.getByRole("status")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
+  await expect(linkStatus(page)).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
 });
 
 const review = async (page: Page, answer: object = recipe) => {
@@ -224,7 +221,7 @@ test("BR-13-A Våra recept och granskningen ser ut som senast godkända skärmbi
   await openRecipes(page);
   await answerWith(page, { status: 422 });
   await fetchLink(page, recipe.url);
-  await expect(page.getByRole("status")).toContainText("Vi hittade inget recept");
+  await expect(linkStatus(page)).toContainText("Vi hittade inget recept");
   await expect(page.getByText("Här är det tomt än.")).toBeVisible();
   await expect(page).toHaveScreenshot("recipes-error.png");
   await expectNoAxeErrors(page);

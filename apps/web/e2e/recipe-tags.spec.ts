@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
+import { fetchLink } from "./add-recipe";
 import { monday } from "./open-list";
 import { showWholePage } from "./whole-page";
 
@@ -101,8 +102,7 @@ test("BR-1-B mattypen på ett importerat recept går att ändra innan det sparas
   const ingredients = [{ original: "400 g halloumi", confident: true, item: "halloumi", amount: 400, unit: "g", notes: [] }];
   const json = { title: "Halloumi", minutes: 45, servings: 4, url: `https://www.exempel.se/${randomUUID()}`, ingredients };
   await page.route("**/functions/v1/importera-recept", (route) => route.fulfill({ json, headers: { "access-control-allow-origin": "*" } }));
-  await page.getByLabel("Klistra in länken").fill(json.url);
-  await press(page, "Hämta");
+  await fetchLink(page, json.url);
   await expect(pressed(page)).toHaveText(["Vego", "Enkelt"]);
   await press(page, "Enkelt");
   await press(page, "Spara i Våra recept");

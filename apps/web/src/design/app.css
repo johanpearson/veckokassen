@@ -219,48 +219,6 @@ h1 {
   left: 23px;
 }
 
-.link-form {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.link-form label,
-.link-form output {
-  font: var(--font-label);
-}
-
-.link-form div {
-  display: flex;
-  gap: 8px;
-}
-
-.link-form label {
-  font-weight: 500;
-}
-
-.link-form input {
-  flex: 1;
-  min-width: 0;
-  height: 50px;
-  padding: 0 14px;
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
-  color: var(--color-ink);
-  font: inherit;
-}
-
-.link-form button {
-  height: 50px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--color-pine);
-  color: var(--color-white);
-  font: var(--font-label);
-}
-
 .content {
   display: flex;
   flex: 1;
@@ -550,12 +508,6 @@ a.text-button {
   margin-top: 0;
 }
 
-.saved-recipes {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
 .tabs {
   display: flex;
   gap: 20px;
@@ -653,64 +605,6 @@ a.text-button {
   padding-bottom: 0;
 }
 
-.recipe-list {
-  gap: 20px;
-  padding-top: 16px;
-}
-
-.recipe-list input {
-  height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
-  color: inherit;
-  font: inherit;
-}
-
-.recipe-list input::placeholder {
-  color: var(--color-muted);
-  opacity: 1;
-}
-
-.trait-filter {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.trait-filter fieldset {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.no-match .text-button {
-  padding: 0;
-}
-
-.recipe-list ul {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.recipe-list li a {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  color: inherit;
-  text-decoration: none;
-}
-
-.recipe-list h2 {
-  font: var(--font-label);
-}
-
 .about-prices {
   padding: 0 20px 24px;
 }
@@ -724,21 +618,8 @@ a.text-button {
 }
 
 /* Only the button covers what is behind it. */
-.bottom-bar {
-  position: sticky;
-  z-index: 1;
-  bottom: var(--dock-room);
-  padding: 14px 20px;
-  pointer-events: none;
-}
-
-.bottom-bar > * {
-  box-shadow: var(--glass-shadow);
-  pointer-events: auto;
-}
-
 /* What gets the focus is not under these either. */
-html:has(.week-bar, .bottom-bar, .toast.surface-glass) {
+html:has(.week-bar, .toast.surface-glass) {
   scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }
 
@@ -751,7 +632,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
 }
 
 /* These are always seen, so the page does not have to scroll for them. */
-:is(.dock, .week-bar, .bottom-bar, .toast) :is(a, button),
+:is(.dock, .week-bar, .toast) :is(a, button),
 .add-ware > button,
 .add-ware > form > input {
   scroll-margin-bottom: calc(-1 * (var(--dock-room) + var(--add-ware-room) + 88px));
@@ -1479,7 +1360,7 @@ h2 + .link-rows {
 }
 
 /* A long site name breaks instead of making the page wider than the screen. */
-:is(.choose-list, .recipe-list) .support {
+.choose-list .support {
   overflow-wrap: anywhere;
 }
 

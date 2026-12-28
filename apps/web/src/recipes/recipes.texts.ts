@@ -5,7 +5,8 @@ import { siteOf } from "./site-of";
 
 export const recipesTexts = {
   title: "Våra recept",
-  linkLabel: "Hittat något gott på nätet? Klistra in länken.",
+  add: "Lägg till recept",
+  linkLabel: "Klistra in länk",
   fetch: "Hämta",
   noLink: "Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.",
   fetching: "Hämtar receptet.",
@@ -14,11 +15,12 @@ export const recipesTexts = {
   mayBeOld: "Vi når inte servern. Listan kan vara gammal.",
   unreachable: "Vi når inte recepten. Kontrollera nätet och försök igen.",
   empty: {
-    all: "Här är det tomt än. Klistra in en länk högst upp eller skriv ett eget recept, så kan hela hushållet se det här.",
-    web: "Inga recept från nätet än. Klistra in en länk högst upp.",
-    own: "Inga egna recept än. Tryck på Skriv ett eget recept längst ner.",
+    all: "Här är det tomt än. Tryck på plus och klistra in en länk eller skriv ett eget recept, så ser hela hushållet det här.",
+    web: "Inga recept från nätet än. Tryck på plus och klistra in en länk.",
+    own: "Inga egna recept än. Tryck på plus och sedan på Skriv eget.",
   },
   tabs: { all: "Alla", web: "Från nätet", own: "Egna" },
+  filter: "Visa recept",
   search: "Sök rätt eller ingrediens",
   noMatch: "Inget recept här matchar sökningen.",
   noTraitMatch: "Inget recept här matchar filtren.",
@@ -30,14 +32,14 @@ export const recipesTexts = {
   },
   /** "620 kcal/portion, exempel.se" */
   facts: (recipe: SavedRecipe) => [nutritionTexts.perPortion(recipe), recipesTexts.from(recipe)].filter(Boolean).join(", "),
-  writeOwn: "Skriv ett eget recept",
+  writeOwn: "Skriv eget",
   minutes: (minutes: number) => `${minutes} min`,
   servings: (servings: number) => `${servings.toLocaleString("sv-SE")} ${servings === 1 ? "portion" : "portioner"}`,
   errors: {
     signedOut: "Vi känner inte igen din inloggning. Gå till Hushåll, logga ut och logga in igen.",
     noHousehold: "Kontot hör inte till något hushåll. Be den som startade hushållet att lägga till dig.",
     invalidLink: "Länken går inte att använda. Kopiera hela adressen från sidan. Den ska börja med https://.",
-    noRecipe: "Vi hittade inget recept på sidan. Prova en annan länk, eller tryck på Skriv ett eget recept längst ner.",
+    noRecipe: "Vi hittade inget recept på sidan. Prova en annan länk, eller tryck på Skriv eget.",
     pageUnreachable: "Sidan svarar inte. Kontrollera länken eller försök igen om en stund.",
     serverUnreachable: "Vi når inte servern. Kontrollera nätet och försök igen.",
   },

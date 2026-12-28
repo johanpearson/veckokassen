@@ -1,13 +1,15 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Toast } from "../components/Toast";
+import { recall } from "../navigation/memory";
 import { Tabs } from "../navigation/Tabs";
+import { AddRecipe } from "./AddRecipe";
 import { LoadedRecipes } from "./LoadedRecipes";
 import { RecipeList } from "./RecipeList";
 import { recipesTexts } from "./recipes.texts";
+import "./RecipesScreen.css";
 import { savedRecipes } from "./saved-recipes";
-import { recipesUrl } from "./recipes-url";
-import { useImport } from "./use-import";
-
-const statusTexts = { ...recipesTexts.errors, noLink: recipesTexts.noLink, fetching: recipesTexts.fetching };
+import type { Shared } from "./use-import";
 
 interface RecipesScreenProps {
   /** A recipe from a link was saved just now. */
@@ -16,40 +18,22 @@ interface RecipesScreenProps {
 }
 
 export function RecipesScreen({ isJustSaved, onShown }: RecipesScreenProps) {
-  const { shared, status, fetchLink } = useImport();
-  const [savedText] = useState(isJustSaved && recipesTexts.saved);
+  const [isAdding, setIsAdding] = useState(() => recall<Shared>().shared !== undefined);
+  const [latest, setLatest] = useState(isJustSaved ? { text: recipesTexts.saved } : undefined);
   useEffect(onShown, [onShown]);
-
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    fetchLink(String(new FormData(event.currentTarget).get("link")).trim());
-  };
-
   return (
     <div className="page">
-      <header className="top-field">
-        <div className="top-bar">
-          <h1>{recipesTexts.title}</h1>
-        </div>
-        <form className="link-form" noValidate onSubmit={submit}>
-          <label htmlFor="link">{recipesTexts.linkLabel}</label>
-          <div>
-            <input id="link" name="link" type="url" placeholder="https://" defaultValue={shared} autoComplete="off" aria-describedby="link-status" />
-            <button type="submit" disabled={status === "fetching"}>
-              {recipesTexts.fetch}
-            </button>
-          </div>
-          <output id="link-status">{status ? statusTexts[status] : savedText}</output>
-        </form>
+      <header className="recipes-top">
+        <h1>{recipesTexts.title}</h1>
+        <button type="button" aria-label={recipesTexts.add} aria-haspopup="dialog" onClick={() => setIsAdding(true)}>
+          <Plus size={24} aria-hidden="true" />
+        </button>
       </header>
-      <main className="saved-recipes">
+      <main>
         <LoadedRecipes list={savedRecipes}>{(recipes) => <RecipeList recipes={recipes} />}</LoadedRecipes>
       </main>
-      <footer className="bottom-bar">
-        <a className="main-button" href={`${recipesUrl}/nytt`}>
-          {recipesTexts.writeOwn}
-        </a>
-      </footer>
+      {isAdding && <AddRecipe onClose={() => setIsAdding(false)} />}
+      <Toast latest={latest} onClose={() => setLatest(undefined)} />
       <Tabs shown="recipes" />
     </div>
   );
