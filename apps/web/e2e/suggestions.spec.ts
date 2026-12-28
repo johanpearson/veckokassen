@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
+import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 import { expectPlan, openChoices } from "./plan-screen";
 
@@ -192,6 +193,21 @@ test("BR-2-A den som tömmer veckan får den inte ifylld igen förrän nästa g�
   await expect(count(page)).toHaveText("1 av 1 valda");
 });
 
+test("BR-2-F Välj recept på inköpslistan visar förslag men planerar inte veckan, förrän någon trycker på Hitta recept", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await signIn(page, account, `vecka-${thisWeek}/inkopslista`);
+  await goToRecipes(page);
+  await expect(titles(page)).toHaveCount(10);
+  await page.waitForLoadState("networkidle");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  expect(await savedWeek(account)).toEqual([]);
+
+  await goTo(page, "Planera");
+  await goTo(page, "Hitta recept");
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
+});
+
 test("BR-2-A två mobiler som öppnar en tom vecka samtidigt fyller den inte dubbelt", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   const family = await createAccountInHouseholdOf(account);
@@ -201,12 +217,17 @@ test("BR-2-A två mobiler som öppnar en tom vecka samtidigt fyller den inte dub
   expect(await savedWeek(account)).toHaveLength(7);
 });
 
-test("BR-2-A det som låg i förra veckan föreslås inte igen, BR-1-A nästa vecka får ett eget förslag", async ({ page }) => {
+test("BR-2-A det som låg i förra veckan föreslås inte igen, BR-2-F att titta på nästa vecka planerar den inte, BR-1-A men den får ett eget förslag", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await openSuggestions(page, account);
   await expect.poll(async () => (await savedWeek(account)).length).toBe(7);
   await press(page, "Nästa vecka");
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
+  await expect(titles(page)).toHaveCount(10);
+  await page.waitForLoadState("networkidle");
+  await expect(count(page)).toHaveText("0 av 7 valda");
+  expect(await savedWeek(account, nextWeek)).toEqual([]);
+  await press(page, "Föreslå en ny vecka");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect.poll(async () => (await savedWeek(account, nextWeek)).length).toBe(7);
   const last = await savedWeek(account);

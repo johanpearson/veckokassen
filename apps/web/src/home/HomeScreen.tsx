@@ -3,6 +3,7 @@ import { Tabs } from "../navigation/Tabs";
 import { ClearedWeek } from "../week/ClearedWeek";
 import { forgetChosenDay } from "../week/day-to-fill";
 import { weekOf } from "../week/iso-week";
+import { forgetWeekToFill } from "../week/week-to-fill";
 import { useOffers } from "../watching/use-offers";
 import { AboutWeek } from "./AboutWeek";
 import { EmptyWeek } from "./EmptyWeek";
@@ -17,6 +18,7 @@ export function HomeScreen() {
   const offers = useOffers();
   const cleared = useRef<HTMLDivElement>(null);
   useEffect(forgetChosenDay, []);
+  useEffect(forgetWeekToFill, []);
   const about = (
     <>
       <AboutWeek week={week} />
