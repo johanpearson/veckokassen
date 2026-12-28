@@ -742,6 +742,11 @@ html:has(.week-bar, .bottom-bar) {
   scroll-padding-bottom: calc(var(--dock-room) + 88px);
 }
 
+/* These are always seen, so the page does not have to scroll for them. */
+:is(.dock, .week-bar, .bottom-bar) :is(a, button) {
+  scroll-margin-bottom: calc(-1 * (var(--dock-room) + 88px));
+}
+
 .add-row {
   display: flex;
   gap: 8px;

@@ -72,6 +72,23 @@ test("BR-14-A dockan skymmer inte det som får fokus", async ({ page }) => {
   }
 });
 
+test("BR-14-A sidan ligger still när en länk i dockan eller i raden ovanför får fokus", async ({ page }) => {
+  await start(page);
+  const expectToStay = async (link: Locator) => {
+    await expect(link).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await link.focus();
+    await link.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+  };
+  await openTab(page, "Hushåll");
+  await expectToStay(tabs(page).getByRole("link", { name: "Lista" }));
+  await page.goto("vecka-2020-W53");
+  await expectToStay(page.getByRole("link", { name: "Till inköpslistan" }));
+  await openTab(page, "Recept");
+  await expectToStay(page.getByRole("link", { name: "Skriv ett eget recept" }));
+});
+
 test("BR-14-A dockan döljs när ett textfält har fokus, utan att något flyttar sig, och inte för en kryssruta", async ({ page }) => {
   await start(page);
   await openTab(page, "Lista");
