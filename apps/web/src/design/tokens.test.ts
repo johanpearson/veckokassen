@@ -51,7 +51,7 @@ test("BR-13-A ikonerna kommer från lucide-react, så bara tallrikarna ritas fö
 test("BR-13-A chips och kryssrutor finns bara i sina komponenter, så att de ser likadana ut överallt", () => {
   const filesWith = (text: string) => globSync("**/*.tsx", { cwd: src }).filter((file) => readFileSync(join(src, file), "utf8").includes(text));
   expect(filesWith('type="checkbox"')).toEqual(["components/CheckBox.tsx"]);
-  expect(filesWith('className="chips"')).toEqual([]);
+  expect(filesWith('className="chip"')).toEqual(["components/Chip.tsx"]);
 });
 
 test("BR-13-A bara typsnittets vikter i DESIGN.md laddas och används", () => {

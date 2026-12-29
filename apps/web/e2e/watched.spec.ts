@@ -84,7 +84,7 @@ test("BR-18-C en vara som saknas i prislistan bevakas, söks i butiken och koppl
   await expect(row(other, "blöjor")).toContainText("Bara Annat märke");
 });
 
-test("BR-18-A, BR-18-C en nedsatt vara syns på Hem med butik och pris, och Köper ofta ser ut som i skissen", async ({ page }) => {
+test("BR-18-A, BR-18-C en nedsatt vara syns på Hem med butik och pris, och Köper ofta ser ut som senast godkända skärmbild", async ({ page }) => {
   const { account, ica } = await householdWithCoffee();
   await signIn(page, account, "");
   await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
@@ -189,7 +189,7 @@ const buy = (account: Account, item: string, days: readonly string[]) =>
   );
 const suggested = (page: Page) => page.getByRole("region", { name: "Ni köper ofta de här också" });
 
-test("BR-18-D det som köps ofta föreslås, och ser ut som i skissen", async ({ page }) => {
+test("BR-18-D det som köps ofta föreslås, och ser ut som senast godkända skärmbild", async ({ page }) => {
   const { account } = await householdWithCoffee();
   buy(account, "havremjölk", mondays.slice(0, 6));
   // On Sundays, which end the weeks. The first is before the eight weeks.

@@ -67,12 +67,12 @@ Två fjädrar med CSS `linear()`: `--spring-short` (200 ms) och `--spring-long` 
 
 De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
-- Ikonerna kommer från `lucide-react`. Bara tallrikarna är ritade för hand.
+- Ikonerna kommer från `lucide-react`. Bara tallrikarna, och pilen på det som är hopfällt, är egna.
 - `CheckBox` är kryssrutan i `CheckRow` och i Våra butiker.
-- Alla knappar är helt runda. Den som står bredvid ett fält, till exempel Hitta butiker, har samma ram som en chip.
+- Knappar med ram eller fyllning är helt runda. Kort som går att trycka på har kortets rundning.
 - Allt som går att svepa eller dra går även att göra med knapp.
 - `Sheet` används för alla ark, menyer och frågor. Det dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
-- `Dock` ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
+- `Dock` har flikarna Hem, Recept, Lista och Hushåll och ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
 - `CheckRow` är 44 px hög med en rad text. Kryssrutan, priset och menyn står i linje med namnets första rad. Den sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
 - `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas. Ångra för en rensad vecka ligger kvar tills någon stänger den. Toasten ligger ovanför allt annat längst ner och tar ingen egen höjd.
 - `ChipRow` radbryter, så att alla val syns utan att skrolla i sidled.
@@ -117,7 +117,7 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 
 **Logga in, inbjudan och Hushåll i appen**: fälten ligger högt upp i ett mjölkvitt kort, så att tangentbordet inte täcker dem, och knappen kommer direkt under kortet. På Logga in syns också knappen ovanför tangentbordet. I Skapa konto står det mellan fälten och knappen vad som sparas, så där ligger knappen längre ner. Den som inte har något hushåll skriver koden i ett likadant kort. Under det ligger Försök igen, Logga ut och Radera mitt konto som rader i ett kort, och sist konto-id för den som driver appen. Var ska appen öppnas? har samma rader. Hushåll i appen har en rad för varje hushåll med namn, antal personer och prisval.
 
-**Näring och pris**: receptet visar näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Är någon rad uppskattad är värdet ett spann, "450–600 kcal/portion". Kan en rad vara vad som helst står det "minst 450 kcal/portion". Priset på ett recept står per portion, "ca 30 kr/portion". Kalorisnålt, Proteinrikt och Fiberrikt är filter i Våra recept och önskemål i Planera och Standardval. Gränsen och källan står under knapparna när något av dem är valt, och i Planera även under sammanfattningen av valen.
+**Näring och pris**: receptet visar näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Är någon rad uppskattad är värdet ett spann, "450–600 kcal/portion". Kan en rad vara vad som helst står det "minst 450 kcal/portion". Priset på ett recept står per portion, "ca 30 kr/portion". Kalorisnålt, Proteinrikt och Fiberrikt är filter i Våra recept och önskemål i Planera och Standardval. Gränsen står under knapparna när något av dem är valt. I Planera och Standardval står källan också där, och i Planera står båda även under sammanfattningen av valen.
 
 ## Undvik
 
