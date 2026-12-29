@@ -37,7 +37,7 @@ async function householdWithCampaigns() {
     { ware: "nötfärs", size: [500, "g"], price: 70 },
   ]);
   await addStore(account, { chain: "citygross", name: "City Gross Exempel" }, ["laxfilé", "torskfilé", "fläskfilé"].map((ware) => ({ ware, size: [500, "g"] as const, price: 150 })).concat({ ware: "nötfärs", size: [500, "g"] as const, price: 65 }));
-  await planWeek(account, { priceLevel: "budget", budget: 300, dinners: 3 });
+  await planWeek(account, { priceLevel: "budget", budget: 200, dinners: 3 });
   return account;
 }
 
@@ -47,8 +47,8 @@ test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, f�
   await expect(row(page, "Ugnslax")).toContainText("20 min, ca 20 kr/portion");
   await expect(row(page, "Ugnslax").locator(".offer")).toHaveText("Laxfilé på extrapris");
   await expect(page.locator(".choose-list .offer")).toHaveCount(1);
-  // 40 + 60 + 70.
-  await expect(budget(page)).toHaveText("Veckan kostar ca 170 kr. Det är ca 130 kr kvar av budgeten.");
+  // 40 + 60 + 70. With the cod instead of any of them it is more than 90 percent of the budget.
+  await expect(budget(page)).toHaveText("Veckan kostar ca 170 kr. Det är ca 30 kr kvar av budgeten.");
   await expect(source(page)).toHaveAttribute("href", "https://primat.nu");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("offers.png");
@@ -59,7 +59,7 @@ test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, f�
   await goTo(page, "Till inköpslistan");
   await expect(title(page)).toHaveText("Lidl Exempel");
   await expect(page.getByRole("banner")).toContainText("170 kr");
-  await expect(await openSum(page)).toContainText("Ca 130 kr kvar av budgeten");
+  await expect(await openSum(page)).toContainText("Ca 30 kr kvar av budgeten");
 });
 
 test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recepten, och receptet visar samma pris", async ({ page }) => {
@@ -70,7 +70,7 @@ test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recept
   await expect(title(page)).toHaveText("City Gross Exempel");
   await goToRecipes(page);
   // 150 + 150 + 65.
-  await expect(budget(page)).toContainText("Ca 65 kr över budget");
+  await expect(budget(page)).toContainText("Ca 165 kr över budget");
   await expect(names(page).first()).toHaveText("Nötfärsbiffar");
   await expect(page.locator(".offer")).toHaveCount(0);
   await row(page, "Ugnslax").getByRole("link").click();

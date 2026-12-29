@@ -26,7 +26,7 @@ export interface Suggestion {
 
 /** With the store that the household has chosen, when the price matters. */
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }: Pick<LoadedWeek, "plan" | "exclusions" | "stores">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
+  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
   readonly week: Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
@@ -58,6 +58,7 @@ const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }
   exclusions,
   seed,
   priceLevel: plan.priceLevel,
+  budget: plan.priceLevel === "budget" ? plan.budget : undefined,
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
   inWeek: dishesIn({ recipeIds, dishes }, recipes),
@@ -100,7 +101,7 @@ function planFor(asked: Asked): Plan {
   const known = storeIn(week, { recipes });
   if (known || week.recipeIds.length > 0) return planIn(request, known ?? week.withoutStore);
   // The lowest sum of a whole week takes long to find, and by price is near enough to choose a store.
-  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, priceLevel: "budget" }, each).week });
+  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, priceLevel: "budget", budget: undefined }, each).week });
   const plan = planIn(request, store ?? week.withoutStore);
   // Rare. Then the week is planned for the store that the list will have.
   const listStore = storeIn({ ...week, recipeIds: plan.week }, { recipes });
