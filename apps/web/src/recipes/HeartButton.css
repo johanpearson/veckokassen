@@ -1,0 +1,22 @@
+.heart {
+  position: absolute;
+  right: 16px;
+  /* The sheet covers the end of the field. */
+  bottom: calc(var(--radius-sheet) + var(--space-l));
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.heart .round-button {
+  flex: none;
+  color: var(--color-pine);
+}
+
+.heart output:not(:empty) {
+  padding: 8px 14px;
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
+  font: var(--font-label);
+}

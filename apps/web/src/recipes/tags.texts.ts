@@ -25,6 +25,7 @@ function summary({ tags, minutes }: { readonly tags: readonly RecipeTag[]; reado
 export const tagsTexts = {
   summary,
   names,
+  title: "Mattyp och stil",
   foodTypes: "Mattyp",
   styles: "Stil",
   suggested: "Vårt förslag utifrån ingredienserna. Ändra om det inte stämmer.",

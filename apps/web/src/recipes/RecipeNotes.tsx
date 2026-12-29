@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { LeaveGuard } from "../navigation/LeaveGuard";
 import type { Recipe } from "./load-recipe";
 import { recipeTexts } from "./recipe.texts";
+import "./RecipeNotes.css";
 import { saveNotes } from "./save-notes";
 
 export function RecipeNotes({ recipe, onSaved }: { recipe: Recipe; onSaved: (notes: string) => void }) {

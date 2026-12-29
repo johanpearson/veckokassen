@@ -14,6 +14,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("BR-13-B Planera har inga axe-fel", async ({ page }) => {
+  // Other days have fewer dinners left.
+  await page.clock.setFixedTime(monday);
   await page.goto("planera");
   await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

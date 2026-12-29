@@ -4,7 +4,6 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { fetchLink } from "./add-recipe";
 import { monday } from "./open-list";
-import { showWholePage } from "./whole-page";
 
 const row = (item: string) => ({ original: `500 g ${item}`, status: "clear", item, amount: 500, unit: "g" });
 
@@ -115,7 +114,6 @@ test("BR-13-A valet av mattyp ser ut som senast godkända skärmbild, håller i 
   await openRecipe(page, await createRecipe(["ris", "drakfrukt"]));
   await press(page, "Välj mattyp");
   await press(page, "Bra matlåda");
-  await showWholePage(page);
   await expect(page).toHaveScreenshot("recipe-tags.png");
   await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });

@@ -4,6 +4,7 @@ import { weekLunchboxes } from "../week/week-lunchboxes";
 import type { SavedRecipe } from "./saved-recipes";
 import { quantityText } from "./quantity.texts";
 import { recipeTexts } from "./recipe.texts";
+import "./RecipeIngredients.css";
 import { useEveryRecipe } from "./use-every-recipe";
 import { WeekPortions } from "./WeekPortions";
 

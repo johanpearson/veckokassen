@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { type ReactNode, type RefObject, useId } from "react";
+import { type ReactNode, type RefObject, type SyntheticEvent, useId } from "react";
 import { sheetTexts } from "../design/sheet.texts";
 import { useClosing } from "../design/use-closing";
 import "./Sheet.css";
@@ -22,6 +22,9 @@ interface SheetProps {
 /** Far enough, or a quick flick. */
 const isDraggedAway = ({ offset, speed }: Drop) => offset > 96 || (offset > 24 && speed > 0.4);
 
+/** React also tells a sheet about a question that is opened inside it. */
+const isItsOwn = ({ target, currentTarget }: SyntheticEvent) => target === currentTarget;
+
 /** Choices that come up from the bottom. Dragged down by its top, so that the content under it can scroll. */
 export function Sheet({ ref, title, describedBy, children, onClose, isBusy = false }: SheetProps) {
   const id = useId();
@@ -43,8 +46,8 @@ export function Sheet({ ref, title, describedBy, children, onClose, isBusy = fal
       // Without it, the browser closes the dialog itself after a few Escapes.
       closedby={isBusy ? "none" : undefined}
       style={down > 0 ? { translate: `0 ${down}px`, transition: "none" } : undefined}
-      onCancel={cancel}
-      onClose={onClose}
+      onCancel={(event) => isItsOwn(event) && cancel(event)}
+      onClose={(event) => isItsOwn(event) && onClose?.()}
     >
       <div className="sheet-top" {...handlers}>
         <h2 id={id}>{title}</h2>

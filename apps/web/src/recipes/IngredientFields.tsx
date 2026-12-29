@@ -1,7 +1,9 @@
 import { unitNames } from "@veckokassen/domain";
 import { useId } from "react";
 import { importedTexts } from "./imported.texts";
+import "./IngredientFields.css";
 import { type IngredientDraft, whatIsMissing } from "./ingredient-draft";
+import { Unsure } from "./Unsure";
 
 interface IngredientFieldsProps {
   row: IngredientDraft;
@@ -15,11 +17,7 @@ export function IngredientFields({ row, onChange }: IngredientFieldsProps) {
   return (
     <fieldset className="ingredient-fields">
       <legend>{row.original}</legend>
-      {missing && (
-        <strong id={`${id}-missing`} className="unsure">
-          {importedTexts.missing[missing]}
-        </strong>
-      )}
+      {missing && <Unsure id={`${id}-missing`}>{importedTexts.missing[missing]}</Unsure>}
       <label htmlFor={`${id}-item`}>{importedTexts.item}</label>
       <input id={`${id}-item`} autoCapitalize="none" value={row.item} {...describe(missing === "item")} onChange={({ target }) => onChange({ ...row, item: target.value })} />
       <div className="field-pair">

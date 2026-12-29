@@ -1,6 +1,7 @@
 import { foodTypes, hasFoodType, type RecipeTag, styles, toggledTag } from "@veckokassen/domain";
 import { useId } from "react";
 import { tagsTexts } from "./tags.texts";
+import { Unsure } from "./Unsure";
 
 interface TagPickerProps {
   tags: readonly RecipeTag[];
@@ -27,9 +28,13 @@ export function TagPicker({ tags, isSuggested, isMissing, onChange }: TagPickerP
     <>
       <fieldset className={isMissing ? "tags tags-missing" : "tags"} aria-describedby={`${id}-hint`}>
         <legend>{tagsTexts.foodTypes}</legend>
-        <p id={`${id}-hint`} className={isMissing ? "unsure" : "support"}>
-          {isMissing ? tagsTexts.missing : hint}
-        </p>
+        {isMissing ? (
+          <Unsure id={`${id}-hint`}>{tagsTexts.missing}</Unsure>
+        ) : (
+          <p id={`${id}-hint`} className="support">
+            {hint}
+          </p>
+        )}
         {chips(foodTypes)}
       </fieldset>
       <fieldset className="tags">

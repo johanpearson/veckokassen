@@ -1,0 +1,31 @@
+.recipe-field {
+  position: relative;
+  flex: none;
+  height: 316px;
+  overflow: hidden;
+}
+
+.recipe-field .plate {
+  position: absolute;
+  top: 8px;
+  left: 22%;
+  width: 340px;
+}
+
+.recipe-field > .round-button {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  left: 16px;
+}
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-milk);
+  color: var(--color-ink);
+}

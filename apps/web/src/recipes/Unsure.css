@@ -1,0 +1,17 @@
+.unsure {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  align-self: flex-start;
+  margin-top: var(--space-xs);
+  padding: var(--space-s) var(--space-m);
+  border-radius: var(--radius-field);
+  background: var(--color-terracottaTint);
+  color: var(--color-terracotta);
+  font: var(--font-support);
+  font-weight: 600;
+}
+
+.unsure svg {
+  flex: none;
+}

@@ -1,0 +1,16 @@
+.recipe-tags {
+  display: flex;
+  gap: var(--space-l);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.recipe-tags > p {
+  font: var(--font-label);
+}
+
+.recipe-tags > .text-button {
+  flex: none;
+  min-width: 44px;
+  padding: 0;
+}

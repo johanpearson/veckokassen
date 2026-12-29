@@ -94,6 +94,10 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Våra recept** (#214): överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. De har stödtextens storlek, så att varje grupp får plats på en rad i 360 px. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att minst fyra syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen, men en delad länk som inte gick att hämta utan nät är kvar.
 
+**Recept** (#215): receptet är en egen sida som ser ut som ett ark. Tallriken ligger överst, och texten ligger på en mjölkvit yta med arkets rundning över tallrikens nederkant. Ytan går ner bakom dockan. Hela receptet kommer upp nerifrån med `--spring-long` medan dockan står still. Mattyp och stil väljs i ett `Sheet`.
+
+**Receptformuläret** (#215): egna recept och granskningen av hämtade recept har samma mjölkvita kort för rubrik och tid, ingredienser, steg och mattyp. Vägen tillbaka ligger överst, som på andra undersidor. Det som måste rättas är märkt med en varningsikon och en text om vad som saknas, i terrakotta.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

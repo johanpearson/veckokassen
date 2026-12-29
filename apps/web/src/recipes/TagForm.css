@@ -1,0 +1,8 @@
+.tag-form {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.tag-form .tags {
+  margin: 0;
+}

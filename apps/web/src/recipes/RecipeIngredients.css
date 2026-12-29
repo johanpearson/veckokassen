@@ -1,0 +1,32 @@
+.ingredients {
+  display: grid;
+  grid-template-columns: minmax(84px, max-content) 1fr;
+  gap: 0 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ingredients li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  padding: 9px 0;
+  border-bottom: var(--line);
+  overflow-wrap: anywhere;
+}
+
+.ingredients-heading h3 {
+  grid-column: 1 / -1;
+  margin: 12px 0 0;
+  font: var(--font-label);
+}
+
+/* The database has the names in lower case. */
+.ingredients div::first-letter {
+  text-transform: uppercase;
+}
+
+.ingredients strong {
+  font-weight: 600;
+}

@@ -1,6 +1,7 @@
 import { nutritionOf } from "@veckokassen/domain";
 import { NutritionSource } from "./NutritionSource";
 import { nutritionTexts } from "./nutrition.texts";
+import "./RecipeNutrition.css";
 import type { SavedRecipe } from "./saved-recipes";
 
 export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
