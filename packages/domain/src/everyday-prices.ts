@@ -106,6 +106,7 @@ export const everydayPrices = readPrices(`
   jordgubbar | 250 g | 35 kr | 1 dl = 60 g, 1 st = 12 g
   hallon | 250 g | 30 kr | 1 dl = 50 g, 1 st = 4 g
   frysta hallon | 500 g | 45 kr | 1 dl = 50 g
+  lingon | 500 g | 40 kr | 1 dl = 55 g
   persikor | 1 st | 7 kr | 130 g = 1 st
   nektariner | 1 st | 7 kr | 130 g = 1 st
   plommon | 500 g | 28 kr | 1 st = 40 g
