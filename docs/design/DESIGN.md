@@ -98,6 +98,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Receptformuläret** (#215): egna recept och granskningen av hämtade recept har samma mjölkvita kort för rubrik och tid, ingredienser, steg och mattyp. Vägen tillbaka ligger överst, som på andra undersidor. Det som måste rättas är märkt med en varningsikon och en text om vad som saknas, i terrakotta.
 
+**Hushåll** (#216): överst ligger namnet, medlemmarna och knappen Bjud in någon. Under dem ligger två `BentoCard` bredvid varandra, matkostnaden per vecka och fördelningen mellan mattyper. Båda har en rad för varje stapel med namn och värde i text, och stapeln under. Den här veckans stapel är `pine` och märkt "nu", eftersom summan kan växa. Era vanligaste rätter har ett kort i hela bredden med liten tallrik och antal. Inställningarna och medlemmarna ligger i varsitt mjölkvitt kort. Ett kort utan historik har bara en kort text om när den kommer.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

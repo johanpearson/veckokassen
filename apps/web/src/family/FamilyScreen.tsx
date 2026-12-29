@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signedInAccount } from "../account/supabase";
+import { BentoGrid } from "../components/BentoGrid";
+import { Surface } from "../components/Surface";
 import { Toast } from "../components/Toast";
 import type { LatestChange } from "../design/latest-change";
 import { Tabs } from "../navigation/Tabs";
@@ -9,6 +11,7 @@ import { WeekCosts } from "../statistics/WeekCosts";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
 import { FamilyLinks } from "./FamilyLinks";
+import "./FamilyScreen.css";
 import { FamilyStatus } from "./FamilyStatus";
 import { FamilyTop } from "./FamilyTop";
 import { isOwnedBy } from "./is-owned-by";
@@ -37,16 +40,22 @@ export function FamilyScreen() {
   return (
     <div className="page">
       <FamilyTop family={family} setInvites={(invites) => family && setFamily({ ...family, invites })} reload={load} />
-      <main className="content">
+      <main className="content family">
         <FamilyStatus isLoaded={family !== undefined} isUnreachable={isUnreachable} />
-        <WeekCosts />
-        <Eaten />
+        <BentoGrid>
+          <WeekCosts />
+          <Eaten />
+        </BentoGrid>
         <h2>{familyTexts.settings}</h2>
-        <FamilyLinks>{family && isOwnedBy(signedInAccount(), family.members) && <RenameHousehold name={family.name} onDone={showChange} />}</FamilyLinks>
+        <Surface look="milk">
+          <FamilyLinks>{family && isOwnedBy(signedInAccount(), family.members) && <RenameHousehold name={family.name} onDone={showChange} />}</FamilyLinks>
+        </Surface>
         {family && (
           <>
             <h2>{familyTexts.members}</h2>
-            <MemberList members={family.members} onChange={showChange} />
+            <Surface look="milk">
+              <MemberList members={family.members} onChange={showChange} />
+            </Surface>
           </>
         )}
         <RemovalsCheck />

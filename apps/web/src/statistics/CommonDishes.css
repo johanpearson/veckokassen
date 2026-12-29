@@ -1,0 +1,33 @@
+.common-dishes {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.common-dishes li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: var(--space-m);
+  align-items: center;
+  padding: var(--space-s) 0;
+}
+
+.common-dishes li + li {
+  border-top: var(--line);
+}
+
+.common-dishes li:last-child {
+  padding-bottom: 0;
+}
+
+.common-dishes strong {
+  overflow-wrap: anywhere;
+  font: var(--font-label);
+}
+
+.common-dishes span {
+  color: var(--color-muted);
+  font: var(--font-support);
+  font-variant-numeric: tabular-nums;
+}

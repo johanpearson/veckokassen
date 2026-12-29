@@ -1,0 +1,20 @@
+.family-top > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-m);
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-s);
+}
+
+.family-top p {
+  flex: 1;
+  /* The button goes below when a name does not fit beside it. */
+  min-width: min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.family-top .top-button {
+  flex: none;
+}
