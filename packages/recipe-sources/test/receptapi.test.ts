@@ -45,9 +45,17 @@ test.each([
   expect((await search({ ...listed, ...changes }, { ...listed, slug: "annat" })).result).toEqual(["annat"]);
 });
 
+test("BR-11-A söta pannkakor hämtas aldrig", async () => {
+  const desserts = ["Pannkakor med blåbär", "Pannkakor med keso och jordgubbar", "Plättar med hjortron", "Tunna plättar med sylt och grädde", "Bananpannkakor", "Äppelpannkaka", "Pannkaka med äpple och kanel", "American pancakes med sirap", "Crêpes med choklad", "Crepes med Nutella", "Pannkakor med hallon"];
+  expect((await search(...desserts.map((title, index) => ({ ...listed, title, slug: `${index}` })))).result).toEqual([]);
+});
+
 test("BR-11-A en middag tas inte för något sött", async () => {
-  const dinners = ["Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar"].map((title, index) => ({ ...listed, title, slug: `${index}` }));
-  expect((await search(...dinners)).result).toHaveLength(4);
+  const dinners = [
+    "Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar", "Kyckling med banan", "Pannkakor med svamp", "Rågpannkakor med syltad rödlök",
+    "Fläskpannkaka med äpple och lingonsylt", "Pannkaka med bacon och äpple", "Pannkaka med skinka och äpple", "Pannkaka med korv och äpple", "Pannkaka med kyckling och äpple", "Potatispannkakor med lingonsylt",
+  ].map((title, index) => ({ ...listed, title, slug: `${index}` }));
+  expect((await search(...dinners)).result).toHaveLength(dinners.length);
 });
 
 test("BR-11-D raderna kommer precis som de skrevs och i receptets ordning, där den första har plats 0, BR-11-C med receptets egen källa", async () => {

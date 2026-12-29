@@ -55,7 +55,7 @@ describe("BR-11-A startpaketet", () => {
     const counts = ["fisk", "vego", "kyckling", "nöt", "fläsk", "enkel", "matlåda", "långkok"].map((tag) => [tag, withTag(tag).length]);
     // Five with blandfärs and two with falukorv are both nöt and fläsk.
     expect(Object.fromEntries(counts)).toEqual({ fisk: 12, vego: 18, kyckling: 12, nöt: 19, fläsk: 17, enkel: 33, matlåda: 37, långkok: 9 });
-    expect(starterRecipes.filter(isQuick)).toHaveLength(20);
+    expect(starterRecipes.filter(isQuick)).toHaveLength(19);
   });
 
   test("har minst en sorts mat på varje recept", () => {
@@ -71,6 +71,10 @@ describe("BR-11-A startpaketet", () => {
   test("har inget kött och ingen fisk i vego", () => {
     const animal = /kyckling|kött|färs(?!k)|fläsk|bacon|korv|skinka|högrev|biff|lax|torsk|räk|tonfisk|fisk|kalvfond/iu;
     expect(withTag("vego").flatMap(({ ingredients }) => ingredients.map(({ original }) => original)).filter((row) => animal.test(row))).toEqual([]);
+  });
+
+  test("har ingen rätt utan kött som serveras med bär eller sylt, för den känns som en efterrätt", () => {
+    expect(withTag("vego").filter(({ ingredients }) => ingredients.some(({ original }) => /bär|sylt|lingon/iu.test(original))).map(({ title }) => title)).toEqual([]);
   });
 
   test.each<[Allergy, RegExp]>([
