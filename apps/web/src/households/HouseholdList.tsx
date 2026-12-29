@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Sheet } from "../components/Sheet";
+import { Surface } from "../components/Surface";
 import { Invites } from "../family/Invites";
 import type { InviteList } from "../family/use-invites";
 import { HouseholdRow } from "./HouseholdRow";
@@ -16,11 +17,13 @@ export function HouseholdList({ loaded: { households, invites }, setInvites, rel
   return (
     <>
       <p>{householdsTexts.explanation}</p>
-      <ul className="family-list" aria-label={householdsTexts.list}>
-        {households.map((household) => (
-          <HouseholdRow key={household.id} household={household} reload={reload} />
-        ))}
-      </ul>
+      <Surface look="milk" className="rows-card">
+        <ul className="family-list" aria-label={householdsTexts.list}>
+          {households.map((household) => (
+            <HouseholdRow key={household.id} household={household} reload={reload} />
+          ))}
+        </ul>
+      </Surface>
       <button type="button" className="main-button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
         {householdsTexts.invite}
       </button>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { type StartTab, startTabs } from "../account/profile";
 import { saveStartTab } from "../account/save-start-tab";
 import { answerOf } from "../account/supabase";
+import { Surface } from "../components/Surface";
 import { Page } from "../design/Page";
 import { RowContent } from "../design/RowContent";
 import { profileTexts } from "./profile.texts";
@@ -21,13 +22,13 @@ export function StartTabQuestion({ onAnswer }: { onAnswer: (tab: StartTab) => vo
     <Page title={question.title}>
       <p>{question.explanation}</p>
       {status === "notSaved" && <p role="alert">{problems.notSaved}</p>}
-      <div className="link-rows">
+      <Surface look="milk" className="rows-card">
         {startTabs.map((tab) => (
           <button key={tab} type="button" className="link-row" onClick={() => choose(tab)}>
             <RowContent title={profileTexts.startTabs[tab]} text={question.about[tab]} />
           </button>
         ))}
-      </div>
+      </Surface>
     </Page>
   );
 }

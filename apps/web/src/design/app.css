@@ -124,7 +124,8 @@ h1 {
   stroke-width: 2;
 }
 
-.plain-top + .content > .form {
+/* The button follows the fields instead of being at the bottom of the screen, behind the keyboard. */
+.content > .form {
   flex: none;
 }
 
@@ -235,9 +236,6 @@ h1 {
 }
 
 .account-id {
-  padding: 12px 14px;
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
   font: var(--font-support);
   overflow-wrap: anywhere;
   user-select: all;
@@ -768,8 +766,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
 }
 
 .join {
-  flex: none;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-l);
 }
 
 .family-list {
@@ -829,8 +826,8 @@ html:has(.add-ware):has(.toast.surface-glass) {
   color: var(--color-pine);
 }
 
-/* Hushåll i appen, see docs/design/screens/12-admin.png. Not at the bottom, as other main buttons. */
-.family-list + .main-button {
+/* Follows the rows instead of being at the bottom, as other main buttons. */
+.rows-card + .main-button {
   margin-top: 12px;
 }
 

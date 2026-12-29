@@ -22,6 +22,7 @@
 }
 
 /* The card has its own space below. */
+.form-card > input:last-child,
 .form-card > .form > :is(input, .add-row):last-of-type,
 .form-card > .form > .add-row > input {
   margin-bottom: 0;
