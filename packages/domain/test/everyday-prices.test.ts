@@ -17,9 +17,17 @@ test.each([
   ["2 påsar blöjor strl 4", 2],
   ["3 päron", 3],
   ["6 kiwi", 6],
+  ["6 läsk", 6],
+  ["8 folköl", 8],
+  // More than a few are pieces in a package.
+  ["24 blöjor", 1],
+  ["100 tepåsar", 1],
+  ["12 toapapper", 1],
+  ["4 entrecôte", 1],
+  ["10 hallon", 1],
   // The weight decides how many bags it is.
   ["900 g kaffe", 2],
-])("BR-16-B ett antal av en egen vara är förpackningar när den inte räknas i stycken: %s", (text, packs) => {
+])("BR-6-C ett antal av en egen vara är förpackningar när den inte räknas i stycken: %s", (text, packs) => {
   expect(purchaseFor(text)?.packs).toBe(packs);
 });
 
@@ -32,6 +40,11 @@ test.each([
   ["disksvampar", "svampar"],
   ["granatäpple", "äpple"],
   ["räksallad", "sallad"],
+  ["rucola", "cola"],
+  ["rättika", "ättika"],
+  ["ätliga blommor", "blommor"],
+  ["ananas i egen saft", "saft"],
+  ["löjromskaviar", "kaviar"],
 ])("BR-6-C %s är inte %s", (text, other) => {
   const facts = (name: string) => [purchaseFor(name)?.pack, purchaseFor(name)?.kronor];
   expect(facts(text)).not.toEqual(facts(other));

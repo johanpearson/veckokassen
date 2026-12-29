@@ -74,11 +74,15 @@ export const everydayPrices = readPrices(`
   sockerkaka | 1 st | 30 kr | 400 g = 1 st
   muffins | 6 st | 35 kr
   wienerbröd | 1 st | 15 kr | 80 g = 1 st
+  ostkaka | 1 förpackning | 45 kr
+  cheesecake | 1 förpackning | 55 kr
   tårta | 1 st | 100 kr
   semlor | 1 st | 30 kr
   croissanter | 1 st | 12 kr | 60 g = 1 st
   kaviar | 1 förpackning | 28 kr | 190 g = 1 förpackning
+  löjromskaviar | 80 g | 180 kr
   leverpastej | 200 g | 20 kr
+  pastej | 200 g | 25 kr
   medwurst | 150 g | 25 kr
   prickig korv | 150 g | 25 kr
   hamburgerkött | 100 g | 25 kr
@@ -95,12 +99,12 @@ export const everydayPrices = readPrices(`
   clementiner | 1 kg | 30 kr | 1 st = 80 g
   satsumas | 1 kg | 30 kr | 1 st = 80 g
   mandariner | 1 kg | 30 kr | 1 st = 80 g
-  druvor | 500 g | 35 kr
+  druvor | 500 g | 35 kr | 1 st = 5 g
   kiwi | 1 st | 5 kr | 80 g = 1 st
   melon | 1 st | 30 kr | 1 kg = 1 st
   vattenmelon | 1 st | 50 kr | 3 kg = 1 st
   jordgubbar | 250 g | 35 kr | 1 dl = 60 g, 1 st = 12 g
-  hallon | 250 g | 30 kr | 1 dl = 50 g
+  hallon | 250 g | 30 kr | 1 dl = 50 g, 1 st = 4 g
   frysta hallon | 500 g | 45 kr | 1 dl = 50 g
   persikor | 1 st | 7 kr | 130 g = 1 st
   nektariner | 1 st | 7 kr | 130 g = 1 st
@@ -114,6 +118,11 @@ export const everydayPrices = readPrices(`
   majskolvar | 2 st | 25 kr | 200 g = 1 st
   snackpaprika | 200 g | 25 kr | 1 st = 30 g
   snackmorötter | 250 g | 18 kr
+  rucola | 65 g | 18 kr
+  rättika | 1 st | 20 kr | 400 g = 1 st
+  zucchiniblommor | 1 förpackning | 40 kr
+  ätliga blommor | 1 förpackning | 30 kr
+  ananas i egen saft | 1 burk | 18 kr | 340 g = 1 burk
   groddar | 100 g | 18 kr | 1 dl = 25 g
   färska kryddor | 1 kruka | 20 kr | 1 knippe = 1 kruka, 2 dl = 1 kruka, 20 g = 1 kruka
   vegobullar | 300 g | 35 kr | 1 st = 14 g
@@ -143,12 +152,16 @@ export const everydayPrices = readPrices(`
   piroger | 1 st | 15 kr | 100 g = 1 st
   färdigrätt | 1 st | 45 kr
   färdigmat | 1 st | 45 kr
-  lasagne | 1 st | 45 kr
+  lasagne | 1 förpackning | 45 kr
+  färsk lasagne | 250 g | 25 kr
   pommes frites | 1 kg | 28 kr
   pommes | 1 kg | 28 kr
   klyftpotatis | 900 g | 30 kr
   rösti | 600 g | 30 kr | 1 st = 60 g
   potatisbullar | 700 g | 25 kr | 1 st = 40 g
+  potatisklyftor | 900 g | 30 kr
+  rotmos | 1 förpackning | 25 kr
+  pizzabotten | 1 förpackning | 28 kr
   potatismos | 1 förpackning | 25 kr
   vårrullar | 500 g | 40 kr | 1 st = 60 g
   pannkakor | 600 g | 30 kr | 1 st = 60 g
@@ -175,12 +188,13 @@ export const everydayPrices = readPrices(`
   kokosflingor | 200 g | 20 kr | 1 dl = 35 g
   gelatinblad | 1 förpackning | 20 kr | 10 st = 1 förpackning
   marsipan | 200 g | 30 kr
+  vaniljkräm | 1 förpackning | 22 kr
   strössel | 1 förpackning | 20 kr
   tårtbottnar | 1 förpackning | 25 kr
   pannkaksmix | 1 förpackning | 25 kr
   ättika | 500 ml | 14 kr
   dressing | 300 ml | 25 kr
-  brunsås | 1 förpackning | 15 kr
+  brunsås | 250 ml | 20 kr
   pastasås | 400 g | 28 kr | 1 dl = 100 g
   tabasco | 60 ml | 35 kr
   guacamole | 200 g | 28 kr | 1 dl = 100 g
@@ -198,7 +212,7 @@ export const everydayPrices = readPrices(`
   dippmix | 1 förpackning | 10 kr
   dipmix | 1 förpackning | 10 kr
   salta pinnar | 1 förpackning | 15 kr
-  godis | 1 förpackning | 30 kr
+  godis | 200 g | 30 kr
   lösgodis | 500 g | 50 kr
   chokladkaka | 200 g | 40 kr
   mjölkchoklad | 200 g | 40 kr
@@ -224,6 +238,7 @@ export const everydayPrices = readPrices(`
   välling | 1 förpackning | 75 kr
   modersmjölksersättning | 1 förpackning | 130 kr
   napp | 1 förpackning | 60 kr
+  nappar | 1 förpackning | 60 kr
   babyolja | 1 förpackning | 35 kr
   toapapper | 1 förpackning | 55 kr
   toalettpapper | 1 förpackning | 55 kr
@@ -248,6 +263,8 @@ export const everydayPrices = readPrices(`
   rakblad | 1 förpackning | 120 kr
   raklödder | 1 förpackning | 35 kr
   hudkräm | 1 förpackning | 45 kr
+  dagkräm | 1 förpackning | 80 kr
+  fotkräm | 1 förpackning | 40 kr
   handkräm | 1 förpackning | 35 kr
   ansiktskräm | 1 förpackning | 80 kr
   solkräm | 1 förpackning | 100 kr
@@ -318,11 +335,14 @@ export const everydayPrices = readPrices(`
   tejp | 1 st | 25 kr
   kattmat | 1 förpackning | 60 kr
   kattsand | 1 förpackning | 60 kr
+  kattströ | 1 förpackning | 60 kr
   hundmat | 1 förpackning | 100 kr
   hundgodis | 1 förpackning | 30 kr
   kattgodis | 1 förpackning | 25 kr
   fågelmat | 1 förpackning | 40 kr
   blommor | 1 st | 60 kr
+  blomjord | 1 förpackning | 50 kr
+  presentpapper | 1 förpackning | 30 kr
   tulpaner | 1 st | 50 kr
   snus | 1 st | 50 kr
   cigaretter | 1 st | 80 kr
