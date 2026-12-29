@@ -1,4 +1,4 @@
-import { hasTraits, nutritionOf, type NutritionTrait } from "@veckokassen/domain";
+import { hasTraitsForCertain, nutritionOf, type NutritionTrait } from "@veckokassen/domain";
 import { isOwn } from "./is-own";
 import type { SavedRecipe } from "./saved-recipes";
 
@@ -18,12 +18,7 @@ export function matching(recipes: readonly SavedRecipe[], { tab, query, traits }
   return recipes
     .filter(inTab[tab])
     .filter(({ title, ingredients }) => isWanted(title) || ingredients.some((row) => isWanted(row.original) || (row.status === "clear" && isWanted(row.item))))
-    .filter((recipe) => traits.length === 0 || isKnownToHave(recipe, traits));
-}
-
-function isKnownToHave(recipe: SavedRecipe, traits: readonly NutritionTrait[]) {
-  const nutrition = nutritionOf(recipe);
-  return nutrition.kind === "known" && hasTraits(nutrition.perPortion, traits);
+    .filter((recipe) => traits.length === 0 || hasTraitsForCertain(nutritionOf(recipe), traits));
 }
 
 /** How many recipes the traits leave out only because their nutrition is not known. */

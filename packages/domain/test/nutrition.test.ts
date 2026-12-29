@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { nutritionOf, parseIngredient, type AmountRow } from "../src/index.ts";
+import { hasTraitsForCertain, nutritionOf, parseIngredient, roughWareTable, type AmountRow } from "../src/index.ts";
 import { productFor } from "../src/products.ts";
 import { wareTable } from "../src/nutrition-wares.ts";
 import { foodTable } from "../src/foods.ts";
@@ -55,7 +56,7 @@ function row(original: string): AmountRow {
 const nutrition = (...rows: readonly (string | AmountRow)[]) => nutritionOf({ servings: 4, ingredients: rows.map((each) => (typeof each === "string" ? row(each) : each)) }, wares);
 const kcal = (...rows: readonly string[]) => {
   const found = nutrition(...rows);
-  return found.kind === "known" ? found.perPortion.kcal : found.rows;
+  return found.kind === "known" ? found.perPortion.kcal : found;
 };
 
 test("BR-4-A näringen per portion är summan av raderna delad med receptets portioner", () => {
@@ -97,43 +98,109 @@ test.each([
   expect(kcal(original)).toBeCloseTo(expected);
 });
 
+const spanOf = (...rows: readonly string[]) => {
+  const found = nutrition(...rows);
+  if (found.kind !== "span") throw new Error(`not a span: ${found.kind}`);
+  return found;
+};
+
+// The rough values are the real ones in foods.ts, so the spans are only compared with each other and with what is certain.
 test.each([
-  ["en vara utan näring", "200 g drakfrukt"],
-  ["en vara vars livsmedel inte har hämtats", "2 msk honung"],
   ["en mängd som inte går att räkna om", "3 skivor potatis"],
   ["en vara utan mängd som inte är en krydda", "smör till stekning"],
-  ["kokt ris, eftersom värdena gäller okokt", "400 g kokt ris"],
-  ["räkor som kan ha skal", "400 g räkor"],
+  ["räkor som kan ha skal", "100 g räkor"],
   ["ett val mellan två varor", "2 msk smör eller mjölk"],
-  ["en osäker rad", "lite av varje"],
   ["en annan fetthalt än värdena kan gälla", "2 dl mjölk (0,5 %)"],
-  ["en annan fetthalt i en vara som bara liknar", "150 g fetaost (10 %)"],
-  ["en mager variant", "2 dl mjölk, mager"],
-  ["torkad vara, eftersom värdena gäller burk", "400 g kikärtor (torkad vikt)"],
-  ["karré som inte säger om den har ben", "1 kg fläskkarré"],
-  ["karré som helst är benfri", "1 kg fläskkarré, gärna benfri"],
-  ["karré som inte är benfri", "1 kg fläskkarré (inte benfri)"],
-  ["filé med ben, eftersom vi inte vet hur mycket som är ben", "600 g laxfilé med ben"],
-  ["torra kikärtor", "400 g kikärtor (torra)"],
-  ["blötlagda kikärtor", "400 g kikärtor (lagda i blöt)"],
-  ["tillagat ris", "400 g ris, tillagat"],
-  ["förkokt ris", "400 g ris (förkokt)"],
+  ["en mager variant", "2 dl lättmjölk (mager)"],
+  ["karré som inte säger om den har ben", "400 g fläskkarré"],
   ["stekt fisk, eftersom värdena gäller rå", "400 g laxfilé, stekt"],
   ["en styckvara med egen vikt", "4 laxfiléer (ca 600 g)"],
-  ["en styckvara med samma vikt som en vanlig burk", "4 laxfiléer (400 g)"],
   ["en burk med annan storlek än prislistans", "1 burk kokosmjölk (165 ml)"],
-  ["olja som maten friteras i", "5 dl smör till fritering"],
   ["ett val i en anteckning", "2 dl mjölk (eller 1 dl grädde)"],
-  ["räkor som helst är skalade", "400 g räkor (gärna skalade)"],
-  ["räkor där bara en del är skalad", "500 g räkor, 200 g skalade"],
-])("BR-4-B visar ingen siffra utan säger vilken rad det gäller: %s", (_name, original) => {
-  expect(nutrition("1 kg potatis", original)).toEqual({ kind: "unknown", rows: [original] });
+  ["en vara som bara är av samma sort", "400 g lammfärs"],
+])("BR-4-B visar ett spann när raden bara är ungefärlig: %s", (_name, original) => {
+  // 1 kg rice is 875 kcal for each of the four.
+  const { least, most } = spanOf("1 kg ris", original);
+  expect(least.kcal).toBeGreaterThanOrEqual(875);
+  expect(most.kcal).toBeGreaterThan(least.kcal);
+});
+
+test("BR-4-B spannet är 25 procent åt varje håll för en vara av samma sort, och säger vad den räknades som", () => {
+  const { least, most, similar } = spanOf("400 g lammfärs");
+  expect(most.kcal / least.kcal).toBeCloseTo(1.25 / 0.75);
+  expect(most.protein / least.protein).toBeCloseTo(1.25 / 0.75);
+  expect(similar).toEqual([]);
+  expect(spanOf("1 kg ris", "400 g hjortfärs").similar).toEqual([{ row: "400 g hjortfärs", to: "färs" }]);
+});
+
+test("BR-4-B kokt ris kan ha tagit upp vatten men inte kokt potatis, och det mesta av fritösoljan blir kvar", () => {
+  const added = ([original]: readonly [string]) => {
+    const { least, most } = spanOf("4 kg ris", original);
+    return [least.kcal - 3500, most.kcal - 3500];
+  };
+  const [rice = 0, rawRice = 0] = added(["400 g kokt ris"]);
+  expect(rice / rawRice).toBeCloseTo(0.35);
+  const [potatoes = 0, mostPotatoes = 0] = added(["400 g kokt potatis"]);
+  expect(potatoes / mostPotatoes).toBeCloseTo(0.75 / 1.25);
+  const [oil, mostOil = 0] = added(["5 dl olja till fritering"]);
+  expect(oil).toBeCloseTo(0);
+  expect(mostOil).toBeLessThan(250);
+});
+
+test.each([
+  ["en okänd vara", ["1 kg ris", "200 g drakfrukt"], ["200 g drakfrukt"]],
+  ["en osäker rad", ["1 kg ris", "lite av varje"], ["lite av varje"]],
+  ["ett för brett spann", ["1 kg kokt ris"], ["1 kg kokt ris"]],
+])("BR-4-B visar ingen siffra utan säger vilken rad det gäller: %s", (_name, rows, unknown) => {
+  expect(nutrition(...rows)).toEqual({ kind: "unknown", rows: unknown });
+});
+
+test("BR-4-B lite av en okänd vara stoppar inte uträkningen, men den namnges", () => {
+  expect(nutrition("400 g ris", "1 msk xylofon")).toMatchObject({ kind: "known", perPortion: { kcal: 350 }, leftOut: ["1 msk xylofon"] });
+  expect(nutrition("400 g ris", "5 dl hönsbuljong")).toMatchObject({ kind: "known", leftOut: ["5 dl hönsbuljong"] });
+});
+
+test("BR-4-D ett recept med ett spann har en egenskap bara när hela spannet har den", () => {
+  const light = nutrition("600 g lammfärs");
+  expect(light.kind).toBe("span");
+  expect(hasTraitsForCertain(light, ["proteinrik"])).toBe(true);
+  expect(hasTraitsForCertain(light, ["kalorisnål"])).toBe(true);
+  // At least 440 and at most 730 kcal.
+  expect(hasTraitsForCertain(nutrition("1 kg lammfärs"), ["kalorisnål"])).toBe(false);
+  expect(hasTraitsForCertain(nutrition("200 g drakfrukt"), ["kalorisnål"])).toBe(false);
+});
+
+test("BR-4-A, BR-4-B minst 90 procent av recepten från nätet utan osäkra rader får näring", () => {
+  const texts = ["recipe-rows.txt", "recipe-rows-held-out.txt"].map((file) => readFileSync(new URL(file, import.meta.url), "utf8").trimEnd());
+  const all = texts.flatMap((text) => text.split("\n\n")).map((recipe) => recipe.split("\n").slice(1).map((line) => row(line.split(" => ")[0] ?? "")));
+  const recipes = all.filter((rows) => rows.every(({ status }) => status !== "unsure"));
+  const counted = recipes.filter((ingredients) => nutritionOf({ servings: 4, ingredients }).kind !== "unknown");
+  expect(counted.length / recipes.length).toBeGreaterThanOrEqual(0.9);
+});
+
+test("BR-4-B varje sort har hämtade värden", () => {
+  const names = roughWareTable.trim().split("\n").map((line) => line.split("|")[0]?.trim() ?? "");
+  const real = readWares({ wares: roughWareTable, foods: foodTable });
+  expect(names.filter((name) => !real.has(name))).toEqual([]);
 });
 
 test("BR-4-B en rad som hoppades över stoppar uträkningen, men inte en rubrik", () => {
   const skipped = (original: string): AmountRow => ({ status: "skipped", original });
   expect(nutrition(skipped("Till servering:"), "400 g ris")).toMatchObject({ kind: "known" });
-  expect(nutrition("400 g ris", skipped("jordnötter till servering"))).toEqual({ kind: "unknown", rows: ["jordnötter till servering"] });
+  for (const original of ["resten av kycklingen", "500 g blandfärs till servering", "drakfrukt till servering"]) expect(nutrition("400 g ris", skipped(original))).toEqual({ kind: "unknown", rows: [original] });
+});
+
+test("BR-4-B ett känt tillbehör som hoppades över räknas från ingenting till en vanlig mängd", () => {
+  expect(nutrition("400 g ris", { status: "skipped", original: "Jordnötter till servering" })).toMatchObject({ kind: "span", least: { kcal: 350 } });
+});
+
+test("BR-4-B ris, pasta och bröd till servering kan vara en hel portion", () => {
+  const most = (original: string) => {
+    const counted = nutrition("700 g ris", original);
+    return counted.kind === "span" ? counted.most.kcal - counted.least.kcal : 0;
+  };
+  expect(most("pasta till servering")).toBeGreaterThan(250);
+  expect(most("ärtor till servering")).toBeLessThan(50);
 });
 
 test("BR-4-C salt, kryddor och vatten utan mängd, och vatten med mängd, stoppar inte uträkningen", () => {

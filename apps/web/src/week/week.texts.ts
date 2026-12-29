@@ -33,7 +33,7 @@ export const weekTexts = {
   days: ["Mån", "Tis", "Ons", "Tor", "Fre", "Lör", "Sön"],
   fullDays: ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag", "Söndag"],
   nothingChosen: "Inget valt",
-  /** "35 min, 4 matlådor, ca 118 kr, 620 kcal/portion, exempel.se" */
+  /** "35 min, 4 matlådor, ca 30 kr/portion, 620 kcal/portion, exempel.se" */
   facts: ({ recipe, lunchboxes, price, nutrition }: Facts) => [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price, nutrition, recipesTexts.from(recipe)].filter(Boolean).join(", "),
   /** "Använder resten av dillen och crème fraichen" */
   usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,

@@ -10,6 +10,10 @@ test("BR-22-B texten har det som är nytt och borttaget", () => {
   expect(notice([], ["ost"])).toBe("Borttaget: ost.");
 });
 
+test("BR-22-A utan egna ändringar står det att listan är uppdaterad", () => {
+  expect(notice([], [])).toBe("Inköpslistan är uppdaterad.");
+});
+
 test("BR-22-B är ändringarna för många för en notis står det hur många till det är", () => {
   const text = tellTexts.notice({ added: wares(30), removed: wares(5) });
   expect(text.length).toBeLessThanOrEqual(longestNotice);

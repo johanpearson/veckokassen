@@ -11,7 +11,7 @@ interface NutritionSourceForProps {
 
 /** Below a list of recipes. Nothing when the nutrition is neither shown nor used. */
 export const NutritionSourceFor = ({ recipes, isFiltered = false }: NutritionSourceForProps) =>
-  (isFiltered || recipes.some((recipe) => nutritionOf(recipe).kind === "known")) && (
+  (isFiltered || recipes.some((recipe) => nutritionOf(recipe).kind !== "unknown")) && (
     <div className="from-source">
       <p className="support">{nutritionTexts.counted}</p>
       <NutritionSource />

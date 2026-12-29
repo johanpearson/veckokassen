@@ -47,5 +47,5 @@ Börja med planeraren som ren funktion med seed. Testa den med 1 000 slumpade va
 ```
 /to-tickets Dela upp etappen i issues med etiketten etapp-5. Läs CLAUDE.md, docs/sources/livsmedelsverket.md och etapp M5 och BR-4 i planen. Bygg inget än.
 
-Importera Livsmedelsverkets livsmedelsdata och visa källan i appen. Räkna näring per portion i kod, testat mot handräknade exempel. Går en rad inte att räkna visas ingen siffra. Därefter sökning på näring i Våra recept och önskemål om näring i planeringen. Appen har inga viktmål och ger inga råd.
+Importera Livsmedelsverkets livsmedelsdata och visa källan i appen. Räkna näring per portion i kod, testat mot handräknade exempel. Är en rad bara ungefärlig visas ett spann, och kan den vara vad som helst visas ingen siffra. Därefter sökning på näring i Våra recept och önskemål om näring i planeringen. Appen har inga viktmål och ger inga råd.
 ```

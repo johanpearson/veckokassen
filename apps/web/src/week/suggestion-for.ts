@@ -46,8 +46,9 @@ export function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<Loaded
   return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
 }
 
+/** The starter pack is mostly cheap everyday food, so with "cheapest" it competes by price like all the others. */
 const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: plan.priceLevel !== "cheapest" && isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,

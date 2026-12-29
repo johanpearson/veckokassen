@@ -1,6 +1,6 @@
 import { nutritionOf } from "@veckokassen/domain";
 import { NutritionSource } from "./NutritionSource";
-import { nutritionTexts } from "./nutrition.texts";
+import { endsOf, nutritionTexts } from "./nutrition.texts";
 import "./RecipeNutrition.css";
 import type { SavedRecipe } from "./saved-recipes";
 
@@ -14,7 +14,7 @@ export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
       ) : (
         <>
           <dl className="nutrients">
-            {nutritionTexts.values(nutrition.perPortion).map(([name, value]) => (
+            {nutritionTexts.values(endsOf(nutrition)).map(([name, value]) => (
               <div key={name}>
                 <dt>{name}</dt>
                 <dd>{value}</dd>
@@ -22,6 +22,7 @@ export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
             ))}
           </dl>
           <p className="support">{nutritionTexts.counted}</p>
+          {nutrition.kind === "span" && <p className="support">{nutritionTexts.span}</p>}
           {nutrition.similar.length > 0 && <p className="support">{nutritionTexts.similar(nutrition.similar)}</p>}
           {nutrition.leftOut.length > 0 && <p className="support">{nutritionTexts.leftOut(nutrition.leftOut)}</p>}
           <NutritionSource />

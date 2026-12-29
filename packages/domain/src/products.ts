@@ -206,5 +206,8 @@ const products = new Map(
   ),
 );
 
+/** Also the other names for the same thing. */
+export const namesOfProducts: readonly string[] = [...products.keys()];
+
 /** undefined when the app does not know the product. Then it must not guess what it is. */
 export const productFor = (name: string): Product | undefined => products.get(name);

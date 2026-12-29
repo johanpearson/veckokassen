@@ -1,6 +1,6 @@
 import { isQuick } from "./is-quick.ts";
 import { nutritionOf } from "./nutrition.ts";
-import { hasTraits, nutritionTraits } from "./nutrition-traits.ts";
+import { hasTraitsForCertain, nutritionTraits } from "./nutrition-traits.ts";
 import type { RecipeToBuy } from "./recipe-cost.ts";
 import type { RecipeTag, styles } from "./recipe-tags.ts";
 
@@ -25,5 +25,5 @@ function hasWishedTrait(recipe: RecipeToBuy, wishes: StyleWishes): boolean {
   const wished = nutritionTraits.filter((trait) => wishes[trait]);
   if (wished.length === 0) return false;
   const nutrition = nutritionOf(recipe);
-  return nutrition.kind === "known" && wished.some((trait) => hasTraits(nutrition.perPortion, [trait]));
+  return wished.some((trait) => hasTraitsForCertain(nutrition, [trait]));
 }

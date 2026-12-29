@@ -1,20 +1,21 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { tooManyOfSame } from "./main-ware.ts";
 import { kindsOf, possibleNext, type WeekToFill } from "./possible-next.ts";
+import { kronorWithoutPrice } from "./purchase.ts";
 import { recipeCost } from "./recipe-cost.ts";
 import { hasWishedStyle } from "./style-wish.ts";
 import { weekKronor } from "./week-kronor.ts";
 
 type Week = readonly PlannableRecipe[];
 
-/** Each is more than all that comes after it, and the last but one is more than any week costs. What is left over only decides between weeks with the same sum. */
-const [sameMainWare, withoutStyle, withoutPrice, leftOver] = [1e9, 1e8, 1e6, 1e-4];
+/** Each is more than all that comes after it, and the second is more than any week costs. What is left over only decides between weeks with the same sum. */
+const [sameMainWare, withoutStyle, leftOver] = [1e9, 1e8, 1e-4];
 
-/** The lower the better: different main wares first, then the chosen style, a sum that has everything in it, the lowest sum, and the least left over. */
+/** The lower the better: different main wares first, then the chosen style, the lowest sum, and the least left over. */
 function scoring(recipes: Week, request: SuggestionRequest) {
   const kronorOf = weekKronor(recipes, request);
   const penalties = new Map(
-    recipes.map((recipe) => [recipe, (hasWishedStyle(recipe, request.styles) ? 0 : withoutStyle) + (recipeCost(recipe, request.portions).withoutPrice > 0 ? withoutPrice : 0)]),
+    recipes.map((recipe) => [recipe, (hasWishedStyle(recipe, request.styles) ? 0 : withoutStyle) + recipeCost(recipe, request.portions, request.store).withoutPrice * kronorWithoutPrice]),
   );
   return (week: Week): number => {
     const { kronor, freshLeft } = kronorOf(week);

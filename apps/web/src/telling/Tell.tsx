@@ -6,11 +6,10 @@ import { useTelling } from "./use-telling";
 interface TellProps {
   /** undefined is Mat. */
   listId: string | undefined;
-  /** The button is gone by then. */
   onTold: (text: string) => void;
 }
 
-/** Only shown when the person has something to tell somebody. */
+/** Always there when there is somebody to tell, or nobody would find it. */
 export function Tell({ listId, onTold }: TellProps) {
   const { changes, others, canTell, askAgain } = useTelling(listId);
   const [isOpen, setIsOpen] = useState(false);

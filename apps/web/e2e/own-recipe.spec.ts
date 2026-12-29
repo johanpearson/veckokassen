@@ -60,7 +60,7 @@ test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C m
   const family = await browser.newPage();
   await expect(page.getByText("45 min, 2 portioner, eget recept")).toBeVisible();
   await openPage(family, await createAccountInHouseholdOf(account));
-  await expect(cards(family)).toHaveText(["Mormors köttbullarEget recept"]);
+  await expect(cards(family)).toHaveText([/^Mormors köttbullar650–750\skcal\/portion, Eget recept$/]);
   await cards(family).getByRole("link").click();
   await expect(family.getByRole("listitem")).toHaveText(["500 gblandfärs", "saltI receptet: Salt efter smak", "25 gsmör", "1 dllingon"]);
   await expect(family.getByText("Rulla bullarna. Stek i smör.")).toBeVisible();
@@ -157,7 +157,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
   await page.getByRole("searchbox", { name: "Sök rätt eller ingrediens" }).fill("blandfärs");
   await expect(page.getByText("Inget recept här matchar sökningen.")).toBeVisible();
   await press(page, "Egna");
-  await expect(cards(page)).toHaveText(["Mormors köttbullarEget recept"]);
+  await expect(cards(page)).toHaveText([/^Mormors köttbullar650–750\skcal\/portion, Eget recept$/]);
 });
 
 test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {

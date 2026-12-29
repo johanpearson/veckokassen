@@ -91,8 +91,8 @@ test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte
 });
 
 test("BR-4-B ett recept som inte går att räkna visar ingen siffra utan säger vilken rad det gäller", async ({ page }) => {
-  await openRecipe(page, await createRecipe());
-  await expect(nutrition(page)).toContainText("på: 800 g kokt potatis, 2 förp ärtor och jordnötter till servering.");
+  await openRecipe(page, await createRecipe({ ...salmon, ingredients: [...salmon.ingredients, clear("500 g drakfrukt", "drakfrukt", 500, "g")] }));
+  await expect(nutrition(page)).toContainText("Appen är osäker på: 500 g drakfrukt.");
   await expect(nutrition(page).getByRole("definition")).toHaveCount(0);
 });
 

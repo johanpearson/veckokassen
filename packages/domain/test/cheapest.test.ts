@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bestFirst, cheaperSwaps, costOf, type Frequencies, forPortions, lunchboxesIn, type PlannableRecipe, type RecipeTag, replacementFor, type ShoppingRow, shoppingList, suggest, type SuggestionRequest, unitNames } from "../src/index.ts";
+import { bestFirst, cheaperSwaps, costIn, type Frequencies, forPortions, lunchboxesIn, type PlannableRecipe, type RecipeTag, replacementFor, type ShoppingRow, shoppingList, suggest, type SuggestionRequest, unitNames } from "../src/index.ts";
 
 /** "600 g potatis", or only "salt". */
 function row(original: string) {
@@ -28,17 +28,15 @@ function suggested(changes: Partial<SuggestionRequest>) {
   return answer;
 }
 
-/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
+/** Two recipes have each, so that no week has more than two with the same main ware. */
 const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
 
 /** What the shopping list says that the week costs. The lunch boxes are spread in the order of the ids. */
 function listSum(week: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): number {
   const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const { inDish } = lunchboxesIn(lunchboxes, dishes);
-  // The main wares without a price are not in the sum, and leaving them out makes the many weeks faster to count.
-  const priced = week.map((each) => ({ ...each, ingredients: each.ingredients.filter(({ original }) => !mainWares.some((ware) => original.endsWith(ware))) }));
-  const rows = priced.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
-  return costOf(shoppingList(rows)).toBuy;
+  const rows = week.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
+  return costIn(shoppingList(rows)).toBuy;
 }
 
 describe("BR-5-B så billigt som möjligt", () => {
@@ -72,7 +70,7 @@ describe("BR-5-B så billigt som möjligt", () => {
     expect(suggested({ recipes, priceLevel: "any", seed: 3 }).week.toSorted()).not.toEqual(["potatis 1", "potatis 2"]);
   });
 
-  test("ett recept där något pris saknas kommer efter dem med alla priser, även i veckan", () => {
+  test("en vara utan pris räknas som dyrare än de flesta, så att receptet inte ser billigt ut", () => {
     const unknown = recipe("okänt", ["1 st drakfrukt", "1 g salt"]);
     const { week, others } = suggested({ recipes: [unknown, shrimps, pasta, cream] });
     expect(week).toEqual(["grädde", "pasta"]);

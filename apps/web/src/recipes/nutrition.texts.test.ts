@@ -2,8 +2,19 @@ import { expect, test } from "vitest";
 import { nutritionTexts } from "./nutrition.texts";
 
 test("BR-4-A värdena visas i hela kcal och gram", () => {
-  const values = nutritionTexts.values({ kcal: 1234.4, protein: 35.5, fat: 0.4, carbohydrates: 60, fiber: 7.2 });
+  const portion = { kcal: 1234.4, protein: 35.5, fat: 0.4, carbohydrates: 60, fiber: 7.2 };
+  const values = nutritionTexts.values([portion, portion]);
   expect(values.map(([, value]) => value.replace(/\s/gu, " "))).toEqual(["1 234 kcal", "36 g", "0 g", "60 g", "7 g"]);
+});
+
+test("BR-4-B ett spann visas i jämna 50 kcal utåt och hela gram, och som en siffra när ändarna är lika", () => {
+  const values = nutritionTexts.values([{ kcal: 461, protein: 20.4, fat: 9.6, carbohydrates: 60, fiber: 7.1 }, { kcal: 588, protein: 31, fat: 14, carbohydrates: 71, fiber: 7.2 }]);
+  expect(values.map(([, value]) => value.replace(/\s/gu, " "))).toEqual(["450–600 kcal", "20–31 g", "10–14 g", "60–71 g", "7 g"]);
+});
+
+test("BR-4-B en rad i en lista visar spannet per portion", () => {
+  const text = nutritionTexts.perPortion({ servings: 4, ingredients: [rice, { status: "clear", original: "500 g lammfärs", item: "lammfärs", amount: 500, unit: "g" }] });
+  expect(text).toMatch(/^\d00–\d50\u00a0kcal\/portion$|^\d50–\d00\u00a0kcal\/portion$|^\d00–\d00\u00a0kcal\/portion$|^\d50–\d50\u00a0kcal\/portion$/u);
 });
 
 test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {

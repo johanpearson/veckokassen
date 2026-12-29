@@ -25,7 +25,7 @@ const openWeek = async (page: Page, account: Account) => {
 };
 
 /** Made up. For 500 g in Lidl the salmon is 40 kr, the pork 60, the mince 70 and the cod 90. City Gross is dearer. */
-async function householdWithCampaigns(priceLevel: "budget" | "cheapest" | "any") {
+async function householdWithCampaigns() {
   const account = await createAccountWithHousehold();
   const recipes = [["Ugnslax", "laxfilé", "fisk"], ["Kokt torsk", "torskfilé", "fisk"], ["Stekt fläskfilé", "fläskfilé", "fläsk"], ["Nötfärsbiffar", "nötfärs", "nöt"]] as const;
   // A suggested week has its days by id, and the screenshot shows them.
@@ -38,14 +38,14 @@ async function householdWithCampaigns(priceLevel: "budget" | "cheapest" | "any")
     { ware: "nötfärs", size: [500, "g"], price: 70 },
   ]);
   await addStore(account, { chain: "citygross", name: "City Gross Exempel" }, ["laxfilé", "torskfilé", "fläskfilé"].map((ware) => ({ ware, size: [500, "g"] as const, price: 150 })).concat({ ware: "nötfärs", size: [500, "g"] as const, price: 65 }));
-  await planWeek(account, { priceLevel, budget: 300, dinners: 3 });
+  await planWeek(account, { priceLevel: "budget", budget: 300, dinners: 3 });
   return account;
 }
 
 test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, förslaget säger varför och summan är listans", async ({ page }) => {
-  await openWeek(page, await householdWithCampaigns("budget"));
+  await openWeek(page, await householdWithCampaigns());
   expect((await names(page).allInnerTexts()).slice(0, 4)).toEqual(["Ugnslax", "Stekt fläskfilé", "Nötfärsbiffar", "Kokt torsk"]);
-  await expect(row(page, "Ugnslax")).toContainText("20 min, ca 40 kr");
+  await expect(row(page, "Ugnslax")).toContainText("20 min, ca 20 kr/portion");
   await expect(row(page, "Ugnslax").locator(".offer")).toHaveText("Laxfilé på extrapris");
   await expect(page.locator(".choose-list .offer")).toHaveCount(1);
   // 40 + 60 + 70.
@@ -64,7 +64,7 @@ test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, f�
 });
 
 test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recepten, och receptet visar samma pris", async ({ page }) => {
-  await openWeek(page, await householdWithCampaigns("budget"));
+  await openWeek(page, await householdWithCampaigns());
   await expect(budget(page)).toContainText("ca 170 kr");
   await goTo(page, "Till inköpslistan");
   await (await openSum(page)).getByRole("button", { name: /City Gross/ }).click();
@@ -75,18 +75,27 @@ test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recept
   await expect(names(page).first()).toHaveText("Nötfärsbiffar");
   await expect(page.locator(".offer")).toHaveCount(0);
   await row(page, "Ugnslax").getByRole("link").click();
-  await expect(page.getByText("2 portioner, ca 150 kr")).toBeVisible();
+  await expect(page.getByText("2 portioner, ca 75 kr/portion")).toBeVisible();
   await expect(source(page)).toBeVisible();
   await expectNoAxeErrors(page);
   // Then the other recipes in the week are not known until they have been fetched.
   await page.reload();
-  await expect(page.getByText("2 portioner, ca 150 kr")).toBeVisible();
+  await expect(page.getByText("2 portioner, ca 75 kr/portion")).toBeVisible();
 });
 
 test("BR-5-C så billigt som möjligt planerar veckan efter butikens priser", async ({ page }) => {
-  await openWeek(page, await householdWithCampaigns("cheapest"));
+  const account = await createAccountWithHousehold();
+  for (const [name, ware] of [["Ugnslax", "laxfilé"], ["Kokt torsk", "torskfilé"]] as const) await saveRecipe(account, randomUUID(), [name, ware, "fisk"]);
+  // Cheaper than any of the app's own recipes, and dearer than most of them.
+  await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, [
+    { ware: "laxfilé", size: [500, "g"], price: 5 },
+    { ware: "torskfilé", size: [500, "g"], price: 190 },
+  ]);
+  await planWeek(account, { priceLevel: "cheapest", dinners: 3 });
+  await openWeek(page, account);
   await expect(page.getByRole("contentinfo").getByRole("status")).toHaveText("3 av 3 valda");
-  for (const name of ["Ugnslax", "Stekt fläskfilé", "Nötfärsbiffar"]) await expect(page.getByRole("button", { name: `Ta bort ${name}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ta bort Ugnslax" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ta bort Kokt torsk" })).toHaveCount(0);
   await expect(names(page).first()).toHaveText("Ugnslax");
 });
 

@@ -114,7 +114,7 @@
      "id": "BR-4-B",
      "given": "att en rad inte går att räkna om till gram, eller att varan saknar näringsvärden",
      "when": "receptet visas",
-     "then": "syns ingen siffra, och appen säger vilken rad det gäller"
+     "then": "visas ett spann, till exempel 450–600 kcal, när varan är av en känd sort eller mängden går att uppskatta, också för ett känt tillbehör som hoppades över, och appen säger att det är ett spann. Kan en rad vara vad som helst, eller blir spannet för brett, syns ingen siffra, och appen säger vilken rad det gäller"
     },
     {
      "id": "BR-4-C",
@@ -153,7 +153,7 @@
      "id": "BR-5-B",
      "given": "valet så billigt som möjligt",
      "when": "förslagen skapas",
-     "then": "sorteras de efter lägst pris per portion"
+     "then": "sorteras de efter lägst pris per portion, och veckan är den där hela inköpslistan blir billigast, så att rätter som delar förpackningar går före. Startpaketets recept tävlar då på samma villkor som de andra. Priset på ett recept visas per portion"
     },
     {
      "id": "BR-5-C",
@@ -186,7 +186,7 @@
      "id": "BR-6-C",
      "given": "att pris saknas eller hämtningen misslyckas",
      "when": "priset räknas ut",
-     "then": "används schablonpriset och märks som uppskattat"
+     "then": "används schablonpriset och märks som uppskattat. En vara utan eget schablonpris får priset för sin sort, till exempel lammfärs för färs, och bara en vara av okänd sort saknar pris"
     },
     {
      "id": "BR-6-D",
@@ -612,9 +612,9 @@
    "acceptance_criteria": [
     {
      "id": "BR-22-A",
-     "given": "egna varor som personen har lagt till eller tagit bort på den här mobilen sedan hen senast meddelade",
+     "given": "ett hushåll med någon mer som har ett konto",
      "when": "hen öppnar listan",
-     "then": "visas knappen Meddela, annars inte. Avbockningar och ändringar från recepten räknas inte. Är en rad ihopslagen räknas bara den egna varan"
+     "then": "visas knappen Meddela. Har personen lagt till eller tagit bort egna varor på den här mobilen sedan hen senast meddelade står de i texten, annars står det att listan är uppdaterad. Avbockningar och ändringar från recepten räknas inte upp. Är en rad ihopslagen räknas bara den egna varan"
     },
     {
      "id": "BR-22-B",

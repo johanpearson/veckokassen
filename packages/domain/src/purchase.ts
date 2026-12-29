@@ -34,6 +34,9 @@ function packsFor(quantity: Quantity, { packsPer }: Pick<Price, "packsPer">): nu
   return amount * (packsPer.get(unit) ?? Number.NaN);
 }
 
+/** What the planner counts for a ware without a price: more than most wares cost, so that the recipe never looks cheap because of it, but still comes before one that is dear for certain. */
+export const kronorWithoutPrice = 50;
+
 export interface Cost {
   /** For whole packages. */
   readonly toBuy: number;
