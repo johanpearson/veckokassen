@@ -1,3 +1,4 @@
+import type { RecipeNutrition } from "./nutrition.ts";
 import type { Nutrients } from "./read-wares.ts";
 
 /** In the order they are shown. */
@@ -17,3 +18,9 @@ const meets: Readonly<Record<NutritionTrait, (perPortion: Nutrients) => boolean>
 
 /** All of them. Without any energy, as salt and water, none is true. */
 export const hasTraits = (perPortion: Nutrients, traits: readonly NutritionTrait[]) => traits.every((trait) => perPortion.kcal > 0 && meets[trait](perPortion));
+
+/** Whether a portion has all of the traits for certain, so that a span must have them at both ends. Never when a row could be anything. */
+export function hasTraitsForCertain(nutrition: RecipeNutrition, traits: readonly NutritionTrait[]): boolean {
+  if (nutrition.kind === "unknown" || nutrition.kind === "atLeast") return false;
+  return nutrition.kind === "known" ? hasTraits(nutrition.perPortion, traits) : hasTraits(nutrition.least, traits) && hasTraits(nutrition.most, traits);
+}

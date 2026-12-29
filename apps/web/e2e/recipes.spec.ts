@@ -100,7 +100,7 @@ test("BR-11-D en osäker rad rättas, receptet sparas och syns med källa för h
   await expect(page.getByRole("status")).toBeEmpty();
   await save(page);
   await expect(page.getByRole("status")).toHaveText("Receptet är sparat. Hela hushållet ser det.");
-  await expect(savedRecipes(page)).toHaveText(["Halloumi med kikärterexempel.se"]);
+  await expect(savedRecipes(page)).toHaveText(["Halloumi med kikärterminst 350\u00a0kcal/portion, exempel.se"]);
 
   const family = await browser.newPage();
   await openRecipes(family, await createAccountInHouseholdOf(account));
@@ -125,7 +125,7 @@ test("BR-11-B samma länk två gånger ger ett recept, med säkra rader, tid och
   await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Mängd").fill("2,5");
   await page.getByRole("group", { name: "400 g halloumi" }).getByLabel("Enhet").selectOption("hg");
   await saveWithoutParsley(page);
-  await expect(savedRecipes(page)).toHaveText(["Halloumigrytaexempel.se"]);
+  await expect(savedRecipes(page)).toHaveText(["Halloumigrytaminst 150\u00a0kcal/portion, exempel.se"]);
   await savedRecipes(page).getByRole("link").click();
   await expect(page.getByText("40 min, 6 portioner, från exempel.se")).toBeVisible();
 
@@ -187,7 +187,7 @@ test("BR-11-B utan nät finns rättningarna kvar och går att spara senare", asy
   await expect(page.getByRole("status")).toHaveText("Receptet sparades inte. Kontrollera nätet och försök igen.");
   await context.setOffline(false);
   await save(page);
-  await expect(savedRecipes(page)).toHaveText(["Rättad titelexempel.se"]);
+  await expect(savedRecipes(page)).toHaveText(["Rättad titelminst 350\u00a0kcal/portion, exempel.se"]);
 });
 
 test("BR-11-B medan receptet sparas går det inte att ändra eller lämna det", async ({ page }) => {

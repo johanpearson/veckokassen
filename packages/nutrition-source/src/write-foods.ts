@@ -1,11 +1,11 @@
 // npm run foods
-// Run by hand after a change in packages/domain/src/nutrition-wares.ts, never on a schedule. Takes a few minutes.
+// Run by hand after a change in packages/domain/src/nutrition-wares.ts or rough-nutrition-wares.ts, never on a schedule. Takes a few minutes.
 import { writeFileSync } from "node:fs";
 import { setTimeout as pause } from "node:timers/promises";
-import { foodNumbersIn, wareTable } from "@veckokassen/domain";
+import { foodNumbersIn, roughWareTable, wareTable } from "@veckokassen/domain";
 import { fetchFoods } from "./livsmedelsverket.ts";
 
-const foods = await fetchFoods(foodNumbersIn({ wares: wareTable }), { fetch, wait: () => pause(500) });
+const foods = await fetchFoods(foodNumbersIn({ wares: `${wareTable.trim()}\n${roughWareTable.trim()}` }), { fetch, wait: () => pause(500) });
 writeFileSync(
   new URL("../../domain/src/foods.ts", import.meta.url),
   `/**

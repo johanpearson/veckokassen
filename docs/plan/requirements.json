@@ -114,7 +114,7 @@
      "id": "BR-4-B",
      "given": "att en rad inte går att räkna om till gram, eller att varan saknar näringsvärden",
      "when": "receptet visas",
-     "then": "syns ingen siffra, och appen säger vilken rad det gäller"
+     "then": "visas ett spann, till exempel 450–600 kcal, hur brett det än är, när varan är av en känd sort eller mängden går att uppskatta, och appen säger att det är ett spann. Ett känt tillbehör som hoppades över räknas från ingenting till en vanlig mängd. Kan en rad vara vad som helst visas minst det som resten har, till exempel minst 450 kcal/portion, och receptet säger vilken rad som inte är med. Ett sådant recept räknas aldrig som kalorisnålt"
     },
     {
      "id": "BR-4-C",
