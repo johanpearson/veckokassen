@@ -9,21 +9,25 @@ import { tagsTexts } from "./tags.texts";
 
 interface TagFormProps {
   recipe: Recipe;
+  isSaving: boolean;
+  onSaving: (isSaving: boolean) => void;
   onSaved: (tags: readonly RecipeTag[]) => void;
   onCancel: () => void;
 }
 
-export function TagForm({ recipe, onSaved, onCancel }: TagFormProps) {
+export function TagForm({ recipe, isSaving, onSaving, onSaved, onCancel }: TagFormProps) {
   const [chosen, setChosen] = useState<readonly RecipeTag[]>();
   const [status, setStatus] = useState<"saving" | "failed">();
   const tags = chosen ?? tagsOf(recipe);
-  const isSaving = status === "saving";
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!hasFoodType(tags)) return event.currentTarget.querySelector<HTMLElement>(".tags-missing button")?.focus();
     setStatus("saving");
-    if (await saveTags({ recipeId: recipe.id, tags })) onSaved(tags);
+    onSaving(true);
+    const isSaved = await saveTags({ recipeId: recipe.id, tags });
+    onSaving(false);
+    if (isSaved) onSaved(tags);
     else setStatus("failed");
   };
 
@@ -31,14 +35,12 @@ export function TagForm({ recipe, onSaved, onCancel }: TagFormProps) {
     <form className="tag-form" inert={isSaving} onSubmit={submit}>
       <TagPicker tags={tags} isSuggested={!chosen && !recipe.tags} isMissing={!hasFoodType(tags)} onChange={setChosen} />
       <output>{status && tagsTexts[status]}</output>
-      <div className="tag-buttons">
-        <button type="button" className="text-button" onClick={onCancel}>
-          {tagsTexts.cancel}
-        </button>
-        <button type="submit" className="text-button">
-          {tagsTexts.save}
-        </button>
-      </div>
+      <button type="submit" className="main-button">
+        {tagsTexts.save}
+      </button>
+      <button type="button" className="text-button" onClick={onCancel}>
+        {tagsTexts.cancel}
+      </button>
       {chosen && <LeaveGuard isBusy={isSaving} />}
     </form>
   );

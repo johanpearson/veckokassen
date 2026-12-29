@@ -1,0 +1,54 @@
+.recipe-field {
+  position: relative;
+  flex: none;
+  height: 316px;
+  overflow: hidden;
+}
+
+.recipe-field .plate {
+  position: absolute;
+  top: 8px;
+  left: 22%;
+  width: 340px;
+}
+
+.recipe-field > .round-button {
+  position: absolute;
+  top: calc(20px + env(safe-area-inset-top));
+  left: 16px;
+}
+
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-milk);
+  color: var(--color-ink);
+}
+
+.heart {
+  position: absolute;
+  right: 16px;
+  /* The sheet covers the end of the field. */
+  bottom: calc(var(--radius-sheet) + var(--space-l));
+  left: 16px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.heart .round-button {
+  flex: none;
+  color: var(--color-pine);
+}
+
+.heart output:not(:empty) {
+  padding: 8px 14px;
+  border-radius: var(--radius-field);
+  background: var(--color-milk);
+  font: var(--font-label);
+}

@@ -1,11 +1,13 @@
 import { type FormEvent, type ReactNode, useState } from "react";
 import { flushSync } from "react-dom";
-import { Page } from "../design/Page";
+import { Surface } from "../components/Surface";
+import { PlainPage } from "../design/PlainPage";
 import { LeaveGuard } from "../navigation/LeaveGuard";
 import { Tabs } from "../navigation/Tabs";
 import { DraftTags } from "./DraftTags";
 import { importedTexts } from "./imported.texts";
 import { withNewRow } from "./own-row";
+import "./RecipeForm.css";
 import { type Left, type RecipeDraft, whatIsLeft } from "./recipe-draft";
 import { RecipeFields } from "./RecipeFields";
 
@@ -49,20 +51,21 @@ export function RecipeForm({ title, back, start, save, onSaved, backTo, children
   };
 
   return (
-    <Page title={title} tabs={<Tabs shown="recipes" />}>
-      <form className="form" noValidate inert={isSaving} onSubmit={submit}>
-        <RecipeFields draft={draft} left={left} onChange={setDraft} />
+    <PlainPage title={title} back={{ href: backTo, name: back }} tabs={<Tabs shown="recipes" />}>
+      <form className="form recipe-form" noValidate inert={isSaving} onSubmit={submit}>
+        <Surface look="milk" className="form-card">
+          <RecipeFields draft={draft} left={left} onChange={setDraft} />
+        </Surface>
         {children({ draft, left, onChange: setDraft })}
-        <DraftTags draft={draft} left={left} onChange={setDraft} />
+        <Surface look="milk" className="form-card">
+          <DraftTags draft={draft} left={left} onChange={setDraft} />
+        </Surface>
         <output className="left">{left ? importedTexts.left(left) : status && importedTexts[status]}</output>
         <button type="submit" className="main-button">
           {importedTexts.save}
         </button>
-        <a className="text-button" href={backTo}>
-          {back}
-        </a>
       </form>
       {(isSaving || draft !== first) && <LeaveGuard isBusy={isSaving} />}
-    </Page>
+    </PlainPage>
   );
 }

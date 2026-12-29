@@ -1,0 +1,34 @@
+/* Or the page could be scrolled past its end while the recipe is on its way. */
+.recipe-page {
+  overflow-y: clip;
+}
+
+/* The dock stays while the recipe comes up from below, see docs/design/DESIGN.md. */
+.recipe-rise {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  transition: translate var(--spring-long);
+}
+
+@starting-style {
+  .recipe-rise {
+    translate: 0 100vh;
+  }
+}
+
+/* Looks like a sheet over the plate, and goes on under the dock. */
+.content.recipe {
+  position: relative;
+  gap: var(--space-xl);
+  margin: calc(-1 * var(--radius-sheet)) 0 calc(-1 * var(--dock-room));
+  padding-bottom: calc(var(--dock-room) + var(--space-xl));
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--color-milk);
+}
+
+.steps {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

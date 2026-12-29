@@ -4,6 +4,7 @@ import { ClosedRow } from "./ClosedRow";
 import { importedTexts } from "./imported.texts";
 import type { IngredientDraft } from "./ingredient-draft";
 import { IngredientFields } from "./IngredientFields";
+import "./IngredientRow.css";
 
 interface IngredientRowProps {
   row: IngredientDraft;

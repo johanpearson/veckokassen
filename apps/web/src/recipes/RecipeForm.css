@@ -1,0 +1,25 @@
+.form.recipe-form {
+  gap: var(--space-m);
+}
+
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-l);
+}
+
+.recipe-form .rows {
+  margin: 0;
+}
+
+.recipe-form .rows:last-child > :last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+/* The card has its own space below. */
+.recipe-form .form-card > :is(input, textarea, .tags):last-child,
+.recipe-form .form-card > .field-pair:last-child input {
+  margin-bottom: 0;
+}

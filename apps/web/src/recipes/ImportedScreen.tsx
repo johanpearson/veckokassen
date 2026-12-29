@@ -1,3 +1,4 @@
+import { Surface } from "../components/Surface";
 import { draftOf } from "./draft-of";
 import type { ImportedRecipe } from "./import-recipe";
 import { importedTexts } from "./imported.texts";
@@ -20,8 +21,10 @@ export function ImportedScreen({ recipe, onSaved }: ImportedScreenProps) {
           <p className="facts">
             {importedTexts.source} <SourceLink url={recipe.url} />
           </p>
-          <h2>{importedTexts.ingredients}</h2>
-          <IngredientRows rows={draft.ingredients} onChange={(ingredients) => onChange({ ...draft, ingredients })} />
+          <Surface look="milk" className="form-card">
+            <h2>{importedTexts.ingredients}</h2>
+            <IngredientRows rows={draft.ingredients} onChange={(ingredients) => onChange({ ...draft, ingredients })} />
+          </Surface>
         </>
       )}
     </RecipeForm>
