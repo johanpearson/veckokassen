@@ -1,0 +1,26 @@
+.bars {
+  display: grid;
+  gap: var(--space-m);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-s);
+  font: var(--font-support);
+  font-variant-numeric: tabular-nums;
+}
+
+.bars strong {
+  font-weight: 600;
+}
+
+.bars i {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: var(--radius-round);
+}

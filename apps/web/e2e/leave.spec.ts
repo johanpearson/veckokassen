@@ -298,8 +298,8 @@ test("BR-13-A arken för en medlem ser ut som senast godkända skärmbild, utan 
   const { owner } = await createFamily();
   await signIn(page, owner, "familj");
   // What loads above would move the rest.
-  await expect(page.getByText("Här står rätterna")).toBeVisible();
-  await expect(page.getByText("Bocka av varor")).toBeVisible();
+  await expect(page.getByText("Kommer efter två veckor")).toBeVisible();
+  await expect(page.getByText("Kommer när ni bockar av")).toBeVisible();
   await openMember(page, "Sam");
   await expectToLookAs(page, "member.png");
   await dialog(page, "Sam").getByRole("button", { name: "Ta bort ur hushållet" }).click();

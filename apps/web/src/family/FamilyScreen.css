@@ -1,0 +1,34 @@
+.content.family {
+  padding-top: var(--space-l);
+}
+
+.family > h2 {
+  margin-top: var(--space-l);
+}
+
+/* What is in a card starts at its title, also beside a taller card. */
+.family .bento-card {
+  align-content: start;
+}
+
+/* Cards with rows. */
+.family > .surface-milk {
+  padding: 0 var(--space-l);
+}
+
+.family :is(.link-rows, .family-list) {
+  margin: 0;
+}
+
+.family :is(.link-row, .member):last-child {
+  border-bottom: 0;
+}
+
+.family .link-row {
+  min-height: 52px;
+}
+
+.family .member {
+  min-height: 56px;
+  padding: var(--space-xs) 0;
+}

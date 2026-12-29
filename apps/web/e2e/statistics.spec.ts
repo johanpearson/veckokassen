@@ -43,7 +43,7 @@ test("BR-20-B Hushåll visar kostnaden per vecka, fördelningen och de vanligast
   await signIn(page, account, "familj");
   await expect(page.getByRole("banner")).toContainText("Alex, Vuxen 2 och ett barn");
   await expect(part(page, costs)).toContainText("Uppskattat, efter det ni har bockat av");
-  await expect(rows(page, costs)).toHaveText([/^912 kr\s*v\. 50$/, /^1\s104 kr\s*v\. 51$/, /^845 kr\s*v\. 52$/, /^792 kr\s*v\. 53$/]);
+  await expect(rows(page, costs)).toHaveText([/^v\. 50\s*912 kr$/, /^v\. 51\s*1\s104 kr$/, /^v\. 52\s*845 kr$/, /^v\. 53, nu\s*792 kr$/]);
   await expect(rows(page, eaten)).toHaveText(["Fisk 13 %", "Vego 62 %", "Kyckling 13 %", "Kött 12 %"]);
   await expect(rows(page, common)).toHaveText(["Linsbolognese3 gånger", "Pasta med ärtor och citron2 gånger"]);
 
@@ -58,9 +58,9 @@ test("BR-20-B utan historik står det vad som behövs, i stället för diagram",
   buy(account, [["2020-12-28", null]]);
   await chooseRecipe(account, "Linsbolognese", lentils);
   await signIn(page, account, "familj");
-  await expect(part(page, costs)).toContainText("Bocka av varor med pris på listan Mat, så visas veckans kostnad här.");
-  await expect(part(page, eaten)).toContainText("Här ser ni hur mycket fisk, vego, kyckling och kött ni äter när en vecka med recept har gått.");
-  await expect(part(page, common)).toContainText("Här står rätterna som ni har haft mer än en gång.");
+  await expect(part(page, costs)).toContainText("Kommer när ni bockar av varor med pris.");
+  await expect(part(page, eaten)).toContainText("Kommer när en vecka med recept har gått.");
+  await expect(part(page, common)).toContainText("Kommer efter två veckor med samma rätt.");
   for (const name of [costs, eaten, common]) await expect(rows(page, name)).toHaveCount(0);
   await expectToWorkOnPhones(page);
 });
@@ -69,7 +69,7 @@ test("BR-20-B en vecka utan priser säger det, i stället för att se gratis ut"
   const account = await createAccountWithHousehold();
   buy(account, [["2020-12-28", 100]]);
   await signIn(page, account, "familj");
-  await expect(rows(page, costs)).toHaveText([/Inga priser\s*v\. 50/, /Inga priser\s*v\. 51/, /Inga priser\s*v\. 52/, /100 kr\s*v\. 53/]);
+  await expect(rows(page, costs)).toHaveText([/v\. 50\s*Inga priser/, /v\. 51\s*Inga priser/, /v\. 52\s*Inga priser/, /v\. 53, nu\s*100 kr/]);
 });
 
 test("BR-20-B recept som ReceptAPI har tagit bort räknas med namn, och det står att mattypen är okänd", async ({ page }) => {

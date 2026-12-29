@@ -266,8 +266,8 @@ test("BR-13-A Vårt hushåll och sidan för den inbjudna ser ut som senast godk�
   await openFamily(page, account);
   await expect(members(page)).toHaveText(["Vuxen 1Du, ägare", /^Vuxen 2/, "Barn, 1-3 årInget konto"]);
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
-  await expect(page.getByText("Här står rätterna")).toBeVisible();
-  await expect(page.getByText("Bocka av varor")).toBeVisible();
+  await expect(page.getByText("Kommer efter två veckor")).toBeVisible();
+  await expect(page.getByText("Kommer när ni bockar av")).toBeVisible();
   await showWholePage(page);
   await expect(page).toHaveScreenshot("family.png", { mask: [page.getByText(/^Version /)] });
   await expectNoAxeErrors(page);

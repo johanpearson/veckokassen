@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Sheet } from "../components/Sheet";
 import type { Family } from "./family";
 import { familyTexts } from "./family.texts";
+import "./FamilyTop.css";
 import { Invites } from "./Invites";
 import { familyInvites } from "./invite-kind";
 import type { InviteList } from "./use-invites";
@@ -19,12 +20,12 @@ export function FamilyTop({ family, setInvites, reload }: FamilyTopProps) {
       <header className="top-field family-top">
         <h1>{family?.name ?? familyTexts.title}</h1>
         {family && (
-          <>
+          <div>
             <p>{familyTexts.everyone(family.members)}</p>
             <button type="button" className="top-button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
               {familyTexts.invitesTitle}
             </button>
-          </>
+          </div>
         )}
       </header>
       {family && (

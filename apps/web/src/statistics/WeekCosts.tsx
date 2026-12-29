@@ -11,8 +11,8 @@ export const WeekCosts = () => (
         <p className="support">{statisticsTexts.noCosts}</p>
       ) : (
         <>
-          <p className="support">{statisticsTexts.aboutCosts}</p>
           <CostBars costs={costs} />
+          <p className="support">{statisticsTexts.aboutCosts}</p>
         </>
       )
     }

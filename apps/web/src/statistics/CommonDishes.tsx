@@ -1,4 +1,5 @@
 import { Plate } from "../plates/Plate";
+import "./CommonDishes.css";
 import type { EatenDishes } from "./eaten-dishes";
 import { statisticsTexts } from "./statistics.texts";
 

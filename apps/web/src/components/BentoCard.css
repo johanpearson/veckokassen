@@ -25,8 +25,9 @@
   min-width: 100%;
 }
 
-.bento-card h3 {
+.bento-card :is(h2, h3) {
   margin: 0;
   color: var(--color-muted);
+  letter-spacing: 0;
   font: var(--font-support);
 }
