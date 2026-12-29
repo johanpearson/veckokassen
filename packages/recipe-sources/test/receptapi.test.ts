@@ -40,14 +40,17 @@ test.each([
   ["saknar portioner", { servings: undefined }],
   ["är godis", { tags: ["julkola"] }],
   ["är en efterrätt", { title: "Cupcakes med lax" }],
+  ["är pannkakor med bär", { title: "Pannkakor med hallon och blåbär" }],
+  ["är pannkakor med sylt", { title: "Tunna plättar med sylt och grädde" }],
+  ["är pannkakor med frukt i", { title: "Bananpannkakor" }],
   ["inte går att läsa", { slug: 5 }],
 ])("BR-11-A ett recept som %s hämtas aldrig", async (_, changes) => {
   expect((await search({ ...listed, ...changes }, { ...listed, slug: "annat" })).result).toEqual(["annat"]);
 });
 
 test("BR-11-A en middag tas inte för något sött", async () => {
-  const dinners = ["Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar"].map((title, index) => ({ ...listed, title, slug: `${index}` }));
-  expect((await search(...dinners)).result).toHaveLength(4);
+  const dinners = ["Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar", "Fläskpannkaka med äpple och lingonsylt", "Potatispannkakor med lingon", "Kyckling med banan", "Pannkakor med svamp"].map((title, index) => ({ ...listed, title, slug: `${index}` }));
+  expect((await search(...dinners)).result).toHaveLength(8);
 });
 
 test("BR-11-D raderna kommer precis som de skrevs och i receptets ordning, där den första har plats 0, BR-11-C med receptets egen källa", async () => {
