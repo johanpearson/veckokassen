@@ -1,5 +1,6 @@
 import { byEnding } from "./by-ending.ts";
 import { everydayPrices } from "./everyday-prices.ts";
+import { nonFoodPrices } from "./non-food-prices.ts";
 import { isLeftOutWare } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { namesOfProducts, productFor } from "./products.ts";
@@ -7,7 +8,7 @@ import { type Price, readPrices } from "./read-prices.ts";
 
 /**
  * Our own rough estimates for kinds of wares, written as in prices.ts but with what the name ends with.
- * A ware that is not in prices.ts gets the price of the longest ending that fits, here, in everyday-prices.ts or among the names in prices.ts.
+ * A ware that is not in prices.ts gets the price of the longest ending that fits, here, in everyday-prices.ts, in non-food-prices.ts or among the names in prices.ts.
  * Without a price for every ware, a dear recipe looks the same as a cheap one, and then the planner cannot choose. The dear wares matter the most.
  */
 const kinds = readPrices(`
@@ -239,9 +240,16 @@ const prices = new Map<string, Price>([
   }),
   ...kinds,
   ...everydayPrices,
+  ...nonFoodPrices,
 ]);
 const kindOf = byEnding(prices.keys());
 
 /** undefined when nothing about the name is known. For "smör eller margarin" it is the first that is. */
 export const roughPrice = (name: string): Price | undefined =>
   name.split(" eller ").map((each) => prices.get(kindOf(each) ?? (isLeftOutWare(each) ? "krydda" : ""))).find(Boolean);
+
+/**
+ * Also true for what we do not know, since most of what a household buys on the list is food.
+ * shortcut: goes by the ending, so "hundmat lax" is food, add the first word if households write that.
+ */
+export const isFood = (name: string): boolean => name.split(" eller ").some((each) => !nonFoodPrices.has(kindOf(each) ?? ""));
