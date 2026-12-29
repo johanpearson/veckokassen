@@ -2,8 +2,19 @@ import { expect, test } from "vitest";
 import { nutritionTexts } from "./nutrition.texts";
 
 test("BR-4-A värdena visas i hela kcal och gram", () => {
-  const values = nutritionTexts.values({ kcal: 1234.4, protein: 35.5, fat: 0.4, carbohydrates: 60, fiber: 7.2 });
+  const portion = { kcal: 1234.4, protein: 35.5, fat: 0.4, carbohydrates: 60, fiber: 7.2 };
+  const values = nutritionTexts.values([portion, portion]);
   expect(values.map(([, value]) => value.replace(/\s/gu, " "))).toEqual(["1 234 kcal", "36 g", "0 g", "60 g", "7 g"]);
+});
+
+test("BR-4-B ett spann visas i jämna 50 kcal utåt och hela gram, och som en siffra när ändarna är lika", () => {
+  const values = nutritionTexts.values([{ kcal: 461, protein: 20.4, fat: 9.6, carbohydrates: 60, fiber: 7.1 }, { kcal: 588, protein: 31, fat: 14, carbohydrates: 71, fiber: 7.2 }]);
+  expect(values.map(([, value]) => value.replace(/\s/gu, " "))).toEqual(["450–600 kcal", "20–31 g", "10–14 g", "60–71 g", "7 g"]);
+});
+
+test("BR-4-B en rad i en lista visar spannet per portion", () => {
+  const text = nutritionTexts.perPortion({ servings: 4, ingredients: [rice, { status: "clear", original: "500 g lammfärs", item: "lammfärs", amount: 500, unit: "g" }] });
+  expect(text).toMatch(/^\d00–\d50\u00a0kcal\/portion$|^\d50–\d00\u00a0kcal\/portion$|^\d00–\d00\u00a0kcal\/portion$|^\d50–\d50\u00a0kcal\/portion$/u);
 });
 
 test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {
@@ -14,6 +25,7 @@ test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {
   expect(nutritionTexts.leftOut(["2 msk kalvfond"])).toBe("Inte medräknat: 2 msk kalvfond.");
 });
 
+const dragonFruit = { status: "clear", original: "1 st drakfrukt", item: "drakfrukt", amount: 1, unit: "st" } as const;
 const rice = { status: "clear", original: "400 g ris", item: "ris", amount: 400, unit: "g" } as const;
 
 test("BR-4-A en rad i en lista visar kcal per portion, avrundat som på receptet", () => {
@@ -21,12 +33,19 @@ test("BR-4-A en rad i en lista visar kcal per portion, avrundat som på receptet
   expect(text).toBe("352\u00a0kcal/portion");
 });
 
-test("BR-4-B ett recept som inte går att räkna får ingen text", () => {
-  expect(nutritionTexts.perPortion({ servings: 4, ingredients: [rice, { status: "clear", original: "1 st drakfrukt", item: "drakfrukt", amount: 1, unit: "st" }] })).toBe("");
+test("BR-4-B när en rad inte är med står det minst, nedåt till jämna 50 kcal", () => {
+  expect(nutritionTexts.perPortion({ servings: 4, ingredients: [rice, dragonFruit] })).toBe("minst 350\u00a0kcal/portion");
+  const values = nutritionTexts.values([{ kcal: 32.4, protein: 20.6, fat: 9.6, carbohydrates: 60, fiber: 0 }]);
+  expect(values.map(([, value]) => value.replace(/\s/gu, " "))).toEqual(["minst 32 kcal", "20 g", "9 g", "60 g", "0 g"]);
+  expect(nutritionTexts.without(["500 g drakfrukt", "lite av varje"])).toBe("Räknat utan 500 g drakfrukt och lite av varje, som appen är osäker på. Värdena kan vara högre.");
+});
+
+test("BR-4-B ett recept utan någon vara att räkna på får ingen text", () => {
+  expect(nutritionTexts.perPortion({ servings: 4, ingredients: [dragonFruit] })).toBe("");
 });
 
 test("BR-4-D gränserna för de valda filtren och antalet recept utan näring går att läsa", () => {
   expect(nutritionTexts.limits(["kalorisnål"])).toBe("Högst 500 kcal per portion.");
   expect(nutritionTexts.limits(["proteinrik", "fiberrik"])).toBe("Minst 20 procent av energin från protein. Minst 1,5 g fiber per 100 kcal.");
-  expect(nutritionTexts.missing(1)).toBe("1 recept saknar uträknad näring och visas inte.");
+  expect(nutritionTexts.missing(1)).toBe("1 recept visas inte, eftersom appen inte är säker på näringen.");
 });

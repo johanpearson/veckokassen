@@ -90,10 +90,13 @@ test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte
   for (const target of await nutrition(page).getByRole("link").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
-test("BR-4-B ett recept som inte går att räkna visar ingen siffra utan säger vilken rad det gäller", async ({ page }) => {
-  await openRecipe(page, await createRecipe());
-  await expect(nutrition(page)).toContainText("på: 800 g kokt potatis, 2 förp ärtor och jordnötter till servering.");
-  await expect(nutrition(page).getByRole("definition")).toHaveCount(0);
+test("BR-4-B ett recept med en okänd vara visar minst det som resten har, och säger vilken rad som inte är med", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openRecipe(page, await createRecipe({ ...salmon, ingredients: [...salmon.ingredients, clear("500 g drakfrukt", "drakfrukt", 500, "g")] }));
+  await expect(nutrition(page)).toContainText("Räknat utan 500 g drakfrukt, som appen är osäker på. Värdena kan vara högre.");
+  await expect(nutrition(page).getByRole("definition").first()).toHaveText(/^minst [\d\s]+\skcal$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 for (const kind of ["från nätet", "gemensamt"]) {

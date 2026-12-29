@@ -23,7 +23,7 @@ const open = async (page: Page) => {
 const titles = (page: Page) => page.getByRole("main").getByRole("heading", { level: 2 });
 const trait = (page: Page, name: string) => page.getByRole("group", { name: "Filtrera på näring" }).getByRole("button", { name });
 const source = (page: Page) => page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" });
-const missing = (page: Page) => page.getByText("1 recept saknar uträknad näring och visas inte.");
+const missing = (page: Page) => page.getByText("1 recept visas inte, eftersom appen inte är säker på näringen.");
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 test("BR-4-D filtren på näring går att slå på och av, visar gränsen och källan, och är kvar efter ett recept", async ({ page }) => {

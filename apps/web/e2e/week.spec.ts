@@ -301,7 +301,7 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
   await save("Aac okänd", [{ item: "drakfrukt", amount: 1, unit: "st" }]);
   await openWeek(page, account);
   await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 15 kr\/portion, 958\skcal\/portion, Eget recept$/);
-  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 15 kr\/portion och 1 vara utan pris, Eget recept$/);
+  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 15 kr\/portion och 1 vara utan pris, minst 950\skcal\/portion, Eget recept$/);
   await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
   await link(page, "Aab delvis").click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 15 kr/portion och 1 vara utan pris.")).toBeVisible();
