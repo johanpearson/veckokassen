@@ -1,4 +1,7 @@
 import { type StyleWishes as Wishes, wishedStyles } from "@veckokassen/domain";
+import { Chip } from "../components/Chip";
+import { ChipRow } from "../components/ChipRow";
+import { Group } from "../design/Group";
 import { planTexts } from "./plan.texts";
 import { WishedNutrition } from "./WishedNutrition";
 
@@ -10,16 +13,17 @@ interface StyleWishesProps {
 /** Recipes of these kinds are suggested first. */
 export function StyleWishes({ wishes, onChange }: StyleWishesProps) {
   return (
-    <fieldset className="tags style-wishes">
-      <legend>{planTexts.gladly}</legend>
-      <div className="chips">
-        {wishedStyles.map((style) => (
-          <button key={style} type="button" aria-pressed={wishes[style]} onClick={() => onChange({ [style]: !wishes[style] })}>
-            {planTexts.styles[style]}
-          </button>
-        ))}
+    <Group title={planTexts.gladly} look="form-card">
+      <div className="small-chips">
+        <ChipRow label={planTexts.gladly}>
+          {wishedStyles.map((style) => (
+            <Chip key={style} isChosen={wishes[style]} onPress={() => onChange({ [style]: !wishes[style] })}>
+              {planTexts.styles[style]}
+            </Chip>
+          ))}
+        </ChipRow>
       </div>
       <WishedNutrition wishes={wishes} />
-    </fieldset>
+    </Group>
   );
 }

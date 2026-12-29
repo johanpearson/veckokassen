@@ -102,6 +102,10 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Hushålls undersidor** (#217): alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Notiser, Konto och Lämna appen. Våra butiker och Koppla varorna har ett kort för sökningen och ett för raderna, och små chips väljer vilka varor som visas.
 
+**Planera och Standardval** (#218): båda har samma grupper i mjölkvita kort. Först kommer antalen med minus och plus, sedan Hur ofta? med ett `Segmented` för varje mattyp, och sist Gärna och Pris med små chips. Planera visar bara en sammanfattning i ett kort tills någon trycker på Ändra för veckan. Standardval har också ett hopfällt kort för allergier och ogillat.
+
+**Välj recept** (#218): varje förslag är ett mjölkvitt kort med liten tallrik, namn, tid, pris, kcal per portion och källa. Ett valt recept har en ram i `pine` och en bock i stället för plus. Veckans dagar ligger kvar överst, och antalet valda och Till inköpslistan ligger kvar ovanför dockan. Budgeten, matlådorna och förklaringen till för få recept har varsitt kort.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

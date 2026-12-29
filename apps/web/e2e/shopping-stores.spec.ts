@@ -85,7 +85,7 @@ test("BR-6-A en annan butik kan väljas för hela hushållet, bara den veckan, o
   for (const phone of [page, family]) await expect(title(phone)).toHaveText("ICA Exempel");
   await expectNoAxeErrors(page);
   await goToRecipes(page);
-  await page.getByRole("button", { name: "Nästa vecka", exact: true }).click();
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(page, "Till inköpslistan");
   await expect(title(page)).toHaveText("Lidl Exempel");
 });

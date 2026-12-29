@@ -1,0 +1,85 @@
+.choose-list {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: var(--space-s) 20px 0;
+  list-style: none;
+}
+
+.choose-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  gap: 0 var(--space-m);
+  align-items: center;
+  padding: var(--space-s) var(--space-m) var(--space-s) var(--space-s);
+}
+
+/* Together with the check mark, so that a chosen one shows at a glance. */
+.choose-list .in-week {
+  outline: 2px solid var(--color-pine);
+  outline-offset: -2px;
+}
+
+.choose-list a {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+  /* A long site name breaks instead of making the page wider than the screen. */
+  overflow-wrap: anywhere;
+}
+
+.choose-list h2 {
+  margin-bottom: var(--space-xs);
+  font: var(--font-label);
+}
+
+.choose-list .offer {
+  margin-top: var(--space-xs);
+}
+
+/* Byt is under the name, away from the button that chooses: beside the plate of 64 px and its gap, in the room that the link leaves at the bottom. */
+.swappable > :is(a, .swap) {
+  grid-area: 1 / 1;
+}
+
+.swappable > a > div {
+  padding-bottom: 40px;
+}
+
+.swappable > .choose {
+  grid-area: 1 / 2;
+}
+
+.swappable > .swap {
+  margin-left: calc(64px + var(--space-m));
+}
+
+.swappable > p {
+  grid-column: 1 / -1;
+  padding: var(--space-xs) var(--space-s);
+}
+
+.choose {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--color-pine);
+  border-radius: var(--radius-round);
+  background: var(--color-milk);
+  color: var(--color-pine);
+}
+
+.in-week > .choose {
+  background: var(--color-pine);
+  color: var(--color-white);
+}
+
+.choose:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

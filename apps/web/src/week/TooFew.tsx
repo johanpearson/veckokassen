@@ -1,4 +1,5 @@
 import { type RefObject, useMemo } from "react";
+import "../components/Surface.css";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { EaseButton } from "./EaseButton";
 import { easingTexts } from "./easing.texts";
@@ -33,7 +34,7 @@ export function TooFew({ count: countBefore, recipes, week, easingRef }: TooFewP
   const { count, easing } = useLimits({ recipes, week }) ?? { count: countBefore };
   const hasAllergies = week.exclusions !== undefined && week.exclusions.allergies.length > 0;
   return (
-    <div className="few">
+    <div className="surface-milk few">
       <p>{count === 0 ? weekTexts.noWeek : weekTexts.few(count)}</p>
       {swappedOut(week).length > 0 && <p>{weekTexts.withoutSwapped}</p>}
       {easing ? (

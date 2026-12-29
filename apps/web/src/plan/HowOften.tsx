@@ -1,5 +1,8 @@
-import { countedTypes, type Frequencies, frequencyChoices } from "@veckokassen/domain";
+import { countedTypes, type Frequencies, type Frequency, frequencyChoices } from "@veckokassen/domain";
+import { Segmented } from "../components/Segmented";
+import { Group } from "../design/Group";
 import { tagsTexts } from "../recipes/tags.texts";
+import "./HowOften.css";
 import { planTexts } from "./plan.texts";
 
 interface HowOftenProps {
@@ -7,23 +10,22 @@ interface HowOftenProps {
   onChange: (change: Partial<Frequencies>) => void;
 }
 
+const byText = new Map<string, Frequency>(frequencyChoices.map((choice) => [planTexts.frequency(choice), choice]));
+
 /** The number of dinners with each kind of food. */
 export function HowOften({ frequencies, onChange }: HowOftenProps) {
   return (
-    <div className="how-often">
-      <h2>{planTexts.howOften}</h2>
-      {countedTypes.map((type) => (
-        <fieldset key={type} aria-label={tagsTexts.names[type]}>
-          <span>{tagsTexts.names[type]}</span>
-          <div className="switch">
-            {frequencyChoices.map((choice) => (
-              <button key={choice} type="button" aria-pressed={frequencies[type] === choice} aria-label={`${tagsTexts.names[type]} ${planTexts.frequency(choice)}`} onClick={() => onChange({ [type]: choice })}>
-                {planTexts.frequency(choice)}
-              </button>
-            ))}
+    <Group title={planTexts.howOften} look="form-card">
+      {countedTypes.map((type) => {
+        const name = tagsTexts.names[type];
+        const options = [...byText.keys()].map((text) => ({ value: text, text, name: `${name} ${text}` }));
+        return (
+          <div key={type} className="how-often">
+            <span aria-hidden="true">{name}</span>
+            <Segmented label={name} options={options} value={planTexts.frequency(frequencies[type])} onChange={(text) => onChange({ [type]: byText.get(text) })} />
           </div>
-        </fieldset>
-      ))}
-    </div>
+        );
+      })}
+    </Group>
   );
 }

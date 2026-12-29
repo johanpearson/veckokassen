@@ -1,4 +1,6 @@
+import { X } from "lucide-react";
 import { type FormEvent, useId, useRef } from "react";
+import { Chip } from "../components/Chip";
 import type { ExclusionChange } from "./exclusions";
 import { exclusionsTexts } from "./exclusions.texts";
 
@@ -27,7 +29,7 @@ export function DislikeForm({ dislikes, onChange }: DislikeFormProps) {
   };
 
   return (
-    <form className="dislikes" onSubmit={add}>
+    <form className="dislikes small-chips" onSubmit={add}>
       <label htmlFor={id}>{exclusionsTexts.dislikes}</label>
       <p id={`${id}-hint`} className="support">
         {exclusionsTexts.dislikesHint}
@@ -39,14 +41,12 @@ export function DislikeForm({ dislikes, onChange }: DislikeFormProps) {
         </button>
       </div>
       {dislikes.length > 0 && (
-        <div className="chips">
+        <div className="chip-row">
           {dislikes.map((name) => (
-            <button key={name} type="button" className="removable" aria-label={exclusionsTexts.remove(name)} onClick={() => remove(name)}>
+            <Chip key={name} label={exclusionsTexts.remove(name)} onPress={() => remove(name)}>
               {exclusionsTexts.name(name)}
-              <svg viewBox="0 0 20 20" width="14" aria-hidden="true">
-                <path d="M4 4L16 16M16 4L4 16" />
-              </svg>
-            </button>
+              <X size={14} aria-hidden="true" />
+            </Chip>
           ))}
         </div>
       )}

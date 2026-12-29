@@ -1,15 +1,15 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
-import { expectPlan, openChoices } from "./plan-screen";
+import { expectPlan, openChoices, option } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 const count = (page: Page) => page.getByRole("contentinfo").getByRole("status");
 const typeCounts = (page: Page) => page.getByRole("main").getByRole("status").first();
 const titles = (page: Page) => page.getByRole("main").locator("li h2");
@@ -19,7 +19,7 @@ const pressAndSave = async (page: Page, name: string) => {
   await press(page, name);
   expect((await saved).ok()).toBe(true);
 };
-const isChosen = (page: Page, name: string) => expect(page.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+const isChosen = (page: Page, name: string) => expect(page.getByRole("radio", { name, exact: true })).toBeChecked();
 const openSuggestions = async (page: Page, account: Account) => {
   await signIn(page, account);
   await goTo(page, "Hitta recept");
@@ -54,7 +54,6 @@ const saveRecipe = async (account: Account, name: string, tags: string[]) => {
   const ingredients = [{ original: "2 dl ris", status: "clear", item: "ris", amount: 2, unit: "dl" }];
   await call(account, "rpc/save_own_recipe", { id: randomUUID(), title: name, minutes: 20, servings: 2, own_steps: null, ingredients, tags });
 };
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const expectToFit = async (page: Page) => {
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

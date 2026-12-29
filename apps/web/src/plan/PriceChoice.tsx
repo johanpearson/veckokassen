@@ -1,4 +1,7 @@
 import type { WeekPlan } from "../week/week-plan";
+import { Chip } from "../components/Chip";
+import { ChipRow } from "../components/ChipRow";
+import { Group } from "../design/Group";
 import { BudgetField } from "./BudgetField";
 import { planTexts } from "./plan.texts";
 
@@ -14,17 +17,18 @@ const levels = ["budget", "cheapest", "any"] as const;
 /** What the week may cost. */
 export function PriceChoice({ plan: { priceLevel, budget }, onChange }: PriceChoiceProps) {
   return (
-    <fieldset className="tags price-choice">
-      <legend>{planTexts.price}</legend>
-      <div className="chips">
-        {levels.map((level) => (
-          <button key={level} type="button" aria-pressed={priceLevel === level} onClick={() => onChange({ priceLevel: level })}>
-            {planTexts.priceLevels[level]}
-          </button>
-        ))}
+    <Group title={planTexts.price} look="form-card">
+      <div className="small-chips">
+        <ChipRow label={planTexts.price}>
+          {levels.map((level) => (
+            <Chip key={level} isChosen={priceLevel === level} onPress={() => onChange({ priceLevel: level })}>
+              {planTexts.priceLevels[level]}
+            </Chip>
+          ))}
+        </ChipRow>
       </div>
       {/* Starts again when somebody else in the household has changed it. */}
       {priceLevel === "budget" && <BudgetField key={budget} budget={budget} onChange={(kronor) => onChange({ budget: kronor })} />}
-    </fieldset>
+    </Group>
   );
 }

@@ -63,7 +63,7 @@ test("SYN-4-A markeringen syns direkt för hela hushållet och gäller bara den 
   await (await haveIt(page, "ris 1 kg")).click();
 
   await goToRecipes(page);
-  await page.getByRole("button", { name: "Nästa vecka" }).click();
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(page, "Till inköpslistan");
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
   await expect(atHome(page)).toHaveCount(0);

@@ -3,14 +3,14 @@ import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, o
 import { chooseRecipe, planEveryWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
-import { expectPlan, openChoices } from "./plan-screen";
+import { expectPlan, openChoices, option } from "./plan-screen";
 import { showWholePage } from "./whole-page";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const value = (page: Page, name: string) => page.getByRole("group", { name, exact: true }).getByRole("status");
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 /** The change shows before it is saved, so wait for the database too. */
 const whenSaved = async (page: Page, change: () => Promise<unknown>) => {
   const saved = page.waitForResponse((response) => response.url().includes("/rpc/change_week_plan") && response.request().method() === "POST");

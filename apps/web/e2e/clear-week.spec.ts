@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { chooseRecipe, nextWeek, planWeek, suggestNothing } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { goTo, monday, openListOnAnotherPhone } from "./open-list";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -199,7 +199,7 @@ test("BR-13-A Rensa veckan och Ångra ser ut som senast godkända skärmbild, ut
   await chooseThree(account);
   await openWeek(page, account);
   const expectToFit = async (name: string) => {
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expectNoAxeErrors(page);
     await page.setViewportSize({ width: 360, height: 740 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     expect((await page.getByRole("button", { name }).boundingBox())?.height).toBeGreaterThanOrEqual(44);

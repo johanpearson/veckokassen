@@ -81,7 +81,7 @@ test("BR-6-C, BR-8-B det rättade priset gäller hela hushållet och nästa veck
   await correct(family, "44,9");
   await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 90 kr");
   await goToRecipes(family);
-  await family.getByRole("button", { name: "Nästa vecka", exact: true }).click();
+  await family.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(family, "Till inköpslistan");
   await expect(row(family, "smör")).toHaveText("smör 500 g Ert pris 45 kr");
 
@@ -177,7 +177,7 @@ test("BR-6-C, BR-21-B utan butiker rättas priset för hela hushållet, och räk
   await expect(await openSum(page)).toContainText("Ert pris är vad ni har betalat.");
   await goToRecipes(family);
   await expect(family.getByText("Med hela förpackningar landar veckan på ca 115 kr. Budgeten är 100 kr.")).toBeVisible();
-  await family.getByRole("button", { name: "Nästa vecka", exact: true }).click();
+  await family.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(family, "Till inköpslistan");
   await expectButter(family, "500 g Ert pris 50 kr");
 });

@@ -1,3 +1,4 @@
+import { X } from "lucide-react";
 import { useState } from "react";
 import { Chip } from "../components/Chip";
 import { ChipRow } from "../components/ChipRow";
@@ -26,6 +27,7 @@ export function ChoiceSamples({ onChange }: { onChange: (latest: LatestChange) =
         {texts.place.map((place) => (
           <Chip key={place} onPress={() => onChange({ text: texts.pressed(place) })}>
             {place}
+            {place === texts.place[0] && <X size={14} aria-hidden="true" />}
           </Chip>
         ))}
       </ChipRow>

@@ -225,7 +225,7 @@ test("BR-7 utan nät och utan sparad lista säger appen det", async ({ page, con
   // Or the app could start to fill next week before the network is gone.
   await suggestNothing(await openListWithRecipe(page));
   await goToRecipes(page);
-  await page.getByRole("button", { name: "Nästa vecka" }).click();
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await context.setOffline(true);
   await goTo(page, "Till inköpslistan");
   await expect(notice(page)).toHaveText("Vi når inte listan. Kontrollera nätet och försök igen.");

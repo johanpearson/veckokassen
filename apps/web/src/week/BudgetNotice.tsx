@@ -1,3 +1,4 @@
+import "../components/Surface.css";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { shoppingTexts } from "../shopping/shopping.texts";
 import { budgetTexts } from "./budget.texts";
@@ -20,14 +21,14 @@ export function BudgetNotice({ week, recipes, swapping }: BudgetNoticeProps) {
   const missing = budget.withoutPrice > 0 && <p>{shoppingTexts.withoutPrice(budget)}</p>;
   if (budget.left >= 0) {
     return (
-      <div className="budget">
+      <div className="surface-milk budget">
         <p>{budgetTexts.within(budget)}</p>
         {missing}
       </div>
     );
   }
   return (
-    <section className="budget">
+    <section className="surface-milk budget">
       <h2>{budgetTexts.over(budget)}</h2>
       <p>{budgetTexts.sum(budget, week.plan.budget)}</p>
       {missing}

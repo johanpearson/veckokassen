@@ -11,6 +11,11 @@
   padding: var(--space-l);
 }
 
+/* A place for a problem. */
+.form-card > p:empty {
+  display: none;
+}
+
 .form-card > h3 {
   margin: 0;
   font: var(--font-label);
@@ -33,6 +38,7 @@
 
 /* Also when a sheet or a message is after it. */
 .rows-card .link-row:not(:has(~ .link-row)),
+.rows-card > .choice-row:last-child,
 .rows-card :is(.family-list, .rows) > li:last-child {
   border-bottom: 0;
 }

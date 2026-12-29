@@ -1,3 +1,4 @@
+import { Segmented } from "../components/Segmented";
 import { weekTexts } from "./week.texts";
 
 export interface Weeks {
@@ -11,13 +12,9 @@ interface WeekSwitchProps extends Weeks {
 }
 
 export function WeekSwitch({ shown, thisWeek, nextWeek, onChange }: WeekSwitchProps) {
-  return (
-    <fieldset className="switch" aria-label={weekTexts.whichWeek}>
-      {([[thisWeek, weekTexts.thisWeek], [nextWeek, weekTexts.nextWeek]] as const).map(([name, text]) => (
-        <button key={name} type="button" aria-pressed={shown === name} onClick={() => onChange(name)}>
-          {text}
-        </button>
-      ))}
-    </fieldset>
-  );
+  const options = [
+    { value: thisWeek, text: weekTexts.thisWeek },
+    { value: nextWeek, text: weekTexts.nextWeek },
+  ];
+  return <Segmented label={weekTexts.whichWeek} options={options} value={shown} onChange={onChange} />;
 }

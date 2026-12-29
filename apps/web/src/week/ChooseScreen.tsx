@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { recall } from "../navigation/memory";
 import { goTo } from "../navigation/navigation";
 import { Tabs } from "../navigation/Tabs";
 import { LoadedRecipes } from "../recipes/LoadedRecipes";
@@ -21,16 +22,21 @@ import { planUrl, shoppingUrl, weekUrl } from "./week-url";
 
 export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
   const cleared = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLElement>(null);
   useNewWeek(weeks.thisWeek);
+  // The other week is a new screen, but the person is still choosing between them.
+  useEffect(() => {
+    if (recall<{ isSwitched: boolean }>().isSwitched) top.current?.querySelector<HTMLInputElement>(":checked")?.focus({ preventScroll: true });
+  }, []);
   useEffect(() => rememberWeek(week.name), [week.name]);
   return (
     <div className="page">
-      <header className="choose-top">
+      <header ref={top} className="choose-top">
         <div className="choose-title">
           <h1 className="recipe-title">{weekTexts.title(week)}</h1>
           <a href={planUrl}>{weekTexts.toPlan}</a>
         </div>
-        <WeekSwitch {...weeks} shown={week.name} onChange={(name) => goTo({ path: weekUrl(name), isReplacing: true })} />
+        <WeekSwitch {...weeks} shown={week.name} onChange={(name) => goTo({ path: weekUrl(name), memory: { isSwitched: true }, isReplacing: true })} />
       </header>
       <main className="choose-main">
         <LoadedRecipes list={allRecipes}>
