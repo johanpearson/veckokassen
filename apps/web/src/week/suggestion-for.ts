@@ -1,4 +1,4 @@
-import { bestFirst, countedTypes, fewestPromised, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -26,7 +26,7 @@ export interface Suggestion {
 
 /** With the store that the household has chosen, when the price matters. */
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }: Pick<LoadedWeek, "plan" | "exclusions" | "stores">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => plan[type]), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
+  JSON.stringify([plan.dinners, countedTypes.map((type) => (isAtLeast(type, plan) ? `minst ${plan[type]}` : plan[type])), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
   readonly week: Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;

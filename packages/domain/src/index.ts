@@ -50,7 +50,7 @@ export type { Exclusion, Exclusions, RecipeContents } from "./exclusion.ts";
 export { commonDishes } from "./common-dishes.ts";
 export { foodShares } from "./food-shares.ts";
 export type { FoodGroup, FoodShares } from "./food-shares.ts";
-export { countedTypes, frequencyChoices, limitedTypes, typeCounts } from "./frequency.ts";
+export { countedTypes, frequencyChoices, isAtLeast, limitedTypes, typeCounts } from "./frequency.ts";
 export type { CountedType, Frequencies, Frequency, TypeCount } from "./frequency.ts";
 export { isSameWeek } from "./near-cheapest.ts";
 export { fewestPromised, mostSuggested, suggest } from "./suggest.ts";

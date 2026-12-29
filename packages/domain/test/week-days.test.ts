@@ -32,6 +32,7 @@ test.each([
   ["fem dagar kvar ger fem middagar", { fisk: 2, vego: 2, nöt: 1 }, 5, { dinners: 5 }],
   ["den som vill ha färre middagar än dagarna får det", { dinners: 3 }, 5, { dinners: 3 }],
   ["tre dagar kvar minskar de vanligaste mattyperna först, så att valen får plats", { fisk: 2, vego: 2, nöt: 1 }, 3, { dinners: 3, fisk: 1, vego: 1 }],
+  ["det som är minst ett antal blir fritt i stället för 0", { fisk: 1, kyckling: 1, nöt: 1, atLeast: ["kyckling", "nöt"] }, 1, { dinners: 1, kyckling: null, nöt: null }],
   ["det som är 0 eller fritt är kvar", { fisk: 3, vego: 0 }, 1, { dinners: 1, fisk: 1 }],
 ] as const)("BR-15-C %s", (_name, wanted, days, expected) => {
   const before = { ...choices, ...wanted };

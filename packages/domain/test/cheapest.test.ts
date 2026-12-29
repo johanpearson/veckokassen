@@ -238,4 +238,17 @@ describe("BR-5-A byten som sänker mest", () => {
     expect(cheaperSwaps(requestOf({ recipes, frequencies: { ...free, nöt: 1 } }), week)).toEqual([]);
     expect(cheaperSwaps(requestOf({ recipes, frequencies: { ...free, vego: 1 } }), week)).toEqual([]);
   });
+
+  test("BR-1-D får byta bort en rätt utöver minst, men aldrig så att det blir för få", () => {
+    const recipes = [beef("högrevschili"), beef("köttgryta"), recipe("linschili", known)];
+    const swapsWith = (nöt: 1 | 2) => cheaperSwaps(requestOf({ recipes, frequencies: { ...free, nöt, atLeast: ["nöt"] } }), { week: ["högrevschili", "köttgryta"], kronorFor: priced({ högrevschili: 100, köttgryta: 90, linschili: 20 }) });
+    expect(swapsWith(1)).toEqual([{ from: "högrevschili", to: "linschili", kronor: 80 }]);
+    expect(swapsWith(2)).toEqual([]);
+  });
+
+  test("BR-1-D den billigaste veckan har inte fler av en mattyp än minst när något annat är billigare", () => {
+    const recipes = [...[1, 2, 3].map((number) => beef(`nöt ${number}`)), ...[1, 2, 3].map((number) => recipe(`lins ${number}`, known))];
+    const answer = suggest(requestOf({ recipes, dinners: 3, priceLevel: "cheapest", frequencies: { ...free, nöt: 1, atLeast: ["nöt"] } }));
+    expect(answer === "tooFew" ? [] : answer.week.filter((id) => id.startsWith("nöt"))).toHaveLength(1);
+  });
 });

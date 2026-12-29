@@ -1,5 +1,5 @@
 import { candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
-import { limitedTypes, type Tagged } from "./frequency.ts";
+import { canReplaceIn } from "./frequency.ts";
 import { tooManyOfSame } from "./main-ware.ts";
 import { recipeCost } from "./recipe-cost.ts";
 
@@ -23,14 +23,12 @@ const most = 3;
 export function cheaperSwaps(request: SuggestionRequest, { week, kronorFor }: WeekToLower): readonly CheaperSwap[] {
   const now = kronorFor(week);
   const candidates = candidatesFor(request).filter((recipe) => recipe.weeksAgo !== 1 && !week.includes(recipe.id) && recipeCost(recipe, request.portions).withoutPrice === 0);
-  // A kind that the household wants none of can go.
-  const typesOf = (recipe: Tagged) => String(limitedTypes(recipe, request.frequencies).filter((type) => request.frequencies[type] !== 0));
-  const fitting = (before: Tagged) => candidates.filter((recipe) => typesOf(recipe) === typesOf(before));
   const recipesIn = (ids: readonly string[]) => request.recipes.filter(({ id }) => ids.includes(id));
+  const canReplace = canReplaceIn(recipesIn(week), request.frequencies);
   const tooManyNow = tooManyOfSame(recipesIn(week));
   const isVaried = (from: string, to: PlannableRecipe) => tooManyOfSame([...recipesIn(week.filter((id) => id !== from)), to]) <= tooManyNow;
   const swapsFrom = (from: string) =>
-    recipesIn([from]).flatMap(fitting).filter((to) => isVaried(from, to)).map(({ id: to }) => ({ from, to, kronor: now - kronorFor([...week.filter((id) => id !== from), to]) }));
+    recipesIn([from]).flatMap((before) => candidates.filter((to) => canReplace(before, to) && isVaried(from, to))).map(({ id: to }) => ({ from, to, kronor: now - kronorFor([...week.filter((id) => id !== from), to]) }));
   const reserves = new Set(candidates.filter(({ isReserve }) => isReserve).map(({ id }) => id));
   const found = week
     .flatMap(swapsFrom)

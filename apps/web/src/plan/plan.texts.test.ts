@@ -17,6 +17,7 @@ test.each([
   [{ ...plan, adults: 1, children: [], dinners: 1, lunchboxes: 1, fisk: 0, vego: null, nöt: null, matlåda: true, priceLevel: "cheapest" }, "1 vuxen, 1 middag och 1 matlåda. Gånger i veckan: fisk 0. Gärna snabbt, bra matlåda. Så billigt som möjligt."],
   [{ ...plan, children: [], lunchboxes: 0, fisk: null, vego: null, nöt: null, snabb: false, priceLevel: "budget", budget: 1200 }, "2 vuxna och 5 middagar. Budget 1 200 kr."],
   [{ ...plan, children: [], lunchboxes: 0, fisk: null, vego: null, nöt: null, kalorisnål: true, proteinrik: true, fiberrik: true }, "2 vuxna och 5 middagar. Gärna snabbt, kalorisnålt, proteinrikt, fiberrikt."],
-] as const)("BR-1-A valen sammanfattas kort %#", (choices, text) => {
+  [{ ...plan, atLeast: ["vego", "kyckling"], snabb: false }, "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego minst 2, nöt 1."],
+] as const)("BR-1-A, BR-1-D valen sammanfattas kort %#", (choices, text) => {
   expect(planTexts.summary(choices).replaceAll(/\s/gu, " ")).toBe(text);
 });

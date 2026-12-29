@@ -20,7 +20,7 @@
     {
      "id": "BR-1-B",
      "given": "att veckan ska planeras",
-     "when": "användaren sätter fisk till 2 gånger",
+     "when": "användaren sätter fisk till exakt 2 gånger",
      "then": "innehåller den föreslagna veckan exakt 2 fiskrätter"
     },
     {
@@ -28,6 +28,12 @@
      "given": "att veckan ska planeras",
      "when": "användaren väljer stil som snabbt, enkelt eller långkok",
      "then": "prioriteras recept med den stilen"
+    },
+    {
+     "id": "BR-1-D",
+     "given": "att en mattyp har en siffra från 1 till 3",
+     "when": "användaren väljer minst i stället för exakt",
+     "then": "innehåller den föreslagna veckan så många rätter av mattypen eller fler. En siffra som väljs från 0 eller Fritt börjar som minst, och tidigare sparade val är exakta tills någon ändrar dem"
     }
    ]
   },

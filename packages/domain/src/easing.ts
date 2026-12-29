@@ -1,12 +1,12 @@
 import { candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { exclusionOf } from "./exclusion.ts";
-import { type CountedType, countedTypes } from "./frequency.ts";
+import { type CountedType, countedTypes, isAtLeast } from "./frequency.ts";
 import { possibleNext } from "./possible-next.ts";
 
 /** One choice that the household can ease. Never an allergy. */
 export type EasedChoice =
   /** To any number of dinners. */
-  | { readonly kind: "frequency"; readonly type: CountedType; readonly from: number }
+  | { readonly kind: "frequency"; readonly type: CountedType; readonly from: number; readonly isAtLeast: boolean }
   | { readonly kind: "dislike"; readonly name: string }
   | { readonly kind: "dinners"; readonly from: number; readonly to: number };
 
@@ -26,7 +26,7 @@ function ease(request: SuggestionRequest, choice: EasedChoice): SuggestionReques
 const choicesIn = ({ frequencies, exclusions }: SuggestionRequest): readonly EasedChoice[] => [
   ...countedTypes.flatMap((type) => {
     const from = frequencies[type];
-    return from === null ? [] : [{ kind: "frequency" as const, type, from }];
+    return from === null ? [] : [{ kind: "frequency" as const, type, from, isAtLeast: isAtLeast(type, frequencies) }];
   }),
   ...exclusions.dislikes.map((name) => ({ kind: "dislike" as const, name })),
 ];

@@ -53,6 +53,17 @@ test("BR-11-A fattas en mattyp som ni har valt hämtas så många av den att vec
   expect(asked([], { nöt: 2 })).toMatchObject({ types: ["nöt", expect.anything(), expect.anything()], count: 12 });
 });
 
+test("BR-1-D, BR-11-A en mattyp som är minst ett antal fyller också de fria middagarna, och söks när de fattas", () => {
+  const chicken = { tags: ["kyckling"] } satisfies Partial<AnyRecipe>;
+  expect(asked(some(12, chicken), { kyckling: 1, atLeast: ["kyckling"] })).toBeUndefined();
+  expect(asked(some(12, chicken), { kyckling: 1 })?.count).toBe(6);
+  expect(asked(some(12), { kyckling: 2, atLeast: ["kyckling"] })).toEqual({ types: ["kyckling"], count: 2 });
+  expect(asked(some(4), { fisk: 0, vego: 0, nöt: 0, fläsk: 0, kyckling: 1, atLeast: ["kyckling"] })).toEqual({ types: ["kyckling"], count: 12 });
+  // One chicken because it was chosen, and five since nothing else can fill the week. Each type gets half of the count.
+  const onlyChicken = asked(some(12), { vego: 1, fisk: 0, nöt: 0, fläsk: 0, kyckling: 1, atLeast: ["kyckling"] });
+  expect(Number(onlyChicken?.count) / Number(onlyChicken?.types.length)).toBeGreaterThanOrEqual(6);
+});
+
 test("BR-11-A recept som inte får plats i en vecka som följer valen räknas inte till dem som räcker", () => {
   const fish = some(12, { tags: ["fisk"] });
   const free = asked(fish, { fisk: 2 });
