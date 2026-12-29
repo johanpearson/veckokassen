@@ -1,4 +1,5 @@
 import type { ChildAge } from "@veckokassen/domain";
+import { Surface } from "../components/Surface";
 import { Stepper } from "../design/Stepper";
 import type { WeekPlan } from "../week/week-plan";
 import { ChildAges } from "./ChildAges";
@@ -21,15 +22,17 @@ const withCount = (children: readonly ChildAge[], count: number): readonly Child
 export function WeekChoices({ plan, daysLeft, onChange }: WeekChoicesProps) {
   const { adults, children, dinners, lunchboxes } = plan;
   return (
-    <div>
-      <Stepper label={planTexts.adults} value={adults} min={1} max={12} onChange={(count) => onChange({ adults: count })} />
-      <Stepper label={planTexts.children} value={children.length} min={0} max={12} onChange={(count) => onChange({ children: withCount(children, count) })} />
-      <ChildAges ages={children} onChange={(ages) => onChange({ children: ages })} />
-      <Stepper label={planTexts.dinners} value={Math.min(dinners, daysLeft)} min={1} max={daysLeft} onChange={(count) => onChange({ dinners: count })} />
-      <Stepper label={planTexts.lunchboxes} value={lunchboxes} min={0} max={12} onChange={(count) => onChange({ lunchboxes: count })} />
+    <>
+      <Surface look="milk" className="rows-card">
+        <Stepper label={planTexts.adults} value={adults} min={1} max={12} onChange={(count) => onChange({ adults: count })} />
+        <Stepper label={planTexts.children} value={children.length} min={0} max={12} onChange={(count) => onChange({ children: withCount(children, count) })} />
+        <ChildAges ages={children} onChange={(ages) => onChange({ children: ages })} />
+        <Stepper label={planTexts.dinners} value={Math.min(dinners, daysLeft)} min={1} max={daysLeft} onChange={(count) => onChange({ dinners: count })} />
+        <Stepper label={planTexts.lunchboxes} value={lunchboxes} min={0} max={12} onChange={(count) => onChange({ lunchboxes: count })} />
+      </Surface>
       <HowOften frequencies={plan} onChange={onChange} />
       <StyleWishes wishes={plan} onChange={onChange} />
       <PriceChoice plan={plan} onChange={onChange} />
-    </div>
+    </>
   );
 }

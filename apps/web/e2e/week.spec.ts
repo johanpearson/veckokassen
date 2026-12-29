@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { planWeek, suggestNothing } from "./choose-recipe";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
+import { option } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 type Account = Awaited<ReturnType<typeof createAccountWithHousehold>>;
 
@@ -34,7 +35,7 @@ const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
 };
 const title = (page: Page) => page.getByRole("heading", { level: 1 });
 const count = (page: Page) => page.getByRole("contentinfo").getByRole("status");
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 const week = (page: Page) => page.getByRole("list", { name: "Valda recept" });
 const link = (page: Page, name: string) => page.getByRole("main").getByRole("link", { name });
 /** The change shows before it is saved, so wait for the database too. */
@@ -43,7 +44,6 @@ const pressAndSave = async (page: Page, name: string) => {
   await press(page, name);
   expect((await saved).ok()).toBe(true);
 };
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const expectToFit = async (page: Page) => {
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
@@ -169,7 +169,7 @@ test("BR-2-B appen som har legat öppen över söndagen visar den nya veckan", a
   await page.clock.setFixedTime(new Date(2021, 0, 4, 8));
   await page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
-  await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Den här veckan" })).toBeChecked();
 });
 
 for (const [name, requests] of [
@@ -269,7 +269,7 @@ test("BR-2-B den här och nästa vecka har var sitt val, även runt nyår", asyn
   await saveRecipe(account, { title: "Aaa ett" });
   await openWeek(page, account);
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
-  await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Den här veckan" })).toBeChecked();
   await press(page, "Nästa vecka");
   await expect(title(page)).toHaveText("Vad blir det vecka 1?");
   await expect(count(page)).toHaveText("0 av 7 valda");
@@ -289,7 +289,7 @@ test("BR-2-B en gammal adress visar den här veckan", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
   await page.goto("vecka-2020-W30");
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
-  await expect(page.getByRole("button", { name: "Den här veckan" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("radio", { name: "Den här veckan" })).toBeChecked();
 });
 
 test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt för dem som äter, och säger när det inte är hela priset", async ({ page }) => {

@@ -1,9 +1,9 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { call, chooseRecipe, nextWeek, thisWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
 import { showWholePage } from "./whole-page";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -56,7 +56,6 @@ const createAccountWithRecipes = async () => {
   await saveRecipe(account, "Aaa svamp", ["250 g färska champinjoner"]);
   return account;
 };
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const expectToFit = async (page: Page) => {
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

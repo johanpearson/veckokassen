@@ -4,7 +4,7 @@ import "./Segmented.css";
 interface SegmentedProps<Value extends string> {
   /** What is chosen, for those who cannot see it. */
   label: string;
-  options: readonly { readonly value: Value; readonly text: string }[];
+  options: readonly { readonly value: Value; readonly text: string; /** Read aloud instead, when the text says too little. */ readonly name?: string }[];
   /** null until one is chosen. */
   value: Value | null;
   /** The id of a text about the choice. */
@@ -22,7 +22,7 @@ export function Segmented<Value extends string>({ label, options, value, describ
         {index >= 0 && <span className="segmented-mark" style={{ width: `${100 / options.length}%`, translate: `${index * 100}%` }} />}
         {options.map((option) => (
           <label key={option.value}>
-            <input type="radio" name={name} checked={option.value === value} onChange={() => onChange(option.value)} />
+            <input type="radio" name={name} aria-label={option.name} checked={option.value === value} onChange={() => onChange(option.value)} />
             {option.text}
           </label>
         ))}

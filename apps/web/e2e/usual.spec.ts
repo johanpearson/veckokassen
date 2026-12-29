@@ -2,14 +2,14 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe, planEveryWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
-import { openChoices } from "./plan-screen";
+import { openChoices, option } from "./plan-screen";
 import { showWholePage } from "./whole-page";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
 const value = (page: Page, name: string) => page.getByRole("group", { name, exact: true }).getByRole("status");
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 /** The change shows before it is saved, so wait for the database too. */
 const whenSaved = async (page: Page, change: () => Promise<unknown>) => {
   const saved = page.waitForResponse((response) => response.url().includes("/rpc/change_usual_plan") && response.request().method() === "POST");
@@ -95,7 +95,7 @@ test("BR-1-A ett standardval som inte sparades innan man gick vidare sägs på V
   await expect(page.getByRole("alert")).toHaveText("Ditt senaste val sparades inte. Försök igen under Planera eller Standardval.");
 });
 
-const wishes = (page: Page) => page.getByRole("group", { name: "Gärna" });
+const wishes = (page: Page) => page.getByRole("region", { name: "Gärna" });
 const source = (page: Page) => page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" });
 
 test("BR-4-E önskemål om näring sparas som standardval, är ifyllda på Planera, och visar gränsen och källan", async ({ page }) => {

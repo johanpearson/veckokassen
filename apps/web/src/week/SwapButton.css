@@ -1,0 +1,12 @@
+.swap {
+  align-self: end;
+  justify-self: start;
+  min-width: 44px;
+  padding: 0;
+  text-align: left;
+}
+
+.swap:disabled {
+  cursor: default;
+  opacity: 0.5;
+}

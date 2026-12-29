@@ -1,0 +1,14 @@
+/* The five choices are 44 px wide each in 360 px, so nothing is left for space around them. */
+.how-often {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+}
+
+.how-often .segmented {
+  padding: 0;
+}
+
+.how-often .segmented label {
+  padding: 0;
+}

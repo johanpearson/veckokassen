@@ -1,8 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { createAccountWithHousehold, signIn, tabs } from "./accounts";
 import { planEveryWeek } from "./choose-recipe";
 import { monday } from "./open-list";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 let account: { email: string };
 test.beforeAll(async () => {
@@ -18,7 +18,7 @@ test("BR-13-B Planera har inga axe-fel", async ({ page }) => {
   await page.clock.setFixedTime(monday);
   await page.goto("planera");
   await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNoAxeErrors(page);
 });
 
 test("BR-13-A Planera ser likadan ut som senast godkända skärmbild", async ({ page }) => {
@@ -76,26 +76,35 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
   await page.goto("planera");
   // With the keyboard, so that the focus shows.
   await page.getByRole("button", { name: "Ändra för veckan" }).press("Enter");
-  await expect(page.getByRole("button", { name: "Fisk Fritt" })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Fisk Fritt" })).toBeVisible();
   await page.getByRole("banner").getByRole("link", { name: "Hem" }).focus();
   const howOften = ["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].flatMap((type) => ["0", "1", "2", "3", "Fritt"].map((choice) => `${type} ${choice}`));
-  const controls = [
+  const radios = page.getByRole("radio");
+  await expect(radios).toHaveCount(howOften.length + 2);
+  for (const name of ["Den här veckan", "Nästa vecka", ...howOften]) {
+    const box = await radios.and(page.getByLabel(name, { exact: true })).boundingBox();
+    expect(Math.min(box?.width ?? 0, box?.height ?? 0), name).toBeGreaterThanOrEqual(44);
+  }
+  // Tab goes to the chosen one, and the arrows to the others.
+  const chosen = (name: string) => ({ control: page.getByRole("radio", { name }), ring: page.locator("label").filter({ has: page.getByRole("radio", { name }) }), outlineColor: "rgb(22, 24, 23)" });
+  const button = (name: string) => ({ control: page.getByRole("button", { name }), outlineColor: "rgb(22, 24, 23)" });
+  const controls: { control: Locator; ring?: Locator; outlineColor: string }[] = [
     { control: page.getByRole("banner").getByRole("link", { name: "Hem" }), outlineColor: "rgb(22, 24, 23)" },
-    ...["Den här veckan", "Nästa vecka", "Klar", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", "Färre: Matlådor", "Fler: Matlådor", ...howOften, "Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Kalorisnålt", "Proteinrikt", "Fiberrikt", "Budget i kronor", "Så billigt som möjligt", "Spelar ingen roll"].map((name) => ({
-      control: page.getByRole("button", { name }),
-      outlineColor: "rgb(22, 24, 23)",
-    })),
+    chosen("Den här veckan"),
+    ...["Klar", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", "Färre: Matlådor", "Fler: Matlådor"].map(button),
+    ...["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].map((type) => chosen(`${type} Fritt`)),
+    ...["Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Kalorisnålt", "Proteinrikt", "Fiberrikt", "Budget i kronor", "Så billigt som möjligt", "Spelar ingen roll"].map(button),
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(22, 24, 23)" },
     ...["Hem", "Recept", "Lista", "Hushåll"].map((name) => ({ control: tabs(page).getByRole("link", { name }), outlineColor: "rgb(22, 24, 23)" })),
   ];
-  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.length);
-  for (const { control, outlineColor } of controls) {
+  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.filter(({ ring }) => !ring).length);
+  for (const { control, ring = control, outlineColor } of controls) {
     const box = await control.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
     await expect(control).toBeFocused();
-    await expect(control).toHaveCSS("outline-style", "solid");
-    await expect(control).toHaveCSS("outline-width", "3px");
-    await expect(control).toHaveCSS("outline-color", outlineColor);
+    await expect(ring).toHaveCSS("outline-style", "solid");
+    await expect(ring).toHaveCSS("outline-width", "3px");
+    await expect(ring).toHaveCSS("outline-color", outlineColor);
     await page.keyboard.press("Tab");
   }
 });

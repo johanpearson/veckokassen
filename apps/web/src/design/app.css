@@ -674,16 +674,10 @@ html:has(.add-ware):has(.toast.surface-glass) {
   padding: 0;
 }
 
-.week-choices-heading {
-  margin-top: 14px;
-}
-
-.week-choices > .support {
-  margin: 10px 0 20px;
-}
-
-.week-choices ~ .main-button {
-  margin-top: 0;
+.week-choices {
+  display: grid;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
 }
 
 .sheet li > .recipe-row {
@@ -773,32 +767,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
   text-decoration: none;
 }
 
-.switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
-}
-
-.switch button {
-  height: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-field);
-  background: none;
-  color: var(--color-ink);
-  font: var(--font-label);
-}
-
-.switch [aria-pressed="true"] {
-  background: var(--color-pine);
-  color: var(--color-white);
-}
-
 .join {
   flex: none;
   margin-bottom: 24px;
@@ -871,26 +839,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
   font-variant-numeric: tabular-nums;
 }
 
-.how-often {
-  margin-bottom: 8px;
-}
-
-.tags.style-wishes {
-  margin: 20px 0 8px;
-  padding-bottom: 18px;
-  border-bottom: var(--line);
-}
-
-/* Whole pixels, or what is below lands between two and the screenshots differ from time to time. */
-:is(.style-wishes, .price-choice) legend {
-  line-height: 25px;
-}
-
-.tags.price-choice {
-  margin: 0 0 8px;
-  padding-bottom: 8px;
-}
-
 .budget-field {
   display: flex;
   gap: 16px;
@@ -915,29 +863,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
   font: var(--font-section);
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-.how-often h2 {
-  margin: 18px 0 2px;
-}
-
-.how-often fieldset {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  align-items: center;
-  min-width: 0;
-  height: 50px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.how-often span {
-  font-weight: 500;
-}
-
-.how-often .switch {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
 .choice-row {
@@ -1048,9 +973,8 @@ html:has(.add-ware):has(.toast.surface-glass) {
 }
 
 .budget {
-  margin: 0 20px;
-  padding: 14px 0;
-  border-bottom: var(--line);
+  margin: var(--space-s) 20px;
+  padding: var(--space-l);
 }
 
 .budget :is(h2, p) {
@@ -1084,7 +1008,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
 .budget .swap {
   align-self: center;
   justify-self: end;
-  margin: 0;
   text-align: right;
 }
 
@@ -1105,7 +1028,8 @@ html:has(.add-ware):has(.toast.surface-glass) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  padding: 6px 20px 0;
+  margin: var(--space-s) 20px;
+  padding: var(--space-l) var(--space-l) var(--space-s);
 }
 
 .few .text-button {
@@ -1158,109 +1082,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
   flex: 1;
 }
 
-.choose-list {
-  margin: 0;
-  padding: 0 20px;
-  list-style: none;
-}
-
-.choose-list li {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: var(--line);
-}
-
-.choose-list a {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 84px minmax(0, 1fr);
-  gap: 14px;
-  align-items: center;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.choose-list h2 {
-  margin-bottom: 4px;
-  font: var(--font-label);
-}
-
-/* A long site name breaks instead of making the page wider than the screen. */
-.choose-list .support {
-  overflow-wrap: anywhere;
-}
-
-.choose-list .offer {
-  margin-top: 6px;
-}
-
-/* Byt is under the name, away from the button that chooses: beside the plate of 84 px and its gap of 14 px, in the room that the link leaves at the bottom. */
-.choose-list .swappable {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
-  gap: 0 14px;
-}
-
-.swappable > :is(a, .swap) {
-  grid-area: 1 / 1;
-}
-
-.swappable > a > div {
-  padding-bottom: 40px;
-}
-
-.swappable > .choose {
-  grid-area: 1 / 2;
-}
-
-.swap {
-  align-self: end;
-  justify-self: start;
-  min-width: 44px;
-  margin-left: 98px;
-  padding: 0;
-  text-align: left;
-}
-
-.swap:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.swappable > p {
-  grid-column: 1 / -1;
-}
-
-.choose {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 2px solid var(--color-pine);
-  border-radius: 50%;
-  background: var(--color-milk);
-  color: var(--color-pine);
-}
-
-.chosen {
-  background: var(--color-pine);
-  color: var(--color-white);
-}
-
-.choose svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.6;
-}
-
-:is(.choose, .week-button button):disabled {
+.week-button button:disabled {
   cursor: default;
   opacity: 0.5;
 }
@@ -1404,7 +1226,6 @@ html:has(.basket) {
 
 .shopping .folded {
   margin: var(--space-s) 0 0;
-  border: 0;
 }
 
 .shopping .folded summary {
@@ -1413,6 +1234,10 @@ html:has(.basket) {
   align-items: center;
   justify-content: flex-start;
   min-height: 48px;
+}
+
+.shopping .folded summary::after {
+  right: 18px;
 }
 
 .shopping .folded h2 {
@@ -1552,10 +1377,6 @@ html:has(.basket) {
   color: var(--color-white);
 }
 
-.folded {
-  margin-bottom: 8px;
-  border-bottom: var(--line);
-}
 .folded summary {
   position: relative;
   display: flex;
@@ -1574,7 +1395,7 @@ html:has(.basket) {
 .folded summary::after {
   position: absolute;
   top: calc(50% - 8px);
-  right: 18px;
+  right: var(--space-xs);
   width: 9px;
   height: 9px;
   border: solid var(--color-pine);
@@ -1587,7 +1408,11 @@ html:has(.basket) {
   transform: rotate(225deg);
 }
 .lunchboxes {
-  padding: 4px 20px 0;
+  padding: 0 var(--space-l);
+}
+
+.choose-main > .lunchboxes {
+  margin: var(--space-s) 20px 0;
 }
 .lunchboxes .choice-row {
   height: auto;
@@ -1603,10 +1428,8 @@ html:has(.basket) {
 }
 .lunchboxes details + output:not(:empty) {
   display: block;
-  margin: 12px 0 8px;
-  padding: 10px 14px;
-  border-radius: var(--radius-field);
-  background: var(--color-milk);
+  margin: 0;
+  padding-bottom: var(--space-m);
 }
 .folded .tags {
   margin: 12px 0 24px;
@@ -1638,20 +1461,6 @@ html:has(.basket) {
 .dislike-row .mark {
   padding: 0 14px;
 }
-.removable {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.removable svg {
-  flex: none;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2.6;
-}
 .excluded {
   display: flex;
   gap: 12px;
@@ -1678,8 +1487,7 @@ html:has(.basket) {
   gap: 8px;
 }
 .exclusion-notes:not(:empty) {
-  padding: 14px 20px;
-  border-bottom: var(--line);
+  padding: var(--space-m) 20px 0;
 }
 .form textarea {
   margin-bottom: 12px;

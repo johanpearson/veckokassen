@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { databaseFor } from "../../../supabase/functions/radera-borttagna-recept/database";
 import { removeRecipes } from "../../../supabase/functions/radera-borttagna-recept/remove-recipes";
@@ -7,10 +6,10 @@ import { type Account, createAccountWithHousehold, runSql, signIn } from "./acco
 import { call, chooseRecipe, suggestNothing, thisWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { monday, openList } from "./open-list";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 const checked = (page: Page) => page.getByText("om ReceptAPI har tagit bort några recept");
 
 /** Made up. Returns the slug, which no other test has, since the job deletes in all households. */

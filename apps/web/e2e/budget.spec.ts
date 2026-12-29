@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { clickAndSave } from "./check-item";
@@ -7,6 +6,7 @@ import { call, chooseRecipe, planWeek, thisWeek } from "./choose-recipe";
 import { goToRecipes, haveIt, openSum } from "./list-sheets";
 import { goTo, monday, openList } from "./open-list";
 import { openChoices } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -32,7 +32,7 @@ const openWeek = async (page: Page, account: Account) => {
   await expect(titles(page).first()).toBeVisible();
 };
 const expectToWorkOnPhones = async (page: Page) => {
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.locator("button:visible, a:visible, input:not([type=checkbox]):visible").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
@@ -60,7 +60,7 @@ test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll fin
   await isChosen(page, "Så billigt som möjligt");
   await whenSaved(page, () => button(page, "Budget i kronor").click());
   await expect(field(page)).toHaveValue("1200");
-  await button(page, "Nästa vecka").click();
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await openChoices(page);
   await isChosen(page, "Spelar ingen roll");
 });
@@ -89,7 +89,7 @@ test("BR-13-A prisvalet ser ut som senast godkända skärmbild, utan axe-fel, oc
   await planWeek(account, { priceLevel: "budget" });
   await signIn(page, account);
   await openChoices(page);
-  await expect(page.getByRole("group", { name: "Pris" })).toHaveScreenshot("price.png");
+  await expect(page.getByRole("region", { name: "Pris" })).toHaveScreenshot("price.png");
   await expectToWorkOnPhones(page);
 });
 

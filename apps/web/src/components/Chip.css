@@ -19,6 +19,13 @@
   color: var(--color-white);
 }
 
+/* With an icon after the text. */
+.chip:has(svg) {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+}
+
 .chip-row {
   display: flex;
   flex-wrap: wrap;

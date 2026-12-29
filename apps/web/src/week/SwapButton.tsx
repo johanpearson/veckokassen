@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Swapping } from "./swap-in";
+import "./SwapButton.css";
 import { weekTexts } from "./week.texts";
 
 interface SwapButtonProps {

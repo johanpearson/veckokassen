@@ -1,7 +1,10 @@
 import type { StoreWithPrices } from "@veckokassen/domain";
+import { Check, Plus } from "lucide-react";
+import "../components/Surface.css";
 import { Plate } from "../plates/Plate";
 import { plateOf } from "../recipes/plate-of";
 import type { SavedRecipe } from "../recipes/saved-recipes";
+import "./ChooseList.css";
 import { RecipeFacts } from "./RecipeFacts";
 import { RestText } from "./RestText";
 import { SwapButton } from "./SwapButton";
@@ -30,8 +33,9 @@ export function ChooseList({ recipes, week, store, swapping, rests }: ChooseList
       {recipes.map((recipe) => {
         const { id, title } = recipe;
         const isChosen = week.recipeIds?.includes(id) ?? false;
+        const Icon = isChosen ? Check : Plus;
         return (
-          <li key={id} className={swapping && "swappable"}>
+          <li key={id} className={["surface-milk", isChosen && "in-week", swapping && "swappable"].filter(Boolean).join(" ")}>
             <a href={`${weekUrl(week.name)}/${id}`}>
               <Plate {...plateOf(recipe)} />
               <div>
@@ -40,10 +44,8 @@ export function ChooseList({ recipes, week, store, swapping, rests }: ChooseList
                 <RestText recipeId={id} rests={rests} />
               </div>
             </a>
-            <button type="button" className={isChosen ? "choose chosen" : "choose"} aria-label={isChosen ? weekTexts.remove(recipe) : weekTexts.choose(recipe)} disabled={!week.recipeIds} onClick={() => week.toggle(recipe)}>
-              <svg viewBox="0 0 20 20" width="20" aria-hidden="true">
-                <path d={isChosen ? "M4 10.5L8.5 15L16 6" : "M10 3.5V16.5M3.5 10H16.5"} />
-              </svg>
+            <button type="button" className="choose" aria-label={isChosen ? weekTexts.remove(recipe) : weekTexts.choose(recipe)} disabled={!week.recipeIds} onClick={() => week.toggle(recipe)}>
+              <Icon size={22} aria-hidden="true" />
             </button>
             {swapping && <SwapButton recipe={recipe} isInWeek={isChosen} swapping={swapping} />}
           </li>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Surface } from "../components/Surface";
 import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import { WeekChoices } from "./WeekChoices";
@@ -26,10 +27,10 @@ export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) 
       {isChanging ? (
         <WeekChoices plan={plan} daysLeft={daysLeft} onChange={onChange} />
       ) : (
-        <>
+        <Surface look="milk" className="form-card">
           <p>{planTexts.summary({ ...plan, dinners: Math.min(plan.dinners, daysLeft) })}</p>
           <WishedNutrition wishes={plan} />
-        </>
+        </Surface>
       )}
       <p className="support">{planTexts.onlyThisWeek}</p>
     </div>

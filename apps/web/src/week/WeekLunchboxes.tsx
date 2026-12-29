@@ -1,3 +1,4 @@
+import "../components/Surface.css";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { LunchboxChoices } from "./LunchboxChoices";
 import type { Week } from "./use-week";
@@ -9,7 +10,7 @@ export function WeekLunchboxes({ week, recipes }: { week: Week; recipes: readonl
   if (!plan || plan.lunchboxes === 0) return null;
   const chosen = recipeIds.flatMap((id) => recipes.find((recipe) => recipe.id === id) ?? []);
   return (
-    <div className="lunchboxes">
+    <div className="surface-milk lunchboxes">
       <LunchboxChoices wanted={plan.lunchboxes} dishes={dishesIn(week, recipes)} recipes={chosen} onChoose={chooseLunchboxes} />
     </div>
   );

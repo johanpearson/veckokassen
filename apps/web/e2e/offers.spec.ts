@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountWithHousehold, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe, planWeek } from "./choose-recipe";
 import { goToRecipes, openSum } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -13,7 +13,6 @@ const row = (page: Page, name: string) => page.locator(".choose-list li").filter
 const names = (page: Page) => page.locator(".choose-list h2");
 const budget = (page: Page) => page.getByRole("main").locator(".budget");
 const source = (page: Page) => page.getByRole("link", { name: "Prisdata från primat.nu" });
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 /** Without choosing it for the week. Two adults need 500 g. */
 const saveRecipe = (account: Account, id: string, [name, ware, tag]: readonly [name: string, ware: string, tag: string]) =>

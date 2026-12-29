@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
 import { goTo, monday } from "./open-list";
-import { openChoices } from "./plan-screen";
+import { openChoices, option } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 const pressAndSave = async (page: Page, name: string) => {
   const saved = page.waitForResponse((response) => response.url().includes("/rpc/change_week_plan") && response.request().method() === "POST");
   await press(page, name);
@@ -137,7 +137,7 @@ test("BR-2-C finns inget att byta till säger appen det, och receptet ligger kva
   await expect(titles(page).first()).toHaveText("Aaa ovanligt");
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page).toHaveScreenshot("nothing-to-swap.png");
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await expectNoAxeErrors(page);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   for (const target of await page.getByRole("button", { name: /^Byt / }).all()) {

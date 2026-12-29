@@ -1,3 +1,4 @@
+import { Surface } from "../components/Surface";
 import type { Weeks } from "../week/WeekSwitch";
 import { AllergyPicker } from "./AllergyPicker";
 import { DislikeForm } from "./DislikeForm";
@@ -10,14 +11,16 @@ export function ExcludeChoices({ exclusions, problem, change, ...weeks }: Exclus
   return (
     <>
       {exclusions ? (
-        <details className="folded">
-          <summary>
-            {exclusionsTexts.title}
-            <span className="support">{exclusionsTexts.summary(exclusions)}</span>
-          </summary>
-          <AllergyPicker allergies={exclusions.allergies} onChange={change} />
-          <DislikeForm dislikes={exclusions.dislikes} onChange={change} />
-        </details>
+        <Surface look="milk" className="rows-card">
+          <details className="folded">
+            <summary>
+              {exclusionsTexts.title}
+              <span className="support">{exclusionsTexts.summary(exclusions)}</span>
+            </summary>
+            <AllergyPicker allergies={exclusions.allergies} onChange={change} />
+            <DislikeForm dislikes={exclusions.dislikes} onChange={change} />
+          </details>
+        </Surface>
       ) : (
         !problem && <p>{exclusionsTexts.loading}</p>
       )}

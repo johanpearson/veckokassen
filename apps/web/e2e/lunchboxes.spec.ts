@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { call, planWeek, suggestNothing, thisWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { goTo, monday } from "./open-list";
-import { openChoices } from "./plan-screen";
+import { openChoices, option } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -25,7 +25,7 @@ async function planLunchboxes(account: Account, dishes: Record<string, string[]>
   await planWeek(account, { lunchboxes: 4 });
   for (const [name, tags] of Object.entries(dishes)) await chooseDish(account, name, tags);
 }
-const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const press = (page: Page, name: string) => option(page, name).click();
 const pressAndSave = async (page: Page, name: string, path = "/rest/v1/week_recipes") => {
   const saved = page.waitForResponse((response) => response.url().includes(path) && ["POST", "PATCH", "DELETE"].includes(response.request().method()));
   await press(page, name);
@@ -44,7 +44,6 @@ const openWeekOnAnotherPhone = async (browser: Browser, account: Account) => {
 };
 const lunchboxes = (page: Page) => page.locator("summary");
 const inDish = (page: Page, name: string) => page.getByRole("group", { name, exact: true }).getByRole("status");
-const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 /** With two adults, a dish without lunch boxes takes 200 g. */
 const expectToBuy = async (page: Page, quantity: string) => {
   await goTo(page, "Till inköpslistan");

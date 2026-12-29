@@ -1,17 +1,17 @@
-import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe, nextWeek, planEveryWeek, planWeek } from "./choose-recipe";
 import { openSum } from "./list-sheets";
 import { goTo, title } from "./open-list";
 import { expectPlan } from "./plan-screen";
+import { expectNoAxeErrors } from "./works-on-phones";
 
 /** Week 53, as in the design. In the past, or the app would think that the session has expired. */
 const wednesday = new Date(2020, 11, 30, 12);
 const saturday = new Date(2021, 0, 2, 12);
 test.beforeEach(({ page }) => page.clock.setFixedTime(wednesday));
 
-const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
+const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).or(page.getByRole("radio", { name })).click();
 const days = (page: Page) => page.getByRole("main").getByRole("listitem");
 const open = (page: Page, day: string) => days(page).filter({ hasText: new RegExp(`^${day}`) }).getByRole("button").first().click();
 const sheet = (page: Page) => page.getByRole("dialog");
@@ -229,7 +229,7 @@ test("BR-15-A nästa vecka läggs ut från måndag, och ett byte behåller dagen
 test("BR-13-A arken på Hem ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   await openHome(page, await createPlanned());
   const expectToFit = async () => {
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await expectNoAxeErrors(page);
     await page.setViewportSize({ width: 360, height: 740 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
     for (const target of await sheet(page).locator("a, button").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
