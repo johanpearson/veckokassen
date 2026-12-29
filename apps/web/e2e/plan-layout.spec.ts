@@ -46,7 +46,7 @@ test("BR-2 valda förslag har en ram, och veckans dagar, antalet och vägen till
   for (const each of await isMarked(true).all()) await expect(each).toHaveCSS("outline-style", "solid");
   await expect(isMarked(false).first()).toHaveCSS("outline-style", "none");
   // The time, the price and the energy, with the plate.
-  await expect(isMarked(true).first()).toContainText(/\d+ min, ca\s\d+\skr, \d+\skcal\/portion/);
+  await expect(isMarked(true).first()).toContainText(/\d+ min, ca\s\d+\skr\/portion, \d+\skcal\/portion/);
   await isMarked(false).last().scrollIntoViewIfNeeded();
   await expect(page.getByRole("list", { name: "Valda recept" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("2 av 2 valda")).toBeInViewport({ ratio: 1 });
