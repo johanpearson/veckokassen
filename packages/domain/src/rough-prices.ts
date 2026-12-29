@@ -248,5 +248,8 @@ const kindOf = byEnding(prices.keys());
 export const roughPrice = (name: string): Price | undefined =>
   name.split(" eller ").map((each) => prices.get(kindOf(each) ?? (isLeftOutWare(each) ? "krydda" : ""))).find(Boolean);
 
-/** Also true for what we do not know, since most of what a household buys on the list is food. */
-export const isFood = (name: string): boolean => !nonFoodPrices.has(kindOf(name) ?? "");
+/**
+ * Also true for what we do not know, since most of what a household buys on the list is food.
+ * shortcut: goes by the ending, so "hundmat lax" is food, add the first word if households write that.
+ */
+export const isFood = (name: string): boolean => name.split(" eller ").some((each) => !nonFoodPrices.has(kindOf(each) ?? ""));

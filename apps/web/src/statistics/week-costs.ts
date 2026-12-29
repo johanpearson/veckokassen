@@ -17,7 +17,7 @@ export interface WeekCost {
 
 export const weeksShown = 4;
 
-/** What the food cost this week and those before it, the latest last. Empty when none of them has a price. */
+/** What the food cost this week and those before it, the latest last. Empty when none of them has food with a price. */
 export function weekCosts(purchases: readonly PricedPurchase[], today: Date): readonly WeekCost[] {
   const byWeek = Map.groupBy(purchases.filter(({ item }) => isFood(item)), ({ bought_on }) => weekOfDay(bought_on));
   const thisWeek = weekOf(today);

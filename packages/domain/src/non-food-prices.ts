@@ -7,6 +7,8 @@ export const nonFoodPrices = readPrices(`
   napp | 1 förpackning | 60 kr
   nappar | 1 förpackning | 60 kr
   babyolja | 1 förpackning | 35 kr
+  bebisolja | 1 förpackning | 35 kr
+  hårolja | 1 förpackning | 60 kr
   toapapper | 1 förpackning | 55 kr
   toalettpapper | 1 förpackning | 55 kr
   hushållspapper | 1 förpackning | 45 kr
@@ -42,6 +44,7 @@ export const nonFoodPrices = readPrices(`
   tops | 1 förpackning | 15 kr
   plåster | 1 förpackning | 35 kr
   hårspray | 1 förpackning | 50 kr
+  hårgelé | 1 förpackning | 40 kr
   hårvax | 1 förpackning | 60 kr
   handsprit | 1 förpackning | 35 kr
   alvedon | 1 förpackning | 40 kr
@@ -57,6 +60,8 @@ export const nonFoodPrices = readPrices(`
   diskmaskinstabletter | 1 förpackning | 70 kr
   spolglans | 1 förpackning | 35 kr
   maskinsalt | 1 förpackning | 25 kr
+  diskmaskinssalt | 1 förpackning | 25 kr
+  badsalt | 1 förpackning | 40 kr
   tvättmedel | 1 förpackning | 60 kr
   sköljmedel | 1 förpackning | 35 kr
   fläckborttagning | 1 förpackning | 50 kr
@@ -78,7 +83,12 @@ export const nonFoodPrices = readPrices(`
   tvättsvamp | 1 förpackning | 20 kr
   skurborste | 1 st | 35 kr
   handskar | 1 förpackning | 25 kr
-  påsar | 1 förpackning | 25 kr
+  soppåsar | 1 förpackning | 25 kr
+  avfallspåsar | 1 förpackning | 25 kr
+  fryspåsar | 1 förpackning | 25 kr
+  plastpåsar | 1 förpackning | 25 kr
+  papperspåsar | 1 förpackning | 25 kr
+  ziplockpåsar | 1 förpackning | 25 kr
   dammsugarpåsar | 1 förpackning | 80 kr
   sopsäckar | 1 förpackning | 35 kr
   bärkasse | 1 st | 7 kr
@@ -104,6 +114,8 @@ export const nonFoodPrices = readPrices(`
   kattsand | 1 förpackning | 60 kr
   kattströ | 1 förpackning | 60 kr
   hundmat | 1 förpackning | 100 kr
+  hundfoder | 1 förpackning | 100 kr
+  kattfoder | 1 förpackning | 60 kr
   hundgodis | 1 förpackning | 30 kr
   kattgodis | 1 förpackning | 25 kr
   fågelmat | 1 förpackning | 40 kr

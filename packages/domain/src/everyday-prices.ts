@@ -121,6 +121,9 @@ export const everydayPrices = readPrices(`
   snackmorötter | 250 g | 18 kr
   rucola | 65 g | 18 kr
   rättika | 1 st | 20 kr | 400 g = 1 st
+  citronbalsam | 1 kruka | 20 kr | 1 knippe = 1 kruka, 2 dl = 1 kruka, 20 g = 1 kruka
+  fläderblommor | 1 förpackning | 30 kr
+  squashblommor | 1 förpackning | 40 kr
   zucchiniblommor | 1 förpackning | 40 kr
   ätliga blommor | 1 förpackning | 30 kr
   ananas i egen saft | 1 burk | 18 kr | 340 g = 1 burk

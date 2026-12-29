@@ -58,7 +58,7 @@ test("BR-20-B utan historik står det vad som behövs, i stället för diagram",
   buy(account, [["2020-12-28", null]]);
   await chooseRecipe(account, "Linsbolognese", lentils);
   await signIn(page, account, "familj");
-  await expect(part(page, costs)).toContainText("Kommer när ni bockar av varor med pris.");
+  await expect(part(page, costs)).toContainText("Kommer när ni bockar av mat med pris.");
   await expect(part(page, eaten)).toContainText("Kommer när en vecka med recept har gått.");
   await expect(part(page, common)).toContainText("Kommer efter två veckor med samma rätt.");
   for (const name of [costs, eaten, common]) await expect(rows(page, name)).toHaveCount(0);
