@@ -13,7 +13,8 @@
 
 @starting-style {
   .recipe-rise {
-    translate: 0 100vh;
+    /* Below most screens. In pixels, since vh counts the system bars and percent would make a long recipe faster. */
+    translate: 0 800px;
   }
 }
 

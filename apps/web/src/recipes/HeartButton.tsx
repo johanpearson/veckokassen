@@ -1,5 +1,6 @@
 import { Heart } from "lucide-react";
 import { useState } from "react";
+import "./HeartButton.css";
 import type { Recipe } from "./load-recipe";
 import { recipeTexts } from "./recipe.texts";
 import { setSaved } from "./set-saved";

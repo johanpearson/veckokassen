@@ -5,6 +5,12 @@ import { fetchLink } from "./add-recipe";
 import { sheet } from "./list-sheets";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
+declare global {
+  interface Window {
+    starts: number[];
+  }
+}
+
 const title = "Ugnslax med dill";
 /** Signed in at Hem, with one recipe from a link. */
 async function start(page: Page) {
@@ -19,11 +25,10 @@ async function start(page: Page) {
 async function openAndMeasure(page: Page) {
   await openTab(page, "Recept");
   await page.evaluate(() => {
-    const starts: number[] = [];
-    Object.assign(window, { starts });
+    window.starts = [];
     document.addEventListener("transitionrun", ({ propertyName }) => {
       const top = document.querySelector("main h1")?.getBoundingClientRect().top;
-      if (propertyName === "translate" && top !== undefined) starts.push(top);
+      if (propertyName === "translate" && top !== undefined) window.starts.push(top);
     });
   });
   await page.getByRole("link", { name: title }).click();
@@ -31,7 +36,7 @@ async function openAndMeasure(page: Page) {
   await expect(name).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
   const top = (await name.boundingBox())?.y ?? 0;
-  return (await page.evaluate(() => (window as unknown as { starts: number[] }).starts)).map((from) => from - top);
+  return (await page.evaluate(() => window.starts)).map((from) => from - top);
 }
 
 test("BR-13-A receptet kommer in nerifrån", async ({ page }) => {
@@ -61,6 +66,23 @@ test("BR-12 mattyp och stil väljs i ett ark som går att stänga utan att någo
   await expect(page.getByText("Fisk, enkelt", { exact: true })).toBeVisible();
 });
 
+test("BR-13-A den som stannar kvar efter frågan har kvar mattypen som inte är sparad", async ({ page }) => {
+  await start(page);
+  await openTab(page, "Recept");
+  await page.getByRole("link", { name: title }).click();
+  await page.getByRole("button", { name: "Ändra mattyp och stil" }).click();
+  const vego = sheet(page, "Mattyp och stil").getByRole("button", { name: "Vego" });
+  await vego.click();
+  for (const stay of [() => page.getByRole("button", { name: "Stanna kvar" }).click(), () => page.keyboard.press("Escape")]) {
+    await page.evaluate(() => void setTimeout(() => history.back()));
+    const question = sheet(page, "Lämna utan att spara?");
+    await expect(question).toBeVisible();
+    await stay();
+    await expect(question).toBeHidden();
+    await expect(vego).toHaveAttribute("aria-pressed", "true");
+  }
+});
+
 test("BR-12-B fältet man skriver i syns ovanför tangentbordet, även när raderna blir fler", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
   await page.goto("vara-recept/nytt");
@@ -80,6 +102,10 @@ test("BR-12-B fältet man skriver i syns ovanför tangentbordet, även när rade
     await expect(ingredient).toBeFocused();
     await expect(ingredient).toBeInViewport({ ratio: 1 });
   }
+  for (const label of ["Vara", "Mängd"]) {
+    await page.getByLabel(label).focus();
+    await expect(page.getByLabel(label)).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test("BR-11-D en osäker rad är märkt med ikon och text, och de säkra är det inte", async ({ page }) => {
@@ -93,7 +119,7 @@ test("BR-11-D en osäker rad är märkt med ikon och text, och de säkra är det
   const json = { title, minutes: 45, servings: 4, url: `https://www.exempel.se/${randomUUID()}`, ingredients };
   await page.route("**/functions/v1/importera-recept", (route) => route.fulfill({ json, headers: { "access-control-allow-origin": "*" } }));
   await fetchLink(page, json.url);
-  const marks = page.getByRole("listitem").locator("strong").filter({ has: page.locator("svg") });
+  const marks = page.getByRole("listitem").locator(".unsure").filter({ has: page.locator("svg") });
   await expect(marks).toHaveText(["Osäker rad. Skriv vara och mängd.", "Ange mängd, till exempel 25 g."]);
   await expectToWorkOnPhones(page);
 });

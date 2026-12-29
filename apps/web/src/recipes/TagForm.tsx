@@ -3,32 +3,32 @@ import { type FormEvent, useState } from "react";
 import { LeaveGuard } from "../navigation/LeaveGuard";
 import type { Recipe } from "./load-recipe";
 import { saveTags } from "./save-tags";
+import "./TagForm.css";
 import { TagPicker } from "./TagPicker";
 import { tagsOf } from "./tags-of";
 import { tagsTexts } from "./tags.texts";
 
+export type TagStatus = "saving" | "failed" | undefined;
+
 interface TagFormProps {
   recipe: Recipe;
-  isSaving: boolean;
-  onSaving: (isSaving: boolean) => void;
+  status: TagStatus;
+  onStatus: (status: TagStatus) => void;
   onSaved: (tags: readonly RecipeTag[]) => void;
   onCancel: () => void;
 }
 
-export function TagForm({ recipe, isSaving, onSaving, onSaved, onCancel }: TagFormProps) {
+export function TagForm({ recipe, status, onStatus, onSaved, onCancel }: TagFormProps) {
   const [chosen, setChosen] = useState<readonly RecipeTag[]>();
-  const [status, setStatus] = useState<"saving" | "failed">();
   const tags = chosen ?? tagsOf(recipe);
+  const isSaving = status === "saving";
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!hasFoodType(tags)) return event.currentTarget.querySelector<HTMLElement>(".tags-missing button")?.focus();
-    setStatus("saving");
-    onSaving(true);
-    const isSaved = await saveTags({ recipeId: recipe.id, tags });
-    onSaving(false);
-    if (isSaved) onSaved(tags);
-    else setStatus("failed");
+    onStatus("saving");
+    if (await saveTags({ recipeId: recipe.id, tags })) onSaved(tags);
+    else onStatus("failed");
   };
 
   return (

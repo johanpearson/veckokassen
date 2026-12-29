@@ -1,6 +1,7 @@
 import { unitNames } from "@veckokassen/domain";
 import { useId } from "react";
 import { importedTexts } from "./imported.texts";
+import "./IngredientFields.css";
 import { type IngredientDraft, whatIsMissing } from "./ingredient-draft";
 import { Unsure } from "./Unsure";
 
