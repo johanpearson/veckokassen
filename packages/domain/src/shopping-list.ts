@@ -17,6 +17,8 @@ export interface ShoppingItem extends Product {
   readonly hasUnmeasured: boolean;
   /** The household wants it without saying how much, and we have no package of our own. Then one of the store's is right, whatever its size. */
   readonly isAnyPack?: boolean;
+  /** Only the household wants it, so "2 kaffe" is two packages. In a recipe two of something are pieces. */
+  readonly isOwn?: true;
 }
 
 /** What to buy for the recipes, in the order of the shop. With only a part of the week, week has all its rows, so that a ware keeps its name when a day has passed. */

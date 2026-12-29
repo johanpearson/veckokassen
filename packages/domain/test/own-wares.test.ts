@@ -51,8 +51,9 @@ test.each([
   expect(canAddOwn(item, ware) ? amounts(withOwn(item, [ware])) : undefined).toBe(sum);
 });
 
-test("BR-16-B utan mängd räcker en av butikens förpackningar, men ett antal av en okänd vara gissas inte", () => {
+test("BR-16-B utan mängd räcker en av butikens förpackningar, men ett antal av den gissas inte utan får vårt uppskattade pris", () => {
   const store = { hasCard: false, prices: [{ ware: "kaffe", name: "Kaffe", amount: 450, unit: "g", price: 49, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null }] };
-  const priceOf = (text: string) => purchaseIn(ownItem(ownWare(text).product, [ownWare(text)]), store)?.kronor;
-  expect([priceOf("kaffe"), priceOf("3 kaffe")]).toEqual([49, undefined]);
+  const purchaseFor = (text: string) => purchaseIn(ownItem(ownWare(text).product, [ownWare(text)]), store);
+  expect(purchaseFor("kaffe")).toMatchObject({ kind: "fetched", kronor: 49 });
+  expect(purchaseFor("3 kaffe")).toMatchObject({ kind: "estimated", packs: 3 });
 });

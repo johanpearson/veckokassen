@@ -11,7 +11,7 @@ const measuredIn = (wares: readonly OwnWare[]) => wares.flatMap(({ quantity }) =
 export function ownItem(product: Product, wares: readonly OwnWare[]): ShoppingItem {
   const measured = measuredIn(wares);
   const inPacks = measured.length > 0 ? measured.map((quantity) => packsOf(product, quantity)) : [packsOf(product, { amount: 1, unit: "förpackning" })];
-  return { ...product, quantities: addedQuantities(inPacks), hasUnmeasured: false, isAnyPack: measured.length === 0 && !estimatedPrices.has(product.name) };
+  return { ...product, quantities: addedQuantities(inPacks), hasUnmeasured: false, isAnyPack: measured.length === 0 && !estimatedPrices.has(product.name), isOwn: true };
 }
 
 const packs = new Set<Unit>(["st", "förpackning"]);

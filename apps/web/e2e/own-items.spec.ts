@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { basketSummary, openBasket } from "./basket";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, planWeek } from "./choose-recipe";
 import { openMenu, openWeeks, sheet } from "./list-sheets";
 import { listening } from "./listening";
 import { monday, openList } from "./open-list";
@@ -50,7 +50,7 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue("");
   await expect(page.getByText("Tandkräm ligger på listan")).toBeVisible();
-  await expect(rows(family)).toHaveText([/^kaffe 2 st Egen vara$/i, /^tandkräm Egen vara$/i], live);
+  await expect(rows(family)).toHaveText([/^kaffe 2 st ca 130 kr Egen vara$/i, /^tandkräm ca 25 kr Egen vara$/i], live);
   await expect(family.getByRole("heading", { level: 2 })).toHaveText(["Skafferi och frys", "Övrigt"]);
   await expect(page.getByText("Listan är tom")).toHaveCount(0);
   await box(page, "kaffe").click();
@@ -158,8 +158,8 @@ test("BR-16-B finns ett pris i butiken eller hos oss visas det och räknas in, a
   const account = await createAccountWithHousehold();
   await addStore(account, { chain: "ica", name: "ICA Exempel" }, [{ ware: "mjölk", size: [1, "l"], price: 14 }]);
   await openEmptyList(page, account);
-  await write(page, "2 mjölk", "smör", "tandkräm");
-  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l 28 kr Egen vara$/i, /^smör 500 g ca \d+ kr Egen vara$/i, /^tandkräm Egen vara$/i]);
+  await write(page, "2 mjölk", "smör", "tandkräm", "xylofon");
+  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l 28 kr Egen vara$/i, /^smör 500 g ca \d+ kr Egen vara$/i, /^tandkräm ca 25 kr Egen vara$/i, /^xylofon Egen vara$/i]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ICA Exempel");
   await page.getByRole("banner").getByRole("button").click();
   await expect(sheet(page)).toContainText("1 vara saknar pris och är inte med i summan.");
@@ -242,6 +242,29 @@ test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
 });
 
+test("BR-5-A egna varor räknas i listans summa men inte mot budgeten, som gäller recepten", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { priceLevel: "budget", budget: 50 });
+  await chooseRecipe(account, "Aaa ett", ["1 l mjölk"]);
+  await openList(page, account);
+  // 15 for the milk, and 65 + 90 for the rest.
+  await write(page, "kaffe", "blöjor");
+  await expect(rows(page)).toHaveCount(3);
+  await expect(page.getByRole("banner")).toContainText("170 kr");
+  await expect(page.getByRole("banner")).not.toContainText("budget");
+  await page.getByRole("banner").getByRole("button").click();
+  await expect(sheet(page)).toContainText("Ca 35 kr kvar av budgeten");
+});
+
+test("BR-6-C menyn säger inte att ett ungefärligt pris är butikens", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await addStore(account, { chain: "ica", name: "ICA Exempel" }, []);
+  await chooseRecipe(account, "Aaa ett", ["500 g lammfärs"]);
+  await openList(page, account);
+  await expect(rows(page)).toHaveText([/^lammfärs 500 g ca 90 kr$/i]);
+  await expect((await openMenu(page, "lammfärs")).getByRole("link", { name: /^Rätta priset/ })).toHaveText("Rätta priset Butikens pris saknas. Välj rätt produkt under Koppla varorna");
+});
+
 test("BR-16-B Rensa veckan rör inte egna varor", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["2 dl ris", "1 l mjölk"]);
@@ -253,7 +276,7 @@ test("BR-16-B Rensa veckan rör inte egna varor", async ({ page }) => {
   await sheet(page).getByRole("button", { name: /^Rensa veckan/ }).click();
   await expect(page.getByText("Veckan är rensad")).toBeVisible();
   await openTab(page, "Lista");
-  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr Egen vara$/i, /^kaffe Egen vara$/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr Egen vara$/i, /^kaffe ca 65 kr Egen vara$/i]);
 });
 
 test("BR-13-A listan med egna varor ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
