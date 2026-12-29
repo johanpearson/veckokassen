@@ -98,7 +98,7 @@ test("BR-17-B det man skriver stryks om det står på listan och läggs annars t
 
   await scan(page, crispbread);
   await say(page, "2 knäckebröd");
-  await expect(card(page)).toHaveText("Knäckebröd Ligger i korgen");
+  await expect(card(page)).toHaveText("Knäckebröd ca 28 kr Ligger i korgen");
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
   await stop(page);
   await expect(box(page, "knäckebröd 2 st")).toBeChecked();

@@ -11,7 +11,7 @@ export const styleguideTexts = {
   springs: { short: "Kort, 200 ms", long: "Lång, 380 ms" },
   glassIntro: "Skrolla. Fältet ska ligga kvar, vara lätt att läsa och följa med utan att hacka.",
   glassTitle: "Torsdag: Ugnslax med dill och potatis",
-  glassSupport: "35 minuter, 4 portioner, ca 118 kr",
+  glassSupport: "35 minuter, 4 portioner, ca 30 kr/portion",
 };
 
 /** The class says how each one looks, see styleguide.css. */

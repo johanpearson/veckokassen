@@ -144,8 +144,9 @@ test("BR-5-B så billigt som möjligt väljer den billigaste veckan, sorterar ef
   expect((await titles(page).allInnerTexts()).slice(0, 6).toSorted()).toEqual(free);
   await expect(page.getByRole("main").locator(".budget")).toHaveCount(0);
 
-  // After the free ones and the one without a price.
-  const prices = (await page.locator(".choose-list h2 + .support").allInnerTexts()).slice(7).map((text) => Number(/ca (\d+) kr\/portion, (?:[\d\s]+kcal\/portion, )?Veckokassen$/u.exec(text)?.[1]));
+  // After the free ones, and without the one that has no price.
+  const ours = page.locator(".choose-list h2 + .support").filter({ hasText: "Veckokassen" });
+  const prices = (await ours.allInnerTexts()).map((text) => Number(/ca (\d+) kr\/portion, (?:[\d\s]+kcal\/portion, )?Veckokassen$/u.exec(text)?.[1]));
   expect(prices.length).toBeGreaterThan(2);
   expect(prices.every(Number.isFinite)).toBe(true);
   expect(prices).toEqual(prices.toSorted((a, b) => a - b));

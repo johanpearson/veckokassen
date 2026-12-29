@@ -211,7 +211,7 @@ test("BR-22-A Meddela syns inte för den som är ensam, och ändringarna raderas
   await answered;
   await expect(box(page, "mjölk")).toBeVisible();
   await expect(tell(page)).toHaveCount(0);
-  await createAccountInHouseholdOf(account);
+  await listenToList(await createAccountInHouseholdOf(account));
   await page.reload();
   await expect(tell(page)).toBeVisible();
 

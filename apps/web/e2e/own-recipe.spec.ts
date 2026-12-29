@@ -157,7 +157,7 @@ test("BR-12-B flikarna och sökningen visar rätt recept, och förklarar när de
   await page.getByRole("searchbox", { name: "Sök rätt eller ingrediens" }).fill("blandfärs");
   await expect(page.getByText("Inget recept här matchar sökningen.")).toBeVisible();
   await press(page, "Egna");
-  await expect(cards(page)).toHaveText([/^Mormors köttbullar650–750\skcal\/portion, Eget recept$/]);
+  await expect(cards(page)).toHaveText(["Mormors köttbullarEget recept"]);
 });
 
 test("BR-13-A Våra recept och egna recept ser ut som senast godkända skärmbild, håller i 360 px, utan axe-fel", async ({ page }) => {
