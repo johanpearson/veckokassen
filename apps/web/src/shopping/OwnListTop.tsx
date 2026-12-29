@@ -1,8 +1,8 @@
+import { EllipsisVertical } from "lucide-react";
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "../design/ConfirmDialog";
 import { NameSheet } from "../design/NameSheet";
 import { Sheet } from "../components/Sheet";
-import { icons } from "../home/icons";
 import { listsTexts } from "./lists.texts";
 import type { OwnList } from "./own-list";
 
@@ -37,9 +37,7 @@ export function OwnListTop({ list, count, onRename, onRemove }: OwnListTopProps)
     <header className="plain-top list-top">
       <h1>{name}</h1>
       <button type="button" className="more-button" aria-label={listsTexts.moreFor(list)} aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
-        <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-          <path d={icons.more} />
-        </svg>
+        <EllipsisVertical size={20} aria-hidden="true" />
       </button>
       <Sheet ref={menu} title={name}>
         <ul>

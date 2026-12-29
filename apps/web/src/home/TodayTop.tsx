@@ -1,10 +1,10 @@
+import { EllipsisVertical } from "lucide-react";
 import { plateOf } from "../recipes/plate-of";
 import { weekUrl } from "../week/week-url";
 import { DishMenu } from "./DishMenu";
 import { EmptyDayMenu } from "./EmptyDayMenu";
 import { homeTexts } from "./home.texts";
 import { HomeTop } from "./HomeTop";
-import { icons } from "./icons";
 import { MissingTonight } from "./MissingTonight";
 import type { HomeWeek } from "./use-home-week";
 
@@ -36,9 +36,7 @@ export function TodayTop({ week, date, today, onChange }: TodayTopProps) {
           {homeTexts.showRecipe}
         </a>
         <DishMenu week={week} dish={dish} today={today} onChange={onChange} className="top-more" label={homeTexts.changeDish(dish)}>
-          <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-            <path d={icons.more} />
-          </svg>
+          <EllipsisVertical aria-hidden="true" />
         </DishMenu>
       </div>
       <MissingTonight week={week} dish={dish} />

@@ -22,7 +22,6 @@ test("BR-13-B Planera har inga axe-fel", async ({ page }) => {
 });
 
 test("BR-13-A Planera ser likadan ut som senast godkända skärmbild", async ({ page }) => {
-  // As in the approved design, docs/design/screens/7-planera.png.
   const planned = await createAccountWithHousehold();
   await planEveryWeek(planned, { children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, nöt: 1, snabb: true });
   await page.evaluate(() => localStorage.clear());

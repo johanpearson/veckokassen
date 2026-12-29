@@ -1,4 +1,3 @@
-@import "@fontsource/familjen-grotesk/400.css";
 @import "@fontsource/familjen-grotesk/500.css";
 @import "@fontsource/familjen-grotesk/600.css";
 @import "@fontsource/familjen-grotesk/700.css";
@@ -68,14 +67,6 @@ h1 {
   margin: 0 auto;
 }
 
-:is(.top-more, .link-row) > svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
 /* The dock floats, so what is beside it can be pressed. */
 .page .dock {
   margin: 0 var(--space-m) calc(var(--space-m) + env(safe-area-inset-bottom));
@@ -96,8 +87,6 @@ h1 {
 
 .top-field h1 + p {
   margin-top: 12px;
-  font: var(--font-label);
-  font-weight: 400;
 }
 
 /* A screen further down. */
@@ -114,14 +103,6 @@ h1 {
   color: var(--color-pine);
   font: var(--font-label);
   text-decoration: none;
-}
-
-.plain-top svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
 }
 
 /* The button follows the fields instead of being at the bottom of the screen, behind the keyboard. */
@@ -307,7 +288,7 @@ a.text-button {
   min-width: 64px;
   height: 44px;
   border: 1px solid var(--color-control);
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-round);
   background: var(--color-milk);
   color: inherit;
   font: var(--font-label);
@@ -346,7 +327,7 @@ a.text-button {
   cursor: pointer;
 }
 
-.tick input {
+.tick [type="radio"] {
   flex: none;
   width: 26px;
   height: 26px;
@@ -364,7 +345,7 @@ a.text-button {
 }
 
 .card-tick {
-  margin-left: 38px;
+  margin-left: 36px;
 }
 
 .recipients {
@@ -398,10 +379,6 @@ a.text-button {
 .wares:focus,
 .ware h2:focus {
   outline: none;
-}
-
-.ware h2 {
-  font-size: 19px;
 }
 
 /* The names of our wares are in lower case. */
@@ -449,33 +426,14 @@ a.text-button {
   margin-top: 0;
 }
 
-.tabs {
+.list-tabs {
   display: flex;
   gap: 20px;
-  padding: 8px 20px 0;
+  padding: 0 20px;
   border-bottom: var(--line);
 }
 
-.tabs button {
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  color: var(--color-muted);
-  font: var(--font-label);
-}
-
-.tabs [aria-pressed="true"] {
-  border-color: var(--color-pine);
-  color: var(--color-ink);
-}
-
 /* The row scrolls instead of the page, and the button for a new list stays in sight. */
-.list-tabs {
-  padding-top: 0;
-}
-
 .list-tabs nav {
   display: flex;
   gap: 4px;
@@ -488,7 +446,13 @@ a.text-button {
 .list-tabs button {
   flex: none;
   width: 44px;
+  height: 48px;
   margin-left: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: var(--font-label);
 }
 
 /* 44px to press also for Mat, with the line only under the text. */
@@ -500,9 +464,12 @@ a.text-button {
   margin: 0;
   padding: 0 8px;
   overflow: hidden;
-  border: 0;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.list-tabs nav [aria-pressed="true"] {
+  color: var(--color-ink);
 }
 
 .list-tabs nav [aria-pressed="true"]::after {
@@ -520,10 +487,6 @@ a.text-button {
 .list-tabs svg {
   display: block;
   margin: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 2;
 }
 
 .list-top {
@@ -853,7 +816,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
   width: 96px;
   height: 48px;
   padding: 0 12px;
-  border: 2px solid var(--color-control);
+  border: 1px solid var(--color-control);
   border-radius: var(--radius-field);
   background: var(--color-milk);
   color: inherit;
@@ -893,13 +856,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
 .choice-row [aria-disabled="true"] {
   color: var(--color-control);
   cursor: default;
-}
-
-.choice-row svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
 }
 
 .choice-row output {
@@ -1066,7 +1022,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
   gap: 6px;
   align-items: center;
   font: var(--font-support);
-  font-weight: 500;
 }
 
 .week-row div {
@@ -1299,14 +1254,6 @@ html:has(.basket) {
   color: var(--color-muted);
 }
 
-.more-button svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2;
-}
-
 @media (prefers-reduced-motion: no-preference) {
   .toggle::before,
   .toggle::after {
@@ -1354,29 +1301,6 @@ html:has(.basket) {
 
 .tags p:empty {
   display: none;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chips button {
-  height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--color-control);
-  border-radius: var(--radius-round);
-  background: var(--color-milk);
-  color: inherit;
-  font: var(--font-support);
-  font-weight: 600;
-}
-
-.chips [aria-pressed="true"] {
-  border-color: var(--color-pine);
-  background: var(--color-pine);
-  color: var(--color-white);
 }
 
 .folded summary {
@@ -1545,11 +1469,6 @@ html:has(.basket) {
   gap: 14px;
   align-items: center;
   margin: 32px 0 12px;
-}
-
-.plates-row h2 {
-  margin: 0;
-  font: var(--font-section);
 }
 
 .sheet .ware h3:focus {

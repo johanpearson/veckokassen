@@ -1,6 +1,6 @@
+import { EllipsisVertical } from "lucide-react";
 import { useRef, useState } from "react";
 import { Sheet } from "../components/Sheet";
-import { icons } from "../home/icons";
 import type { MemberChange } from "./change-member";
 import { ChangeMemberDialog } from "./ChangeMemberDialog";
 import type { Member } from "./family";
@@ -29,9 +29,7 @@ export function MemberMenu({ member, name, onDone }: MemberMenuProps) {
   return (
     <>
       <button type="button" className="more-button" aria-label={memberMenuTexts.open({ name })} aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
-        <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-          <path d={icons.more} />
-        </svg>
+        <EllipsisVertical size={20} aria-hidden="true" />
       </button>
       <Sheet ref={sheet} title={name}>
         <ul>

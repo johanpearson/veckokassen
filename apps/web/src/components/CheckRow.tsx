@@ -1,6 +1,7 @@
-import { Check, EllipsisVertical } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { BehindRow } from "./BehindRow";
+import { CheckBox } from "./CheckBox";
 import "./CheckRow.css";
 import { checkRowTexts as texts } from "./check-row.texts";
 import { useSwipe } from "./use-swipe";
@@ -32,10 +33,7 @@ export function CheckRow({ name, about, children, isChecked, onCheck, onHaveIt, 
       {behind && <BehindRow {...behind} />}
       <div className="check-row-front" style={offset === 0 ? undefined : { translate: `${offset}px`, transition: "none" }} onTransitionEnd={onTransitionEnd}>
         <label>
-          <span className="check-row-box">
-            <input ref={boxRef} type="checkbox" checked={isChecked} onChange={(event) => onCheck(event.target.checked)} />
-            <Check size={18} strokeWidth={3} aria-hidden="true" />
-          </span>
+          <CheckBox boxRef={boxRef} isChecked={isChecked} onCheck={onCheck} />
           <span className="check-row-text">
             <span className="check-row-name">{name}</span>
             {children && <> {children}</>}

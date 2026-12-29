@@ -1,4 +1,5 @@
 import { storeName } from "@veckokassen/price-sources";
+import { CheckBox } from "../components/CheckBox";
 import type { Store } from "./store";
 import { storesTexts } from "./stores.texts";
 
@@ -11,7 +12,7 @@ export function StoreRow({ store, onChange }: StoreRowProps) {
   return (
     <li>
       <label className="tick">
-        <input type="checkbox" checked={store.isChosen} onChange={({ target }) => onChange({ isChosen: target.checked })} />
+        <CheckBox isChecked={store.isChosen} onCheck={(isChosen) => onChange({ isChosen })} />
         <span>
           {storeName(store)}
           <span className="support">{storesTexts.about(store)}</span>
@@ -20,7 +21,7 @@ export function StoreRow({ store, onChange }: StoreRowProps) {
       </label>
       {store.isChosen && (
         <label className="tick card-tick">
-          <input type="checkbox" checked={store.hasCard} aria-label={storesTexts.cardIn(store)} onChange={({ target }) => onChange({ hasCard: target.checked })} />
+          <CheckBox label={storesTexts.cardIn(store)} isChecked={store.hasCard} onCheck={(hasCard) => onChange({ hasCard })} />
           {storesTexts.card}
         </label>
       )}

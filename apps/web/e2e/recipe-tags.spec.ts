@@ -23,7 +23,7 @@ const press = (page: Page, name: string) => page.getByRole("button", { name, exa
 const pressAll = async (page: Page, names: readonly string[]) => {
   for (const name of names) await press(page, name);
 };
-const pressed = (page: Page) => page.locator(".chips [aria-pressed=true]");
+const pressed = (page: Page) => page.locator(".chip[aria-pressed=true]");
 const expectTags = (page: Page, text: string) => expect(page.getByText(text, { exact: true })).toBeVisible();
 const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
