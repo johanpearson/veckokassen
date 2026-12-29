@@ -179,22 +179,25 @@
 5. Vispa ihop ägg och mjölk med lite salt och peppar. Häll det i pajen.
 6. Grädda i 30 till 35 minuter, tills äggstanningen har stannat.
 
-## 21. Pannkakor med keso och bär
-30 min, 4 portioner: vego, enkel
+## 21. Pannkakor med svamp, spenat och ost
+40 min, 4 portioner: vego, enkel
 
 - 3 dl vetemjöl
-- 0,5 tsk salt
 - 6 dl mjölk
 - 4 ägg
-- 3 msk smör
-- 500 g keso
-- 300 g frysta blåbär
+- 4 msk smör
+- 500 g champinjoner
+- 1 gul lök
+- 125 g färsk babyspenat
+- 200 g riven ost
+- salt och peppar
 
-1. Koka upp bären och låt dem koka i en minut. Låt dem svalna.
-2. Vispa ihop mjöl, salt och hälften av mjölken till en slät smet. Vispa ner resten av mjölken och äggen.
-3. Smält smöret i en stekpanna och rör ner det mesta i smeten.
-4. Stek tunna pannkakor i två pannor på medelhög värme, ungefär en minut på varje sida.
-5. Servera med keso och bär.
+1. Vispa ihop mjöl, en halv tesked salt och hälften av mjölken till en slät smet. Vispa ner resten av mjölken och äggen.
+2. Skiva svampen och hacka löken.
+3. Stek svampen i en msk av smöret tills vätskan har kokat bort och den har fått färg. Lägg i löken och stek i 3 minuter. Vänd ner spenaten tills den har sjunkit ihop. Salta och peppra.
+4. Smält resten av smöret i en stekpanna och rör ner det mesta i smeten.
+5. Stek tunna pannkakor i två pannor på medelhög värme, ungefär en minut på varje sida.
+6. Fyll pannkakorna med svampen och osten och vik ihop dem.
 
 ## 22. Potatis- och purjolökssoppa
 35 min, 4 portioner: vego, enkel, matlåda
