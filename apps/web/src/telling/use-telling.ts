@@ -9,13 +9,11 @@ export function useTelling(listId: string | undefined) {
   const saved = useSyncExternalStore(listenToPhoneList, phoneList);
   const { untold = [], others = [] } = saved;
   const changes = untoldOn({ own: ownNow(saved), untold }, listId);
-  const hasChanges = changes.added.length + changes.removed.length > 0;
   const askAgain = useCallback(() => void loadOthers().then((loaded) => loaded && keepOthers(loaded)), []);
   useEffect(() => {
-    if (!hasChanges) return undefined;
     askAgain();
     return onNetworkChange(askAgain);
-  }, [hasChanges, askAgain]);
-  return { changes, others, canTell: hasChanges && others.length > 0, askAgain };
+  }, [askAgain]);
+  return { changes, others, canTell: others.length > 0, askAgain };
 }
 export type Telling = ReturnType<typeof useTelling>;

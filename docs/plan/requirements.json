@@ -612,9 +612,9 @@
    "acceptance_criteria": [
     {
      "id": "BR-22-A",
-     "given": "egna varor som personen har lagt till eller tagit bort på den här mobilen sedan hen senast meddelade",
+     "given": "ett hushåll med någon mer som har ett konto",
      "when": "hen öppnar listan",
-     "then": "visas knappen Meddela, annars inte. Avbockningar och ändringar från recepten räknas inte. Är en rad ihopslagen räknas bara den egna varan"
+     "then": "visas knappen Meddela. Har personen lagt till eller tagit bort egna varor på den här mobilen sedan hen senast meddelade står de i texten, annars står det att listan är uppdaterad. Avbockningar och ändringar från recepten räknas inte upp. Är en rad ihopslagen räknas bara den egna varan"
     },
     {
      "id": "BR-22-B",

@@ -28,9 +28,10 @@ export const tellTexts = {
   what: "Vad har ändrats?",
   send: "Skicka",
   sending: "Skickar.",
-  /** As many of the changes as there is room for. A ware is at most 200 characters, so there is always room for one. */
+  /** As many of the changes as there is room for, and without any the person can still tell that something is new, as a changed recipe. A ware is at most 200 characters, so there is always room for one. */
   notice(changes: Changes): string {
     let count = changes.added.length + changes.removed.length;
+    if (count === 0) return "Inköpslistan är uppdaterad.";
     while (noticeWith(count, changes).length > longestNotice) count -= 1;
     return noticeWith(count, changes);
   },
