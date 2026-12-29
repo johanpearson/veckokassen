@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
+import { writeOwn } from "./add-recipe";
 import { monday } from "./open-list";
 import { showWholePage } from "./whole-page";
 
@@ -37,7 +38,7 @@ const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ p
 test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   await openPage(page, account);
-  await page.getByRole("link", { name: "Skriv ett eget recept" }).click();
+  await writeOwn(page);
   await expect(page.getByRole("status")).toHaveText("Kvar innan du kan spara: titel, tid, portioner, minst en ingrediens.");
   await page.getByLabel("Titel").fill("Mormors köttbullar");
   await page.getByLabel("Tid i minuter").fill("45");

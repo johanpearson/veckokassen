@@ -1243,6 +1243,7 @@
    "id": "receptbank",
    "title": "Våra recept",
    "group": "Recept",
+   "description": "Sökning och filter överst, sedan ett kompakt kort per recept. Plusknappen öppnar ett ark med länkfältet och Skriv eget, som här ligger under listan.",
    "satisfies": [
     "BR-12",
     "BR-8"
@@ -1254,24 +1255,46 @@
      "level": 1
     },
     {
-     "id": "importera",
-     "type": "input",
-     "label": "Klistra in en receptlänk",
-     "placeholder": "https://",
-     "satisfies": [
-      "BR-11-B"
-     ]
-    },
-    {
+     "id": "lagg-till",
      "type": "button",
-     "label": "Hämta receptet",
-     "variant": "primary",
-     "goto": "import"
+     "label": "Lägg till recept",
+     "toast": "Ett ark med Klistra in länk och Skriv eget"
     },
     {
      "type": "search",
      "label": "Sök",
      "placeholder": "Rätt eller ingrediens"
+    },
+    {
+     "id": "bank-visa",
+     "type": "radio",
+     "label": "Visa recept",
+     "options": [
+      "Alla",
+      "Från nätet",
+      "Egna"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "label": "Kalorisnålt",
+     "satisfies": [
+      "BR-4-D"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "label": "Proteinrikt",
+     "satisfies": [
+      "BR-4-D"
+     ]
+    },
+    {
+     "type": "checkbox",
+     "label": "Fiberrikt",
+     "satisfies": [
+      "BR-4-D"
+     ]
     },
     {
      "id": "bank",
@@ -1326,8 +1349,23 @@
      ]
     },
     {
+     "id": "importera",
+     "type": "input",
+     "label": "Klistra in länk",
+     "placeholder": "https://",
+     "satisfies": [
+      "BR-11-B"
+     ]
+    },
+    {
      "type": "button",
-     "label": "Skriv ett eget recept",
+     "label": "Hämta",
+     "variant": "primary",
+     "goto": "import"
+    },
+    {
+     "type": "button",
+     "label": "Skriv eget",
      "variant": "secondary",
      "goto": "nytt"
     }

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createAccount, createAccountWithHousehold, createHousehold, fillAndSignIn, signIn } from "./accounts";
+import { addSheet, linkField, linkStatus, openAdd } from "./add-recipe";
 
 const link = "https://www.exempel.se/recept/linsgryta?portioner=4&sort=ny";
 const recipe = { title: "Linsgryta", minutes: 20, servings: 4, url: link, ingredients: [{ original: "2 dl linser", confident: true, item: "linser", amount: 2, unit: "dl", notes: [] }] };
@@ -22,6 +23,12 @@ async function answerImports(page: Page) {
   });
   return asked;
 }
+async function shareWithoutAnswer(page: Page) {
+  await signIn(page, await createAccountWithHousehold());
+  await page.route("**/functions/v1/importera-recept", () => {});
+  await share(page, { url: link });
+  await expect(linkStatus(page)).toHaveText("Hämtar receptet.");
+}
 const expectTitle = (page: Page, title: string) => expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
 
 for (const { where, shared } of [
@@ -39,7 +46,10 @@ for (const { where, shared } of [
     await expectTitle(page, "Våra recept");
     await expect(page).toHaveURL(/\/veckokassen\/vara-recept$/);
     await page.reload();
-    await expect(page.getByLabel("Klistra in länken")).toHaveValue("");
+    await expectTitle(page, "Våra recept");
+    await expect(addSheet(page)).toHaveCount(0);
+    await openAdd(page);
+    await expect(linkField(page)).toHaveValue("");
     expect(asked).toEqual([link]);
   });
 }
@@ -78,10 +88,7 @@ test("BR-11-B länken är kvar när inloggningen har gått ut, även om svaret d
 });
 
 test("BR-11-B länken är kvar efter en omladdning mitt i hämtningen", async ({ page }) => {
-  await signIn(page, await createAccountWithHousehold());
-  await page.route("**/functions/v1/importera-recept", () => {});
-  await share(page, { url: link });
-  await expect(page.locator("#link-status")).toHaveText("Hämtar receptet.");
+  await shareWithoutAnswer(page);
   await answerImports(page);
   await page.reload();
   await expectTitle(page, "Stämmer det här?");
@@ -104,7 +111,7 @@ test("BR-11-B utan länk förklarar appen vad som saknas", async ({ page }) => {
   const asked = await answerImports(page);
   await share(page, { title: "Linsgryta", text: "Mormors bästa" });
   await expectTitle(page, "Våra recept");
-  await expect(page.locator("#link-status")).toHaveText("Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.");
+  await expect(linkStatus(page)).toHaveText("Det du delade innehåller ingen länk. Öppna receptet i webbläsaren och dela sidan därifrån.");
   expect(asked).toEqual([]);
 });
 
@@ -114,6 +121,30 @@ test("BR-11-B utan nät står den delade länken kvar i fältet", async ({ page,
   await page.reload();
   await context.setOffline(true);
   await page.goto(`dela?url=${encodeURIComponent(link)}`);
-  await expect(page.locator("#link-status")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
-  await expect(page.getByLabel("Klistra in länken")).toHaveValue(link);
+  await expect(linkStatus(page)).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
+  await expect(linkField(page)).toHaveValue(link);
+});
+
+test("BR-11-B stängs arket utan nät är den delade länken kvar, och hämtas när sidan laddas om med nät", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  await page.route("**/functions/v1/importera-recept", (route) => route.abort());
+  await share(page, { url: link });
+  await expect(linkStatus(page)).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
+  await addSheet(page).getByRole("button", { name: "Stäng" }).click();
+  await expect(addSheet(page)).toHaveCount(0);
+  await answerImports(page);
+  await page.reload();
+  await expectTitle(page, "Stämmer det här?");
+});
+
+test("BR-11-B stängs arket medan den delade länken hämtas kommer den inte tillbaka", async ({ page }) => {
+  await shareWithoutAnswer(page);
+  await addSheet(page).getByRole("button", { name: "Stäng" }).click();
+  await expect(addSheet(page)).toHaveCount(0);
+  const asked = await answerImports(page);
+  await page.reload();
+  await expectTitle(page, "Våra recept");
+  await expect(page.getByText("Här är det tomt än.")).toBeVisible();
+  await expect(addSheet(page)).toHaveCount(0);
+  expect(asked).toEqual([]);
 });

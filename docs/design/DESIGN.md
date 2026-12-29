@@ -92,6 +92,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Skanna** (#211): ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.
 
+**Våra recept** (#214): överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. De har stödtextens storlek, så att varje grupp får plats på en rad i 360 px. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att minst fyra syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen, men en delad länk som inte gick att hämta utan nät är kvar.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.
@@ -102,7 +104,7 @@ Vad varje skärm innehåller och i vilken ordning. Bilderna i `screens/` och kä
 
 **Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan).
 
-**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Under sökfältet i Våra recept finns filtren Kalorisnålt, Proteinrikt och Fiberrikt, med samma knappar som önskemålen i Planera. Gränsen står under knapparna när ett filter är på. Samma tre finns bland önskemålen i Planera och Standardval, med gränsen och källan under knapparna när något av dem är valt. I Planera står de också under sammanfattningen av valen.
+**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Våra recept har filtren Kalorisnålt, Proteinrikt och Fiberrikt, se [Ombyggda skärmar](#ombyggda-skärmar). Gränsen står under knapparna när ett filter är på. Samma tre finns bland önskemålen i Planera och Standardval, med gränsen och källan under knapparna när något av dem är valt. I Planera står de också under sammanfattningen av valen.
 
 - Utgå från 390 px. Rader delas av tunna linjer, inte av kort i kort. Respektera `safe-area-inset`.
 - Fast docka längst ner: Hem, Recept, Lista, Hushåll.

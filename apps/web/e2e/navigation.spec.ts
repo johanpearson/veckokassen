@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountWithHousehold, openTab, password, signIn, tabs } from "./accounts";
+import { fetchLink, writeOwn } from "./add-recipe";
 
 /** Signed in at Hem, with recipes called Gryta 01 and so on. */
 async function start(page: Page, { recipes }: { recipes: number }) {
@@ -75,11 +76,13 @@ test("BR-13-A fliken, sökningen och platsen i listan är kvar efter ett recept"
 test("BR-13-A bakåt från ett osparat recept frågar först, och bara om något är skrivet", async ({ page }) => {
   await start(page, { recipes: 0 });
   await openRecipes(page);
-  await follow(page, "Skriv ett eget recept", "Nytt recept");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
 
-  await follow(page, "Skriv ett eget recept", "Nytt recept");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   await page.getByLabel("Titel").fill("Halvklar");
   await phoneBack(page);
   await expect(question(page)).toBeVisible();
@@ -106,7 +109,8 @@ test("BR-13-A ett sparat formulär ligger inte kvar bakom receptet", async ({ pa
   await expectTitle(page, "Våra recept");
   await expect(page.getByRole("link", { name: "Gryta med ris" })).toBeVisible();
 
-  await follow(page, "Skriv ett eget recept", "Nytt recept");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   for (const [label, text] of [["Titel", "Soppa"], ["Tid i minuter", "20"], ["Portioner", "2"], ["Lägg till en ingrediens", "2 dl ris"]] as const) {
     await page.getByLabel(label).fill(text);
   }
@@ -222,9 +226,9 @@ test("BR-11-B en hämtning som blir klar när man har öppnat något annat stör
     await answered;
     await route.fulfill({ json: { title: "Sen", minutes: 1, servings: 1, url: "https://www.exempel.se/", ingredients: [] }, headers: { "access-control-allow-origin": "*" } });
   });
-  await page.getByLabel("Klistra in länken").fill("https://www.exempel.se/");
-  await press(page, "Hämta");
-  await follow(page, "Gryta 01");
+  await fetchLink(page, "https://www.exempel.se/");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   await phoneBack(page);
   await expectTitle(page, "Våra recept");
   const late = page.waitForResponse("**/functions/v1/importera-recept");
@@ -239,8 +243,7 @@ test("BR-13-A bakåt från granskningen av en länk leder till Våra recept, och
   await openRecipes(page);
   const json = { title: "Linsgryta", minutes: 20, servings: 4, url: "https://www.exempel.se/linsgryta", ingredients: [{ original: "2 dl linser", confident: true, item: "linser", amount: 2, unit: "dl", notes: [] }] };
   await page.route("**/functions/v1/importera-recept", (route) => route.fulfill({ json, headers: { "access-control-allow-origin": "*" } }));
-  await page.getByLabel("Klistra in länken").fill(json.url);
-  await press(page, "Hämta");
+  await fetchLink(page, json.url);
   await expectTitle(page, "Stämmer det här?");
   await page.reload();
   await expect(page.getByLabel("Titel")).toHaveValue("Linsgryta");
@@ -295,7 +298,8 @@ test("BR-14-A bakåt från en delad länk leder uppåt i appen till Hem, även e
 test("BR-14-A en flik frågar innan ett recept som inte är sparat lämnas", async ({ page }) => {
   await start(page, { recipes: 0 });
   await openRecipes(page);
-  await follow(page, "Skriv ett eget recept", "Nytt recept");
+  await writeOwn(page);
+  await expectTitle(page, "Nytt recept");
   await page.getByLabel("Titel").fill("Gryta");
   await openTab(page, "Lista");
   await expect(question(page)).toBeVisible();

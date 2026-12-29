@@ -1,3 +1,4 @@
+import "../components/Surface.css";
 import { Plate } from "../plates/Plate";
 import { plateOf } from "./plate-of";
 import { recipesTexts } from "./recipes.texts";
@@ -6,11 +7,13 @@ import { recipesUrl } from "./recipes-url";
 
 export function RecipeCard({ recipe }: { recipe: SavedRecipe }) {
   return (
-    <li>
+    <li className="surface-milk">
       <a href={`${recipesUrl}/${recipe.id}`}>
         <Plate {...plateOf(recipe)} />
-        <h2>{recipe.title}</h2>
-        <span className="support">{recipesTexts.facts(recipe)}</span>
+        <div>
+          <h2>{recipe.title}</h2>
+          <span className="support">{recipesTexts.facts(recipe)}</span>
+        </div>
       </a>
     </li>
   );

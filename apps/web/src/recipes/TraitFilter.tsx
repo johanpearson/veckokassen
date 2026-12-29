@@ -1,4 +1,6 @@
 import { nutritionTraits, type NutritionTrait } from "@veckokassen/domain";
+import { Chip } from "../components/Chip";
+import { ChipRow } from "../components/ChipRow";
 import { nutritionTexts } from "./nutrition.texts";
 
 interface TraitFilterProps {
@@ -11,16 +13,16 @@ interface TraitFilterProps {
 export function TraitFilter({ traits, missing, onChange }: TraitFilterProps) {
   const toggled = (trait: NutritionTrait) => nutritionTraits.filter((each) => (each === trait) !== traits.includes(each));
   return (
-    <div className="trait-filter">
-      <fieldset className="chips" aria-label={nutritionTexts.filter}>
+    <>
+      <ChipRow label={nutritionTexts.filter}>
         {nutritionTraits.map((trait) => (
-          <button key={trait} type="button" aria-pressed={traits.includes(trait)} onClick={() => onChange(toggled(trait))}>
+          <Chip key={trait} isChosen={traits.includes(trait)} onPress={() => onChange(toggled(trait))}>
             {nutritionTexts.traits[trait].name}
-          </button>
+          </Chip>
         ))}
-      </fieldset>
+      </ChipRow>
       {traits.length > 0 && <p className="support">{nutritionTexts.limits(traits)}</p>}
       {traits.length > 0 && missing > 0 && <p className="support">{nutritionTexts.missing(missing)}</p>}
-    </div>
+    </>
   );
 }
