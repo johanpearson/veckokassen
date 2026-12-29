@@ -42,7 +42,7 @@ test("BR-20-B Hushåll visar kostnaden per vecka, fördelningen och de vanligast
 
   await signIn(page, account, "familj");
   await expect(page.getByRole("banner")).toContainText("Alex, Vuxen 2 och ett barn");
-  await expect(part(page, costs)).toContainText("Uppskattat, efter det ni har bockat av");
+  await expect(part(page, costs)).toContainText("Uppskattat, efter maten ni har bockat av");
   await expect(rows(page, costs)).toHaveText([/^v\. 50\s*912 kr$/, /^v\. 51\s*1\s104 kr$/, /^v\. 52\s*845 kr$/, /^v\. 53, nu\s*792 kr$/]);
   await expect(rows(page, eaten)).toHaveText(["Fisk 13 %", "Vego 62 %", "Kyckling 13 %", "Kött 12 %"]);
   await expect(rows(page, common)).toHaveText(["Linsbolognese3 gånger", "Pasta med ärtor och citron2 gånger"]);
