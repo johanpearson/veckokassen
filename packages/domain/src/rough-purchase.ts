@@ -1,0 +1,26 @@
+import { inBaseUnit, type Quantity } from "./added-quantities.ts";
+import type { Purchase } from "./purchase.ts";
+import type { Price } from "./read-prices.ts";
+import { roughPrice } from "./rough-prices.ts";
+import type { ShoppingItem } from "./shopping-list.ts";
+import { usualGrams } from "./usual-weights.ts";
+
+/** Near enough to plan and sum with, at the price of the same kind of ware. The household cannot correct it, since the package is not the ware's own. undefined without an amount, or when the kind is not known. */
+export function roughPurchaseOf({ name, quantities, isAnyPack }: ShoppingItem): (Purchase & { readonly kind: "estimated" }) | undefined {
+  const price = quantities.length > 0 && !isAnyPack ? roughPrice(name) : undefined;
+  if (!price) return undefined;
+  const needed = quantities.map((quantity) => packsFor(inBaseUnit(quantity), price)).reduce((sum, packs) => sum + packs, 0);
+  const packs = Math.ceil(Number(needed.toFixed(6)));
+  return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: needed * price.kronor, kind: "estimated", isRough: true } : undefined;
+}
+
+/** A can, a pot or the like is one package. So is a weight of something that is only sold by the piece. */
+function packsFor(quantity: Quantity, { packsPer }: Price): number {
+  const exact = packsPer.get(quantity.unit);
+  if (exact) return quantity.amount * exact;
+  const grams = usualGrams(quantity);
+  if (grams === undefined) return quantity.amount;
+  // About the same for something liquid.
+  const perGram = packsPer.get("g") ?? packsPer.get("ml");
+  return perGram ? grams * perGram : 1;
+}

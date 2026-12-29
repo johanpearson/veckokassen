@@ -20,6 +20,8 @@ export interface Suggestion {
   readonly count: number;
   /** The store that the week is planned for. undefined when no store has a price. */
   readonly storeId: string | undefined;
+  /** The weeks that the person has asked for another than. Only when the cheapest is wanted. */
+  readonly seenWeeks?: readonly (readonly string[])[];
 }
 
 /** With the store that the household has chosen, when the price matters. */
@@ -32,6 +34,7 @@ interface Wanted {
   readonly seed: number;
   /** Those that somebody has changed from. */
   readonly swappedOut: readonly string[];
+  readonly seenWeeks?: readonly (readonly string[])[];
 }
 
 export interface Asked extends Wanted {
@@ -46,8 +49,9 @@ export function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<Loaded
   return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
 }
 
-const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }, recipes, seed }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
+/** The starter pack is mostly cheap everyday food, so with "cheapest" it competes by price like all the others. */
+const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }, recipes, seed, seenWeeks = [] }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: plan.priceLevel !== "cheapest" && isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
@@ -57,6 +61,7 @@ const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
   inWeek: dishesIn({ recipeIds, dishes }, recipes),
+  seenWeeks,
 });
 
 /** Without those that somebody has changed from. */
@@ -104,7 +109,7 @@ function planFor(asked: Asked): Plan {
 
 /** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
 export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
-  const { name, week, seed } = asked;
+  const { name, week, seed, seenWeeks = [] } = asked;
   const { request, week: weekIds, others } = planFor(asked);
   const count = weekIds.length + others.length;
   const places = new Map(request.recipes.map((recipe) => [recipe.id, recipe.weeksAgo ? 2 : Number(recipe.isReserve)]));
@@ -115,7 +120,7 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   // When the price does not matter, the week is planned without a store.
   const store = request.store ?? storeIn({ ...week, recipeIds: week.recipeIds.length > 0 ? week.recipeIds : weekIds }, { recipes: asked.recipes });
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId }, weekIds };
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId, seenWeeks }, weekIds };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */

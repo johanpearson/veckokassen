@@ -144,13 +144,38 @@ test("BR-5-B så billigt som möjligt väljer den billigaste veckan, sorterar ef
   expect((await titles(page).allInnerTexts()).slice(0, 6).toSorted()).toEqual(free);
   await expect(page.getByRole("main").locator(".budget")).toHaveCount(0);
 
-  // After the free ones and the one without a price.
-  const prices = (await page.locator(".choose-list h2 + .support").allInnerTexts()).slice(7).map((text) => Number(/ca (\d+) kr\/portion, (?:[\d\s]+kcal\/portion, )?Veckokassen$/u.exec(text)?.[1]));
+  // After the free ones, and without the one that has no price.
+  const ours = page.locator(".choose-list h2 + .support").filter({ hasText: "Veckokassen" });
+  const prices = (await ours.allInnerTexts()).map((text) => Number(/ca (\d+) kr\/portion, (?:[\d\s]+kcal\/portion, )?Veckokassen$/u.exec(text)?.[1]));
   expect(prices.length).toBeGreaterThan(2);
   expect(prices.every(Number.isFinite)).toBe(true);
   expect(prices).toEqual(prices.toSorted((a, b) => a - b));
   await button(page, "Visa alla recept").click();
   await expect(page.getByRole("link", { name: "Aab okänd" })).toContainText("20 min, 1 vara utan pris");
+});
+
+test("BR-2-A med så billigt som möjligt ger Föreslå en ny vecka en annan som är lika billig, och säger när det inte finns fler", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  for (const title of ["Aaa 1", "Aaa 2"]) await saveRecipe(account, title, "salt");
+  await planWeek(account, { priceLevel: "cheapest", dinners: 1 });
+  await openWeek(page, account);
+  const another = async () => {
+    await button(page, "Föreslå en ny vecka").click();
+    await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  };
+  const chosen = page.getByRole("button", { name: /^Ta bort Aaa/ });
+  await expect(chosen).toHaveCount(1);
+  const first = await chosen.getAttribute("aria-label");
+  const other = first?.endsWith("1") ? "Ta bort Aaa 2" : "Ta bort Aaa 1";
+  await another();
+  await expect(button(page, other)).toBeVisible();
+  const none = page.getByText("Det finns ingen annan vecka som är nästan lika billig. Ändra valen eller byt ett recept.");
+  await expect(none).toHaveCount(0);
+  await another();
+  await expect(none).toBeVisible();
+  await expect(button(page, other)).toBeVisible();
+  await expectToWorkOnPhones(page);
 });
 
 test("BR-5-A listan visar hur mycket som är kvar av budgeten, även utan nät och när något finns hemma", async ({ page, context }) => {

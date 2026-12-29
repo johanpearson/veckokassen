@@ -18,7 +18,7 @@ interface SuggestionsProps extends Pick<SuggestedRecipesProps, "recipes" | "ever
 }
 
 export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: SuggestionsProps) {
-  const { suggestion, suggestAnother, latestSwap, swap } = useSuggestion({ recipes: everyRecipe, week });
+  const { suggestion, suggestAnother, latestSwap, swap, notice } = useSuggestion({ recipes: everyRecipe, week });
   const heading = useRef<HTMLHeadingElement>(null);
   // The pressed button disappeared with the old suggestions.
   useEffect(() => {
@@ -35,6 +35,7 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
         <h2 ref={heading} tabIndex={-1}>{weekTexts.suggestions}</h2>
         {count > 0 && <SuggestAnother isEmpty={week.recipeIds?.length === 0} isReady={isReady} onSuggest={suggestAnother} />}
       </div>
+      <output className="another-notice">{notice}</output>
       {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
       <SuggestedList recipes={recipes} everyRecipe={everyRecipe} suggestion={suggestion} week={week} swapping={swapping} />
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
