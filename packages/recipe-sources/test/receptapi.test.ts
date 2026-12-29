@@ -40,17 +40,22 @@ test.each([
   ["saknar portioner", { servings: undefined }],
   ["är godis", { tags: ["julkola"] }],
   ["är en efterrätt", { title: "Cupcakes med lax" }],
-  ["är pannkakor med bär", { title: "Pannkakor med hallon och blåbär" }],
-  ["är pannkakor med sylt", { title: "Tunna plättar med sylt och grädde" }],
-  ["är pannkakor med frukt i", { title: "Bananpannkakor" }],
   ["inte går att läsa", { slug: 5 }],
 ])("BR-11-A ett recept som %s hämtas aldrig", async (_, changes) => {
   expect((await search({ ...listed, ...changes }, { ...listed, slug: "annat" })).result).toEqual(["annat"]);
 });
 
+test("BR-11-A söta pannkakor hämtas aldrig", async () => {
+  const desserts = ["Pannkakor med blåbär", "Pannkakor med keso och jordgubbar", "Plättar med hjortron", "Tunna plättar med sylt och grädde", "Bananpannkakor", "Äppelpannkaka", "Pannkaka med äpple och kanel", "American pancakes med sirap", "Crêpes med choklad", "Crepes med Nutella", "Pannkakor med hallon"];
+  expect((await search(...desserts.map((title, index) => ({ ...listed, title, slug: `${index}` })))).result).toEqual([]);
+});
+
 test("BR-11-A en middag tas inte för något sött", async () => {
-  const dinners = ["Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar", "Fläskpannkaka med äpple och lingonsylt", "Potatispannkakor med lingon", "Kyckling med banan", "Pannkakor med svamp"].map((title, index) => ({ ...listed, title, slug: `${index}` }));
-  expect((await search(...dinners)).result).toHaveLength(8);
+  const dinners = [
+    "Köttbullar med glaserade morötter", "Glasserad fläskfilé", "Pannkakor", "Laxtartar", "Kyckling med banan", "Pannkakor med svamp", "Rågpannkakor med syltad rödlök",
+    "Fläskpannkaka med äpple och lingonsylt", "Pannkaka med bacon och äpple", "Pannkaka med skinka och äpple", "Pannkaka med korv och äpple", "Pannkaka med kyckling och äpple", "Potatispannkakor med lingonsylt",
+  ].map((title, index) => ({ ...listed, title, slug: `${index}` }));
+  expect((await search(...dinners)).result).toHaveLength(dinners.length);
 });
 
 test("BR-11-D raderna kommer precis som de skrevs och i receptets ordning, där den första har plats 0, BR-11-C med receptets egen källa", async () => {

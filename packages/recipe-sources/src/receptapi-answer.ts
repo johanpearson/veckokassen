@@ -24,8 +24,13 @@ const allergyFor: Readonly<Record<string, Allergy>> = {
 /** Among the main courses there are sweets too. Missing a dinner that sounds like one does no harm. */
 const sweet = /godis|konfekt|kola|cupcake|muffin|tårta|\btart|dessert|efterr|småkak|smakak|glass(?!er)|smoothie/iu;
 
-/** Plain pancakes can be a dinner, and so can those with pork and lingon. */
-const sweetPancakes = /^(?!.*(?:fläsk|bacon|skinka))(?=.*(?:pannkak|pancake|plättar|cr[eê]pe)).*(?:bär|sylt|banan|äppel|äpple|hallon|choklad|nutella|sirap|socker|kanel)/iu;
+/** Pancakes with something sweet are a dinner only when there is something hearty too. */
+const pancakes = {
+  dish: /pannkak|pancake|plättar|cr[eê]pe/iu,
+  sweet: /bär|jordgubb|hallon|hjortron|banan|äppel|äpple|sylt(?!ad)|choklad|nutella|sirap|kanel/iu,
+  hearty: /fläsk|bacon|skinka|korv|kyckling|potatis/iu,
+};
+const isSweetPancakes = (title: string) => pancakes.dish.test(title) && pancakes.sweet.test(title) && !pancakes.hearty.test(title);
 
 // The same limits as in the table recipes.
 const maxMinutes = 99_999;
@@ -39,7 +44,7 @@ function readDinner(found: unknown): readonly string[] {
   count(total_minutes, maxMinutes);
   count(servings, maxServings);
   const name = text(title);
-  return sweet.test([name, ...list(tags)].join(" ")) || sweetPancakes.test(name) ? [] : [text(slug)];
+  return sweet.test([name, ...list(tags)].join(" ")) || isSweetPancakes(name) ? [] : [text(slug)];
 }
 
 interface Page {
