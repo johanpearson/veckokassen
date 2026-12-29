@@ -104,7 +104,7 @@ test("BR-17-B det man skriver stryks om det står på listan och läggs annars t
   await expect(box(page, "knäckebröd 2 st")).toBeChecked();
   // The amount was for today. The phone knows the code at once.
   await scan(page, crispbread);
-  await expect(card(page)).toHaveText("Knäckebröd Ligger redan i korgen");
+  await expect(card(page)).toHaveText("Knäckebröd ca 28 kr Ligger redan i korgen");
   await context.setOffline(false);
   await expect.poll(() => codes(account)).toEqual([{ code: crispbread, ware: "knäckebröd" }, { code: "7310000000031", ware: "ris" }]);
   await expect.poll(() => get(account, "own_items?select=text,place")).toEqual([{ text: "2 knäckebröd", place: "basket" }]);

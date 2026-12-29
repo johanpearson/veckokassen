@@ -25,7 +25,7 @@ test.each([
 });
 
 test("BR-6-C det ungefärliga priset är märkt som uppskattat, och mjöl är inte öl", () => {
-  expect(purchaseFor("500 g lammfärs")).toMatchObject({ kind: "estimated", packs: 1, kronor: 90 });
+  expect(purchaseFor("500 g lammfärs")).toMatchObject({ kind: "estimated", isRough: true, packs: 1, kronor: 90 });
   expect(roughPrice("dinkelmjöl")?.kronor).toBe(25);
 });
 

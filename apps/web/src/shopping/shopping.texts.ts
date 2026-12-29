@@ -38,7 +38,7 @@ const withMore = (quantity: string, hasUnmeasured: boolean) => (hasUnmeasured ? 
 
 /** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". */
 function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purchase | undefined): string {
-  if (purchase) return packsText(purchase, hasUnmeasured);
+  if (purchase && !purchase.isRough) return packsText(purchase, hasUnmeasured);
   const measured = quantities.map(quantityText).join(" + ");
   return measured && withMore(measured, hasUnmeasured);
 }

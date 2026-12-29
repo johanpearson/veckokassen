@@ -11,7 +11,7 @@ export function roughPurchaseOf({ name, quantities, isAnyPack }: ShoppingItem): 
   if (!price) return undefined;
   const needed = quantities.map((quantity) => packsFor(inBaseUnit(quantity), price)).reduce((sum, packs) => sum + packs, 0);
   const packs = Math.ceil(Number(needed.toFixed(6)));
-  return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: needed * price.kronor, kind: "estimated" } : undefined;
+  return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: needed * price.kronor, kind: "estimated", isRough: true } : undefined;
 }
 
 /** A can, a pot or the like is one package. So is a weight of something that is only sold by the piece. */
