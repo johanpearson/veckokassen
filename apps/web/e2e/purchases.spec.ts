@@ -48,16 +48,16 @@ test("BR-20-A en rad som är både receptets och hushållets egen är ett köp, 
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 l mjölk"]);
   await openList(page, account);
-  await write(page, "2 l mjölk", "tandkräm");
+  await write(page, "2 l mjölk", "xylofon");
   // Our own estimate is 15 kr for 1 l.
   await expect(page.getByRole("listitem").filter({ hasText: "mjölk" }).locator("label")).toContainText("3 × 1 l ca 45 kr", { ignoreCase: true });
   const noStore = { bought_on: day, chain: null, store_id: null };
   const milk = { item: "mjölk", ...noStore, kronor: 45, is_estimated: true };
-  await box(page, "tandkräm").click();
+  await box(page, "xylofon").click();
   await openBasket(page);
   await box(page, "mjölk").click();
-  await expect.poll(() => bought(account)).toEqual([milk, { item: "tandkräm", ...noStore, kronor: null, is_estimated: false }]);
-  await box(page, "tandkräm").click();
+  await expect.poll(() => bought(account)).toEqual([milk, { item: "xylofon", ...noStore, kronor: null, is_estimated: false }]);
+  await box(page, "xylofon").click();
   await expect.poll(() => bought(account)).toEqual([milk]);
   await box(page, "mjölk").click();
   await expect.poll(() => bought(account)).toEqual([]);

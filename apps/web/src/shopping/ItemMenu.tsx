@@ -26,8 +26,10 @@ export function ItemMenu({ row, sources, store, onHaveIt, onCorrect, onWatch, on
   useEffect(() => sheet.current?.showModal(), []);
   const { item, recipe } = row;
   const purchase = rowPurchase(row, store);
+  // A rough price is neither the store's nor one that can be corrected.
+  const hasPrice = purchase !== undefined && !purchase.isRough;
   // A pinch of salt has no price, and Koppla varorna only has what the recipes need.
-  const canHavePrice = recipe ? item.quantities.length > 0 : purchase !== undefined;
+  const canHavePrice = recipe ? item.quantities.length > 0 : hasPrice;
   const closeAnd = (work: () => void) => () => {
     // First, so that the focus is back on the list.
     sheet.current?.close();
@@ -43,7 +45,7 @@ export function ItemMenu({ row, sources, store, onHaveIt, onCorrect, onWatch, on
             </button>
           </li>
         )}
-        {canHavePrice && <CorrectPriceChoice item={item} sources={sources} hasPrice={purchase !== undefined} onCorrect={closeAnd(onCorrect)} />}
+        {canHavePrice && <CorrectPriceChoice item={item} sources={sources} hasPrice={hasPrice} onCorrect={closeAnd(onCorrect)} />}
         <WatchChoice onWatch={closeAnd(onWatch)} />
         <li>
           <button type="button" className="two-lines" onClick={closeAnd(onRemove)}>

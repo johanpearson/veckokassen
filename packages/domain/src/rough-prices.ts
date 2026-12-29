@@ -1,4 +1,5 @@
 import { byEnding } from "./by-ending.ts";
+import { everydayPrices } from "./everyday-prices.ts";
 import { isLeftOutWare } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { namesOfProducts, productFor } from "./products.ts";
@@ -6,7 +7,7 @@ import { type Price, readPrices } from "./read-prices.ts";
 
 /**
  * Our own rough estimates for kinds of wares, written as in prices.ts but with what the name ends with.
- * A ware that is not in prices.ts gets the price of the longest ending that fits, here or among the names in prices.ts.
+ * A ware that is not in prices.ts gets the price of the longest ending that fits, here, in everyday-prices.ts or among the names in prices.ts.
  * Without a price for every ware, a dear recipe looks the same as a cheap one, and then the planner cannot choose. The dear wares matter the most.
  */
 const kinds = readPrices(`
@@ -237,6 +238,7 @@ const prices = new Map<string, Price>([
     return price ? [[name, price] as const] : [];
   }),
   ...kinds,
+  ...everydayPrices,
 ]);
 const kindOf = byEnding(prices.keys());
 
