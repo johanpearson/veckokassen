@@ -18,7 +18,7 @@ interface WeekChoicesProps {
 /** The last child goes first. */
 const withCount = (children: readonly ChildAge[], count: number): readonly ChildAge[] => (count > children.length ? [...children, "child_1_3"] : children.slice(0, count));
 
-// The database has the same limits, see supabase/migrations/20261231120000_usual_choices.sql, and the wishes in 20270114100000_nutrition_wishes.sql.
+// The database has the same limits, see supabase/migrations/20261231120000_usual_choices.sql, the wishes in 20270114100000_nutrition_wishes.sql and atLeast in 20270117100000_at_least.sql.
 export function WeekChoices({ plan, daysLeft, onChange }: WeekChoicesProps) {
   const { adults, children, dinners, lunchboxes } = plan;
   return (

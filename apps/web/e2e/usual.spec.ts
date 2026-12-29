@@ -45,7 +45,7 @@ test("BR-1-A standardvalen ställs in under Hushåll, gäller hela hushållet oc
   for (const week of ["Den här veckan", "Nästa vecka"]) {
     await press(page, week);
     await expect(page.getByRole("heading", { name: "Som ni brukar" })).toBeVisible();
-    await expectSummary(page, "3 vuxna, 1 barn, 6 middagar och 1 matlåda. Gånger i veckan: fisk 2. Gärna snabbt. Så billigt som möjligt.");
+    await expectSummary(page, "3 vuxna, 1 barn, 6 middagar och 1 matlåda. Gånger i veckan: fisk minst 2. Gärna snabbt. Så billigt som möjligt.");
   }
 
   await expect(value(await openUsualOnAnotherPhone(browser, await createAccountInHouseholdOf(account)), "Vuxna")).toHaveText("3");
@@ -121,7 +121,7 @@ test("BR-4-E önskemål om näring sparas som standardval, är ifyllda på Plane
 
 test("BR-13-A Standardval ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  await planEveryWeek(account, { children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, nöt: 1, snabb: true, priceLevel: "cheapest" });
+  await planEveryWeek(account, { children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, nöt: 1, atLeast: ["vego"], snabb: true, priceLevel: "cheapest" });
   await signIn(page, account, "standardval");
   await expect(value(page, "Middagar")).toHaveText("5");
   await expect(page.getByText("Inget uteslutet")).toBeVisible();

@@ -1,5 +1,5 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
-import { type CountedType, countedTypes, limitedTypes } from "./frequency.ts";
+import { type CountedType, countedTypes, isAtLeast, limitedTypes } from "./frequency.ts";
 import { type LastResort, lastResortsOf } from "./last-resort.ts";
 import { beyondMost, mainWareOf } from "./main-ware.ts";
 
@@ -10,9 +10,21 @@ type Choices = Pick<SuggestionRequest, "dinners" | "frequencies">;
 const penalties = { reserve: 1, 4: 8, 3: 8 ** 2, 2: 8 ** 3, 1: 8 ** 4 } as const satisfies Record<LastResort, number>;
 const sameMainWare = 8 ** 5;
 
+/** The kinds of food in a recipe that have a chosen number. */
+interface Kinds {
+  readonly exact: readonly CountedType[];
+  /** More of them is fine too. */
+  readonly atLeast: readonly CountedType[];
+}
+
+function kindsIn(recipe: PlannableRecipe, { frequencies }: Choices): Kinds {
+  const types = limitedTypes(recipe, frequencies);
+  return { exact: types.filter((type) => !isAtLeast(type, frequencies)), atLeast: types.filter((type) => isAtLeast(type, frequencies)) };
+}
+
 /** Recipes that are the same for the numbers of the week. */
 interface Group {
-  readonly types: readonly CountedType[];
+  readonly kinds: Kinds;
   readonly penalty: number;
   readonly count: number;
 }
@@ -24,8 +36,10 @@ const unitOf = (type: CountedType) => 8 ** (countedTypes.indexOf(type) + 1);
 const has = (left: Left, unit: number) => Math.floor(left / unit) % 8 > 0;
 
 /** undefined when one more recipe of these kinds is too many. */
-const afterOne = (left: Left, types: readonly CountedType[]): Left | undefined =>
-  has(left, 1) && types.every((type) => has(left, unitOf(type))) ? types.reduce((sum, type) => sum - unitOf(type), left - 1) : undefined;
+function afterOne(left: Left, { exact, atLeast }: Kinds): Left | undefined {
+  const isNeeded = (type: CountedType) => has(left, unitOf(type));
+  return has(left, 1) && exact.every(isNeeded) ? [...exact, ...atLeast.filter(isNeeded)].reduce((sum, type) => sum - unitOf(type), left - 1) : undefined;
+}
 
 /** The lowest penalty for each way to fill a part of the week. */
 type Ways = ReadonlyMap<Left, number>;
@@ -36,9 +50,9 @@ function lowest(ways: Iterable<readonly [Left, number]>): Ways {
   return best;
 }
 
-const withOneMore = (ways: Ways, { types, penalty }: Group): Ways =>
+const withOneMore = (ways: Ways, { kinds, penalty }: Group): Ways =>
   lowest([...ways].flatMap(([left, before]) => {
-    const after = afterOne(left, types);
+    const after = afterOne(left, kinds);
     return after === undefined ? [] : [[after, before + penalty] as const];
   }));
 
@@ -59,7 +73,7 @@ function groupsOf(recipes: Recipes, choices: Choices): ReadonlyMap<string | unde
   for (const recipe of recipes) {
     const same = groups.get(mainWareOf(recipe)) ?? new Map<string, Group>();
     const key = keyOf(recipe, choices);
-    same.set(key, { types: limitedTypes(recipe, choices.frequencies), penalty: penaltyOf(recipe), count: (same.get(key)?.count ?? 0) + 1 });
+    same.set(key, { kinds: kindsIn(recipe, choices), penalty: penaltyOf(recipe), count: (same.get(key)?.count ?? 0) + 1 });
     groups.set(mainWareOf(recipe), same);
   }
   return groups;
@@ -72,7 +86,7 @@ const keyOf = (recipe: PlannableRecipe, { frequencies }: Choices) => `${String(l
 function lowestPenalty(recipes: Recipes, chosen: Recipes, choices: Choices): number {
   const { dinners, frequencies } = choices;
   const start = countedTypes.reduce((sum, type) => sum + (frequencies[type] ?? 0) * unitOf(type), dinners);
-  const left = chosen.reduce<Left | undefined>((before, recipe) => (before === undefined ? before : afterOne(before, limitedTypes(recipe, frequencies))), start);
+  const left = chosen.reduce<Left | undefined>((before, recipe) => (before === undefined ? before : afterOne(before, kindsIn(recipe, choices))), start);
   if (left === undefined) return Number.POSITIVE_INFINITY;
   let ways: Ways = new Map([[left, chosen.reduce((sum, recipe) => sum + penaltyOf(recipe), 0)]]);
   const groups = groupsOf(recipes.filter((recipe) => !chosen.includes(recipe)), choices);

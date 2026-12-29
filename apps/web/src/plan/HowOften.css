@@ -12,3 +12,22 @@
 .how-often .segmented label {
   padding: 0;
 }
+
+.exact-or-least {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: var(--font-body);
+  text-align: left;
+}
+
+.exact-or-least span {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  color: var(--color-pine);
+  font: var(--font-support);
+  font-weight: 600;
+}

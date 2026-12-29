@@ -69,7 +69,7 @@ function weeksOf(recipes: readonly PlannableRecipe[], count: number): PlannableR
   if (count === 0) return [[]];
   return recipes.flatMap((first, index) => weeksOf(recipes.slice(index + 1), count - 1).map((others) => [first, ...others]));
 }
-const followsAll = (week: readonly PlannableRecipe[], frequencies: Frequencies) => typeCounts(week, frequencies).every(({ count, wanted }) => count === wanted);
+const followsAll = (week: readonly PlannableRecipe[], frequencies: Frequencies) => typeCounts(week, frequencies).every(({ isFollowed }) => isFollowed);
 /** From the latest weeks, and then from the reserve. The first number matters the most. */
 const lastResorts = (week: readonly PlannableRecipe[]) => week.reduce((sum, { weeksAgo }) => sum + (weeksAgo ? 10 ** (5 - weeksAgo) : 0), 0) + week.filter(({ isReserve }) => isReserve).length;
 
@@ -79,12 +79,12 @@ function randomFrom(start: number) {
   return { below, oneOf: <T>(all: readonly T[]) => all[below(all.length)] as T };
 }
 
-test("BR-11-A med 1 000 slumpade val har veckan så få recept från de senaste veckorna som det går, det senaste minst, och sedan ur reserven, BR-1-B och följer hur ofta", () => {
+test("BR-11-A med 1 000 slumpade val har veckan så få recept från de senaste veckorna som det går, det senaste minst, och sedan ur reserven, BR-1-B, BR-1-D och följer hur ofta", () => {
   const { below, oneOf } = randomFrom(103);
   let mixed = 0;
   for (let seed = 0; seed < 1000; seed += 1) {
     const recipes = Array.from({ length: 6 + below(6) }, (_, index) => recipe(`${index}`, { tags: oneOf(kinds), isReserve: below(2) === 0, isSaved: below(4) === 0, weeksAgo: oneOf([1, 2, 3, 4, ...Array<undefined>(12).fill(undefined)] as const) }));
-    const frequencies = Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 1, 2, null, null, null])])) as unknown as Frequencies;
+    const frequencies = { ...Object.fromEntries(countedTypes.map((type) => [type, oneOf([0, 1, 1, 2, null, null, null])])), atLeast: countedTypes.filter(() => oneOf([true, false])) } as unknown as Frequencies;
     const request = requestOf({ recipes, dinners: 1 + below(5), frequencies, seed, priceLevel: below(2) === 0 ? "cheapest" : "any" });
     const possible = weeksOf(recipes, request.dinners).filter((week) => followsAll(week, frequencies));
     if (possible.length === 0) continue;

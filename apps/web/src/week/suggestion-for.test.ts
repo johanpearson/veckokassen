@@ -56,7 +56,7 @@ test("BR-2-D alla recept som passar visas, även när veckan redan har recept so
 test("BR-2-D det bortbytta räknas inte bland dem som passar, varken nu eller om ni lättar på ett val", () => {
   const fish = { ...plan, fisk: 1 as const };
   const limitsWithout = (swappedOut: readonly string[]) => limitsFor({ week: { ...week, plan: fish }, recipes, swappedOut });
-  expect(limitsWithout([])).toEqual({ count: 0, easing: { eased: [{ kind: "frequency", type: "fisk", from: 1 }], count: 9 } });
+  expect(limitsWithout([])).toEqual({ count: 0, easing: { eased: [{ kind: "frequency", type: "fisk", from: 1, isAtLeast: false }], count: 9 } });
   expect(limitsWithout(["vego 3"]).easing?.count).toBe(8);
 });
 
