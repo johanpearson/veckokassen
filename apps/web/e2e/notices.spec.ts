@@ -130,7 +130,7 @@ test("BR-18-B notisen visar varor och butik, och ett tryck på den öppnar appen
 
 test("BR-18-B från notisen öppnas Hem även för den som har valt Lista", async ({ page, context }) => {
   await openProfile(page, await createAccountWithHousehold());
-  await press(page, "Lista");
+  await page.getByRole("radio", { name: "Lista" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("veckokassen-start-tab"))).toContain("list");
   const opened = await context.newPage();
   await opened.goto("?notis");

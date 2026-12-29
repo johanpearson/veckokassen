@@ -37,7 +37,7 @@ export function RecipeList({ recipes }: { recipes: readonly SavedRecipe[] }) {
   return (
     <div className="content recipe-list">
       {recipes.length > 0 && <input type="search" aria-label={recipesTexts.search} placeholder={recipesTexts.search} value={query} onChange={({ target }) => change({ query: target.value })} />}
-      <div ref={filters} className="recipe-filter">
+      <div ref={filters} className="recipe-filter small-chips">
         <ChipRow label={recipesTexts.filter}>
           {(["all", "web", "own"] as const).map((name) => (
             <Chip key={name} isChosen={tab === name} onPress={() => change({ tab: name })}>

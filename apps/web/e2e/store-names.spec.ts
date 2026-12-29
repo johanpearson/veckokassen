@@ -5,6 +5,7 @@ import { addStore } from "./add-store";
 import { call, chooseRecipe } from "./choose-recipe";
 import { openMenu, openSum } from "./list-sheets";
 import { goTo, monday, openList, title } from "./open-list";
+import { expectStill } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -26,6 +27,7 @@ async function householdWithSavedStores() {
   return account;
 }
 async function expectAccessible(page: Page) {
+  await expectStill(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);

@@ -18,6 +18,7 @@ export const waresTexts = {
   search: "Sök varor",
   goOn: "Fortsätt söka",
   searching: "Söker. Håll sidan öppen. Du kan granska under tiden.",
+  show: "Visa varor",
   tabs: { review: "Att granska", unlinked: "Ej kopplade", done: "Klara" } satisfies Record<Tab, string>,
   empty: {
     review: "Inget att granska just nu.",

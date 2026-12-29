@@ -1,5 +1,6 @@
 import { ownWare } from "@veckokassen/domain";
 import { type FormEvent, useState } from "react";
+import { Surface } from "../components/Surface";
 import type { LatestChange } from "../design/latest-change";
 import type { Watching } from "./use-watched";
 import { watchedTexts } from "./watched.texts";
@@ -29,15 +30,17 @@ export function WatchField({ watching, onLatest }: WatchFieldProps) {
     if (watching.hasStores) void watching.search();
   };
   return (
-    <form className="form watch-field" onSubmit={watch}>
-      <label htmlFor="watched-ware">{watchedTexts.field}</label>
-      <div className="add-row">
-        <input id="watched-ware" name="ware" maxLength={200} autoComplete="off" enterKeyHint="done" />
-        <button type="submit" className="mark">
-          {watchedTexts.watch}
-        </button>
-      </div>
-      {(status === "full" || status === "failed") && <p role="alert">{watchedTexts.problems[status]}</p>}
-    </form>
+    <Surface look="milk" className="form-card">
+      <form className="form watch-field" onSubmit={watch}>
+        <label htmlFor="watched-ware">{watchedTexts.field}</label>
+        <div className="add-row">
+          <input id="watched-ware" name="ware" maxLength={200} autoComplete="off" enterKeyHint="done" />
+          <button type="submit" className="mark">
+            {watchedTexts.watch}
+          </button>
+        </div>
+        {(status === "full" || status === "failed") && <p role="alert">{watchedTexts.problems[status]}</p>}
+      </form>
+    </Surface>
   );
 }

@@ -1,4 +1,5 @@
 import type { OftenBought } from "@veckokassen/domain";
+import "./WatchedRow.css";
 import { watchedTexts } from "./watched.texts";
 
 interface SuggestedRowProps {

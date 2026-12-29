@@ -1,4 +1,4 @@
-import type { StoreProduct } from "@veckokassen/domain";
+import type { StoreProduct, WatchedOffer } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import type { Link } from "../stores/ware-links";
 import { brandsOf } from "./brands-of";
@@ -26,4 +26,12 @@ test("BR-18-C varje märke går att välja en gång, även det valda när det in
   expect(brandsOf({ links, onlyBrand: "Zoega Exempel" })).toEqual(["ANNAT", "exempelrost", "Zoega Exempel"]);
   // As the household chose it, or the menu would not show it as chosen.
   expect(brandsOf({ links, onlyBrand: "Annat" })).toEqual(["Annat", "exempelrost"]);
+});
+
+test("BR-18-A nedsatta varor kommer först, och resten i samma ordning som förut", () => {
+  const store = { chain: "ica", storeId: "1", name: "ICA Exempel" } as const;
+  const priced = { name: "Ost", brand: null, amount: 450, unit: "g", price: 45, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: 45, normalPrice: 69, offerLabel: null };
+  const offer: WatchedOffer = { ware: "ost", kronor: 45, terms: { count: 1, needsCard: false }, product: { ...priced, ware: "ost" } };
+  const watched = ["kaffe", "mjölk", "ost"].map((ware) => ({ ware, onlyBrand: null }));
+  expect(shownWares(watched, { wares: [], stores: 1, offers: [{ store, offers: [offer] }] }).map(({ ware }) => ware)).toEqual(["ost", "kaffe", "mjölk"]);
 });

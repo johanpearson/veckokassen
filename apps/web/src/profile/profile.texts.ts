@@ -2,6 +2,7 @@ export const profileTexts = {
   title: "Min profil",
   about: "Namn, startflik och lösenord",
   loading: "Hämtar din profil.",
+  groups: { you: "Du", account: "Konto", leave: "Lämna appen" },
   name: "Namn",
   startTab: "Öppna appen på",
   startTabs: { home: "Hem", list: "Lista" },

@@ -100,6 +100,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Hushåll** (#216): överst ligger namnet, medlemmarna och knappen Bjud in någon. Under dem ligger två `BentoCard` bredvid varandra, matkostnaden per vecka och fördelningen mellan mattyper. Båda har en rad för varje stapel med namn och värde i text, och stapeln under. Den här veckans stapel är `pine` och märkt "nu", eftersom summan kan växa. Era vanligaste rätter har ett kort i hela bredden med liten tallrik och antal. Inställningarna och medlemmarna ligger i varsitt mjölkvitt kort. Ett kort utan historik har bara en kort text om när den kommer.
 
+**Hushålls undersidor** (#217): alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Notiser, Konto och Lämna appen. Våra butiker och Koppla varorna har ett kort för sökningen och ett för raderna, och små chips väljer vilka varor som visas.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

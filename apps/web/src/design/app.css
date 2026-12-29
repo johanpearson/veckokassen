@@ -94,17 +94,6 @@ h1 {
   font: var(--font-label);
 }
 
-.top-bar a {
-  justify-content: flex-end;
-  min-width: 44px;
-  display: flex;
-  align-items: center;
-  height: 44px;
-  color: inherit;
-  font: var(--font-label);
-  text-decoration: none;
-}
-
 .top-field h1 + p {
   margin-top: 12px;
   font: var(--font-label);
@@ -137,15 +126,6 @@ h1 {
 
 .plain-top + .content > .form {
   flex: none;
-}
-
-.link-rows ~ .text-button {
-  align-self: flex-start;
-  padding: 0;
-}
-
-.plain-top + .content > h2 + .switch {
-  margin-top: 2px;
 }
 
 .link-rows {
@@ -415,16 +395,6 @@ a.text-button {
 .search-wares .mark {
   align-self: auto;
   padding: 0 14px;
-}
-
-.ware-tabs {
-  gap: 16px;
-  margin: 8px -20px 0;
-}
-
-.ware-tabs button {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .wares:focus,
@@ -1770,50 +1740,6 @@ html:has(.basket) {
 .plates-row h2 {
   margin: 0;
   font: var(--font-section);
-}
-
-/* Köper ofta, see docs/design/screens/11-koper-ofta.png. */
-.watched:focus {
-  outline: none;
-}
-
-.watched li {
-  flex-direction: row;
-  gap: 8px;
-  align-items: center;
-}
-
-.watched li > div {
-  flex: 1;
-  min-width: 0;
-}
-
-.watched :is(h2, h3) {
-  font: var(--font-label);
-}
-
-/* The names of the wares are in lower case. */
-.watched :is(h2, h3)::first-letter {
-  text-transform: uppercase;
-}
-
-.watched .text-button {
-  flex: none;
-  padding: 0;
-}
-
-/* So that a thumb does not hit the wrong answer. */
-.suggested-wares .text-button + .text-button {
-  margin-left: 12px;
-}
-
-.suggested-wares h2 {
-  margin: 16px 0 0;
-  font: var(--font-section);
-}
-
-.watched h3 {
-  margin: 0;
 }
 
 .sheet .ware h3:focus {

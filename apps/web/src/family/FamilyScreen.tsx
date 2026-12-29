@@ -47,13 +47,13 @@ export function FamilyScreen() {
           <Eaten />
         </BentoGrid>
         <h2>{familyTexts.settings}</h2>
-        <Surface look="milk">
+        <Surface look="milk" className="rows-card">
           <FamilyLinks>{family && isOwnedBy(signedInAccount(), family.members) && <RenameHousehold name={family.name} onDone={showChange} />}</FamilyLinks>
         </Surface>
         {family && (
           <>
             <h2>{familyTexts.members}</h2>
-            <Surface look="milk">
+            <Surface look="milk" className="rows-card">
               <MemberList members={family.members} onChange={showChange} />
             </Surface>
           </>

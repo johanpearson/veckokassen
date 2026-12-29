@@ -3,6 +3,61 @@
   background: var(--color-milk);
 }
 
+/* With fields. */
+.form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  padding: var(--space-l);
+}
+
+.form-card > h3 {
+  margin: 0;
+  font: var(--font-label);
+}
+
+/* The card has its own space below. */
+.form-card > .form > :is(input, .add-row):last-of-type,
+.form-card > .form > .add-row > input {
+  margin-bottom: 0;
+}
+
+/* With rows. */
+.rows-card {
+  padding: 0 var(--space-l);
+}
+
+.rows-card > :is(.link-rows, .family-list, .rows) {
+  margin: 0;
+}
+
+/* Also when a sheet or a message is after it. */
+.rows-card .link-row:not(:has(~ .link-row)),
+.rows-card :is(.family-list, .rows) > li:last-child {
+  border-bottom: 0;
+}
+
+.rows-card .link-row {
+  min-height: 52px;
+}
+
+.rows-card > [role="alert"] {
+  margin-block: var(--space-m);
+}
+
+/* Something to do, as a row. */
+.rows-card > .text-button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  text-align: left;
+}
+
+.rows-card > .text-button ~ .text-button {
+  border-top: var(--line);
+}
+
 /* Only for what floats above the content, see docs/design/DESIGN.md. */
 .surface-glass {
   border: var(--glass-edge);

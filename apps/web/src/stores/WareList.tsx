@@ -1,4 +1,7 @@
 import { useRef, useState } from "react";
+import { Chip } from "../components/Chip";
+import { ChipRow } from "../components/ChipRow";
+import { Surface } from "../components/Surface";
 import { type Tab, tabOf } from "./tab-of";
 import type { WareLinks } from "./ware-links";
 import { WareRow } from "./WareRow";
@@ -23,19 +26,23 @@ export function WareList({ wares, onSave }: WareListProps) {
   };
   return (
     <>
-      <div className="tabs ware-tabs">
-        {(["review", "unlinked", "done"] as const).map((name) => (
-          <button key={name} type="button" aria-pressed={tab === name} onClick={() => setTab(name)}>
-            {waresTexts.tabs[name]} {inTab(name).length}
-          </button>
-        ))}
+      <div className="small-chips">
+        <ChipRow label={waresTexts.show}>
+          {(["review", "unlinked", "done"] as const).map((name) => (
+            <Chip key={name} isChosen={tab === name} onPress={() => setTab(name)}>
+              {waresTexts.tabs[name]} {inTab(name).length}
+            </Chip>
+          ))}
+        </ChipRow>
       </div>
       {shown.length === 0 && <p>{waresTexts.empty[tab]}</p>}
-      <ul ref={list} className="rows wares" tabIndex={-1} aria-label={waresTexts.tabs[tab]}>
-        {shown.map((ware) => (
-          <WareRow key={ware.ware} ware={ware} onSave={(links) => save({ ...ware, links })} />
-        ))}
-      </ul>
+      <Surface look="milk" className="rows-card">
+        <ul ref={list} className="rows wares" tabIndex={-1} aria-label={waresTexts.tabs[tab]}>
+          {shown.map((ware) => (
+            <WareRow key={ware.ware} ware={ware} onSave={(links) => save({ ...ware, links })} />
+          ))}
+        </ul>
+      </Surface>
     </>
   );
 }

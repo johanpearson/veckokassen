@@ -23,13 +23,6 @@
   gap: var(--space-s);
 }
 
-/* Small enough for each group to fit on one line in 360 px. */
-.recipe-filter .chip {
-  padding: 0 var(--space-m);
-  font: var(--font-support);
-  font-weight: 600;
-}
-
 .no-match .text-button {
   padding: 0;
 }

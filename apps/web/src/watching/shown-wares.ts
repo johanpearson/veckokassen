@@ -21,11 +21,13 @@ function statusOf(links: readonly Link[], isSearched: boolean): Status {
   return tabOf(links) === "done" ? "noOffer" : "notLinked";
 }
 
-/** What the household watches, with what each of its stores has. */
+/** What the household watches, with what each of its stores has. What is on offer goes first. */
 export const shownWares = (watched: readonly WatchedWare[], { wares, stores, offers }: { readonly wares: readonly WareLinks[]; readonly stores: number; readonly offers: readonly StoreOffers[] }): ShownWare[] =>
-  watched.map((each) => {
-    const links = wares.find(({ ware }) => ware === each.ware)?.links ?? [];
-    const isSearched = links.length >= stores;
-    const inStores = offers.flatMap(({ store, offers: all }) => all.filter(({ ware }) => ware === each.ware).map((offer) => ({ store, offer })));
-    return { ...each, links, offers: inStores, isSearched, status: statusOf(links, isSearched) };
-  });
+  watched
+    .map((each): ShownWare => {
+      const links = wares.find(({ ware }) => ware === each.ware)?.links ?? [];
+      const isSearched = links.length >= stores;
+      const inStores = offers.flatMap(({ store, offers: all }) => all.filter(({ ware }) => ware === each.ware).map((offer) => ({ store, offer })));
+      return { ...each, links, offers: inStores, isSearched, status: statusOf(links, isSearched) };
+    })
+    .toSorted((a, b) => Number(b.offers.length > 0) - Number(a.offers.length > 0));

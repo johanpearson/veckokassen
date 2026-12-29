@@ -1,5 +1,6 @@
 import { SignOutButton } from "../account/SignOutButton";
 import { RowContent } from "../design/RowContent";
+import { Group } from "../design/Group";
 import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
 import { HouseholdsRow } from "../households/HouseholdsRow";
@@ -15,24 +16,32 @@ import { ProfileStatusText } from "./ProfileStatusText";
 import { StartTabChoice } from "./StartTabChoice";
 import { useProfile } from "./use-profile";
 
+const { groups } = profileTexts;
+
 export function ProfileScreen() {
   const { profile, status, changeName, changeStartTab } = useProfile();
   return (
     <PlainPage title={profileTexts.title} back={{ href: familyUrl, name: tabsTexts.family }} tabs={<Tabs shown="family" />}>
-      {profile && <NameField name={profile.name ?? ""} onChange={changeName} />}
-      <ProfileStatusText status={status} />
       {!profile && !status && <p>{profileTexts.loading}</p>}
-      {profile && <StartTabChoice chosen={profile.startTab} onChange={changeStartTab} />}
-      <div className="link-rows">
-        <NoticesRows />
+      {profile && (
+        <Group title={groups.you} look="form-card">
+          <NameField name={profile.name ?? ""} onChange={changeName} />
+          <StartTabChoice chosen={profile.startTab} onChange={changeStartTab} />
+        </Group>
+      )}
+      <ProfileStatusText status={status} />
+      <NoticesRows />
+      <Group title={groups.account} look="rows-card">
         <a className="link-row" href={passwordUrl}>
           <RowContent title={profileTexts.password.title} />
         </a>
         <HouseholdsRow />
         <AboutData />
-      </div>
-      <SignOutButton />
-      <LeaveOrDelete />
+      </Group>
+      <Group title={groups.leave} look="rows-card">
+        <SignOutButton />
+        <LeaveOrDelete />
+      </Group>
     </PlainPage>
   );
 }

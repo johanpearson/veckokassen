@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { signedInEmail } from "../account/supabase";
+import { Surface } from "../components/Surface";
 import { PlainPage } from "../design/PlainPage";
 import { Tabs } from "../navigation/Tabs";
 import { changePassword } from "./change-password";
@@ -26,13 +27,15 @@ export function PasswordScreen() {
       <form className="form" noValidate onSubmit={submit}>
         {/* Tells the phone's password manager which account it is. */}
         <input type="email" autoComplete="username" value={signedInEmail() ?? ""} readOnly hidden />
-        <label htmlFor="current">{texts.current}</label>
-        <input id="current" name="current" type="password" autoComplete="current-password" />
-        <label htmlFor="next">{texts.next}</label>
-        <input id="next" name="next" type="password" autoComplete="new-password" aria-describedby="next-hint" />
-        <p id="next-hint" className="support">
-          {texts.hint}
-        </p>
+        <Surface look="milk" className="form-card">
+          <label htmlFor="current">{texts.current}</label>
+          <input id="current" name="current" type="password" autoComplete="current-password" />
+          <label htmlFor="next">{texts.next}</label>
+          <input id="next" name="next" type="password" autoComplete="new-password" aria-describedby="next-hint" />
+          <p id="next-hint" className="support">
+            {texts.hint}
+          </p>
+        </Surface>
         <output>{status === "changed" && texts.changed}</output>
         {typeof status === "object" && (
           <p role="alert" className="error">
