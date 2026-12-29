@@ -158,8 +158,8 @@
     {
      "id": "BR-5-C",
      "given": "att en budget eller så billigt som möjligt är valt",
-     "when": "förslagen sorteras",
-     "then": "kommer det billigaste per portion först med kampanjpriser inräknade, och när skillnaden är högst 10 procent går hjärtmärkta recept först och sedan recept med varor på extrapris"
+     "when": "förslagen skapas",
+     "then": "kommer det billigaste per portion först med kampanjpriser inräknade, och när skillnaden är högst 10 procent går hjärtmärkta recept först och sedan recept med varor på extrapris. Med en budget är veckan lika varierad som när priset inte spelar någon roll, och bara så många rätter byts som behövs för att hela inköpslistan ska kosta högst 90 procent av budgeten, eller högst hela om det inte går. Startpaketet används bara om inget annat ryms, och ryms ingen vecka visas den billigaste"
     }
    ]
   },

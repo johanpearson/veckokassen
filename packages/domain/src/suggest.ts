@@ -1,5 +1,6 @@
 import { bestAfter } from "./best-after.ts";
 import { bestFirst, candidatesFor, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
+import { budgetWeek } from "./budget-week.ts";
 import { cheapestWeek } from "./cheapest-week.ts";
 import { inBestWeek } from "./in-best-week.ts";
 import { lastResorts, lastResortsOf } from "./last-resort.ts";
@@ -40,10 +41,22 @@ function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
   return (suggested: Recipes) => (already.length > 0 ? already : suggested);
 }
 
-/** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise. */
+/** Best first. When the price matters, a heart only decides between those that cost about as much. */
+function sorting(request: SuggestionRequest) {
+  const opening = openingIn(request);
+  const bestAfterWeek = bestAfter(request);
+  return (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek(opening(week), candidates, request.priceLevel === "any" ? (recipe) => hasPlace(recipe, place) : undefined));
+}
+
+/** A budget changes the week that the household would get if the price did not matter, so it starts with that one. */
+const mixFor = (request: SuggestionRequest): SuggestionRequest => (request.budget !== undefined && request.priceLevel === "budget" ? { ...request, priceLevel: "any" } : request);
+
+/** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise, and with a budget one that fits it. */
 function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
   const exactly = Object.fromEntries(lastResorts.map((kind) => [kind, varied.filter((recipe) => lastResortsOf(recipe).includes(kind)).length]));
-  const recipes = request.priceLevel === "cheapest" ? cheapestWeek(possible, { ...request, exactly }, varied) : varied;
+  const { priceLevel, budget } = request;
+  const withBudget = budget === undefined ? varied : budgetWeek(possible, { ...request, budget, exactly }, varied);
+  const recipes = priceLevel === "cheapest" ? cheapestWeek(possible, { ...request, exactly }, varied) : withBudget;
   return recipes.toSorted(bestFirst({ ...request, recipes }));
 }
 
@@ -51,22 +64,21 @@ function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionReque
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
   const { dinners, priceLevel } = request;
   // Only those that fit in some week that follows the choices.
-  const possible = possibleNext(candidatesFor(request), [], request);
+  const mix = mixFor(request);
+  const possible = possibleNext(candidatesFor(mix), [], request);
   if (possible.length === 0) return "tooFew";
-  const opening = openingIn(request);
-  const bestAfterWeek = bestAfter(request);
-  /** Best first. When the price matters, a heart only decides between those that cost about as much. */
-  const sorted = (candidates: Recipes, week: Recipes, place: number) => candidates.toSorted(bestAfterWeek(opening(week), candidates, priceLevel === "any" ? (recipe) => hasPlace(recipe, place) : undefined));
+  const sortedForMix = sorting(mix);
 
   const canFollow = inBestWeek(possible, request);
   const fill = (chosen: Recipes): Recipes => {
     // Those that cannot follow are left out first, so that a fish is only compared with other fish when the week must have one.
-    const [next] = chosen.length < dinners ? sorted(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
+    const [next] = chosen.length < dinners ? sortedForMix(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
     return next ? fill([...chosen, next]) : chosen;
   };
   const varied = fill([]);
   const week = priceLevel === "any" ? varied : pricedWeek(varied, possible, request);
 
+  const sorted = mix === request ? sortedForMix : sorting(request);
   const addOthers = (chosen: Recipes): Recipes => {
     const [next] = chosen.length < mostSuggested ? sorted(othersAfter(possible, chosen), week, chosen.length) : [];
     return next ? addOthers([...chosen, next]) : chosen;

@@ -39,10 +39,11 @@ test("BR-5-B så billigt som möjligt visar det billigaste per portion först, o
   expect(suggestionFor({ name: "2026-W53", week: cheapest, recipes: bank, seed: 1, swappedOut: [] }).suggestion.recipeIds).toEqual(["billigt", "stort", "mellan", "dyrt", "okänt"]);
 });
 
-test("BR-5-B ett byte mellan budget och så billigt som möjligt ger nya förslag, men inte ett nytt belopp", () => {
+test("BR-5-B ett byte mellan budget och så billigt som möjligt ger nya förslag, och BR-5-C ett nytt belopp också", () => {
   const choicesWith = (change: Partial<WeekPlan>) => choicesOf({ ...week, plan: { ...plan, ...change } });
   expect(choicesWith({ priceLevel: "cheapest" })).not.toBe(choicesWith({ priceLevel: "budget" }));
-  expect(choicesWith({ priceLevel: "budget", budget: 500 })).toBe(choicesWith({ priceLevel: "budget" }));
+  expect(choicesWith({ priceLevel: "budget", budget: 501 })).not.toBe(choicesWith({ priceLevel: "budget", budget: 500 }));
+  expect(choicesWith({ priceLevel: "cheapest", budget: 501 })).toBe(choicesWith({ priceLevel: "cheapest", budget: 500 }));
   expect(choicesWith({ priceLevel: "budget" })).not.toBe(choicesWith({}));
 });
 
@@ -88,7 +89,8 @@ const bank = ["laxfilé", "nötfärs", "räkor"].map(dish);
 const [fishShop, meatShop] = [storeWith("fisk", { laxfilé: 10, nötfärs: 90, räkor: 50 }), storeWith("kött", { laxfilé: 90, nötfärs: 20, räkor: 50 })];
 
 describe.each(["budget", "cheapest"] as const)("BR-5-C med %s", (priceLevel) => {
-  const priced = { ...week, plan: { ...plan, dinners: 1, priceLevel } };
+  // So tight that only the cheapest fits.
+  const priced = { ...week, plan: { ...plan, dinners: 1, priceLevel, budget: 10 } };
   const askedFor = (change: Partial<typeof priced>) => ({ name: "2026-W53", week: { ...priced, ...change }, recipes: bank, seed: 1, swappedOut: [] });
   const idsFor = (change: Partial<typeof priced>) => suggestionFor(askedFor(change)).suggestion.recipeIds;
 

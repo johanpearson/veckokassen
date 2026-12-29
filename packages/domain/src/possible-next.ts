@@ -45,7 +45,7 @@ function groupsOf(recipes: readonly Plannable[], week: WeekToFill): ReadonlyMap<
 }
 
 function needsOf({ frequencies, exactly = {} }: WeekToFill): ReadonlyMap<Kind, number> {
-  const numbers: Readonly<Partial<Record<Kind, number | null>>> = { ...frequencies, ...exactly };
+  const numbers: Readonly<Partial<Record<Kind, number | null | undefined>>> = { ...frequencies, ...exactly };
   return new Map([...countedTypes, ...lastResorts].flatMap((kind) => (typeof numbers[kind] === "number" ? [[kind, numbers[kind]] as const] : [])));
 }
 
@@ -53,7 +53,7 @@ export interface WeekToFill {
   readonly dinners: number;
   readonly frequencies: Frequencies;
   /** Exactly this many of them. Any number of one that is left out. */
-  readonly exactly?: Readonly<Partial<Record<LastResort, number>>>;
+  readonly exactly?: Readonly<Partial<Record<LastResort, number | undefined>>>;
 }
 
 /** What the recipe counts for among all that the week has a chosen number of. */
