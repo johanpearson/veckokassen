@@ -1,5 +1,6 @@
 import { RetryButton } from "../account/RetryButton";
 import type { Household } from "../account/household";
+import { Surface } from "../components/Surface";
 import { Page } from "../design/Page";
 import { familyTexts } from "./family.texts";
 
@@ -17,7 +18,9 @@ export function InvitedScreen({ household }: { household: Exclude<Household, { k
   }
   return (
     <Page title={texts.hasHousehold}>
-      <p>{texts.explanation}</p>
+      <Surface look="milk" className="form-card">
+        <p>{texts.explanation}</p>
+      </Surface>
       <a className="main-button" href={import.meta.env.BASE_URL}>
         {texts.toHome}
       </a>

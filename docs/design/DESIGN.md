@@ -106,6 +106,8 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
 **Välj recept** (#218): varje förslag är ett mjölkvitt kort med liten tallrik, namn, tid, pris, kcal per portion och källa. Ett valt recept har en ram i `pine` och en bock i stället för plus. Veckans dagar ligger kvar överst, och antalet valda och Till inköpslistan ligger kvar ovanför dockan. Budgeten, matlådorna och förklaringen till för få recept har varsitt kort.
 
+**Logga in, inbjudan och Hushåll i appen** (#219): fälten ligger högt upp i ett mjölkvitt kort, så att tangentbordet inte täcker dem, och knappen kommer direkt under kortet. På Logga in syns också knappen ovanför tangentbordet. I Skapa konto står det mellan fälten och knappen vad som sparas, så där ligger knappen längre ner. Den som inte har något hushåll skriver koden i ett likadant kort. Under det ligger Försök igen, Logga ut och Radera mitt konto som rader i ett kort, och sist konto-id för den som driver appen. Var ska appen öppnas? har samma rader. Hushåll i appen har en rad för varje hushåll med namn, antal personer och prisval.
+
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.

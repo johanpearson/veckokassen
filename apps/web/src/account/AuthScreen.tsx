@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { Surface } from "../components/Surface";
 import { Page } from "../design/Page";
 import { invitedToStartWith, invitedWith } from "../family/family-url";
 import { familyTexts } from "../family/family.texts";
@@ -48,37 +49,39 @@ export function AuthScreen() {
     <Page title={accountTexts[mode]}>
       {invited && <p>{invited}</p>}
       <form className="form" noValidate onSubmit={submit}>
-        <label htmlFor="email">{accountTexts.email}</label>
-        <input id="email" name="email" type="email" autoComplete="username" autoCapitalize="none" />
-        <label htmlFor="password">{accountTexts.password}</label>
-        <input
-          key={mode}
-          id="password"
-          name="password"
-          type="password"
-          autoComplete={isSignUp ? "new-password" : "current-password"}
-          aria-describedby={isSignUp ? "password-hint" : undefined}
-        />
-        {isSignUp && <NewAccountHints />}
+        <Surface look="milk" className="form-card">
+          <label htmlFor="email">{accountTexts.email}</label>
+          <input id="email" name="email" type="email" autoComplete="username" autoCapitalize="none" />
+          <label htmlFor="password">{accountTexts.password}</label>
+          <input
+            key={mode}
+            id="password"
+            name="password"
+            type="password"
+            autoComplete={isSignUp ? "new-password" : "current-password"}
+            aria-describedby={isSignUp ? "password-hint" : undefined}
+          />
+          {isSignUp && <NewAccountHints />}
+        </Surface>
         {error && (
           <p role="alert" className="error">
             {error}
           </p>
         )}
-        <button
-          type="button"
-          className="text-button"
-          onClick={() => {
-            setMode(otherMode);
-            setError(undefined);
-          }}
-        >
-          {accountTexts[otherMode]}
-        </button>
         <button type="submit" className="main-button" disabled={busy}>
           {accountTexts[mode]}
         </button>
       </form>
+      <button
+        type="button"
+        className="text-button"
+        onClick={() => {
+          setMode(otherMode);
+          setError(undefined);
+        }}
+      >
+        {accountTexts[otherMode]}
+      </button>
     </Page>
   );
 }

@@ -1,13 +1,12 @@
 import { useState } from "react";
+import { Surface } from "../components/Surface";
 import { Page } from "../design/Page";
 import { invitedToStartWith } from "../family/family-url";
 import { JoinForm } from "../family/JoinForm";
 import { newHouseholdTexts } from "../family/new-household.texts";
 import { NewHouseholdForm } from "../family/NewHouseholdForm";
 import { accountTexts } from "./account.texts";
-import { DeleteAccount } from "../leaving/DeleteAccount";
-import { RetryButton } from "./RetryButton";
-import { SignOutButton } from "./SignOutButton";
+import { OtherWays } from "./OtherWays";
 
 const texts = accountTexts.noHousehold;
 
@@ -19,9 +18,7 @@ export function NoHouseholdScreen({ accountId }: { accountId: string }) {
       <Page title={newHouseholdTexts.title}>
         <p>{newHouseholdTexts.about}</p>
         <NewHouseholdForm code={code} />
-        <RetryButton className="text-button" />
-        <SignOutButton />
-        <DeleteAccount />
+        <OtherWays />
       </Page>
     );
   }
@@ -30,13 +27,13 @@ export function NoHouseholdScreen({ accountId }: { accountId: string }) {
       <p>{texts.explanation}</p>
       <p>{texts.join}</p>
       <JoinForm onNewHousehold={setCode} />
-      <p>{texts.start}</p>
-      <p className="account-id" data-testid="account-id">
-        {accountId}
-      </p>
-      <RetryButton className="text-button" />
-      <SignOutButton />
-      <DeleteAccount />
+      <OtherWays />
+      <Surface look="milk" className="form-card">
+        <p className="support">{texts.start}</p>
+        <p className="account-id" data-testid="account-id">
+          {accountId}
+        </p>
+      </Surface>
     </Page>
   );
 }
