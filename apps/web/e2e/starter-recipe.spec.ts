@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
@@ -20,7 +19,7 @@ test.describe.configure({ mode: "serial" });
 
 function readPackAgain() {
   const latest = readdirSync(migrations).filter((file) => file.endsWith("_starter_recipes.sql")).sort().at(-1);
-  execFileSync("npx", ["supabase", "db", "query", "--file", `${migrations}${latest}`], { stdio: "pipe" });
+  runSql("--file", `${migrations}${latest}`);
 }
 // Also when the second test stops halfway.
 test.afterAll(readPackAgain);
