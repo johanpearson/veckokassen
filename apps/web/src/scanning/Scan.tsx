@@ -1,5 +1,5 @@
+import { ScanBarcode } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { icons } from "../home/icons";
 import { barcodeDetector } from "./barcode-detector";
 import { ScanSheet } from "./ScanSheet";
 import { scanTexts } from "./scan.texts";
@@ -30,9 +30,7 @@ export function Scan({ onOpen, children, ...props }: ScanButtonProps) {
           onOpen();
           open();
         }}>
-        <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-          <path d={icons.scan} />
-        </svg>
+        <ScanBarcode aria-hidden="true" />
       </button>
       {step && (
         <ScanSheet key={step.kind} step={step} scanning={scanning} rows={props.rows} store={props.store} onClose={onClose}>

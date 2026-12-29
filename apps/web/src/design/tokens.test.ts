@@ -42,3 +42,23 @@ test("BR-13-A höjder anges inte i vh, som räknar in Androids systemfält i den
   const strays = globSync("**/*.{css,ts,tsx}", { cwd: src }).filter((file) => /\d[sld]?vh\b/.test(readFileSync(join(src, file), "utf8")));
   expect(strays).toEqual([]);
 });
+
+test("BR-13-A ikonerna kommer från lucide-react, så bara tallrikarna ritas för hand", () => {
+  const drawn = globSync("**/*.tsx", { cwd: src }).filter((file) => !file.startsWith("plates/") && readFileSync(join(src, file), "utf8").includes("<svg"));
+  expect(drawn).toEqual([]);
+});
+
+test("BR-13-A chips och kryssrutor finns bara i sina komponenter, så att de ser likadana ut överallt", () => {
+  const filesWith = (text: string) => globSync("**/*.tsx", { cwd: src }).filter((file) => readFileSync(join(src, file), "utf8").includes(text));
+  expect(filesWith('type="checkbox"')).toEqual(["components/CheckBox.tsx"]);
+  expect(filesWith('className="chip"')).toEqual(["components/Chip.tsx"]);
+});
+
+test("BR-13-A bara typsnittets vikter i DESIGN.md laddas och används", () => {
+  const documented = new Set([...design.matchAll(/^\| .+ \| `--font-\w+` \| [^|]+ \| (\d+) \|/gm)].map(([, weight]) => weight));
+  const styles = globSync("**/*.css", { cwd: src }).map((file) => readFileSync(join(src, file), "utf8")).join("\n");
+  const loaded = [...styles.matchAll(/familjen-grotesk\/(\d+)\.css/g)].map(([, weight]) => weight);
+  const used = [...styles.matchAll(/font-weight: (\w+)/g)].map(([, weight]) => weight);
+  expect(new Set(loaded)).toEqual(documented);
+  expect(new Set([...used, ...documented])).toEqual(documented);
+});

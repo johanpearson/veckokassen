@@ -34,7 +34,7 @@
   height: 50px;
   padding: 0 var(--space-l);
   border: 0;
-  border-radius: var(--radius-field);
+  border-radius: var(--radius-round);
   background: var(--color-pine);
   color: var(--color-white);
   font: var(--font-label);

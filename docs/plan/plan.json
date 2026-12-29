@@ -110,7 +110,7 @@
     "BR-14",
     "BR-15"
    ],
-   "description": "Startsidan, med dagens middag överst. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Startsidan, med dagens middag överst. Utseendet: docs/design/DESIGN.md.",
    "elements": [
     {
      "type": "heading",
@@ -327,7 +327,7 @@
    "satisfies": [
     "BR-1"
    ],
-   "description": "Hushållets förval: personer, middagar, matlådor, hur ofta, stil, pris och uteslutet. Samma fält som i Planera veckan. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Hushållets förval: personer, middagar, matlådor, hur ofta, stil, pris och uteslutet. Samma fält som i Planera veckan. Utseendet: docs/design/DESIGN.md.",
    "elements": [
     {
      "type": "heading",
@@ -363,7 +363,7 @@
    "satisfies": [
     "BR-18"
    ],
-   "description": "Bevakade varor för hushållet. Tills en vara går att lägga till genom skanning skrivs den i ett fält. Menyn på raden har märke, produkt i varje butik och Sluta bevaka. Under listan föreslås det som hushållet köper ofta, med Bevaka och Nej tack på varje rad. Avsnittet syns bara när det finns något att föreslå. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Bevakade varor för hushållet. Tills en vara går att lägga till genom skanning skrivs den i ett fält. Menyn på raden har märke, produkt i varje butik och Sluta bevaka. Under listan föreslås det som hushållet köper ofta, med Bevaka och Nej tack på varje rad. Avsnittet syns bara när det finns något att föreslå. Utseendet: docs/design/DESIGN.md.",
    "elements": [
     {
      "type": "heading",
@@ -421,7 +421,7 @@
     "BR-19",
     "BR-14-D"
    ],
-   "description": "Bara för den inloggade. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Bara för den inloggade. Utseendet: docs/design/DESIGN.md.",
    "elements": [
     {
      "type": "heading",
@@ -512,7 +512,7 @@
    "satisfies": [
     "BR-21"
    ],
-   "description": "Bara för den som driver appen. Utseendet: docs/design/source/etapp-4.html.",
+   "description": "Bara för den som driver appen. Utseendet: docs/design/DESIGN.md.",
    "elements": [
     {
      "type": "heading",
@@ -4344,7 +4344,7 @@
    "title": "Flikar och en startsida med veckan",
    "status": "accepted",
    "context": "Appen öppnas i dag på valen för veckan, som en inställningssida.",
-   "rationale": "Johan sa ja 26 december 2026. Hem, Recept, Lista och Hushåll. Valen blir hushållets standardval och ett steg i planeringen. Han godkände [skissen för etapp 4](https://claude.ai/artifact/DfeuwnLxePkAGeMafCcPpU) samma dag. Den finns också i docs/design/source/etapp-4.html.",
+   "rationale": "Johan sa ja 26 december 2026. Hem, Recept, Lista och Hushåll. Valen blir hushållets standardval och ett steg i planeringen. Han godkände [skissen för etapp 4](https://claude.ai/artifact/DfeuwnLxePkAGeMafCcPpU) samma dag. Utseendet är sedan ersatt av den nya designen i docs/design/DESIGN.md.",
    "satisfies": [
     "BR-14",
     "BR-15"

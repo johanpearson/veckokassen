@@ -1,6 +1,6 @@
+import { Plus } from "lucide-react";
 import { type RefCallback, useEffect, useRef, useState } from "react";
 import { NameSheet } from "../design/NameSheet";
-import { icons } from "../home/icons";
 import { listsTexts } from "./lists.texts";
 import type { OwnList } from "./own-list";
 
@@ -23,7 +23,7 @@ export function ListTabs({ lists, shown, tabRef, onShow, onMake }: ListTabsProps
   }, [shown?.id, shown?.name]);
   return (
     <>
-      <div className="tabs list-tabs">
+      <div className="list-tabs">
         <nav ref={tabs} aria-label={listsTexts.lists}>
           {[{ id: undefined, name: listsTexts.mat }, ...lists].map(({ id, name }) => (
             <button key={id ?? "mat"} ref={tabRef(id)} type="button" aria-pressed={id === shown?.id} onClick={() => onShow(id)}>
@@ -32,9 +32,7 @@ export function ListTabs({ lists, shown, tabRef, onShow, onMake }: ListTabsProps
           ))}
         </nav>
         <button type="button" aria-label={listsTexts.newList} aria-haspopup="dialog" onClick={() => setIsMaking(true)}>
-          <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-            <path d={icons.plus} />
-          </svg>
+          <Plus aria-hidden="true" />
         </button>
       </div>
       {isMaking && <NameSheet texts={listsTexts} title={listsTexts.newList} action={listsTexts.make} onSave={onMake} onClose={() => setIsMaking(false)} />}

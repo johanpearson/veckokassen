@@ -61,50 +61,6 @@
   cursor: pointer;
 }
 
-.check-row-box {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  /* Taller than the line. */
-  margin: -1px 0;
-}
-
-.check-row-box > * {
-  grid-area: 1 / 1;
-}
-
-.check-row input {
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  border: 2px solid var(--color-control);
-  border-radius: var(--space-s);
-  appearance: none;
-  cursor: pointer;
-  transition:
-    background-color var(--spring-short),
-    border-color var(--spring-short);
-}
-
-.check-row input:checked {
-  border-color: var(--color-pine);
-  background: var(--color-pine);
-}
-
-.check-row-box svg {
-  color: var(--color-white);
-  pointer-events: none;
-  scale: 0;
-  transition: scale var(--spring-long);
-}
-
-.check-row input:checked + svg {
-  scale: 1;
-}
-
 /* The price goes under the name when a word needs its room. */
 .check-row-text {
   display: flex;

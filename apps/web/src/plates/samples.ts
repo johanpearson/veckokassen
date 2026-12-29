@@ -1,4 +1,4 @@
-/** Made-up recipes: the ten plates in the design, one of each kind of dish, and one with foods we have no drawing for. Grams per ingredient. */
+/** Made-up recipes: ten common dishes, one of each kind of dish, and one with foods we have no drawing for. Grams per ingredient. */
 const gramsByRecipe: Record<string, Record<string, number>> = {
   "Ugnslax med dill och potatis": { Laxfilé: 600, Potatis: 800, "Crème fraiche": 200, Dill: 20, Citron: 100, "Gul lök": 150 },
   "Kycklinggryta med kokos": { Kycklingfilé: 600, Ris: 300, Kokosmjölk: 400, "Röd chili": 15, Koriander: 20 },

@@ -47,9 +47,3 @@
   background: var(--color-pine);
   color: var(--color-white);
 }
-
-.add-ware > button svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-}

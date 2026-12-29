@@ -1,5 +1,6 @@
 import { foodTypes, hasFoodType, type RecipeTag, styles, toggledTag } from "@veckokassen/domain";
 import { useId } from "react";
+import { Chip } from "../components/Chip";
 import { tagsTexts } from "./tags.texts";
 import { Unsure } from "./Unsure";
 
@@ -16,17 +17,17 @@ export function TagPicker({ tags, isSuggested, isMissing, onChange }: TagPickerP
   const id = useId();
   const hint = isSuggested && hasFoodType(tags) ? tagsTexts.suggested : undefined;
   const chips = (group: readonly RecipeTag[]) => (
-    <div className="chips">
+    <div className="chip-row">
       {group.map((tag) => (
-        <button key={tag} type="button" aria-pressed={tags.includes(tag)} onClick={() => onChange(toggledTag(tags, tag))}>
+        <Chip key={tag} isChosen={tags.includes(tag)} onPress={() => onChange(toggledTag(tags, tag))}>
           {tagsTexts.names[tag]}
-        </button>
+        </Chip>
       ))}
     </div>
   );
   return (
     <>
-      <fieldset className={isMissing ? "tags tags-missing" : "tags"} aria-describedby={`${id}-hint`}>
+      <fieldset className={isMissing ? "tags small-chips tags-missing" : "tags small-chips"} aria-describedby={`${id}-hint`}>
         <legend>{tagsTexts.foodTypes}</legend>
         {isMissing ? (
           <Unsure id={`${id}-hint`}>{tagsTexts.missing}</Unsure>
@@ -37,7 +38,7 @@ export function TagPicker({ tags, isSuggested, isMissing, onChange }: TagPickerP
         )}
         {chips(foodTypes)}
       </fieldset>
-      <fieldset className="tags">
+      <fieldset className="tags small-chips">
         <legend>{tagsTexts.styles}</legend>
         {chips(styles)}
       </fieldset>

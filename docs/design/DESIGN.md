@@ -1,8 +1,6 @@
 # Design
 
-Johan godkände utseendet 28 december 2026. Hela appen har färgerna, typografin, dockan och arken. Sidan `/styleguide` visar grunden och komponenterna, utan konto.
-
-Skärmarnas layout byggs om en i taget, #209 till #219. [Ombyggda skärmar](#ombyggda-skärmar) säger hur de blev. En skärm som inte är ombyggd följer [Skärmarnas innehåll](#skärmarnas-innehåll) längre ner.
+Johan godkände utseendet 28 december 2026. Sidan `/styleguide` visar färgerna, typografin och komponenterna, utan konto. Bilderna i `screens/` visar huvudskärmarna i 390 px bredd.
 
 ## Riktningen
 
@@ -69,10 +67,12 @@ Två fjädrar med CSS `linear()`: `--spring-short` (200 ms) och `--spring-long` 
 
 De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 
-- Ikonerna kommer från `lucide-react`.
+- Ikonerna kommer från `lucide-react`. Bara tallrikarna, och pilen på det som är hopfällt, är egna.
+- `CheckBox` är kryssrutan i `CheckRow` och i Våra butiker.
+- Knappar med ram eller fyllning är helt runda. Kort som går att trycka på har kortets rundning.
 - Allt som går att svepa eller dra går även att göra med knapp.
 - `Sheet` används för alla ark, menyer och frågor. Det dras ner i överkanten, så att innehållet går att skrolla. Ett upptaget ark stängs inte på något sätt.
-- `Dock` ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
+- `Dock` har flikarna Hem, Recept, Lista och Hushåll och ligger på varje skärm i ett hushåll. Den döljs när ett textfält har fokus och kommer tillbaka när tangentbordet stängs. Den har kvar sin plats, så att inget flyttar sig under fingret.
 - `CheckRow` är 44 px hög med en rad text. Kryssrutan, priset och menyn står i linje med namnets första rad. Den sveps åt höger för att bocka av och åt vänster för Har hemma, från 96 px. Svep börjar inte inom 32 px från skärmkanten, där Android har sin bakåtgest.
 - `Toast` försvinner efter 8 sekunder, men inte medan en av dess knappar har fokus eller något sparas. Ångra för en rensad vecka ligger kvar tills någon stänger den. Toasten ligger ovanför allt annat längst ner och tar ingen egen höjd.
 - `ChipRow` radbryter, så att alla val syns utan att skrolla i sidled.
@@ -80,51 +80,48 @@ De ligger i `apps/web/src/components`. Lägena syns på `/styleguide`.
 - Ett ord delas bara när det är bredare än hela raden. Behöver det mer plats får ett `BentoCard` hela bredden, och priset i `CheckRow` hamnar under namnet. Använd inte `hyphens: auto`, eftersom vissa mobiler inte kan avstava svenska.
 - Korten i `Carousel` har alltid något att trycka på, så att raden går att nå med tangentbord.
 
-## Ombyggda skärmar
+## Skärmarna
 
-**Lista** (#209): varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
+Recept, priser och `exempel.se` på bilderna är påhittade.
 
-**Listans summa och fält** (#210): överst visar ett mjölkvitt kort butiken och summan. Hela kortet är en knapp som öppnar jämförelsen. Märket "Ni sparar 15 kr" är skillnaden mot den näst billigaste butiken. Det visas bara när butiken på skärmen är billigast, ingen av de två summorna är osäker och båda har pris på samma varor. Är något pris i summorna uppskattat står det "ca". Fältet för nya varor flyter ovanför dockan, och tangentbordet är öppet mellan varorna. En toast ligger ovanför fältet. Då är fältet mjölkvitt i stället för glas, så att högst två ytor är suddiga samtidigt.
+- Utgå från 390 px. Rader delas av tunna linjer, inte av kort i kort. Respektera `safe-area-inset`.
+- Text ligger under en tallrik, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
+- Val för en rad och jämförelser öppnas i ett ark. Bekräftelser visas som toast, med Ångra när något har tagits bort.
+- Mörkt läge ingår inte i första versionen.
 
-**Hem** (#212): överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
+**Lista**: varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
-**Hems matlådor** (#213): under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.
+**Listans flikar**: listornas namn är text, med en linje i `pine` under den valda. Raden skrollar i sidled när listorna är många, och plusknappen för en ny lista ligger kvar.
 
-**Skanna** (#211): ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.
+**Listans summa och fält**: överst visar ett mjölkvitt kort butiken och summan. Hela kortet är en knapp som öppnar jämförelsen. Märket "Ni sparar 15 kr" är skillnaden mot den näst billigaste butiken. Det visas bara när butiken på skärmen är billigast, ingen av de två summorna är osäker och båda har pris på samma varor. Är något pris i summorna uppskattat står det "ca". Fältet för nya varor flyter ovanför dockan, och tangentbordet är öppet mellan varorna. En toast ligger ovanför fältet. Då är fältet mjölkvitt i stället för glas, så att högst två ytor är suddiga samtidigt.
 
-**Våra recept** (#214): överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. De har stödtextens storlek, så att varje grupp får plats på en rad i 360 px. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att minst fyra syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen, men en delad länk som inte gick att hämta utan nät är kvar.
+**Hem**: överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
 
-**Recept** (#215): receptet är en egen sida som ser ut som ett ark. Tallriken ligger överst, och texten ligger på en mjölkvit yta med arkets rundning över tallrikens nederkant. Ytan går ner bakom dockan. Hela receptet kommer upp nerifrån med `--spring-long` medan dockan står still. Mattyp och stil väljs i ett `Sheet`.
+**Hems matlådor**: under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.
 
-**Receptformuläret** (#215): egna recept och granskningen av hämtade recept har samma mjölkvita kort för rubrik och tid, ingredienser, steg och mattyp. Vägen tillbaka ligger överst, som på andra undersidor. Det som måste rättas är märkt med en varningsikon och en text om vad som saknas, i terrakotta.
+**Skanna**: ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.
 
-**Hushåll** (#216): överst ligger namnet, medlemmarna och knappen Bjud in någon. Under dem ligger två `BentoCard` bredvid varandra, matkostnaden per vecka och fördelningen mellan mattyper. Båda har en rad för varje stapel med namn och värde i text, och stapeln under. Den här veckans stapel är `pine` och märkt "nu", eftersom summan kan växa. Era vanligaste rätter har ett kort i hela bredden med liten tallrik och antal. Inställningarna och medlemmarna ligger i varsitt mjölkvitt kort. Ett kort utan historik har bara en kort text om när den kommer.
+**Våra recept**: överst ligger sökfältet och två rader chips. Den första väljer Alla, Från nätet eller Egna, och den andra har näringsfiltren. De har stödtextens storlek, så att varje grupp får plats på en rad i 360 px. Gränsen står under dem när ett filter är på. Varje recept är ett mjölkvitt kort med liten tallrik, namn, kcal och källa, så att minst fyra syns samtidigt i 390 × 844. Plusknappen i rubrikraden öppnar ett ark med fältet Klistra in länk och raden Skriv eget. En länk som delas från en annan app öppnar samma ark medan den hämtas. Stängs arket avbryts hämtningen, men en delad länk som inte gick att hämta utan nät är kvar.
 
-**Hushålls undersidor** (#217): alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Notiser, Konto och Lämna appen. Våra butiker och Koppla varorna har ett kort för sökningen och ett för raderna, och små chips väljer vilka varor som visas.
+**Recept**: receptet är en egen sida som ser ut som ett ark. Tallriken ligger överst, och texten ligger på en mjölkvit yta med arkets rundning över tallrikens nederkant. Ytan går ner bakom dockan. Hela receptet kommer upp nerifrån med `--spring-long` medan dockan står still. Mattyp och stil väljs i ett `Sheet`.
 
-**Planera och Standardval** (#218): båda har samma grupper i mjölkvita kort. Först kommer antalen med minus och plus, sedan Hur ofta? med ett `Segmented` för varje mattyp, och sist Gärna och Pris med små chips. Planera visar bara en sammanfattning i ett kort tills någon trycker på Ändra för veckan. Standardval har också ett hopfällt kort för allergier och ogillat.
+**Receptformuläret**: egna recept och granskningen av hämtade recept har samma mjölkvita kort för rubrik och tid, ingredienser, steg och mattyp. Vägen tillbaka ligger överst, som på andra undersidor. Det som måste rättas är märkt med en varningsikon och en text om vad som saknas, i terrakotta.
 
-**Välj recept** (#218): varje förslag är ett mjölkvitt kort med liten tallrik, namn, tid, pris, kcal per portion och källa. Ett valt recept har en ram i `pine` och en bock i stället för plus. Veckans dagar ligger kvar överst, och antalet valda och Till inköpslistan ligger kvar ovanför dockan. Budgeten, matlådorna och förklaringen till för få recept har varsitt kort.
+**Hushåll**: överst ligger namnet, medlemmarna och knappen Bjud in någon. Under dem ligger två `BentoCard` bredvid varandra, matkostnaden per vecka och fördelningen mellan mattyper. Båda har en rad för varje stapel med namn och värde i text, och stapeln under. Den här veckans stapel är `pine` och märkt "nu", eftersom summan kan växa. Era vanligaste rätter har ett kort i hela bredden med liten tallrik och antal. Inställningarna och medlemmarna ligger i varsitt mjölkvitt kort. Ett kort utan historik har bara en kort text om när den kommer.
 
-**Logga in, inbjudan och Hushåll i appen** (#219): fälten ligger högt upp i ett mjölkvitt kort, så att tangentbordet inte täcker dem, och knappen kommer direkt under kortet. På Logga in syns också knappen ovanför tangentbordet. I Skapa konto står det mellan fälten och knappen vad som sparas, så där ligger knappen längre ner. Den som inte har något hushåll skriver koden i ett likadant kort. Under det ligger Försök igen, Logga ut och Radera mitt konto som rader i ett kort, och sist konto-id för den som driver appen. Var ska appen öppnas? har samma rader. Hushåll i appen har en rad för varje hushåll med namn, antal personer och prisval.
+**Hushålls undersidor**: alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Notiser, Konto och Lämna appen. Våra butiker och Koppla varorna har ett kort för sökningen och ett för raderna, och små chips väljer vilka varor som visas.
+
+**Planera och Standardval**: båda har samma grupper i mjölkvita kort. Först kommer antalen med minus och plus, sedan Hur ofta? med ett `Segmented` för varje mattyp, och sist Gärna och Pris med små chips. Planera visar bara en sammanfattning i ett kort tills någon trycker på Ändra för veckan. Standardval har också ett hopfällt kort för allergier och ogillat.
+
+**Välj recept**: varje förslag är ett mjölkvitt kort med liten tallrik, namn, tid, pris, kcal per portion och källa. Ett valt recept har en ram i `pine` och en bock i stället för plus. Veckans dagar ligger kvar överst, och antalet valda och Till inköpslistan ligger kvar ovanför dockan. Budgeten, matlådorna och förklaringen till för få recept har varsitt kort.
+
+**Logga in, inbjudan och Hushåll i appen**: fälten ligger högt upp i ett mjölkvitt kort, så att tangentbordet inte täcker dem, och knappen kommer direkt under kortet. På Logga in syns också knappen ovanför tangentbordet. I Skapa konto står det mellan fälten och knappen vad som sparas, så där ligger knappen längre ner. Den som inte har något hushåll skriver koden i ett likadant kort. Under det ligger Försök igen, Logga ut och Radera mitt konto som rader i ett kort, och sist konto-id för den som driver appen. Var ska appen öppnas? har samma rader. Hushåll i appen har en rad för varje hushåll med namn, antal personer och prisval.
+
+**Näring och pris**: receptet visar näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Är någon rad uppskattad är värdet ett spann, "450–600 kcal/portion". Kan en rad vara vad som helst står det "minst 450 kcal/portion". Priset på ett recept står per portion, "ca 30 kr/portion". Kalorisnålt, Proteinrikt och Fiberrikt är filter i Våra recept och önskemål i Planera och Standardval. Gränsen står under knapparna när något av dem är valt. I Planera och Standardval står källan också där, och i Planera står båda även under sammanfattningen av valen.
 
 ## Undvik
 
 Gradienter, glas på kort eller i flera lager, emojis, ikoner i färgade rutor, stockfoton, chattbubblor, påhittade citat och slogans. Lägg inte till ett komponentbibliotek med eget utseende.
-
-## Skärmarnas innehåll
-
-Vad varje skärm innehåller och i vilken ordning. Bilderna i `screens/` och källfilerna i `source/` visar det, men med de gamla färgerna: följ dem för innehåll, aldrig för färg, typografi eller ark. Recept, priser och `exempel.se` är påhittade.
-
-**Etapp 4**, godkänd 26 december 2026: bild 6 till 12 i `screens/` och den klickbara skissen `source/etapp-4.html`. Den ersätter bild 1 (valen flyttar till Planera och Standardval) och bild 4 (listan).
-
-**Näring**, ändrat 27 december 2026: portioner och kcal per person på bild 3 har utgått. Receptet visar i stället näring per portion under ingredienserna. Förslagen och Våra recept visar kcal per portion på raden under namnet, och källan under listan. Är någon rad uppskattad är värdet ett spann, "450–600 kcal/portion", och kan en rad vara vad som helst står det "minst 450 kcal/portion", ändrat 29 december 2026. Priset på ett recept står per portion, "ca 30 kr/portion", ändrat 29 december 2026. Våra recept har filtren Kalorisnålt, Proteinrikt och Fiberrikt, se [Ombyggda skärmar](#ombyggda-skärmar). Gränsen står under knapparna när ett filter är på. Samma tre finns bland önskemålen i Planera och Standardval, med gränsen och källan under knapparna när något av dem är valt. I Planera står de också under sammanfattningen av valen.
-
-- Utgå från 390 px. Rader delas av tunna linjer, inte av kort i kort. Respektera `safe-area-inset`.
-- Fast docka längst ner: Hem, Recept, Lista, Hushåll.
-- Text ligger under en tallrik, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
-- Val för en rad och jämförelser öppnas i ett ark. Bekräftelser visas som toast, med Ångra när något har tagits bort.
-- Mörkt läge ingår inte i första versionen.
 
 ## Tallriken
 
@@ -133,7 +130,6 @@ Varje recept visas som en tecknad tallrik sedd uppifrån, aldrig som foto. Det g
 - Kant (r 49), botten (r 38,5) och enkla former för råvarorna i en 100 x 100 viewBox.
 - Kanterna är salvia, terrakotta, ockra eller benvitt. Bottnarna är dimblå eller salvia i mellanton, eftersom både ljus och mörk mat syns mot dem. Vilken tallrik det blir beror på receptets huvudråvara.
 - `plates.test.ts` räknar ut att varje råvara skiljer sig från varje botten. Titta ändå i listans storlek när en färg ändras.
-- `source/Plate.dc.html` har tio färdiga tallrikar och hjälpfunktioner för former, men med de gamla färgerna.
 - I appen byggs tallriken av titeln och receptets största råvaror. Samma recept ger alltid samma tallrik.
 - Titeln avgör vilken sorts rätt det är. En soppa eller gryta fyller tallriken med såsens färg, en gratäng, paj, pizza, pannkaka eller tortilla ritas som sig själv, och i en bowl eller sallad får varje råvara sin del. Annars ligger huvudråvaran till höger med två tillbehör bredvid.
 - Det som står i titeln syns alltid. En okänd råvara ritas bara när det inte finns annat än garnering att rita. Hellre få tydliga former än många.

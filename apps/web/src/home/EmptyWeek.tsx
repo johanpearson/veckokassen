@@ -15,7 +15,6 @@ import type { HomeWeek } from "./use-home-week";
 
 const texts = homeTexts.empty;
 
-/** The same plate as in the design. */
 const plate: PlateRecipe = {
   title: "Kycklinggryta med kokos",
   ingredients: [

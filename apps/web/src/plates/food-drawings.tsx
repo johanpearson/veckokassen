@@ -13,7 +13,6 @@ export interface FoodDrawing {
 const sticks: readonly Spot[] = [[-3, -8, 15], [1, 0, -20], [-3, 8, 30]];
 const meatballs: readonly Spot[] = [[1, -12], [9, -1], [-3, 1], [4, 12], [-10, 13]];
 
-/** Shapes and measures of those that are in the design come from docs/design/source/Plate.dc.html. */
 const drawings: Partial<Record<PlateForm, FoodDrawing>> = {
   salmon: {
     drawing: (

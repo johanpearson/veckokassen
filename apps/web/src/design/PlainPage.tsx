@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface PlainPageProps {
@@ -14,9 +15,7 @@ export function PlainPage({ title, back, tabs, children }: PlainPageProps) {
     <div className="page">
       <header className="plain-top">
         <a href={back.href}>
-          <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
+          <ChevronLeft aria-hidden="true" />
           {back.name}
         </a>
         <h1>{title}</h1>
