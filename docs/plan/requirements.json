@@ -574,7 +574,7 @@
     },
     {
      "id": "BR-20-B",
-     "text": "Hushåll visar uppskattad matkostnad per vecka, de vanligaste rätterna och fördelningen mellan mattyper."
+     "text": "Hushåll visar uppskattad matkostnad per vecka, utan sådant som inte är mat, de vanligaste rätterna och fördelningen mellan mattyper."
     }
    ]
   },

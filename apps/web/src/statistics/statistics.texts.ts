@@ -7,8 +7,8 @@ export const statisticsTexts = {
   loading: "Räknar.",
   unreachable: "Vi når inte statistiken. Kontrollera nätet och öppna sidan igen.",
   costs: "Mat per vecka",
-  aboutCosts: "Uppskattat, efter det ni har bockat av",
-  noCosts: "Kommer när ni bockar av varor med pris.",
+  aboutCosts: "Uppskattat, efter maten ni har bockat av",
+  noCosts: "Kommer när ni bockar av mat med pris.",
   noPrice: "Inga priser",
   week: (name: string) => `v. ${weekNumber({ name })}`,
   /** Not over yet, so its sum can grow. */

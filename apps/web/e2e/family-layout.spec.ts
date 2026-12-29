@@ -46,7 +46,7 @@ test("BR-20-B kostnaden och mattyperna ligger i två kort bredvid varandra, och 
 
 test("BR-20-B utan historik ryms alla kort på den första skärmen, med korta texter", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold(), "familj");
-  await expect(card(page, "Mat per vecka")).toContainText("Kommer när ni bockar av varor med pris.");
+  await expect(card(page, "Mat per vecka")).toContainText("Kommer när ni bockar av mat med pris.");
   await expect(card(page, "Vad ni har ätit")).toContainText("Kommer när en vecka med recept har gått.");
   await expect(card(page, "Era vanligaste rätter")).toContainText("Kommer efter två veckor med samma rätt.");
   await expect(page.locator("main i")).toHaveCount(0);
