@@ -1,5 +1,6 @@
 import type { PlannableRecipe } from "./candidates.ts";
-import { kindsOf, type WeekToFill } from "./possible-next.ts";
+import { canReplaceIn } from "./frequency.ts";
+import { countedResorts, type WeekToFill } from "./possible-next.ts";
 
 export type Week = readonly PlannableRecipe[];
 
@@ -9,11 +10,14 @@ export const choosing = (scoreOf: (week: Week) => number) => (weeks: readonly We
 
 export const othersIn = (recipes: Week) => (week: Week): Week => recipes.filter((recipe) => !week.includes(recipe));
 
-/** The weeks where one recipe is another with the same kinds of food, so that the week still has the chosen numbers. */
+/** The weeks where one recipe is another, so that the week still has the chosen numbers. */
 function oneChanged(recipes: Week, toFill: WeekToFill) {
   const others = othersIn(recipes);
-  const typesOf = new Map(recipes.map((recipe) => [recipe, String(kindsOf(recipe, toFill))]));
-  return (week: Week) => week.flatMap((before, place) => others(week).filter((recipe) => typesOf.get(recipe) === typesOf.get(before)).map((recipe) => week.with(place, recipe)));
+  const resortsOf = new Map(recipes.map((recipe) => [recipe, String(countedResorts(recipe, toFill.exactly))]));
+  return (week: Week) => {
+    const canReplace = canReplaceIn(week, toFill.frequencies);
+    return week.flatMap((before, place) => others(week).filter((recipe) => resortsOf.get(recipe) === resortsOf.get(before) && canReplace(before, recipe)).map((recipe) => week.with(place, recipe)));
+  };
 }
 
 interface Search {

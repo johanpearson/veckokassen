@@ -1,4 +1,4 @@
-import { type CountedType, countedTypes, type Frequencies, limitedTypes, type Tagged } from "./frequency.ts";
+import { type CountedType, countedTypes, type Frequencies, isAtLeast, limitedTypes, type Tagged } from "./frequency.ts";
 import { type LastResort, lastResorts, lastResortsOf, type MaybeLastResort } from "./last-resort.ts";
 
 /** What a week has a number of. */
@@ -10,6 +10,8 @@ type Plannable = Tagged & MaybeLastResort;
 interface Left {
   readonly dinners: number;
   readonly needs: ReadonlyMap<Kind, number>;
+  /** Those that can go on when nothing more is needed. */
+  readonly atLeast: readonly Kind[];
 }
 
 /** Recipes that count for the same kinds, so it does not matter which of them is chosen. */
@@ -19,9 +21,9 @@ interface Group {
 }
 
 /** undefined when one more recipe of these kinds is too many. */
-function afterOne({ dinners, needs }: Left, types: readonly Kind[]): Left | undefined {
-  if (dinners === 0 || types.some((type) => needs.get(type) === 0)) return undefined;
-  return { dinners: dinners - 1, needs: new Map([...needs].map(([type, need]) => [type, types.includes(type) ? need - 1 : need])) };
+function afterOne({ dinners, needs, atLeast }: Left, types: readonly Kind[]): Left | undefined {
+  if (dinners === 0 || types.some((type) => needs.get(type) === 0 && !atLeast.includes(type))) return undefined;
+  return { dinners: dinners - 1, needs: new Map([...needs].map(([type, need]) => [type, types.includes(type) ? Math.max(0, need - 1) : need])), atLeast };
 }
 
 /** Tries every number of recipes from each group. There are few groups, and at most seven dinners. */
@@ -49,6 +51,8 @@ function needsOf({ frequencies, exactly = {} }: WeekToFill): ReadonlyMap<Kind, n
   return new Map([...countedTypes, ...lastResorts].flatMap((kind) => (typeof numbers[kind] === "number" ? [[kind, numbers[kind]] as const] : [])));
 }
 
+const leftIn = (week: WeekToFill): Left => ({ dinners: week.dinners, needs: needsOf(week), atLeast: countedTypes.filter((type) => isAtLeast(type, week.frequencies)) });
+
 export interface WeekToFill {
   readonly dinners: number;
   readonly frequencies: Frequencies;
@@ -56,13 +60,16 @@ export interface WeekToFill {
   readonly exactly?: Readonly<Partial<Record<LastResort, number | undefined>>>;
 }
 
-/** What the recipe counts for among all that the week has a chosen number of. */
-export const kindsOf = (recipe: Plannable, { frequencies, exactly = {} }: WeekToFill): readonly Kind[] =>
-  [...limitedTypes(recipe, frequencies), ...lastResortsOf(recipe).filter((kind) => exactly[kind] !== undefined)];
+/** Those that the week has a chosen number of. */
+export const countedResorts = (recipe: Plannable, exactly: WeekToFill["exactly"] = {}): readonly LastResort[] => lastResortsOf(recipe).filter((kind) => exactly[kind] !== undefined);
 
-/** The recipes that can be chosen next, so that the others can still fill the week with exactly the chosen numbers. */
+/** What the recipe counts for among all that the week has a chosen number of. */
+export const kindsOf = (recipe: Plannable, { frequencies, exactly }: WeekToFill): readonly Kind[] =>
+  [...limitedTypes(recipe, frequencies), ...countedResorts(recipe, exactly)];
+
+/** The recipes that can be chosen next, so that the others can still fill the week with the chosen numbers. */
 export function possibleNext<T extends Plannable>(recipes: readonly T[], chosen: readonly T[], week: WeekToFill): readonly T[] {
-  const left = chosen.reduce<Left | undefined>((before, recipe) => before && afterOne(before, kindsOf(recipe, week)), { dinners: week.dinners, needs: needsOf(week) });
+  const left = chosen.reduce<Left | undefined>((before, recipe) => before && afterOne(before, kindsOf(recipe, week)), leftIn(week));
   const groups = groupsOf(recipes, week);
   const isPossible = (key: string, { types, count }: Group) => {
     const next = left && afterOne(left, types);

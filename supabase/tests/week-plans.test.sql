@@ -69,6 +69,12 @@ select is(public.change_week_plan('2027-W08', '{"kalorisnål": true, "proteinrik
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W04', change), '23514', null, 'BR-4-E går inte att spara: ' || change)
   from unnest(array['{"kalorisnål": 1}', '{"proteinrik": "true"}', '{"fiberrik": null}', '{"fettsnål": true}']) as change;
 
+select is(public.change_week_plan('2026-W51', '{"fisk": 1, "atLeast": ["fisk", "nöt"]}') - '{adults,children}'::text[], '{"fisk": 1, "atLeast": ["fisk", "nöt"]}', 'BR-1-D vilka mattyper som är minst sparas');
+select is(public.change_week_plan('2026-W51', '{"atLeast": []}') -> 'atLeast', '[]', 'BR-1-D alla kan vara exakta igen');
+select is(public.change_week_plan('2026-W51', '{"atLeast": ["fläsk"]}') -> 'atLeast', '["fläsk"]', 'BR-1-D listan ersätts och slås inte ihop');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W14', change), '23514', null, 'BR-1-D går inte att spara: ' || change)
+  from unnest(array['{"atLeast": ["annat"]}', '{"atLeast": "fisk"}', '{"atLeast": null}', '{"atLeast": [["fisk"]]}', '{"atLeast": {"fisk": 1}}', '{"atLeast": ["fisk", "fisk", "fisk", "fisk", "fisk", "fisk"]}']) as change;
+
 select is(public.change_week_plan('2027-W05', '{"lunchboxes": 12}') -> 'lunchboxes', '12', 'BR-3-A antalet matlådor sparas');
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W06', change), '23514', null, 'BR-3-A går inte att spara: ' || change)
   from unnest(array['{"lunchboxes": 13}', '{"lunchboxes": -1}', '{"lunchboxes": 1.5}', '{"lunchboxes": "2"}', '{"lunchboxes": null}']) as change;
@@ -96,6 +102,7 @@ select throws_ok(format('select public.change_usual_plan(%L)', change), '23514',
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is_empty($$select defaults from public.households where id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-8-C det andra hushållets standardval ger noll rader');
 select is_empty($$select preferences from public.week_plans where preferences ? 'kalorisnål'$$, 'BR-8-C det andra hushållets önskemål om näring ger noll rader');
+select is_empty($$select preferences from public.week_plans where preferences ? 'atLeast'$$, 'BR-8-C det andra hushållets val av minst ger noll rader');
 select is(public.change_usual_plan('{"dinners": 1}'), '{"dinners": 1}', 'BR-8-C det egna hushållets standardval ändras');
 
 -- An account without a household.

@@ -20,7 +20,7 @@ function textsOf(choice: EasedChoice): ChoiceTexts {
   if (choice.kind === "dislike") return { name: `Gillar inte ${choice.name}`, ifEased: `tillåter ${choice.name}`, button: `Tillåt ${choice.name}` };
   const type = tagsTexts.names[choice.type];
   const free = `${type.toLowerCase()} vara fritt`;
-  return { name: `${type} ${choice.from} ${choice.from === 1 ? "gång" : "gånger"}`, ifEased: `låter ${free}`, button: `Låt ${free}` };
+  return { name: `${type} ${choice.isAtLeast ? "minst " : ""}${choice.from} ${choice.from === 1 ? "gång" : "gånger"}`, ifEased: `låter ${free}`, button: `Låt ${free}` };
 }
 
 /** Which choice limits the most, and how many recipes fit without it. */

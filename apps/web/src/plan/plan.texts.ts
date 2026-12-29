@@ -1,4 +1,4 @@
-import { type ChildAge, countedTypes, type Frequency, wishedStyles } from "@veckokassen/domain";
+import { type ChildAge, countedTypes, type Frequency, isAtLeast, wishedStyles } from "@veckokassen/domain";
 import { nutritionTexts } from "../recipes/nutrition.texts";
 import { tagsTexts } from "../recipes/tags.texts";
 import type { WeekPlan } from "../week/week-plan";
@@ -19,7 +19,7 @@ const priceIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budge
 /** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." Leaves out what does not matter to the household. */
 function summary(plan: WeekPlan): string {
   const counts = ([[plan.adults, "vuxen", "vuxna"], [plan.children.length, "barn", "barn"], [plan.dinners, "middag", "middagar"], [plan.lunchboxes, "matlåda", "matlådor"]] as const).flatMap(counted);
-  const frequencies = countedTypes.flatMap((type) => (plan[type] === null ? [] : [`${tagsTexts.names[type].toLowerCase()} ${plan[type]}`]));
+  const frequencies = countedTypes.flatMap((type) => (plan[type] === null ? [] : [`${tagsTexts.names[type].toLowerCase()} ${isAtLeast(type, plan) ? "minst " : ""}${plan[type]}`]));
   const wishes = wishedStyles.filter((style) => plan[style]).map((style) => styles[style].toLowerCase());
   const sentences = [
     `${counts.join(", ").replace(/, ([^,]*)$/u, " och $1")}.`,
@@ -59,6 +59,8 @@ export const planTexts = {
   ages: { child_1_3: "1-3 år", child_4_9: "4-9 år", child_10_17: "10-17 år" },
   howOften: "Hur ofta?",
   frequency: (dinners: Frequency) => (dinners === null ? "Fritt" : String(dinners)),
+  exact: { name: "exakt", change: "Byt till minst" },
+  atLeast: { name: "minst", change: "Byt till exakt" },
   gladly: "Gärna",
   styles,
   price: "Pris",

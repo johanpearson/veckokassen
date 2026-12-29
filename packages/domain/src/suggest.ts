@@ -10,7 +10,7 @@ type Recipes = readonly PlannableRecipe[];
 
 /** The ids of the recipes. */
 export interface Suggestions {
-  /** One for each dinner. Together they have exactly the chosen number of each kind of food. */
+  /** One for each dinner. Together they have the chosen number of each kind of food. */
   readonly week: readonly string[];
   /** To change to. */
   readonly others: readonly string[];

@@ -1,4 +1,4 @@
-import { candidatesFor, type CountedType, countedTypes, limitedTypes, mostSuggested, typeCounts } from "@veckokassen/domain";
+import { candidatesFor, type CountedType, countedTypes, isAtLeast, limitedTypes, mostSuggested, typeCounts } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -29,7 +29,7 @@ export interface Question {
 /** What is missing for the week and those to change to. */
 interface Missing {
   readonly ofType: ReadonlyMap<CountedType, number>;
-  /** For the dinners without a chosen type. */
+  /** For the dinners without a chosen type. Those of a type with a least number can fill them too. */
   readonly ofFree: number;
   /** Of any type that can be in the week. */
   readonly inAll: number;
@@ -42,9 +42,13 @@ function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
   const free = candidates.filter((recipe) => limitedTypes(recipe, plan).length === 0);
   const usable = freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => !free.includes(recipe));
   const newIds = new Set(others.filter((recipe) => isNew(recipe, now)).map(({ id }) => id));
+  const ofType = new Map(typeCounts(usable, plan).filter(({ count, wanted }) => count < wanted).map(({ type, count, wanted }) => [type, wanted - count]));
+  const open = candidates.filter((recipe) => limitedTypes(recipe, plan).every((type) => isAtLeast(type, plan)));
+  // The least numbers are taken from the same recipes, except for what is missing of them.
+  const least = countedTypes.filter((type) => isAtLeast(type, plan)).reduce((sum, type) => sum + (plan[type] ?? 0) - (ofType.get(type) ?? 0), 0);
   return {
-    ofType: new Map(typeCounts(usable, plan).filter(({ count, wanted }) => count < wanted).map(({ type, count, wanted }) => [type, wanted - count])),
-    ofFree: Math.max(0, freeDinners(plan) - free.length),
+    ofType,
+    ofFree: Math.max(0, freeDinners(plan) + least - open.length),
     inAll: Math.max(0, mostSuggested - usable.length, enoughNew - usable.filter(({ id }) => newIds.has(id)).length),
   };
 }
@@ -66,9 +70,10 @@ export function questionFor(asked: Asked): Question | undefined {
   // The function takes one of each type in turn, so with too many types there are too few of the one that is lacking.
   const freeTypes = Math.min(ofFree, maxTypes);
   const typesWithRoom = Math.max(ofType.size + freeTypes, Math.floor(inAll / most) || 0);
-  const isFree = (type: CountedType) => ofFree > 0 && asked.week.plan[type] === null;
+  const isFree = (type: CountedType) => ofFree > 0 && (asked.week.plan[type] === null || isAtLeast(type, asked.week.plan));
   const rank = (type: CountedType) => ofType.get(type) ?? (isFree(type) ? 0.5 : 0);
   const types = typesInTurn(asked.week).toSorted((a, b) => rank(b) - rank(a)).slice(0, Math.min(maxTypes, typesWithRoom));
-  const share = Math.max(most, Math.ceil(ofFree / Math.max(1, types.filter(isFree).length)));
+  const freeShare = Math.ceil(ofFree / Math.max(1, types.filter(isFree).length));
+  const share = Math.max(...types.map((type) => (ofType.get(type) ?? 0) + (isFree(type) ? freeShare : 0)));
   return types.length === 0 ? undefined : { types, count: Math.min(mostSuggested, Math.max(inAll, share * types.length)) };
 }

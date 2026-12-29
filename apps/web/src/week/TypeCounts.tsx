@@ -9,7 +9,7 @@ export function TypeCounts({ recipes, frequencies }: { recipes: readonly SavedRe
   return (
     <output className="type-counts">
       {counts.map((each) => {
-        const Text = each.count === each.wanted ? "span" : "strong";
+        const Text = each.isFollowed ? "span" : "strong";
         return <Text key={each.type}>{weekTexts.typeCount(each)}</Text>;
       })}
     </output>

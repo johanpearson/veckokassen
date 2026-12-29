@@ -67,6 +67,7 @@ test("BR-1-B, BR-2-A fisk 2 gånger och Hitta recept ger en markerad vecka med 2
   await isChosen(page, "Fisk Fritt");
   await pressAndSave(page, "Fisk 2");
   await isChosen(page, "Fisk 2");
+  await pressAndSave(page, "Fisk minst. Byt till exakt");
   await goTo(page, "Hitta recept");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(typeCounts(page)).toHaveText("Fisk 2 av 2");
@@ -92,7 +93,7 @@ test("BR-1-B varje mattyp går att ställa in, finns kvar efter omladdning, bara
   const choices = ["Fisk 1", "Vego 2", "Kyckling 0", "Nöt 3"];
   for (const choice of [...choices, "Fläsk 1", "Fläsk Fritt"]) await pressAndSave(page, choice);
   await page.reload();
-  await expect(page.getByText("Gånger i veckan: fisk 1, vego 2, kyckling 0, nöt 3.")).toBeVisible();
+  await expect(page.getByText("Gånger i veckan: fisk minst 1, vego minst 2, kyckling 0, nöt minst 3.")).toBeVisible();
   await openChoices(page);
   for (const choice of [...choices, "Fläsk Fritt"]) await isChosen(page, choice);
   await press(page, "Nästa vecka");
@@ -162,7 +163,7 @@ test("BR-1-B nya val ändrar inte en vecka som redan är fylld, men avvikelsen s
   await expect(page.getByRole("dialog")).toBeVisible();
   await expectNoAxeErrors(page);
   await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
-  await expect(typeCounts(page)).toHaveText("Fisk 0 av 0Vego 3 av 3");
+  await expect(typeCounts(page)).toHaveText(/^Fisk 0 av 0Vego [3-7], minst 3$/);
 });
 
 test("SYN-5-C ett förslag säger vilken vara det använder resten av, och texten ändras när veckan ändras", async ({ page }) => {

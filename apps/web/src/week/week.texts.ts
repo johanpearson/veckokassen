@@ -42,8 +42,8 @@ export const weekTexts = {
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,
   remove: ({ title }: SavedRecipe) => `Ta bort ${title}`,
   count: (chosen: readonly string[], dinners: number) => `${chosen.length} av ${dinners} valda`,
-  /** "Fisk 3 av 2" */
-  typeCount: ({ type, count, wanted }: TypeCount) => `${tagsTexts.names[type]} ${count} av ${wanted}`,
+  /** "Fisk 3 av 2", "Fisk 3, minst 2" */
+  typeCount: ({ type, count, wanted, isAtLeast }: TypeCount) => `${tagsTexts.names[type]} ${count}${isAtLeast ? ", minst" : " av"} ${wanted}`,
   suggestions: "Förslag",
   suggesting: "Letar recept till veckan.",
   suggestAnother: "Föreslå en ny vecka",
