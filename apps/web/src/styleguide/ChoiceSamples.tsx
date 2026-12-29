@@ -7,7 +7,8 @@ import { choiceSampleTexts as texts } from "./component-samples.texts";
 
 export function ChoiceSamples({ onChange }: { onChange: (latest: LatestChange) => void }) {
   const [week, setWeek] = useState<(typeof texts.week)[number]["value"]>("this");
-  const [order, setOrder] = useState<(typeof texts.order)[number]["value"]>("place");
+  // Nothing is chosen from the start.
+  const [order, setOrder] = useState<(typeof texts.order)[number]["value"] | null>(null);
   const [wishes, setWishes] = useState<readonly string[]>([texts.wish[0]]);
   const toggle = (wish: string) => setWishes(wishes.includes(wish) ? wishes.filter((other) => other !== wish) : [...wishes, wish]);
   return (

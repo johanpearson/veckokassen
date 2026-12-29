@@ -36,7 +36,7 @@ export const watchedTexts = {
     notLinked: "Välj rätt vara i butiken",
     noOffer: "Ingen kampanj just nu",
   } satisfies Record<Status, string>,
-  put: "Lägg på listan",
+  isOnList: "Ligger på listan",
   putFor: ({ ware }: Named) => `Lägg på listan: ${ware}`,
   change: ({ ware }: Named) => `Ändra ${ware}`,
   chooseBrand: "Märke",

@@ -1,3 +1,4 @@
+import { Surface } from "../components/Surface";
 import { storesTexts } from "./stores.texts";
 import { useSearch } from "./use-search";
 import { waresTexts } from "./wares.texts";
@@ -13,7 +14,7 @@ export function SearchWares({ done, all, onFound }: SearchWaresProps) {
   const { status, search } = useSearch(onFound);
   const isSearching = status === "searching";
   return (
-    <section className="search-wares">
+    <Surface look="milk" className="form-card search-wares">
       <p>{waresTexts.progress({ done, all })}</p>
       {done < all && (
         <>
@@ -24,6 +25,6 @@ export function SearchWares({ done, all, onFound }: SearchWaresProps) {
         </>
       )}
       <output>{status && (isSearching ? waresTexts.searching : storesTexts.problems[status])}</output>
-    </section>
+    </Surface>
   );
 }

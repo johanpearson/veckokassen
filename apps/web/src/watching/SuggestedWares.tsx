@@ -1,5 +1,6 @@
 import type { OftenBought } from "@veckokassen/domain";
-import { type RefObject, useId } from "react";
+import type { RefObject } from "react";
+import { Group } from "../design/Group";
 import type { LatestChange } from "../design/latest-change";
 import { SuggestedRow } from "./SuggestedRow";
 import type { Watching } from "./use-watched";
@@ -15,7 +16,6 @@ interface SuggestedWaresProps {
 
 /** What the household buys often and can watch, or say no to. */
 export function SuggestedWares({ watching, latestRef, onLatest }: SuggestedWaresProps) {
-  const id = useId();
   if (watching.suggested.length === 0) return null;
 
   const answer = async (saving: Promise<Saved>, saved: LatestChange | undefined) => {
@@ -31,13 +31,12 @@ export function SuggestedWares({ watching, latestRef, onLatest }: SuggestedWares
   };
   const decline = (ware: OftenBought) => answer(watching.decline(ware), { text: watchedTexts.declined(ware), undo: () => void answer(watching.undoDecline(ware), undefined) });
   return (
-    <section className="suggested-wares" aria-labelledby={id}>
-      <h2 id={id}>{watchedTexts.suggested}</h2>
-      <ul className="rows watched">
+    <Group title={watchedTexts.suggested} look="rows-card">
+      <ul className="rows watched suggested-wares">
         {watching.suggested.map((ware) => (
           <SuggestedRow key={ware.ware} ware={ware} onWatch={() => void watch(ware)} onDecline={() => void decline(ware)} />
         ))}
       </ul>
-    </section>
+    </Group>
   );
 }

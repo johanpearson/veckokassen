@@ -11,23 +11,6 @@
   align-content: start;
 }
 
-/* Cards with rows. */
-.family > .surface-milk {
-  padding: 0 var(--space-l);
-}
-
-.family :is(.link-rows, .family-list) {
-  margin: 0;
-}
-
-.family :is(.link-row, .member):last-child {
-  border-bottom: 0;
-}
-
-.family .link-row {
-  min-height: 52px;
-}
-
 .family .member {
   min-height: 56px;
   padding: var(--space-xs) 0;

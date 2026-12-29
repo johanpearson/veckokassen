@@ -1,6 +1,6 @@
 import { estimatedWares } from "@veckokassen/domain";
 import { RetryButton } from "../account/RetryButton";
-import { Page } from "../design/Page";
+import { PlainPage } from "../design/PlainPage";
 import { Tabs } from "../navigation/Tabs";
 import { Attribution } from "./Attribution";
 import { searchesOfPriceList } from "./searches-of-price-list";
@@ -13,7 +13,8 @@ import { waresTexts } from "./wares.texts";
 export function WaresScreen() {
   const { stores, wares, isUnreachable, load, save } = useWares();
   return (
-    <Page title={waresTexts.title} intro={waresTexts.intro} link={<a href={storesUrl}>{waresTexts.back}</a>} tabs={<Tabs shown="family" />}>
+    <PlainPage title={waresTexts.title} back={{ href: storesUrl, name: waresTexts.back }} tabs={<Tabs shown="family" />}>
+      <p>{waresTexts.intro}</p>
       {isUnreachable && (
         <>
           <p role="alert">{waresTexts.unreachable}</p>
@@ -29,6 +30,6 @@ export function WaresScreen() {
           <Attribution />
         </>
       )}
-    </Page>
+    </PlainPage>
   );
 }

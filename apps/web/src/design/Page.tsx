@@ -3,27 +3,20 @@ import { pageTexts } from "./page.texts";
 
 interface PageProps {
   title: string;
-  intro?: ReactNode;
-  link?: ReactNode;
-  /** Not before the person is in a household. */
-  tabs?: ReactNode;
   children: ReactNode;
 }
 
 /** The frame of a screen: the title, and the content below. */
-export function Page({ title, intro, link, tabs, children }: PageProps) {
+export function Page({ title, children }: PageProps) {
   return (
     <div className="page">
       <header className="top-field">
         <div className="top-bar">
           <span>{pageTexts.appName}</span>
-          {link}
         </div>
         <h1>{title}</h1>
-        {intro && <p>{intro}</p>}
       </header>
       <main className="content">{children}</main>
-      {tabs}
     </div>
   );
 }

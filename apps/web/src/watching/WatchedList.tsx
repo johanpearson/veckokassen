@@ -1,8 +1,10 @@
 import { useRef, useState } from "react";
+import { Surface } from "../components/Surface";
 import type { LatestChange } from "../design/latest-change";
 import { putOnMat } from "../shopping/put-on-mat";
 import { shoppingTexts } from "../shopping/shopping.texts";
 import type { ShownWare } from "./shown-wares";
+import { useOnList } from "./use-on-list";
 import type { Watching } from "./use-watched";
 import { watchedTexts } from "./watched.texts";
 import type { WatchedWare } from "./watched-wares";
@@ -17,12 +19,13 @@ interface WatchedListProps {
 
 export function WatchedList({ wares, watching, onLatest }: WatchedListProps) {
   const [opened, setOpened] = useState<string>();
+  const onList = useOnList();
   const list = useRef<HTMLUListElement>(null);
   const open = wares.find(({ ware }) => ware === opened);
 
   const put = async (ware: WatchedWare) => {
     onLatest({ text: shoppingTexts.added(watchedTexts.wareName(ware)) });
-    if ((await putOnMat(ware.ware)) === "refused") onLatest({ text: shoppingTexts.refused });
+    if (!(await putOnMat(ware.ware))) onLatest({ text: shoppingTexts.refused });
   };
   const undo = async (ware: WatchedWare) => {
     list.current?.focus({ preventScroll: true });
@@ -37,11 +40,13 @@ export function WatchedList({ wares, watching, onLatest }: WatchedListProps) {
   };
   return (
     <>
-      <ul ref={list} className="rows watched" tabIndex={-1} aria-label={watchedTexts.list}>
-        {wares.map((ware) => (
-          <WatchedRow key={ware.ware} ware={ware} hasStores={watching.hasStores} onPut={() => void put(ware)} onChange={() => setOpened(ware.ware)} />
-        ))}
-      </ul>
+      <Surface look="milk" className="rows-card">
+        <ul ref={list} className="rows watched" tabIndex={-1} aria-label={watchedTexts.list}>
+          {wares.map((ware) => (
+            <WatchedRow key={ware.ware} ware={ware} hasStores={watching.hasStores} {...onList(ware.ware)} onPut={() => void put(ware)} onChange={() => setOpened(ware.ware)} />
+          ))}
+        </ul>
+      </Surface>
       {open && <WatchedSheet key={open.ware} ware={open} choose={watching.choose} link={watching.link} onStop={() => void stop(open)} onClose={() => setOpened(undefined)} />}
     </>
   );

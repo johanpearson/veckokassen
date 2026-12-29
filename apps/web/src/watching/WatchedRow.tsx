@@ -1,9 +1,12 @@
-import { icons } from "../home/icons";
+import { Check, EllipsisVertical, Plus } from "lucide-react";
+import { Badge } from "../components/Badge";
 import { keyOf } from "../stores/store";
 import type { ShownWare } from "./shown-wares";
+import type { OnList } from "./use-on-list";
 import { watchedTexts } from "./watched.texts";
+import "./WatchedRow.css";
 
-interface WatchedRowProps {
+interface WatchedRowProps extends OnList {
   ware: ShownWare;
   /** Without a store there is nothing to say about campaigns. */
   hasStores: boolean;
@@ -11,27 +14,28 @@ interface WatchedRowProps {
   onChange: () => void;
 }
 
-export function WatchedRow({ ware, hasStores, onPut, onChange }: WatchedRowProps) {
+export function WatchedRow({ ware, hasStores, isOnList, canPut, onPut, onChange }: WatchedRowProps) {
   const { offers, status } = ware;
+  const about = [watchedTexts.brand(ware), hasStores && offers.length === 0 && watchedTexts.statuses[status]];
+  const Icon = isOnList ? Check : Plus;
   return (
     <li>
       <div>
         <h2>{ware.ware}</h2>
-        <p className="support">{watchedTexts.brand(ware)}</p>
+        <p className="support">{about.filter(Boolean).join(". ")}</p>
         {offers.map(({ store, offer }) => (
-          <p key={keyOf(store)} className="support">
+          <Badge key={keyOf(store)} tone="terracotta">
             {watchedTexts.offer(store, offer)}
-          </p>
+          </Badge>
         ))}
-        {hasStores && offers.length === 0 && <p className="support">{watchedTexts.statuses[status]}</p>}
+        {isOnList && <Badge tone="mist">{watchedTexts.isOnList}</Badge>}
       </div>
-      <button type="button" className="text-button" aria-label={watchedTexts.putFor(ware)} onClick={onPut}>
-        {watchedTexts.put}
+      {/* Not disabled, because the button would lose its focus. */}
+      <button type="button" className="put-button" aria-label={watchedTexts.putFor(ware)} aria-disabled={!canPut} onClick={() => canPut && onPut()}>
+        <Icon size={22} aria-hidden="true" />
       </button>
       <button type="button" className="more-button" aria-label={watchedTexts.change(ware)} aria-haspopup="dialog" onClick={onChange}>
-        <svg viewBox="0 0 24 24" width="24" aria-hidden="true">
-          <path d={icons.more} />
-        </svg>
+        <EllipsisVertical size={20} aria-hidden="true" />
       </button>
     </li>
   );

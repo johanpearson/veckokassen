@@ -29,3 +29,11 @@
   padding: 0;
   border: 0;
 }
+
+/* Small enough for a group of three to fit on one line in 360 px. */
+.small-chips .chip {
+  padding: 0 var(--space-m);
+  font: var(--font-support);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

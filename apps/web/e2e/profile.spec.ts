@@ -6,6 +6,7 @@ import { answerStartTab } from "./start-tab";
 import { showWholePage } from "./whole-page";
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
+const startTab = (page: Page, name: string) => page.getByRole("radio", { name, exact: true });
 const members = (page: Page) => page.getByRole("list", { name: "Medlemmar" }).getByRole("listitem");
 const openProfile = async (page: Page, account: { email: string }) => {
   await signIn(page, account, "familj");
@@ -86,9 +87,9 @@ test("BR-19-A utan nät säger profilen att det inte sparades, och valet går ti
   await openProfile(page, await createAccountWithHousehold());
   await expect(page.getByLabel("Namn")).toBeVisible();
   await context.setOffline(true);
-  await press(page, "Lista");
+  await startTab(page, "Lista").click();
   await expectNotSaved(page);
-  await expect(page.getByRole("button", { name: "Hem", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(startTab(page, "Hem")).toBeChecked();
   await page.getByLabel("Namn").fill("Alex");
   await page.getByLabel("Namn").press("Enter");
   await expectNotSaved(page);
@@ -157,8 +158,8 @@ test("BR-19-A utan nät säger lösenordsbytet vad som är fel", async ({ page, 
 
 test("BR-14-D den som väljer Lista får appen öppnad på listan, även utan nät, tills hen ändrar valet", async ({ page, context }) => {
   await openProfile(page, await createAccountWithHousehold());
-  await press(page, "Lista");
-  await expect(page.getByRole("button", { name: "Lista", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await startTab(page, "Lista").click();
+  await expect(startTab(page, "Lista")).toBeChecked();
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await expectAppOpensOn(page, "Inköpslista");
 
@@ -174,7 +175,7 @@ test("BR-14-D den som väljer Lista får appen öppnad på listan, även utan n�
 
   await page.reload();
   const saved = page.waitForResponse("**/rpc/save_my_start_tab");
-  await press(page, "Hem");
+  await startTab(page, "Hem").click();
   await saved;
   await expectAppOpensOn(page, "Vad vill ni äta i veckan?");
 });
