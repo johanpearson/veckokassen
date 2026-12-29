@@ -13,6 +13,11 @@ const openTell = async (page: Page, text: string) => {
   await tell(page).click();
   await expect(message(page)).toHaveValue(text);
 };
+const expectText = async (page: Page, text: string) => {
+  await openTell(page, text);
+  await page.keyboard.press("Escape");
+};
+const nothingNew = "Inköpslistan är uppdaterad.";
 const send = (page: Page) => tellSheet(page).getByRole("button", { name: "Skicka" });
 const who = (page: Page, name: string) => tellSheet(page).getByRole("radio", { name: new RegExp(`^${name}`) });
 const undo = (page: Page) => page.getByRole("button", { name: "Ångra" });
@@ -63,7 +68,7 @@ async function answerWith(page: Page, json: object, wait?: Promise<void>) {
   return asked;
 }
 
-test("BR-22-A Meddela syns bara när personen har lagt till eller tagit bort egna varor, för varje lista för sig", async ({ page }) => {
+test("BR-22-A Meddela finns alltid, och texten är vad personen själv har lagt till eller tagit bort, för varje lista för sig", async ({ page }) => {
   const { anna, bo } = await household();
   await call(bo, "own_items", { id: crypto.randomUUID(), text: "ost" });
   await openMat(page, anna);
@@ -72,19 +77,19 @@ test("BR-22-A Meddela syns bara när personen har lagt till eller tagit bort egn
   await box(page, "ost").click();
   await openBasket(page);
   await expect(box(page, "ost")).toBeChecked();
-  await expect(tell(page)).toHaveCount(0);
+  await expectText(page, nothingNew);
   await box(page, "ost").click();
 
   await remove(page, "ost");
-  await expect(tell(page)).toBeVisible();
+  await expectText(page, "Borttaget: ost.");
   await undo(page).click();
-  await expect(tell(page)).toHaveCount(0);
+  await expectText(page, nothingNew);
   await write(page, "kaffe");
-  await expect(tell(page)).toBeVisible();
   await page.getByRole("button", { name: "Ny lista" }).click();
   await sheet(page).getByRole("textbox").fill("Apoteket");
   await sheet(page).getByRole("button", { name: "Skapa lista" }).click();
-  await expect(tell(page)).toHaveCount(0);
+  await expect(sheet(page)).toHaveCount(0);
+  await expectText(page, nothingNew);
   await write(page, "plåster");
   await openTell(page, "Nytt: plåster.");
   await page.keyboard.press("Escape");
@@ -100,7 +105,7 @@ test("BR-22-A en borttagen rad räknas bara när det finns en egen vara i den", 
   await openMat(page, anna);
   await remove(page, "ägg");
   await expect(page.getByText("Ägg är borttagen, inte köpt")).toBeVisible();
-  await expect(tell(page)).toHaveCount(0);
+  await expectText(page, nothingNew);
   await write(page, "2 bananer");
   await openTell(page, "Nytt: 2 bananer.");
 });
@@ -122,7 +127,7 @@ test("BR-22-B, BR-22-D Alla är förvalt, arket visar vem som inte går att nå,
   await send(page).click();
   await expect(latest(page)).toHaveText("Notisen gick till Bo. Cleo fick den inte.");
   await expect(latest(page)).toBeFocused();
-  await expect(tell(page)).toHaveCount(0);
+  await expectText(page, nothingNew);
 
   await remove(page, "mjölk");
   await openTell(page, "Borttaget: mjölk.");
@@ -206,12 +211,12 @@ test("BR-22-A Meddela syns inte för den som är ensam, och ändringarna raderas
   await answered;
   await expect(box(page, "mjölk")).toBeVisible();
   await expect(tell(page)).toHaveCount(0);
-  await createAccountInHouseholdOf(account);
+  await listenToList(await createAccountInHouseholdOf(account));
   await page.reload();
   await expect(tell(page)).toBeVisible();
 
   await signOut(page);
   await openMat(page, account);
   await expect(box(page, "mjölk")).toBeVisible();
-  await expect(tell(page)).toHaveCount(0);
+  await openTell(page, nothingNew);
 });

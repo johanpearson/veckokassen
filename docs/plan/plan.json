@@ -4386,7 +4386,7 @@
    "title": "Notiser om listan skickas bara när någon trycker",
    "status": "accepted",
    "context": "Listan delas i realtid, men den som inte har appen öppen märker inte att något är nytt.",
-   "rationale": "Johan sa ja 28 december 2026. En notis för varje vara hade blivit för många. Mobilen minns personens egna ändringar, så databasen behöver ingen historik över vem som ändrade vad. Ändringar från en annan mobil kommer därför inte med. Första versionen gäller bara egna varor, eftersom ett receptbyte kan ändra många rader på en gång.",
+   "rationale": "Johan sa ja 28 december 2026. En notis för varje vara hade blivit för många. Mobilen minns personens egna ändringar, så databasen behöver ingen historik över vem som ändrade vad. Ändringar från en annan mobil kommer därför inte med. Ändrat 29 december 2026: knappen visas alltid när det finns någon att meddela, eftersom Johan inte hittade den. Texten räknar bara upp egna varor, eftersom ett receptbyte kan ändra många rader på en gång.",
    "satisfies": [
     "BR-22"
    ]
