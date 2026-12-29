@@ -47,6 +47,7 @@ export const weekTexts = {
   suggestions: "Förslag",
   suggesting: "Letar recept till veckan.",
   suggestAnother: "Föreslå en ny vecka",
+  noOtherWeek: "Det finns ingen annan vecka som är nästan lika billig. Ändra valen eller byt ett recept.",
   another: {
     question: "Byta ut hela veckan?",
     explanation: "Recepten som ligger i veckan nu byts mot nya förslag. Det gäller för hela hushållet.",

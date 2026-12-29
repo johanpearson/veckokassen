@@ -1,4 +1,5 @@
 import type { Compare, PlannableRecipe, SuggestionRequest } from "./candidates.ts";
+import { kronorWithoutPrice } from "./purchase.ts";
 import { offersIn, recipeCost } from "./recipe-cost.ts";
 
 /** "budget" and "cheapest" sort by price. Only "cheapest" chooses the week with the lowest sum, and with "any" the price does not matter. */
@@ -10,10 +11,10 @@ interface PortionPrice {
   readonly hasOffer: boolean;
 }
 
-/** For one portion of what the household makes, since a price for several depends on how much it needs. A recipe where a price is missing would look too cheap, so it comes after the others. */
+/** For one portion of what the household makes, since a price for several depends on how much it needs. */
 function portionPrice(recipe: PlannableRecipe, { portions, store }: SuggestionRequest): PortionPrice {
   const { used, withoutPrice } = recipeCost(recipe, portions, store);
-  return { ore: withoutPrice > 0 ? Number.MAX_VALUE : Math.round((used / portions) * 100), hasOffer: offersIn(recipe, { portions, store }).length > 0 };
+  return { ore: Math.round(((used + withoutPrice * kronorWithoutPrice) / portions) * 100), hasOffer: offersIn(recipe, { portions, store }).length > 0 };
 }
 
 const isWithinTenth = (ore: number, lowest: number) => ore * 10 <= lowest * 11;

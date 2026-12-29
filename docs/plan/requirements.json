@@ -153,7 +153,7 @@
      "id": "BR-5-B",
      "given": "valet så billigt som möjligt",
      "when": "förslagen skapas",
-     "then": "sorteras de efter lägst pris per portion"
+     "then": "sorteras de efter lägst pris per portion, och veckan är den där hela inköpslistan blir billigast, så att rätter som delar förpackningar går före. Bland veckor som kostar högst 10 procent mer väljs den med flest hjärtmärkta recept. Föreslå en ny vecka ger en annan vecka inom samma 10 procent, och finns ingen säger appen det. Startpaketets recept tävlar på samma villkor som de andra"
     },
     {
      "id": "BR-5-C",
@@ -186,7 +186,7 @@
      "id": "BR-6-C",
      "given": "att pris saknas eller hämtningen misslyckas",
      "when": "priset räknas ut",
-     "then": "används schablonpriset och märks som uppskattat. Priset på ett recept visas per portion, till exempel ca 30 kr/portion"
+     "then": "används schablonpriset och märks som uppskattat. En vara utan eget schablonpris får priset för sin sort, till exempel lammfärs för färs, och bara en vara av okänd sort saknar pris. Priset på ett recept visas per portion, till exempel ca 30 kr/portion"
     },
     {
      "id": "BR-6-D",

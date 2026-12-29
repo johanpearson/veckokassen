@@ -4,6 +4,7 @@ import { type Unit, unitFor } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Cost, packsNeeded, type Purchase, purchaseOf, sumOf, itemsWithAmount } from "./purchase.ts";
 import type { Price } from "./read-prices.ts";
+import { roughPurchaseOf } from "./rough-purchase.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
 import type { StoreProduct } from "./suggested-product.ts";
 
@@ -65,10 +66,10 @@ function kindOf({ offers }: Paid, product: NamedProduct | undefined): Pick<Ordin
   return { kind: "offer", product, terms: { count: Math.max(...offers.map(({ count }) => count)), needsCard: offers.some(({ needsCard }) => needsCard) } };
 }
 
-/** At what the household has paid in the store or without one, or else at our own estimate. For when the store's price is not known. */
+/** At what the household has paid in the store or without one, or else at our own estimate, which is rough for a ware that is not in prices.ts. For when the store's price is not known. */
 export function ownPurchaseIn(item: ShoppingItem, store?: StoreWithPrices): StorePurchase | undefined {
   const estimate = purchaseOf(item);
-  if (!estimate) return undefined;
+  if (!estimate) return roughPurchaseOf(item);
   const paid = store?.correctedPrices?.[item.name] ?? store?.householdPrices?.[item.name];
   if (paid === undefined) return { ...estimate, kind: "estimated" };
   const kronor = estimate.packs * paid;

@@ -52,6 +52,7 @@ export { foodShares } from "./food-shares.ts";
 export type { FoodGroup, FoodShares } from "./food-shares.ts";
 export { countedTypes, frequencyChoices, limitedTypes, typeCounts } from "./frequency.ts";
 export type { CountedType, Frequencies, Frequency, TypeCount } from "./frequency.ts";
+export { isSameWeek } from "./near-cheapest.ts";
 export { fewestPromised, mostSuggested, suggest } from "./suggest.ts";
 export type { Suggestions } from "./suggest.ts";
 export { bestFirst, candidatesFor } from "./candidates.ts";

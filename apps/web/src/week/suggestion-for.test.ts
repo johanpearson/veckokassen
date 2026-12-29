@@ -70,6 +70,15 @@ test("BR-11-A ett recept ur startpaketet är kvar i veckan, men inget annat ur d
   }
 });
 
+test("BR-5-B, BR-11-A med så billigt som möjligt tävlar startpaketet på lika villkor, men annars är det reserv", () => {
+  const costing = (id: string, item: string, householdId: string | null): AnyRecipe => ({ ...recipes[0]!, id, householdId, ingredients: [{ status: "clear", original: "", item, amount: 500, unit: "g" }] });
+  const both = [costing("dyrt från nätet", "laxfilé", "a"), costing("billigt i startpaketet", "pasta", null)];
+  const weekFor = (priceLevel: WeekPlan["priceLevel"]) => suggestionFor({ name: "2026-W53", week: { ...week, plan: { ...plan, dinners: 1, priceLevel } }, recipes: both, seed: 1, swappedOut: [] }).weekIds;
+  expect(weekFor("cheapest")).toEqual(["billigt i startpaketet"]);
+  expect(weekFor("budget")).toEqual(["dyrt från nätet"]);
+  expect(weekFor("any")).toEqual(["dyrt från nätet"]);
+});
+
 /** Made up, for 100 g. */
 const facts: ProductPrice = { amount: 100, unit: "g", price: null, memberPrice: null, multiPrice: null, multiCount: null, memberMultiPrice: null, memberMultiCount: null, offerPrice: null, normalPrice: null, offerLabel: null };
 const storeWith = (name: string, prices: Readonly<Record<string, number>>, isForWeek = false): ListStore =>

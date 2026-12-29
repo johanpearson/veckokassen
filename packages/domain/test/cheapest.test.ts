@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bestFirst, cheaperSwaps, costOf, type Frequencies, forPortions, lunchboxesIn, type PlannableRecipe, type RecipeTag, replacementFor, type ShoppingRow, shoppingList, suggest, type SuggestionRequest, unitNames } from "../src/index.ts";
+import { bestFirst, cheaperSwaps, costIn, type Frequencies, forPortions, lunchboxesIn, type PlannableRecipe, type RecipeTag, replacementFor, type ShoppingRow, shoppingList, suggest, type SuggestionRequest, unitNames } from "../src/index.ts";
 
 /** "600 g potatis", or only "salt". */
 function row(original: string) {
@@ -28,17 +28,15 @@ function suggested(changes: Partial<SuggestionRequest>) {
   return answer;
 }
 
-/** No estimated price, and two recipes have each, so that no week has more than two with the same main ware. */
+/** Two recipes have each, so that no week has more than two with the same main ware. */
 const mainWares = ["sej", "gravad lax", "kassler", "köttbullar", "chorizo", "renskav"];
 
 /** What the shopping list says that the week costs. The lunch boxes are spread in the order of the ids. */
 function listSum(week: readonly PlannableRecipe[], { portions, lunchboxes }: Pick<SuggestionRequest, "portions" | "lunchboxes">): number {
   const dishes = week.map(({ id, tags }) => ({ id, isSuitable: tags.includes("matlåda") })).sort((a, b) => (a.id < b.id ? -1 : 1));
   const { inDish } = lunchboxesIn(lunchboxes, dishes);
-  // The main wares without a price are not in the sum, and leaving them out makes the many weeks faster to count.
-  const priced = week.map((each) => ({ ...each, ingredients: each.ingredients.filter(({ original }) => !mainWares.some((ware) => original.endsWith(ware))) }));
-  const rows = priced.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
-  return costOf(shoppingList(rows)).toBuy;
+  const rows = week.flatMap((each) => forPortions(each, portions + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]);
+  return costIn(shoppingList(rows)).toBuy;
 }
 
 describe("BR-5-B så billigt som möjligt", () => {
@@ -72,7 +70,7 @@ describe("BR-5-B så billigt som möjligt", () => {
     expect(suggested({ recipes, priceLevel: "any", seed: 3 }).week.toSorted()).not.toEqual(["potatis 1", "potatis 2"]);
   });
 
-  test("ett recept där något pris saknas kommer efter dem med alla priser, även i veckan", () => {
+  test("en vara utan pris räknas som dyrare än de flesta, så att receptet inte ser billigt ut", () => {
     const unknown = recipe("okänt", ["1 st drakfrukt", "1 g salt"]);
     const { week, others } = suggested({ recipes: [unknown, shrimps, pasta, cream] });
     expect(week).toEqual(["grädde", "pasta"]);
@@ -99,6 +97,32 @@ describe("BR-5-B så billigt som möjligt", () => {
     // Without the choice, the second place is for a recipe with a heart.
     const { week, others } = suggested({ recipes: [lentils, pasta, cream, { ...shrimps, isSaved: true }], dinners: 1 });
     expect({ week, others }).toEqual({ week: ["grädde"], others: ["linser", "pasta", "räkor"] });
+  });
+
+  // 140, 148 and 164 kr.
+  const near = [recipe("billigast", ["1 kg högrev"]), recipe("nästan", ["1 kg högrev", "1 st citron"]), recipe("dyrare", ["1 kg högrev", "1 st avokado", "1 st mozzarella"])];
+  const withHeart = (id: string, recipes: readonly PlannableRecipe[]) => recipes.map((each) => ({ ...each, isSaved: each.id === id }));
+
+  test("BR-5-C bland veckor som kostar högst 10 procent mer än den billigaste går den med flest hjärtan först", () => {
+    expect(suggested({ recipes: near, dinners: 1 }).week).toEqual(["billigast"]);
+    expect(suggested({ recipes: withHeart("nästan", near), dinners: 1 }).week).toEqual(["nästan"]);
+    expect(suggested({ recipes: withHeart("dyrare", near), dinners: 1 }).week).toEqual(["billigast"]);
+  });
+
+  test("BR-5-C vald stil går före ett hjärta", () => {
+    const styles = { ...requestOf({}).styles, enkel: true };
+    const recipes = withHeart("nästan", near).map((each) => (each.id === "billigast" ? { ...each, tags: ["vego", "enkel"] as const } : each));
+    expect(suggested({ recipes, dinners: 1, styles }).week).toEqual(["billigast"]);
+  });
+
+  test("BR-2-A en ny vecka är en annan inom samma 10 procent, med så få av de visade rätterna som möjligt", () => {
+    expect(suggested({ recipes: near, dinners: 1, seenWeeks: [["billigast"]] }).week).toEqual(["nästan"]);
+    const four = [...near.slice(0, 1), recipe("lika", ["1 kg högrev"]), recipe("lime 1", ["1 kg högrev", "1 st lime"]), recipe("lime 2", ["1 kg högrev", "1 st lime"])];
+    expect(suggested({ recipes: four, seenWeeks: [["billigast", "lika"]] }).week.toSorted()).toEqual(["lime 1", "lime 2"]);
+  });
+
+  test("BR-2-A finns ingen annan vecka inom 10 procent blir det den billigaste igen", () => {
+    expect(suggested({ recipes: near, dinners: 1, seenWeeks: [["billigast"], ["nästan"]] }).week).toEqual(["billigast"]);
   });
 
   test("BR-3-B matlådorna räknas in, även för en rätt som inte är märkt", () => {
@@ -148,6 +172,22 @@ test("BR-5-B med 200 slumpade receptbanker blir listan nästan aldrig dyrare än
   expect(dearer.length).toBeLessThanOrEqual(4);
   // Counts about 100 000 weeks, which takes several seconds on a slow machine.
 }, 20_000);
+
+test("BR-5-C med 60 slumpade receptbanker har veckan nästan alltid flest hjärtan av alla som kostar högst 10 procent mer än den billigaste", () => {
+  const { oneOf } = randomFrom(7);
+  let fewer = 0;
+  for (let seed = 0; seed < 60; seed += 1) {
+    const recipes = Array.from({ length: 9 }, (_, index) => recipe(String.fromCodePoint(97 + index), [`400 g ${mainWares[index % 6] ?? ""}`, oneOf(wares), oneOf(wares)], { isSaved: oneOf([true, false, false]) }));
+    const request = requestOf({ recipes, dinners: 3, seed });
+    const weeks = weeksOf(recipes, 3).map((week) => ({ hearts: week.filter(({ isSaved }) => isSaved).length, kronor: listSum(week, request) }));
+    const limit = Math.min(...weeks.map(({ kronor }) => kronor)) * 1.1;
+    const most = Math.max(...weeks.filter(({ kronor }) => kronor <= limit).map(({ hearts }) => hearts));
+    const week = recipes.filter(({ id }) => suggested(request).week.includes(id));
+    expect(listSum(week, request)).toBeLessThanOrEqual(limit + 0.01);
+    if (week.filter(({ isSaved }) => isSaved).length < most) fewer += 1;
+  }
+  expect(fewer).toBeLessThanOrEqual(3);
+});
 
 describe("BR-5-A byten som sänker mest", () => {
   const priced = (prices: Readonly<Record<string, number>>) => (week: readonly string[]) => week.reduce((sum, id) => sum + (prices[id] ?? 0), 0);

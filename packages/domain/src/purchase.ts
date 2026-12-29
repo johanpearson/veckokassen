@@ -11,6 +11,8 @@ export interface Purchase {
   readonly kronor: number;
   /** The part of kronor that the recipes use. */
   readonly used: number;
+  /** The package is one of a similar ware, so it says nothing about how much to buy of this one. */
+  readonly isRough?: true;
 }
 
 /** What to buy to have enough. undefined when the price is not known, or when an amount cannot be converted for certain. */
@@ -33,6 +35,9 @@ function packsFor(quantity: Quantity, { packsPer }: Pick<Price, "packsPer">): nu
   const { amount, unit } = inBaseUnit(quantity);
   return amount * (packsPer.get(unit) ?? Number.NaN);
 }
+
+/** What the planner counts for a ware without a price: more than most wares cost, so that the recipe never looks cheap because of it, but still comes before one that is dear for certain. */
+export const kronorWithoutPrice = 50;
 
 export interface Cost {
   /** For whole packages. */
