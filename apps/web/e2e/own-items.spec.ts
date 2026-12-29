@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { basketSummary, openBasket } from "./basket";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, planWeek } from "./choose-recipe";
 import { openMenu, openWeeks, sheet } from "./list-sheets";
 import { listening } from "./listening";
 import { monday, openList } from "./open-list";
@@ -240,6 +240,20 @@ test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att
   await expect(basket(page)).toHaveText("0 av 0 i korgen");
   await page.getByRole("button", { name: "Lägg tillbaka tandkräm" }).click();
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
+});
+
+test("BR-5-A egna varor räknas i listans summa men inte mot budgeten, som gäller recepten", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { priceLevel: "budget", budget: 50 });
+  await chooseRecipe(account, "Aaa ett", ["1 l mjölk"]);
+  await openList(page, account);
+  // 15 for the milk, and 65 + 90 for the rest.
+  await write(page, "kaffe", "blöjor");
+  await expect(rows(page)).toHaveCount(3);
+  await expect(page.getByRole("banner")).toContainText("170 kr");
+  await expect(page.getByRole("banner")).not.toContainText("budget");
+  await page.getByRole("banner").getByRole("button").click();
+  await expect(sheet(page)).toContainText("Ca 35 kr kvar av budgeten");
 });
 
 test("BR-6-C menyn säger inte att ett ungefärligt pris är butikens", async ({ page }) => {
