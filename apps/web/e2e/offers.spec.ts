@@ -44,7 +44,7 @@ async function householdWithCampaigns(priceLevel: "budget" | "cheapest" | "any")
 test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, förslaget säger varför och summan är listans", async ({ page }) => {
   await openWeek(page, await householdWithCampaigns("budget"));
   expect((await names(page).allInnerTexts()).slice(0, 4)).toEqual(["Ugnslax", "Stekt fläskfilé", "Nötfärsbiffar", "Kokt torsk"]);
-  await expect(row(page, "Ugnslax")).toContainText("20 min, ca 40 kr");
+  await expect(row(page, "Ugnslax")).toContainText("20 min, ca 20 kr/portion");
   await expect(row(page, "Ugnslax").locator(".offer")).toHaveText("Laxfilé på extrapris");
   await expect(page.locator(".choose-list .offer")).toHaveCount(1);
   // 40 + 60 + 70.
@@ -74,12 +74,12 @@ test("BR-6-A en annan butik för veckan ändrar priserna och budgeten på Recept
   await expect(names(page).first()).toHaveText("Nötfärsbiffar");
   await expect(page.locator(".offer")).toHaveCount(0);
   await row(page, "Ugnslax").getByRole("link").click();
-  await expect(page.getByText("2 portioner, ca 150 kr")).toBeVisible();
+  await expect(page.getByText("2 portioner, ca 75 kr/portion")).toBeVisible();
   await expect(source(page)).toBeVisible();
   await expectNoAxeErrors(page);
   // Then the other recipes in the week are not known until they have been fetched.
   await page.reload();
-  await expect(page.getByText("2 portioner, ca 150 kr")).toBeVisible();
+  await expect(page.getByText("2 portioner, ca 75 kr/portion")).toBeVisible();
 });
 
 test("BR-5-C så billigt som möjligt planerar veckan efter butikens priser", async ({ page }) => {

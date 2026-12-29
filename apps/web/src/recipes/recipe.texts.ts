@@ -30,7 +30,7 @@ interface Needs {
 /** "2 vuxna, 1 barn och 4 matlådor" */
 const list = new Intl.ListFormat("sv-SE");
 
-/** "4 portioner, ca 118 kr" */
+/** "4 portioner, ca 30 kr/portion" */
 const portionsText = (recipe: SavedRecipe, portions: number, store?: StoreWithPrices) => [recipesTexts.servings(portions), recipePriceText(recipe, portions, store)].filter(Boolean).join(", ");
 
 export const recipeTexts = {

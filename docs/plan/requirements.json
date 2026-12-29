@@ -186,7 +186,7 @@
      "id": "BR-6-C",
      "given": "att pris saknas eller hämtningen misslyckas",
      "when": "priset räknas ut",
-     "then": "används schablonpriset och märks som uppskattat"
+     "then": "används schablonpriset och märks som uppskattat. Priset på ett recept visas per portion, till exempel ca 30 kr/portion"
     },
     {
      "id": "BR-6-D",
