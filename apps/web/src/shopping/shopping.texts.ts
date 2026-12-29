@@ -38,15 +38,19 @@ const withMore = (quantity: string, hasUnmeasured: boolean) => (hasUnmeasured ? 
 
 /** What to buy, "2 × 500 g" or "3 st". Without a known package it is what the recipes need, "500 g + 1 st". */
 function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purchase | undefined): string {
-  if (purchase && !purchase.isRough) return packsText(purchase, hasUnmeasured);
+  if (purchase) return packsText(purchase, hasUnmeasured);
   const measured = quantities.map(quantityText).join(" + ");
   return measured && withMore(measured, hasUnmeasured);
 }
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
-/** An own ware without an amount and a price is only its name. */
-const rowQuantity = ({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)) => (item.isAnyPack && !purchase ? "" : quantityIn(item, purchase));
+/** An own ware without an amount and a known package is only its name. */
+function rowQuantity({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)): string {
+  // A rough one says nothing about how much to buy.
+  const known = purchase?.isRough ? undefined : purchase;
+  return item.isAnyPack && !known ? "" : quantityIn(item, known);
+}
 
 /** "Kräver kort och köp av 2." */
 function termsText({ count, needsCard }: OfferPurchase["terms"]): string {
@@ -100,7 +104,7 @@ export const shoppingTexts = {
   isRemoved: (item: ShoppingItem) => `${correctPriceTexts.wareName(item)} är borttagen, inte köpt`,
   correctPrice: "Rätta priset",
   writePrice: "Skriv vad ni betalade",
-  chooseProduct: (hasPrice: boolean) => `${hasPrice ? "Priset är butikens" : "Varan saknar pris"}. Välj rätt produkt under Koppla varorna`,
+  chooseProduct: (hasPrice: boolean) => `${hasPrice ? "Priset är butikens" : "Butikens pris saknas"}. Välj rätt produkt under Koppla varorna`,
   putBack: "Lägg tillbaka",
   putBackFor: (row: ListRow) => `Lägg tillbaka ${row.item.name} ${rowQuantity(row)}`.trim() + (row.recipe ? "" : ", egen vara"),
   compare: "Jämför",
