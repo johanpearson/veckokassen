@@ -93,6 +93,8 @@ test("BR-21-A koden går att skriva in, och då frågar appen vad hushållet ska
   const name = newName();
   await start(page, name);
   await answerStartTab(page, "Hem");
+  // The answer is saved.
+  await expect(tabs(page)).toBeVisible();
   await page.goto("familj");
   await expect(title(page)).toHaveText(name);
 });

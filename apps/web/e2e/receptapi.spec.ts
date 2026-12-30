@@ -13,12 +13,21 @@ const titles = (page: Page) => page.getByRole("main").locator("li h2");
 const count = (page: Page) => page.getByRole("contentinfo").getByRole("status");
 const cors = { "access-control-allow-origin": "*" };
 
-/** Made up, with the same fields as https://receptapi.se/openapi.json. Every search gives its own recipes. */
+/** What else a search finds, since a week has at most two dinners with the same main ware. */
+const others: Record<string, string> = { lax: "torsk", kyckling: "kalkonfilé", nötfärs: "högrev", fläskfilé: "bacon" };
+/** Half of the recipes have the ware that was searched for. The vegetarian ones have only what they all have. */
+function wareIn(slug: string): string[] {
+  const [searched = "", place] = slug.split(" ");
+  const ware = Number(place) % 2 === 0 ? searched : others[searched];
+  return ware && searched !== "vegetariskt" ? [`400 g ${ware}`] : [];
+}
+
+/** Made up, with the same fields as https://receptapi.se/openapi.json. Every search gives its own recipes, with the ware in them. */
 function receptApi({ url }: Request): Response {
   const { pathname, searchParams } = new URL(url);
   const recipe = (slug: string) => ({
     slug, title: `Nätets ${slug}`, total_minutes: 35, servings: 4, tags: [], allergens: slug.endsWith("0") ? ["lupin"] : [], source: { url: `https://www.exempel.se/${slug}` },
-    ingredients: ["2\u00a0dl ris", "1 st rödlök"].map((raw_text, index) => ({ position: index, raw_text })),
+    ingredients: ["2\u00a0dl ris", "1 st rödlök", ...wareIn(slug)].map((raw_text, index) => ({ position: index, raw_text })),
   });
   const [, slug] = /\/recipes\/(.+)$/.exec(decodeURIComponent(pathname)) ?? [];
   const words = [...searchParams.values()][1];
