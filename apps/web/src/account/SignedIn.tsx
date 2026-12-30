@@ -10,6 +10,7 @@ import { ShownScreen } from "./ShownScreen";
 import { reviewUrl } from "../recipes/recipes-url";
 import { forgetSavedRecipes } from "../recipes/saved-recipes";
 import { keepSending } from "../shopping/sync-list";
+import { WelcomeScreen } from "../welcome/WelcomeScreen";
 import { useHousehold } from "./use-household";
 
 /** The guide sends each fetched recipe to its review, and is there again after it. */
@@ -27,7 +28,7 @@ export function SignedIn() {
   }, [path]);
 
   if (household.kind === "none") return <NoHouseholdScreen accountId={household.accountId} />;
-  if (household.kind === "found" && !household.startTab) return <StartTabQuestion onAnswer={start} />;
+  if (household.kind === "found" && !household.startTab) return household.isOwner ? <StartTabQuestion onAnswer={start} /> : <WelcomeScreen householdName={household.name} onDone={start} />;
   const guideStep = guideStepAt(path, household);
   if (guideStep) return <GuideScreen step={guideStep} onMove={moveGuide} />;
   return <ShownScreen path={path} household={household} />;

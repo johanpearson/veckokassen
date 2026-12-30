@@ -1,0 +1,16 @@
+.how-it-works p {
+  margin: 0;
+}
+
+.how-it-works p + p {
+  margin-top: var(--space-s);
+}
+
+.how-it-works section + section {
+  margin-top: var(--space-l);
+}
+
+.how-it-works h3 {
+  margin: 0 0 var(--space-xs);
+  font: var(--font-label);
+}

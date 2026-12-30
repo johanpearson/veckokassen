@@ -103,12 +103,12 @@
   margin: var(--space-xl) auto;
 }
 
-.guide-summary .rows > li {
+.guide .rows > .link-row {
   align-items: stretch;
   padding: var(--space-m) 0;
 }
 
-.guide-summary .rows .support {
+.guide .rows > .link-row .support {
   display: block;
   margin-top: var(--space-xs);
 }

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useState } from "react";
+import { useState } from "react";
+import { useStartAtTop } from "../design/use-start-at-top";
 import type { Guide } from "./guide";
 import { guideTexts } from "./guide.texts";
 
@@ -9,11 +10,7 @@ export type Move = (to: Guide) => Promise<boolean>;
 export function useMove(onMove: Move) {
   const [problem, setProblem] = useState<string>();
   const [isBusy, setIsBusy] = useState(false);
-  useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-    // The pressed button is gone, so a screen reader starts from the top of the new screen.
-    document.getElementById("root")?.focus({ preventScroll: true });
-  }, []);
+  useStartAtTop();
 
   /** check tells why it is too early to go on. */
   const move = async (to: Guide, check?: () => Promise<string | undefined>) => {

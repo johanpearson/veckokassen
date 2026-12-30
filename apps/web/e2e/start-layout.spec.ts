@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { callFunction, createAccount, createAccountWithHousehold, letRunApp, signIn } from "./accounts";
 import { goTo, title } from "./open-list";
+import { skipWelcome } from "./skip-welcome";
 import { answerStartTab } from "./start-tab";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -48,6 +49,7 @@ test("BR-8-A, BR-14-D den som inte har något hushåll skriver koden i ett kort,
   await expectToWorkOnPhones(page);
   await page.getByLabel("Kod").fill(code);
   await button(page, "Gå med i hushållet").click();
+  await skipWelcome(page);
   await expect(title(page)).toHaveText("Var ska appen öppnas?");
   await expect(card(page).getByRole("button")).toHaveCount(2);
   await expectToWorkOnPhones(page);

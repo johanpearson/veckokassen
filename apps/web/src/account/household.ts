@@ -7,6 +7,8 @@ interface FoundHousehold {
   id: string;
   startTab: StartTab | null;
   hasStorePrices: boolean;
+  name: string;
+  isOwner: boolean;
   /** Only for the owner, and only until the guide is done. */
   guideStep: GuideStep | undefined;
 }
@@ -21,7 +23,7 @@ async function askForHousehold(): Promise<Household> {
   if (error) return unreachable;
   if (!profile) return { kind: "none", accountId: data.session.user.id };
   const { householdId, startTab, isOwner, household } = profile;
-  return { kind: "found", id: householdId, startTab, hasStorePrices: household.hasStorePrices, guideStep: isOwner ? stepOf(household.guide) : undefined };
+  return { kind: "found", id: householdId, startTab, name: household.name, isOwner, hasStorePrices: household.hasStorePrices, guideStep: isOwner ? stepOf(household.guide) : undefined };
 }
 
 export const loadHousehold = async () => (navigator.onLine ? orAfter(10, unreachable, askForHousehold()) : unreachable);

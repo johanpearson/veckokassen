@@ -538,6 +538,11 @@
      ]
     },
     {
+     "type": "button",
+     "label": "Så funkar appen",
+     "goto": "sa-funkar"
+    },
+    {
      "id": "pr-data",
      "type": "button",
      "label": "Om dina uppgifter",
@@ -2234,6 +2239,72 @@
   },
   {
    "device": "mobile",
+   "id": "valkommen",
+   "title": "Välkommen till Familjen Exempel",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-H"
+   ],
+   "description": "För den som går med. Visar vad hushållet delar och ett fält för namnet. Sedan kommer frågan Var ska appen öppnas? Välkomsten visas tills den är besvarad.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Välkommen till Familjen Exempel",
+     "level": 1
+    },
+    {
+     "type": "button",
+     "label": "Fortsätt",
+     "goto": "hemskarmen"
+    },
+    {
+     "type": "button",
+     "label": "Hoppa över",
+     "goto": "hem"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "hemskarmen",
+   "title": "Lägg appen på hemskärmen",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-H"
+   ],
+   "description": "Stegen för iPhone och Android. Visas sist, men inte i den installerade appen eller efter Hoppa över.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Lägg appen på hemskärmen",
+     "level": 1
+    },
+    {
+     "type": "button",
+     "label": "Fortsätt",
+     "goto": "hem"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "sa-funkar",
+   "title": "Så funkar appen",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-I"
+   ],
+   "description": "Öppnas från Min profil, och som ett ark från guidens sista steg.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Så funkar appen",
+     "level": 1
+    }
+   ]
+  },
+  {
+   "device": "mobile",
    "id": "guide-vilka",
    "title": "Vilka är ni?",
    "group": "Kom igång",
@@ -2424,6 +2495,11 @@
      "type": "button",
      "label": "Bjud in familjen",
      "goto": "familj"
+    },
+    {
+     "type": "button",
+     "label": "Så funkar appen",
+     "goto": "sa-funkar"
     }
    ]
   }

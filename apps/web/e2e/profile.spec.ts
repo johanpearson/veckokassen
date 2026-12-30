@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { callSupabase, chooseStartTab, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, openTab, password, signIn, tabs } from "./accounts";
 import { goTo, title } from "./open-list";
+import { skipWelcome } from "./skip-welcome";
 import { answerStartTab } from "./start-tab";
 import { showWholePage } from "./whole-page";
 
@@ -199,10 +200,12 @@ test("BR-14-D den som går med får frågan en gång, också med en ny mobil", a
   await signIn(page, account, "");
   await page.getByLabel("Kod").fill(code);
   await press(page, "Gå med i hushållet");
+  await skipWelcome(page);
   await expect(title(page)).toHaveText("Var ska appen öppnas?");
   await expect(page).toHaveScreenshot("start-tab.png");
   await expectAccessible(page);
   await page.reload();
+  await skipWelcome(page);
   await expect(title(page)).toHaveText("Var ska appen öppnas?");
   await context.setOffline(true);
   await answerStartTab(page, "Lista");

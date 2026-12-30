@@ -131,7 +131,7 @@ test("BR-19-B den som har bytt hushåll på en annan mobil ser inte det förra h
   await call(member, "rpc/leave_household", { and_delete_it: false });
   await acceptInvite(member, await createInvite(await createAccountWithHousehold()));
   await comeBack(phone);
-  await expect(title(phone)).toHaveText("Var ska appen öppnas?");
+  await expect(title(phone)).toContainText("Välkommen till");
   expect(await phone.evaluate(() => localStorage.getItem("veckokassen-list") ?? "")).not.toContain("drakfrukt");
 });
 
@@ -147,7 +147,7 @@ test("BR-19-B det som väntar på mobilen skickas inte till ett annat hushåll",
   await phone.context().setOffline(false);
   const isSent = phone.waitForRequest((request) => request.url().includes("checked_items") && request.method() === "POST", { timeout: 3000 }).catch(() => "nothing");
   await phone.goto("http://localhost:4173/veckokassen/");
-  await expect(title(phone)).toHaveText("Var ska appen öppnas?");
+  await expect(title(phone)).toContainText("Välkommen till");
   expect(await isSent).toBe("nothing");
 });
 

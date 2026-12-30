@@ -20,6 +20,7 @@ test.each([
   ["koper-ofta", ["", "familj"]],
   ["profil", ["", "familj"]],
   ["profil/losenord", ["", "familj", "profil"]],
+  ["profil/sa-funkar", ["", "familj", "profil"]],
   ["profil/hushall", ["", "familj", "profil"]],
 ])("BR-14-A en länk rakt in till %s har Hem och skärmarna däremellan bakom sig", (path, above) => {
   expect(screensAbove(path)).toEqual(above);

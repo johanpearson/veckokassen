@@ -4,6 +4,7 @@ import { useHasStorePrices } from "../account/store-prices";
 import { Surface } from "../components/Surface";
 import { RowContent } from "../design/RowContent";
 import { familyUrl } from "../family/family-url";
+import { HowItWorksSheet } from "../how-it-works/HowItWorksSheet";
 import { goTo } from "../navigation/navigation";
 import { planTexts } from "../plan/plan.texts";
 import { Plate } from "../plates/Plate";
@@ -64,6 +65,7 @@ export function SummaryStep({ onMove }: Pick<StepProps, "onMove">) {
           <button type="button" className="outline-button" onClick={() => leaveTo(familyUrl)}>
             {texts.invite}
           </button>
+          <HowItWorksSheet />
         </div>
       </main>
     </div>
