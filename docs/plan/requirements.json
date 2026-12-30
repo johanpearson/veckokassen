@@ -604,7 +604,7 @@
      "id": "BR-20-C",
      "given": "ett hushåll med statistik",
      "when": "ägaren återställer den och svarar ja på frågan",
-     "then": "räknas statistiken på nytt från och med dagen efter, för hela hushållet. Historiken finns kvar, så recept, veckor, listor och förslag påverkas inte. Bara ägaren kan återställa"
+     "then": "räknas statistiken på nytt från och med dagen efter, för hela hushållet. Rätterna räknas i hela veckor, från den vecka som dagen ligger i. Historiken finns kvar, så recept, veckor, listor och förslag påverkas inte. Bara ägaren kan återställa"
     }
    ]
   },

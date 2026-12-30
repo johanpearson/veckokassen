@@ -2140,6 +2140,9 @@
      "title": "Inställningar",
      "items": [
       {
+       "title": "Återställ statistiken"
+      },
+      {
        "title": "Standardval",
        "goto": "standardval"
       },
@@ -2153,7 +2156,8 @@
       }
      ],
      "satisfies": [
-      "BR-14-A"
+      "BR-14-A",
+      "BR-20-C"
      ]
     },
     {
