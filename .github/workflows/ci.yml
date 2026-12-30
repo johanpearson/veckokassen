@@ -69,7 +69,7 @@ jobs:
       fail-fast: false
       matrix:
         # Only this list decides the number of parts.
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5]
     steps:
       - name: Hämta koden
         uses: actions/checkout@v7
