@@ -55,6 +55,22 @@
     {
      "id": "SYN-4-A",
      "text": "Varor markerade som hemma räknas inte in i totalen."
+    },
+    {
+     "id": "SYN-4-B",
+     "given": "en skafferivara som var markerad som hemma minst två av de senaste fyra gångerna den stod på listan",
+     "when": "veckans lista visas",
+     "then": "frågar appen om den finns hemma. Appen flyttar inget själv"
+    },
+    {
+     "id": "SYN-4-C",
+     "given": "frågan om det som brukar finnas hemma",
+     "when": "användaren trycker på Har hemma",
+     "then": "markeras alla varorna som hemma för hela hushållet, och ett tryck ångrar alla"
+    },
+    {
+     "id": "SYN-4-D",
+     "text": "Färskvaror, varor appen inte känner till och varor som hushållet själv har skrivit upp föreslås aldrig."
     }
    ]
   },
@@ -1753,6 +1769,30 @@
        "type": "checkbox",
        "checked": false,
        "label": "Ärtor frysta · 18 kr · uppskattat"
+      }
+     ]
+    },
+    {
+     "id": "brukar-finnas-hemma",
+     "type": "card",
+     "title": "Brukar finnas hemma",
+     "satisfies": [
+      "SYN-4-B",
+      "SYN-4-C",
+      "SYN-4-D"
+     ],
+     "elements": [
+      {
+       "type": "text",
+       "label": "3 varor brukar ni ha hemma: olivolja, salt och svartpeppar"
+      },
+      {
+       "type": "button",
+       "label": "Inte nu"
+      },
+      {
+       "type": "button",
+       "label": "Har hemma"
       }
      ]
     },
@@ -3743,12 +3783,13 @@
   {
    "id": "CheckedItem",
    "name": "CheckedItem",
-   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Listan räknar bara rätter från i dag och framåt. Det som köptes när fler rätter var kvar räknas ändå som köpt. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma.",
+   "description": "En avbockad vara i hushållets vecka. Själva listan sparas inte, utan räknas alltid ut från WeekRecipe, så att den aldrig säger något annat än recepten. quantity är mängden som listan visade vid avbockningen. Behöver recepten en annan mängd räknas varan inte som avbockad. Listan räknar bara rätter från i dag och framåt. Det som köptes när fler rätter var kvar räknas ändå som köpt. at_home säger att varan finns hemma i stället för i korgen (SYN-4-A), och gäller också bara så länge mängden är densamma. Raderna från tidigare veckor är historiken för frågan om det som brukar finnas hemma (SYN-4-B). Bara markerade varor sparas, så en vecka där ingen rörde varan räknas inte som en gång den stod på listan.",
    "satisfies": [
     "BR-7",
     "BR-8-B",
     "BR-8-C",
-    "SYN-4-A"
+    "SYN-4-A",
+    "SYN-4-B"
    ],
    "fields": [
     {

@@ -28,7 +28,7 @@ import { useShoppingList } from "./use-shopping-list";
 export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
   useEffect(forgetWeekToFill, []);
   const { lists, shown } = useOwnLists();
-  const { list, toBuy, atHome, wholeWeek, outcome, hasNetwork, codes, move, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
+  const { list, toBuy, atHome, toAsk, wholeWeek, outcome, hasNetwork, codes, move, keepAsked, add, rowFor, remember, changeList } = useShoppingList(week.name, shown);
   const [latest, setLatest] = useState<LatestOnList>();
   const latestRef = useRef<HTMLDivElement>(null);
   const { tabRef, show, make, remove } = useListActions({ change: changeList, onLatest: setLatest });
@@ -62,7 +62,7 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
             {tell}
           </MatBasket>
         )}
-        <ShoppingItems key={shown?.id} toBuy={toBuy} {...prices} atHome={atHome} onMove={move} onLatest={setLatest}>
+        <ShoppingItems key={shown?.id} toBuy={toBuy} {...prices} atHome={atHome} toAsk={toAsk} onAsked={keepAsked} onMove={move} onLatest={setLatest}>
           <Refused outcome={outcome} />
           {shown ? <AboutOwnList {...about} /> : <AboutList week={week} {...about} />}
         </ShoppingItems>

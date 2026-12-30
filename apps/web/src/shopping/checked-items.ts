@@ -50,5 +50,15 @@ export async function loadMarks(week: string): Promise<Marks | "unreachable"> {
   return { checked: rowsIn("checked"), atHome: rowsIn("atHome"), removed: rowsIn("removed") };
 }
 
+// shortcut: about 14 weeks, raise it if a ware that is on the list more seldom than that should count.
+const latestMarks = 500;
+
+/** The latest that the household has said, in any week. undefined when it cannot be fetched soon, since the list waits for it. */
+export async function loadHistory() {
+  const asked = checkedItems().select("item, week, isAtHome:at_home").order("week", { ascending: false }).limit(latestMarks).retry(false);
+  const result = await orAfter(3, undefined, asked.overrideTypes<{ item: string; week: string; isAtHome: boolean }[], { merge: false }>());
+  return result?.data ?? undefined;
+}
+
 export const saveMark = ({ week, item, quantity, isAtHome = false, isRemoved = false, purchase }: Mark) =>
   sendChange(() => (quantity === undefined ? checkedItems().delete().match({ week, item }) : checkedItems().upsert({ week, item, quantity, at_home: isAtHome, is_removed: isRemoved, purchase: purchase ?? null })));

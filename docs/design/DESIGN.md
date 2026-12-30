@@ -91,6 +91,8 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 
 **Lista**: varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
+**Brukar finnas hemma**: ovanför avdelningarna på Mat ligger ett mjölkvitt kort när det finns något att fråga om, till exempel "3 varor brukar ni ha hemma: ris, salt och svartpeppar". Under texten ligger knapparna Inte nu och Har hemma till höger. Har hemma flyttar alla varorna till gruppen Har hemma, och toasten har Ångra. Efter ett svar visas kortet inte igen för de varorna den veckan på den mobilen.
+
 **Listans flikar**: listornas namn är text, med en linje i `pine` under den valda. Raden skrollar i sidled när listorna är många, och plusknappen för en ny lista ligger kvar.
 
 **Listans summa och fält**: överst visar ett mjölkvitt kort butiken och summan. Hela kortet är en knapp som öppnar jämförelsen. Märket "Ni sparar 15 kr" är skillnaden mot den näst billigaste butiken. Det visas bara när butiken på skärmen är billigast, ingen av de två summorna är osäker och båda har pris på samma varor. Är något pris i summorna uppskattat står det "ca". Fältet för nya varor flyter ovanför dockan, och tangentbordet är öppet mellan varorna. En toast ligger ovanför fältet. Då är fältet mjölkvitt i stället för glas, så att högst två ytor är suddiga samtidigt.

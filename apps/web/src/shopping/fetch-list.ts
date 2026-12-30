@@ -1,6 +1,6 @@
-import { ownWare } from "@veckokassen/domain";
+import { ownWare, usuallyAtHome } from "@veckokassen/domain";
 import { loadCodes } from "./barcodes";
-import { loadMarks } from "./checked-items";
+import { loadHistory, loadMarks } from "./checked-items";
 import { loadListPrices } from "./list-stores";
 import { loadItems } from "./load-items";
 import { isOnList } from "./on-list";
@@ -29,16 +29,23 @@ function waresIn({ items }: Pick<FetchedList, "items">) {
   return [...new Set([...items.map(({ name }) => name), ...own.map(({ text }) => ownWare(text).product.name)])];
 }
 
+/** The list works without it. Then the phone keeps what it has. */
+async function loadUsual(week: string): Promise<Pick<FetchedList, "usuallyAtHome">> {
+  const marks = await loadHistory();
+  return { usuallyAtHome: marks ? usuallyAtHome({ marks, week }) : (phoneList().lists[week]?.usuallyAtHome ?? []) };
+}
+
 async function fetchList(week: string): Promise<Fetched> {
-  const [list, marks, own] = await Promise.all([loadItems(week), loadMarks(week), fetchOwn()]);
+  const [items, marks, own, usual] = await Promise.all([loadItems(week), loadMarks(week), fetchOwn(), loadUsual(week)]);
   if (own !== "done") return own;
-  if (list === "unreachable" || marks === "unreachable") return "unreachable";
+  if (items === "unreachable" || marks === "unreachable") return "unreachable";
+  const list = { ...items, ...marks, ...usual };
   const { stores: before, withoutStore, fetchedAt = Date.now() } = phoneList().lists[week] ?? {};
   // Shown with the last prices meanwhile, so that the list never waits for them. It is as old as its prices.
-  keepList(week, { fetchedAt, ...list, ...marks, ...(before && { stores: before, withoutStore }) });
+  keepList(week, { fetchedAt, ...list, ...(before && { stores: before, withoutStore }) });
   const prices = await loadListPrices(week, waresIn(list));
   if (prices === "unreachable") return prices;
-  keepList(week, { fetchedAt: Date.now(), ...list, ...marks, ...prices });
+  keepList(week, { fetchedAt: Date.now(), ...list, ...prices });
   // Last, so that the prices never wait for them.
   await fetchCodes();
   return "done";

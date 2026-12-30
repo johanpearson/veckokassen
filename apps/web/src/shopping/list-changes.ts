@@ -5,7 +5,7 @@ import { newOwnItem } from "./new-own-item";
 import { dayOf, type OwnItem } from "./own-item";
 import { type BoughtItem, boughtNow } from "./bought-item";
 import { addWaitingCode } from "./phone-codes";
-import { addWaiting, addWaitingList, addWaitingOwn } from "./phone-list";
+import { addWaiting, addWaitingList, addWaitingOwn, keepAsked } from "./phone-list";
 import type { ListChange } from "./own-list";
 import { shoppingTexts } from "./shopping.texts";
 
@@ -50,5 +50,5 @@ export function listChanges({ week, listId }: Asked, send: () => void) {
     addWaitingList(change);
     send();
   };
-  return { move, add, rowFor, remember, changeList };
+  return { move, keepAsked: (rows: readonly ListRow[]) => keepAsked(week, rows.map(({ item }) => item.name)), add, rowFor, remember, changeList };
 }
