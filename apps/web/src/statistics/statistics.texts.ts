@@ -23,7 +23,7 @@ export const statisticsTexts = {
   reset: {
     open: "Återställ statistiken",
     question: "Återställa statistiken?",
-    explanation: "Statistiken börjar om för hela hushållet och räknas från och med i morgon. Det går inte att ångra. Recept, veckor, listor och förslag påverkas inte.",
+    explanation: "Statistiken börjar om för hela hushållet. Kostnaden räknas från och med i morgon och rätterna i hela veckor. Det går inte att ångra. Recept, veckor, listor och förslag påverkas inte.",
     confirm: "Återställ",
     cancel: "Avbryt",
     statuses: { busy: "", notDone: "Det gick inte. Kontrollera nätet och försök igen." },

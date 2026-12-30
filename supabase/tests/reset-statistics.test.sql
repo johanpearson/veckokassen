@@ -34,6 +34,7 @@ select is(public.reset_statistics('2020-12-29'), false, 'BR-20-C ett konto utan 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select results_eq('select statistics_from from public.households', 'values (null::date)', 'BR-20-C från början räknas allt');
 select is(public.reset_statistics('2020-12-29'), true, 'BR-20-C ägaren återställer statistiken');
+select is(public.reset_statistics(null), false, 'BR-20-C utan dag går det inte, så en återställning går inte att ångra');
 select isnt_empty('select 1 from public.purchases', 'BR-20-C det ni har köpt finns kvar');
 
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000aa');

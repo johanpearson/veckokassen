@@ -2835,12 +2835,13 @@
   {
    "id": "Household",
    "name": "Household",
-   "description": "Hushåll och veckoförval. has_store_prices sätts bara av den som driver appen och är av för nya hushåll. Avstängt läser hushållet inga hämtade priser, och Primat får inga frågor för det.",
+   "description": "Hushåll och veckoförval. has_store_prices sätts bara av den som driver appen och är av för nya hushåll. Avstängt läser hushållet inga hämtade priser, och Primat får inga frågor för det. statistics_from är den första dagen som statistiken räknar, och tom när allt räknas.",
    "satisfies": [
     "BR-1-A",
     "BR-8",
     "BR-21-A",
-    "BR-21-B"
+    "BR-21-B",
+    "BR-20-C"
    ],
    "fields": [
     {
@@ -2862,6 +2863,11 @@
      "name": "has_store_prices",
      "type": "bool",
      "required": true
+    },
+    {
+     "name": "statistics_from",
+     "type": "date",
+     "required": false
     }
    ],
    "relations": []

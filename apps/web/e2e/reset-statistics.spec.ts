@@ -44,7 +44,7 @@ test("BR-20-C ägaren återställer statistiken efter en fråga, och den räknas
   await expectStatistics(page);
 
   await press(page, reset);
-  await expect(page.getByRole("dialog")).toContainText("Statistiken börjar om för hela hushållet och räknas från och med i morgon.");
+  await expect(page.getByRole("dialog")).toContainText("Statistiken börjar om för hela hushållet. Kostnaden räknas från och med i morgon och rätterna i hela veckor.");
   await expectToWorkOnPhones(page);
   await press(page, "Avbryt");
   await expectStatistics(page);
@@ -61,6 +61,20 @@ test("BR-20-C ägaren återställer statistiken efter en fråga, och den räknas
   await expect(costs(page).getByRole("listitem")).toHaveText([/v\. 51\s*Inga priser/, /v\. 52\s*Inga priser/, /v\. 53\s*100 kr/, /v\. 1, nu\s*Inga priser/]);
   await expect(eaten(page)).toContainText("Fisk 100 %");
   await expect(common(page)).toContainText("Kommer efter två veckor med samma rätt.");
+});
+
+test("BR-20-C på en söndag räknas rätterna från nästa vecka", async ({ page }) => {
+  const owner = await createStatistics();
+  await page.clock.setFixedTime(new Date(2020, 11, 27, 12));
+  await signIn(page, owner, "familj");
+  await press(page, reset);
+  await press(page, "Återställ");
+  await expect(page.getByText("Statistiken är återställd.")).toBeVisible();
+  await page.clock.setFixedTime(monday);
+  await page.reload();
+  await expect(eaten(page)).toContainText("Kommer när en vecka med recept har gått.");
+  await expect(costs(page)).toContainText("792 kr");
+  await expect(costs(page)).not.toContainText("845 kr");
 });
 
 test("BR-20-C går det inte att återställa står det, och statistiken är kvar", async ({ page }) => {
