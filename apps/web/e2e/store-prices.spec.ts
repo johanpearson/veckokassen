@@ -133,7 +133,7 @@ test("BR-21-B slås det av försvinner butikens priser direkt ur en öppen lista
   await page.keyboard.press("Escape");
   // It has no price, and the way to choose the store's product is closed.
   await expect((await openMenu(page, "drakfrukt")).getByRole("button", { name: /^Har hemma/ })).toBeVisible();
-  await expect(sheet(page).getByText("Rätta priset")).toHaveCount(0);
+  for (const choice of ["Rätta priset", "Välj rätt produkt"]) await expect(sheet(page).getByText(choice)).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect((await openSum(page)).getByRole("link", { name: "Prisdata från primat.nu" })).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -151,7 +151,7 @@ test("BR-21-B utan butikernas priser visas inga val som inte fungerar, och gamla
   await goTo(page, "Min profil");
   await expect(page.getByLabel("Namn")).toBeVisible();
   await expect(page.getByText("Notiser om nedsatta varor")).toHaveCount(0);
-  for (const path of ["butiker", "butiker/varor", "koper-ofta"]) {
+  for (const path of ["butiker", "koper-ofta"]) {
     await page.goto(path);
     await expect(title(page)).toHaveText("Priserna är uppskattade");
     await expect(page.getByRole("textbox")).toHaveCount(0);

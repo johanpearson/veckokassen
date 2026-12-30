@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { type StoreProduct, suggestedProduct } from "@veckokassen/domain";
+import type { StoreProduct } from "@veckokassen/domain";
 import { askPrimat } from "../../../supabase/functions/fraga-primat/ask-primat";
 import { databaseFor as jobDatabaseFor } from "../../../supabase/functions/hamta-priser/database";
 import { fetchPrices } from "../../../supabase/functions/hamta-priser/fetch-prices";
@@ -37,14 +37,9 @@ async function chooseStores({ token }: Account, ...storeIds: string[]) {
   const rows = nearby.filter(({ storeId }) => storeIds.includes(storeId)).map(({ chain, storeId, name, isWhole }) => ({ chain, store_id: storeId, name, is_whole: isWhole }));
   expect((await callSupabase("/rest/v1/stores", { method: "POST", body: JSON.stringify(rows) }, token)).ok).toBe(true);
 }
-const searchOf = (ware: string, storeId: string, hits: readonly StoreProduct[]) => ({ ware, chain: nearby.find((store) => store.storeId === storeId)?.chain, store_id: storeId, hits });
-/** As before the app linked anything by itself. */
-const saveSearch = (account: Account, ...search: Parameters<typeof searchOf>) => rpc(account, "save_ware_search", searchOf(...search));
 
 const box = (page: Page, name: string | RegExp) => page.getByRole("checkbox", { name });
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
-const ware = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
-const tab = (page: Page, name: string) => page.getByRole("button", { name: new RegExp(`^${name} \\d+$`) });
 const expectAccessible = async (page: Page) => {
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 360, height: 740 });
@@ -57,15 +52,6 @@ async function openStores(page: Page, account: Account) {
   await openTab(page, "Hushåll");
   await goTo(page, "Våra butiker");
   await expect(title(page)).toHaveText("Våra butiker");
-}
-const openWares = async (page: Page, account: Account) => {
-  await openStores(page, account);
-  await goTo(page, "Koppla varorna");
-};
-async function link(page: Page, name: string, store: string, choice: string) {
-  await press(page, `Ändra: ${name}`);
-  await page.getByLabel(store).selectOption(choice);
-  await press(page, "Spara");
 }
 /** The change shows before it is saved. */
 async function tick(page: Page, name: string | RegExp) {
@@ -90,15 +76,6 @@ test("BR-6-D butiker på orten väljs, även två från samma kedja, och valen g
   await press(page, "Hitta butiker");
   await expect(page.getByText("5 butiker hittades.")).toBeVisible();
   expect(asked).toEqual([{ place: "Exempelstad" }]);
-  await expect(page.getByRole("link", { name: "Koppla varorna" })).toHaveCount(0);
-  await expect(page.getByText("Kryssa i en butik först.")).toBeVisible();
-  const topOfStores = async () => (await page.getByRole("list", { name: "Butiker" }).boundingBox())?.y;
-  const before = await topOfStores();
-  await tick(page, /^Coop/);
-  await expect(page.getByRole("link", { name: "Koppla varorna" })).toContainText("Inget att granska just nu.");
-  // Or the next press would be on another store.
-  expect(await topOfStores()).toBe(before);
-  await tick(page, /^Coop/);
   for (const name of [/^ICA Exempel/, /^ICA Andra Exemplet/, /^City Gross/, /^Lidl/, /^Coop/]) await tick(page, name);
   await tick(page, "Vi har medlemskort i ICA Exempel");
   await tick(page, /^Coop/);
@@ -137,132 +114,6 @@ test("BR-6 en felstavad ort går att rätta, och ett val som inte sparas tas til
   await expect(box(page, /^Lidl/)).not.toBeChecked();
 });
 
-test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är inte kopplade", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1", "3", "4");
-  await saveSearch(account, "smör", "1", [hit("a", "0123", "Smör Normalsaltat"), hit("b", "0999", "Smör Osaltat")]);
-  await saveSearch(account, "smör", "3", [hit("c", "0123", "Normalsaltat 82%")]);
-  await saveSearch(account, "smör", "4", [hit("d", null, "Smörgåsmargarin")]);
-  await saveSearch(account, "gurka", "1", [hit("e", null, "Gurkmix")]);
-  await openWares(page, account);
-  await expect(page.getByText("4 av 504 sökningar är klara.")).toBeVisible();
-  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
-  await expect(ware(page, "smör")).toContainText("Smör Normalsaltat, Exempel, 500 g");
-  await expect(ware(page, "smör")).toContainText("Normalsaltat 82%, Exempel, 500 g");
-  await expect(ware(page, "smör")).toContainText("Inte kopplad, 1 träff");
-  await expectAttribution(page);
-  await expectAccessible(page);
-  await showWholePage(page);
-  await expect(page).toHaveScreenshot("wares.png");
-
-  await press(page, "Rätt: smör");
-  await expect(page.getByText("Inget att granska just nu.")).toBeVisible();
-  await tab(page, "Ej kopplade").click();
-  await expect(tab(page, "Ej kopplade")).toHaveText("Ej kopplade 2");
-  await press(page, "Ändra: smör");
-  await expect(page.getByRole("heading", { name: "smör" })).toBeFocused();
-  await press(page, "Avbryt");
-  await expect(page.getByRole("heading", { name: "smör" })).toBeFocused();
-  await press(page, "Ändra: smör");
-  await expect(page.getByLabel("ICA Exempel")).toHaveValue("0");
-  await page.getByLabel("Lidl Exempel").selectOption("Finns inte i butiken");
-  await expectAccessible(page);
-  await showWholePage(page);
-  await expect(page).toHaveScreenshot("ware-form.png");
-  await press(page, "Spara");
-  await expect(tab(page, "Klara")).toHaveText("Klara 1");
-  await page.reload();
-  await tab(page, "Klara").click();
-  await expect(ware(page, "smör")).toContainText("Lidl ExempelFinns inte");
-  // It can still be changed.
-  await link(page, "smör", "ICA Exempel", "Smör Osaltat, Exempel, 500 g");
-  await expect(ware(page, "smör")).toContainText("Smör Osaltat");
-});
-
-test("BR-6 Koppla varorna ligger överst i Våra butiker och säger hur många varor som finns att granska", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1", "3");
-  await saveSearch(account, "smör", "1", [hit("a", null, "Smör")]);
-  await saveSearch(account, "gurka", "3", [hit("b", null, "Gurka")]);
-  await openStores(page, account);
-  const toWares = page.getByRole("link", { name: "Koppla varorna" });
-  await expect(toWares).toHaveCount(1);
-  await expect(toWares).toContainText("2 varor att granska");
-  expect((await toWares.boundingBox())?.y).toBeLessThan((await page.getByLabel("Ort eller postnummer").boundingBox())?.y ?? 0);
-  // Only the chosen stores count.
-  await tick(page, /^City Gross/);
-  await expect(toWares).toContainText("1 vara att granska");
-  await toWares.click();
-  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
-  await press(page, "Rätt: smör");
-  await expect(page.getByText("Inget att granska just nu.")).toBeVisible();
-  await goTo(page, "Våra butiker");
-  await expect(toWares).toContainText("Inget att granska just nu.");
-});
-
-test("BR-6 antalet att granska räknas om innan det visas, när appen öppnas igen, och utan nät flyttar kortet inget", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1");
-  await saveSearch(account, "smör", "1", [hit("a", null, "Smör")]);
-  await openStores(page, account);
-  const card = page.getByRole("main").locator(".surface-milk").first();
-  await expect(card).toContainText("1 vara att granska");
-  await tick(page, /^ICA Exempel/);
-  await expect(card).toContainText("Kryssa i en butik först.");
-  const height = (await card.boundingBox())?.height;
-
-  const wares = (url: URL) => url.pathname.endsWith("/rest/v1/stores") && url.search.includes("store_wares");
-  const { promise: isAllowed, resolve: allow } = Promise.withResolvers<void>();
-  await page.route(wares, async (route) => {
-    await isAllowed;
-    await route.continue();
-  });
-  await tick(page, /^ICA Exempel/);
-  await expect(card).toContainText("Hämtar varorna.");
-  allow();
-  await expect(card).toContainText("1 vara att granska");
-  await page.unroute(wares);
-
-  // The search goes on by itself.
-  await rpc(account, "save_ware_search", searchOf("gurka", "1", [hit("b", null, "Gurka")]));
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(card).toContainText("2 varor att granska");
-
-  await page.route(wares, (route) => route.abort());
-  await page.setViewportSize({ width: 360, height: 740 });
-  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await expect(card).toContainText("Antalet gick inte att hämta.", { timeout: 20_000 });
-  expect((await card.boundingBox())?.height).toBe(height);
-});
-
-test("BR-6-F säkra träffar är redan kopplade av appen i butiker med hela sortimentet, och de går att ändra", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1", "3", "4");
-  const found = [["smör", "1", "Smör Normalsaltat"], ["smör", "3", "Smör Extrasaltat"], ["gurka", "1", "Gurka Klass 1"], ["gurka", "4", "Gurka"]] as const;
-  for (const [name, storeId, product] of found) {
-    const hits = [hit("a", null, product)];
-    await rpc(account, "save_ware_search", { ...searchOf(name, storeId, hits), certain: suggestedProduct(name, hits) });
-  }
-  await openWares(page, account);
-  // Lidl has mostly offers, so there the household still approves.
-  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
-  await expect(ware(page, "gurka").getByText("Kopplad av appen")).toHaveCount(1);
-  await tab(page, "Klara").click();
-  await expect(tab(page, "Klara")).toHaveText("Klara 1");
-  await expect(ware(page, "smör").getByText("Kopplad av appen")).toHaveCount(2);
-  await expectAccessible(page);
-  await showWholePage(page);
-  await expect(page).toHaveScreenshot("automatic-wares.png");
-
-  await link(page, "smör", "ICA Exempel", "Finns inte i butiken");
-  await expect(ware(page, "smör")).toContainText("ICA ExempelFinns inte");
-  await page.reload();
-  await tab(page, "Klara").click();
-  await expect(ware(page, "smör")).toContainText("ICA ExempelFinns inte");
-  // Nobody has answered for the other store.
-  await expect(ware(page, "smör").getByText("Kopplad av appen")).toHaveCount(1);
-});
-
 test("BR-6-D kortet finns kvar när en urkryssad butik söks igen från en annan ort", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseStores(account, "1");
@@ -276,36 +127,6 @@ test("BR-6-D kortet finns kvar när en urkryssad butik söks igen från en annan
   }
   await tick(page, /^ICA Exempel/);
   await expect(box(page, "Vi har medlemskort i ICA Exempel")).toBeChecked();
-});
-
-test("BR-6 går det inte att spara säger appen det, och varan ligger kvar", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1");
-  await saveSearch(account, "smör", "1", [hit("a", null, "Smör")]);
-  await openWares(page, account);
-  await page.route("**/rest/v1/store_wares*", (route) => route.abort());
-  await press(page, "Rätt: smör");
-  await expect(page.getByRole("alert")).toHaveText("Det sparades inte. Kontrollera nätet och försök igen.");
-  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
-});
-
-test("BR-6 sökningen fortsätter tills dagens rader är slut, och tar vid där den slutade", async ({ page }) => {
-  const account = await createAccountWithHousehold();
-  await chooseStores(account, "1");
-  const find = (name: string, left: number, more = {}) => async () => {
-    await saveSearch(account, name, "1", [hit(name, null, name)]);
-    return { left, ...more };
-  };
-  const asked = await answerWith(page, find("smör", 167), find("mjölk", 166, { problem: "usedUp" }), find("ost", 165, { problem: "refused" }));
-  await openWares(page, account);
-  await expect(page.getByText("Sökningen fortsätter av sig själv varje natt tills allt är sökt.")).toBeVisible();
-  await press(page, "Sök varor");
-  await expect(page.getByText("Dagens sökningar är slut. Sökningen fortsätter av sig själv en annan kväll.")).toBeVisible();
-  expect(asked).toEqual([{ wares: true }, { wares: true }]);
-  await expect(tab(page, "Att granska")).toHaveText("Att granska 2");
-  await press(page, "Fortsätt söka");
-  await expect(page.getByText("Primat har sagt nej till våra frågor, så vi frågar inte mer.")).toBeVisible();
-  expect(asked).toHaveLength(3);
 });
 
 test("BR-6 funktionen sparar det som Primat svarar i hushållets lista, och ett nekande stoppar nästa sökning", async () => {
@@ -346,12 +167,9 @@ test("BR-6-B jobbet sparar priserna i hushållets butik, och appen visar när de
   const store = { chain: "ica", store_id: randomUUID() };
   const butter = hit("7", "0123", "Smör Normalsaltat");
   expect((await callSupabase("/rest/v1/stores", { method: "POST", body: JSON.stringify({ ...store, name: "ICA Exempel", is_whole: true }) }, account.token)).ok).toBe(true);
-  await rpc(account, "save_ware_search", { ware: "smör", ...store, hits: [butter] });
+  await rpc(account, "save_ware_search", { ware: "smör", ...store, hits: [butter], certain: butter });
   await openStores(page, account);
   await expect(page.getByText("Inga priser hämtade än")).toBeVisible();
-  await goTo(page, "Koppla varorna");
-  await press(page, "Rätt: smör");
-  await expect(tab(page, "Klara")).toHaveText("Klara 1");
 
   const { VITE_SUPABASE_URL: supabaseUrl, SUPABASE_SECRET_KEY: apikey = "" } = process.env;
   const database = jobDatabaseFor(new Request("https://projekt.example", { headers: { apikey } }), supabaseUrl);

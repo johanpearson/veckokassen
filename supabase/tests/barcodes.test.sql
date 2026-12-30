@@ -35,7 +35,7 @@ select throws_ok($$insert into public.barcodes (code, ware) values ('abc', 'ost'
 select throws_ok($$insert into public.barcodes (code, ware) values ('7310000000024', ' ')$$, '23514', null, 'BR-17-B en kod har en vara');
 select throws_ok($$insert into public.barcodes (code, ware) values ('7310000000024', repeat('a', 201))$$, '23514', null, 'BR-17-B en vara är ingen uppsats');
 
--- What is linked under Koppla varorna.
+-- What is linked in the stores.
 insert into public.stores (chain, store_id, name, is_whole) values ('ica', '1', 'ICA', true), ('coop', '2', 'Coop', true);
 insert into public.store_wares (ware, chain, store_id, hits, is_reviewed, product)
   select ware, chain, store_id, jsonb_build_array(pg_temp.product(gtin)), true, pg_temp.product(gtin) from (values

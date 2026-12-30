@@ -26,7 +26,7 @@ export interface Database {
   ingredientsToSearch(): Promise<readonly IngredientsToSearch[]>;
   /** Wares are for everyone. Before them comes first, by household_id. */
   waresToSearch(wares: readonly string[], first: Readonly<Record<string, readonly string[]>>): Promise<readonly WareToSearch[]>;
-  /** Links the certain hit if the store has everything and the household has not approved another. */
+  /** Links the certain hit if the household has not approved another. */
   saveSearch(search: WareToSearch, hits: readonly StoreProduct[], certain: StoreProduct | undefined): Promise<unknown>;
 }
 

@@ -7,7 +7,7 @@ import { saveBrand, stopWatching, type WatchedWare, watchWare } from "./watched-
 
 /** For the screen Köper ofta. */
 export function useWatched() {
-  // shortcut: loads the searches for everything the household has, as Koppla varorna does. Ask only for the watched ones if the screen gets slow.
+  // shortcut: loads the searches for everything the household has, as ChooseProductSheet does. Ask only for the watched ones if the screen gets slow.
   const { stores, wares, isUnreachable, load: loadLinks, save: saveLinks } = useWares();
   const { loaded, isUnreachable: isWatchedUnreachable, load, during } = useLoaded();
   const { status, search } = useStoreSearch(() => Promise.all([load(), loadLinks()]));

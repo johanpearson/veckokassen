@@ -30,7 +30,7 @@ export function withShelves(fetched: readonly Fetched[], stores: readonly StoreT
   });
 }
 
-function shelvesFor({ chain, is_whole: isWhole }: StoreToPrice, fetched: readonly Fetched[], stores: readonly StoreToPrice[]): WareOnShelf[] {
+function shelvesFor({ chain }: StoreToPrice, fetched: readonly Fetched[], stores: readonly StoreToPrice[]): WareOnShelf[] {
   const linked = fetched.filter(({ store }) => store.chain === chain).flatMap((prices) => prices.linked);
   const categories = new Map(linked.map((price) => [barcodeOrId(price), price.category]));
   const shelfOf = ({ ware, product }: Link) => {
@@ -38,12 +38,12 @@ function shelvesFor({ chain, is_whole: isWhole }: StoreToPrice, fetched: readonl
     return category ? [{ ware, category }] : [];
   };
   const links = stores.filter((store) => store.chain === chain).flatMap((store) => store.links);
-  return trusted(links, isWhole).flatMap(shelfOf);
+  return trusted(links).flatMap(shelfOf);
 }
 
-/** What the app has linked can be wrong, and the shelf is for the whole chain. So it only counts where nobody has approved anything for the ware, and never in a store with mostly offers. */
-function trusted(links: readonly Link[], isWhole: boolean): readonly Link[] {
+/** What the app has linked can be wrong, and the shelf is for the whole chain. So it only counts where nobody has approved anything for the ware. */
+function trusted(links: readonly Link[]): readonly Link[] {
   const reviewed = links.filter(({ isReviewed }) => isReviewed);
   const wares = new Set(reviewed.map(({ ware }) => ware));
-  return isWhole ? [...reviewed, ...links.filter(({ ware, isReviewed }) => !isReviewed && !wares.has(ware))] : reviewed;
+  return [...reviewed, ...links.filter(({ ware, isReviewed }) => !isReviewed && !wares.has(ware))];
 }

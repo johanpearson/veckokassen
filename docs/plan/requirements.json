@@ -220,7 +220,7 @@
     },
     {
      "id": "BR-6-F",
-     "given": "en säker träff i en butik med hela sortimentet",
+     "given": "en säker träff i en butik",
      "when": "ingen i hushållet har svarat för varan",
      "then": "används butikens pris utan att någon godkänner det. Hushållets eget svar går alltid före"
     }

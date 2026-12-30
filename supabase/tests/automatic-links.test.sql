@@ -1,4 +1,4 @@
--- BR-6-F: the app links certain hits by itself in the stores that have everything. The household's own answer goes first. BR-8-C: the links stay in the household. Everything here is rolled back.
+-- BR-6-F: the app links certain hits by itself in all stores. The household's own answer goes first. BR-8-C: the links stay in the household. Everything here is rolled back.
 begin;
 select no_plan();
 
@@ -40,8 +40,8 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select lives_ok($$select public.save_ware_search('smör', chain, store_id, jsonb_build_array(pg_temp.hit('6', 'Smörgås'), pg_temp.hit('7', 'Smör', '{"gtin": "0123"}')), certain => pg_temp.hit('7', 'Smör', '{"gtin": "0123"}')) from public.stores where chain <> 'citygross'$$, 'sökningar sparas');
 select lives_ok($$select public.save_ware_search('gurka', 'ica', '1', jsonb_build_array(pg_temp.hit('8', 'Gurkmix')))$$, 'en sökning utan säker träff sparas');
 select results_eq('select * from pg_temp.links()',
-  $$values ('gurka', 'ica', false, null), ('smör', 'coop', false, null), ('smör', 'ica', false, '7'), ('smör', 'lidl', false, null)$$,
-  'BR-6-F en säker träff kopplas där hela sortimentet finns, men inte i Lidl och Coop, och en osäker väntar på hushållet');
+  $$values ('gurka', 'ica', false, null), ('smör', 'coop', false, '7'), ('smör', 'ica', false, '7'), ('smör', 'lidl', false, '7')$$,
+  'BR-6-F en säker träff kopplas i alla butiker, även i Lidl och Coop, och en osäker får inget pris');
 select lives_ok($$select public.save_ware_search('smör', 'citygross', '3', jsonb_build_array(pg_temp.hit('9', 'Smör Rullat', '{"gtin": "0123"}'), pg_temp.hit('10', 'Smör')), certain => pg_temp.hit('10', 'Smör'))$$, 'samma streckkod finns i nästa butik');
 select results_eq($$select is_reviewed, product from pg_temp.links() where chain = 'citygross'$$, $$values (false, '10')$$, 'BR-6-F det appen har kopplat räknas inte som godkänt i en annan butik');
 select throws_ok($$select public.save_ware_search('ost', 'ica', '1', '[]', certain => pg_temp.hit('7', 'Ost'))$$, '23514', null, 'BR-6-F bara något som sökningen gav går att koppla');
@@ -60,7 +60,7 @@ select is_empty('select * from pg_temp.links()', 'BR-8-C ett hushåll får inte 
 select pg_temp.be_the_job();
 select lives_ok($$select public.save_ware_search('smör', 'ica', '1', jsonb_build_array(pg_temp.hit('7', 'Smör')), 'bbbbbbbb-0000-0000-0000-000000000000', pg_temp.hit('7', 'Smör'))$$, 'jobbet söker åt det andra hushållet');
 select results_eq($$select chain, is_whole, (select jsonb_agg(link #>> '{product,id}' || ' ' || (link ->> 'isReviewed') order by link #>> '{product,id}') from jsonb_array_elements(links) as link) from public.stores_to_price() order by chain$$,
-  $$values ('citygross', true, '["10 false", "3 true"]'::jsonb), ('coop', false, null), ('ica', true, '["1 true", "7 false"]'), ('lidl', false, null)$$, 'BR-6-F det appen har kopplat slås upp vid nästa hämtning');
+  $$values ('citygross', true, '["10 false", "3 true"]'::jsonb), ('coop', false, '["7 false"]'), ('ica', true, '["1 true", "7 false"]'), ('lidl', false, '["7 false"]')$$, 'BR-6-F det appen har kopplat slås upp vid nästa hämtning');
 select lives_ok($$select public.save_store_prices(chain, store_id, '[{"id": "7", "name": "Smör", "amount": 500, "unit": "g", "price": 55, "wares": []}, {"id": "11", "name": "Smör Osaltat", "amount": 500, "unit": "g", "price": 40, "offerPrice": 40, "wares": ["smör"]}]', true) from public.stores_to_price()$$, 'priserna hämtas');
 create function pg_temp.prices_in(chain text) returns jsonb language sql as $$
   select jsonb_path_query_array(prices, '$[*].price') from public.prices_for_list('2026-W53', array['smör']) as store where store.chain = prices_in.chain;
@@ -86,7 +86,7 @@ insert into public.store_wares (household_id, ware, chain, store_id, hits, is_re
   ('bbbbbbbb-0000-0000-0000-000000000000', 'smör', 'citygross', '3', jsonb_build_array(pg_temp.hit('10', 'Smör'), pg_temp.hit('11', 'Bregott', '{"gtin": "0123"}')), false, null);
 select lives_ok('select private.link_certain_wares()', 'det som redan är sökt kopplas');
 select results_eq($$select left(household_id::text, 1), ware, chain, is_reviewed, product ->> 'id' from public.store_wares order by 1, ware collate "C", chain$$,
-  $$values ('a', 'crème fraiche', 'ica', false, '3'), ('a', 'gurka', 'ica', false, null), ('a', 'ost', 'ica', true, null), ('a', 'smör', 'citygross', false, '11'), ('a', 'smör', 'coop', false, null), ('a', 'smör', 'ica', true, '8'), ('a', 'ägg', 'ica', false, '13'), ('b', 'smör', 'citygross', false, '10')$$,
+  $$values ('a', 'crème fraiche', 'ica', false, '3'), ('a', 'gurka', 'ica', false, null), ('a', 'ost', 'ica', true, null), ('a', 'smör', 'citygross', false, '11'), ('a', 'smör', 'coop', false, '7'), ('a', 'smör', 'ica', true, '8'), ('a', 'ägg', 'ica', false, '13'), ('b', 'smör', 'citygross', false, '10')$$,
   'BR-6-F varor som redan är sökta kopplas med samma regel, utan att röra hushållets svar. Det hushållet har godkänt i en annan butik går före');
 select throws_ok('select private.link_certain_wares()', '42501', null, 'BR-8-C en medlem kan inte koppla åt alla') from pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 

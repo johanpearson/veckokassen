@@ -15,20 +15,21 @@ interface ItemMenuProps {
   store: PriceSource;
   onHaveIt: () => void;
   onCorrect: () => void;
+  onChooseProduct: () => void;
   onWatch: () => void;
   onRemove: () => void;
   onClose: () => void;
 }
 
 /** What can be done with a ware on the list. */
-export function ItemMenu({ row, sources, store, onHaveIt, onCorrect, onWatch, onRemove, onClose }: ItemMenuProps) {
+export function ItemMenu({ row, sources, store, onHaveIt, onCorrect, onChooseProduct, onWatch, onRemove, onClose }: ItemMenuProps) {
   const sheet = useRef<HTMLDialogElement>(null);
   useEffect(() => sheet.current?.showModal(), []);
   const { item, recipe } = row;
   const purchase = rowPurchase(row, store);
   // A rough price is neither the store's nor one that can be corrected.
   const hasPrice = purchase !== undefined && !purchase.isRough;
-  // A pinch of salt has no price, and Koppla varorna only has what the recipes need.
+  // A pinch of salt has no price, and the stores are only searched for what the recipes need.
   const canHavePrice = recipe ? item.quantities.length > 0 : hasPrice;
   const closeAnd = (work: () => void) => () => {
     // First, so that the focus is back on the list.
@@ -45,7 +46,7 @@ export function ItemMenu({ row, sources, store, onHaveIt, onCorrect, onWatch, on
             </button>
           </li>
         )}
-        {canHavePrice && <CorrectPriceChoice item={item} sources={sources} hasPrice={hasPrice} onCorrect={closeAnd(onCorrect)} />}
+        {canHavePrice && <CorrectPriceChoice item={item} sources={sources} onCorrect={closeAnd(onCorrect)} onChooseProduct={closeAnd(onChooseProduct)} />}
         <WatchChoice onWatch={closeAnd(onWatch)} />
         <li>
           <button type="button" className="two-lines" onClick={closeAnd(onRemove)}>

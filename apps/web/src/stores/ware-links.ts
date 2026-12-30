@@ -1,4 +1,4 @@
-import { canBePriced, estimatedWares, type StoreProduct, suggestedProduct } from "@veckokassen/domain";
+import { canBePriced, type StoreProduct, suggestedProduct } from "@veckokassen/domain";
 import type { StoreKey } from "@veckokassen/price-sources";
 
 /** What the search for a ware gave in one store. */
@@ -30,11 +30,10 @@ export interface WareLinks {
   readonly links: readonly Link[];
 }
 
-/** Those of our own price list first, in its order, and then the others from the recipes. */
-const waresIn = (stores: readonly StoreWithWares[]) => new Set([...estimatedWares, ...stores.flatMap(({ wares }) => wares.map(({ ware }) => ware)).sort((a, b) => a.localeCompare(b, "sv"))]);
+const waresIn = (stores: readonly StoreWithWares[]) => new Set(stores.flatMap(({ wares }) => wares.map(({ ware }) => ware)));
 
 export const linksIn = (stores: readonly StoreWithWares[]): WareLinks[] =>
-  [...waresIn(stores)].map((ware) => ({ ware, links: linksFor(ware, stores) })).filter(({ links }) => links.length > 0);
+  [...waresIn(stores)].map((ware) => ({ ware, links: linksFor(ware, stores) }));
 
 function linksFor(ware: string, stores: readonly StoreWithWares[]): Link[] {
   const found = stores.flatMap(({ wares, ...store }) => wares.filter((other) => other.ware === ware).map(({ hits, isReviewed, product }) => ({ store, hits, isReviewed, isAutomatic: !isReviewed && product !== null, product })));

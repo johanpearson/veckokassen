@@ -369,28 +369,6 @@ a.text-button {
   font: var(--font-label);
 }
 
-.search-wares {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
-}
-
-.search-wares .mark {
-  align-self: auto;
-  padding: 0 14px;
-}
-
-.wares:focus,
-.ware h2:focus {
-  outline: none;
-}
-
-/* The names of our wares are in lower case. */
-.ware h2::first-letter {
-  text-transform: uppercase;
-}
-
 .ware dl {
   margin: 4px 0;
 }
