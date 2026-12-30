@@ -1,5 +1,5 @@
-import type { CountedType } from "@veckokassen/domain";
 import { type OnlineRecipe, readList, readOnlineRecipe, readRemoved } from "./receptapi-answer.ts";
+import type { Search } from "./searches.ts";
 
 export interface Connection {
   readonly key: string;
@@ -15,16 +15,6 @@ export class Refused extends Error {
 
 /** There are no more calls today. */
 export class UsedUp extends Error {}
-
-/** One ware for each kind of food, since ReceptAPI cannot search for a kind. Those for beef and pork are free text. */
-// shortcut: always the same ware, so the fish is salmon. Take turns with others when the family has seen them all.
-const searches: Readonly<Record<CountedType, readonly [string, string]>> = {
-  fisk: ["ingredient", "lax"],
-  vego: ["tag", "vegetariskt"],
-  kyckling: ["ingredient", "kyckling"],
-  nöt: ["q", "nötfärs"],
-  fläsk: ["q", "fläskfilé"],
-};
 
 function failureOf({ status, headers }: Response): Error {
   // Without the header it is the site's own guard against robots, see docs/sources/receptapi.md.
@@ -62,7 +52,7 @@ const mostRemovals = 1000;
 /** The only place that knows ReceptAPI's addresses. Each question is one call of the day's 100. */
 export const receptApi = (connection: Connection) => ({
   /** The slugs of the recipes that are worth fetching. */
-  search: async (type: CountedType): Promise<readonly string[]> => readList(await ask(connection, `?${new URLSearchParams([["category", "huvudratt"], [...searches[type]], ["limit", "100"]])}`)),
+  search: async (search: Search): Promise<readonly string[]> => readList(await ask(connection, `?${new URLSearchParams([["category", "huvudratt"], [...search], ["limit", "100"]])}`)),
   /** undefined when it has been removed or cannot be used. */
   recipe: async (slug: string): Promise<OnlineRecipe | undefined> => readOnlineRecipe(await ask(connection, `/${encodeURIComponent(slug)}`)),
   /** The slugs of the recipes that have been removed, the oldest first. Ask again until isLast. */
