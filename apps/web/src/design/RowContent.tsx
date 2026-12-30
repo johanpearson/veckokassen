@@ -1,14 +1,21 @@
 import { ChevronRight } from "lucide-react";
 
-/** What is in a link or a button with the class "link-row". */
-export function RowContent({ title, text }: { title: string; text?: string }) {
+interface RowContentProps {
+  title: string;
+  text?: string;
+  /** Nothing to press. */
+  isPlain?: boolean;
+}
+
+/** What is in a row with the class "link-row", most often a link or a button. */
+export function RowContent({ title, text, isPlain = false }: RowContentProps) {
   return (
     <>
       <span>
         <strong>{title}</strong>
         {text && <span className="support">{text}</span>}
       </span>
-      <ChevronRight aria-hidden="true" />
+      {!isPlain && <ChevronRight aria-hidden="true" />}
     </>
   );
 }

@@ -59,6 +59,14 @@ test("BR-20-B utan historik ryms alla kort på den första skärmen, med korta t
   expect(common.y + common.height).toBeLessThan(450);
 });
 
+test("BR-13-A inställningarna ligger i två kort, med det man använder oftast överst och Återställ statistiken sist", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold(), "familj");
+  const rowsIn = (name: string) => page.getByRole("region", { name }).locator(".link-row strong");
+  await expect(rowsIn("Planering och butiker")).toHaveText(["Standardval", "Våra butiker", "Köper ofta"]);
+  await expect(rowsIn("Hushåll och konto")).toHaveText(["Min profil", "Byt namn på hushållet", "Återställ statistiken"]);
+  await expectToWorkOnPhones(page);
+});
+
 test("BR-13-A långa namn delas inte i onödan och sticker inte ut i 360 och 375 px", async ({ page }) => {
   const account = await createAccountWithHousehold();
   // Fits on a line of its own, but not beside the button.

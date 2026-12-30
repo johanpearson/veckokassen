@@ -12,6 +12,7 @@ export type StoresStatus = Problem | "finding" | "notSaved" | "unreachable" | { 
 export function useStores() {
   const [stores, setStores] = useState<readonly Store[]>();
   const [status, setStatus] = useState<StoresStatus>();
+  const [saves, setSaves] = useState(0);
   const last = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(
     () =>
@@ -35,12 +36,12 @@ export function useStores() {
     // In turn, or an older change could arrive after a newer one.
     last.current = last.current.then(async () => {
       const saved = await orAfter(15, undefined, saveStore(store, part));
-      if (saved?.error === null) return;
+      if (saved?.error === null) return setSaves((count) => count + 1);
       setStatus("notSaved");
       show(store, "hasCard" in part ? { hasCard: store.hasCard } : { isChosen: store.isChosen });
     });
   };
-  return { stores, status, find, change };
+  return { stores, status, saves, find, change };
 }
 
 /** Those that have something saved first. The others from an earlier place go away. */

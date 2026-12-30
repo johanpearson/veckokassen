@@ -2,7 +2,7 @@
   padding-top: var(--space-l);
 }
 
-.family > h2 {
+.family > .group {
   margin-top: var(--space-l);
 }
 

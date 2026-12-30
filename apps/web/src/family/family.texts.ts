@@ -30,7 +30,8 @@ export const familyTexts = {
     const children = members.length - names.length;
     return list.format([...names, ...(children > 0 ? [children === 1 ? "ett barn" : `${children} barn`] : [])]);
   },
-  settings: "Inställningar",
+  planning: "Planering och butiker",
+  account: "Hushåll och konto",
   rename: "Byt namn på hushållet",
   save: "Spara",
   renamed: (name: string) => `Hushållet heter ${name} nu.`,

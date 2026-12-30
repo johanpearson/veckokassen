@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signedInAccount } from "../account/supabase";
 import { BentoGrid } from "../components/BentoGrid";
-import { Surface } from "../components/Surface";
 import { Toast } from "../components/Toast";
+import { Group } from "../design/Group";
 import type { LatestChange } from "../design/latest-change";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
@@ -54,24 +54,18 @@ export function FamilyScreen() {
           <WeekCosts />
           <Eaten />
         </BentoGrid>
-        <h2>{familyTexts.settings}</h2>
-        <Surface look="milk" className="rows-card">
-          <FamilyLinks>
-            {family && isOwnedBy(signedInAccount(), family.members) && (
-              <>
-                <RenameHousehold name={family.name} onDone={showChange} />
-                <ResetStatistics onDone={showReset} />
-              </>
-            )}
-          </FamilyLinks>
-        </Surface>
+        <FamilyLinks>
+          {family && isOwnedBy(signedInAccount(), family.members) && (
+            <>
+              <RenameHousehold name={family.name} onDone={showChange} />
+              <ResetStatistics onDone={showReset} />
+            </>
+          )}
+        </FamilyLinks>
         {family && (
-          <>
-            <h2>{familyTexts.members}</h2>
-            <Surface look="milk" className="rows-card">
-              <MemberList members={family.members} onChange={showChange} />
-            </Surface>
-          </>
+          <Group title={familyTexts.members} look="rows-card">
+            <MemberList members={family.members} onChange={showChange} />
+          </Group>
         )}
         <RemovalsCheck />
         <p className="support">{familyTexts.version}</p>

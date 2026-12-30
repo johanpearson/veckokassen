@@ -11,20 +11,17 @@ export function StoreLinks() {
   if (!useHasStorePrices()) {
     return (
       <div className="link-row">
-        <span>
-          <strong>{storesTexts.estimated}</strong>
-          <span className="support">{storesTexts.aboutEstimated}</span>
-        </span>
+        <RowContent title={storesTexts.estimated} text={storesTexts.aboutEstimated} isPlain />
       </div>
     );
   }
   return (
     <>
-      <a className="link-row" href={watchedUrl}>
-        <RowContent title={watchedTexts.title} text={watchedTexts.about} />
-      </a>
       <a className="link-row" href={storesUrl}>
         <RowContent title={familyTexts.stores} />
+      </a>
+      <a className="link-row" href={watchedUrl}>
+        <RowContent title={watchedTexts.title} text={watchedTexts.about} />
       </a>
     </>
   );

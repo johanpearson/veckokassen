@@ -167,6 +167,8 @@ test("BR-21-B, BR-13-A Hushåll utan butikernas priser ser ut som senast godkän
   await openTab(page, "Hushåll");
   await expect(estimated(page)).toBeVisible();
   await expect(page.getByRole("list", { name: "Medlemmar" })).toBeVisible();
+  // Taller than while they are loaded.
+  await expect(page.getByText(/^Kommer /)).toHaveCount(3);
   await showWholePage(page);
   await expect(page).toHaveScreenshot("family.png", { mask: [page.getByText(/^Version/)] });
   await expectToWorkOnPhones(page);

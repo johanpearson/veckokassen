@@ -189,6 +189,11 @@ h1 {
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
 }
 
+/* Room between the button and the dock. */
+.page:has(> .dock) > .content:has(> .main-button:last-child) {
+  padding-bottom: 40px;
+}
+
 .form {
   display: flex;
   flex: 1;
@@ -1071,15 +1076,16 @@ html:has(.add-ware):has(.toast.surface-glass) {
   bottom: calc(100% + var(--space-s));
 }
 
+/* Lower than the dock and close to it, so that it does not look like a second one. */
 .week-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
+  gap: 0 12px;
   align-items: center;
   justify-content: space-between;
-  margin: var(--space-m);
-  padding: var(--space-s) var(--space-s) var(--space-s) var(--space-l);
-  border-radius: var(--radius-sheet);
+  margin: var(--space-m) var(--space-m) var(--space-s);
+  padding-left: var(--space-l);
+  border-radius: var(--radius-card);
   background: var(--color-milk);
   box-shadow: var(--glass-shadow);
 }
@@ -1087,7 +1093,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
 .week-bar > a {
   display: flex;
   align-items: center;
-  height: 48px;
+  height: 44px;
   padding: 0 22px;
   border-radius: var(--radius-round);
   background: var(--color-pine);
@@ -1098,10 +1104,11 @@ html:has(.add-ware):has(.toast.surface-glass) {
 
 .week-bar p {
   flex-basis: 100%;
+  padding: var(--space-s) var(--space-l) var(--space-s) 0;
 }
 
 .week-bar output {
-  font: var(--font-section);
+  font: var(--font-label);
   font-variant-numeric: tabular-nums;
 }
 

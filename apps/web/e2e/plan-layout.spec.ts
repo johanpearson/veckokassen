@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, signIn } from "./accounts";
 import { planWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
@@ -7,6 +7,8 @@ import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
+const topOf = async (element: Locator) => (await element.boundingBox())?.y ?? Number.NaN;
+const bottomOf = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().bottom);
 const group = (page: Page, name: string) => page.getByRole("region", { name });
 /** The same choices on Planera and Standardval. */
 async function expectGroups(page: Page) {
@@ -25,6 +27,23 @@ test("BR-1, BR-5 Planera visar valen i grupper med segment, chips och plus och m
   await expect(page.getByRole("button", { name: "Fler: Middagar" })).toBeVisible();
   await expectGroups(page);
   await expectToWorkOnPhones(page);
+});
+
+test("BR-13-A Hitta recept går fritt från dockan när sidan är längst ner", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  const button = page.getByRole("link", { name: "Hitta recept" });
+  const expectRoom = async () => {
+    for (const width of [390, 360]) {
+      await page.setViewportSize({ width, height: 740 });
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      expect((await topOf(page.locator(".dock"))) - (await bottomOf(button))).toBeGreaterThanOrEqual(40);
+    }
+  };
+  await expect(button).toBeVisible();
+  await expectRoom();
+  await openChoices(page);
+  await expect(group(page, "Pris")).toBeVisible();
+  await expectRoom();
 });
 
 test("BR-1, BR-3 Standardval visar samma grupper, och allergierna i ett eget kort", async ({ page }) => {
@@ -51,6 +70,10 @@ test("BR-2 valda förslag har en ram, och veckans dagar, antalet och vägen till
   await expect(page.getByRole("list", { name: "Valda recept" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("2 av 2 valda")).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("link", { name: "Till inköpslistan" })).toBeInViewport({ ratio: 1 });
+  // Lower than the dock and close to it, so that they do not look like two docks.
+  const bar = page.getByRole("contentinfo");
+  expect((await bar.boundingBox())?.height).toBeLessThanOrEqual(48);
+  expect((await topOf(page.locator(".dock"))) - (await bottomOf(bar))).toBeLessThanOrEqual(8);
   await expectToWorkOnPhones(page);
 });
 
