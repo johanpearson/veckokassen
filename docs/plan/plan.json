@@ -2137,22 +2137,38 @@
     {
      "id": "fa-inst",
      "type": "list",
-     "title": "Inställningar",
+     "title": "Planering och butiker",
      "items": [
-      {
-       "title": "Återställ statistiken"
-      },
       {
        "title": "Standardval",
        "goto": "standardval"
       },
       {
+       "title": "Våra butiker"
+      },
+      {
        "title": "Köper ofta",
        "goto": "koperofta"
-      },
+      }
+     ],
+     "satisfies": [
+      "BR-14-A"
+     ]
+    },
+    {
+     "id": "fa-konto",
+     "type": "list",
+     "title": "Hushåll och konto",
+     "items": [
       {
        "title": "Min profil",
        "goto": "profil"
+      },
+      {
+       "title": "Byt namn på hushållet"
+      },
+      {
+       "title": "Återställ statistiken"
       }
      ],
      "satisfies": [

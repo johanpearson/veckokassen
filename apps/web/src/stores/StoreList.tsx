@@ -2,7 +2,6 @@ import { Surface } from "../components/Surface";
 import { Attribution } from "./Attribution";
 import { keyOf, type Store } from "./store";
 import { StoreRow } from "./StoreRow";
-import { waresUrl } from "./stores-url";
 import { storesTexts } from "./stores.texts";
 
 interface StoreListProps {
@@ -21,11 +20,6 @@ export function StoreList({ stores, onChange }: StoreListProps) {
         </ul>
       </Surface>
       <Attribution />
-      {stores.some(({ isChosen }) => isChosen) && (
-        <a className="main-button" href={waresUrl}>
-          {storesTexts.toWares}
-        </a>
-      )}
     </>
   );
 }

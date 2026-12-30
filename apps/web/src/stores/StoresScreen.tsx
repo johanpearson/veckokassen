@@ -6,13 +6,14 @@ import { Tabs } from "../navigation/Tabs";
 import { familyUrl } from "../family/family-url";
 import { StoreList } from "./StoreList";
 import { storesTexts } from "./stores.texts";
+import { ToWares } from "./ToWares";
 import { type StoresStatus, useStores } from "./use-stores";
 
 const statusTexts = { ...storesTexts.problems, finding: storesTexts.finding, notSaved: storesTexts.notSaved, unreachable: storesTexts.unreachable };
 const statusText = (status: StoresStatus) => (typeof status === "string" ? statusTexts[status] : storesTexts.found(status.found));
 
 export function StoresScreen() {
-  const { stores, status, find, change } = useStores();
+  const { stores, status, saves, find, change } = useStores();
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     void find(String(new FormData(event.currentTarget).get("place")));
@@ -20,6 +21,7 @@ export function StoresScreen() {
 
   return (
     <PlainPage title={storesTexts.title} back={{ href: familyUrl, name: storesTexts.family }} tabs={<Tabs shown="family" />}>
+      <ToWares stores={stores} saves={saves} />
       <p>{storesTexts.intro}</p>
       {stores && (
         <Surface look="milk" className="form-card">

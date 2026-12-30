@@ -91,6 +91,14 @@ test("BR-6-D butiker på orten väljs, även två från samma kedja, och valen g
   await expect(page.getByText("5 butiker hittades.")).toBeVisible();
   expect(asked).toEqual([{ place: "Exempelstad" }]);
   await expect(page.getByRole("link", { name: "Koppla varorna" })).toHaveCount(0);
+  await expect(page.getByText("Kryssa i en butik först.")).toBeVisible();
+  const topOfStores = async () => (await page.getByRole("list", { name: "Butiker" }).boundingBox())?.y;
+  const before = await topOfStores();
+  await tick(page, /^Coop/);
+  await expect(page.getByRole("link", { name: "Koppla varorna" })).toContainText("Inget att granska just nu.");
+  // Or the next press would be on another store.
+  expect(await topOfStores()).toBe(before);
+  await tick(page, /^Coop/);
   for (const name of [/^ICA Exempel/, /^ICA Andra Exemplet/, /^City Gross/, /^Lidl/, /^Coop/]) await tick(page, name);
   await tick(page, "Vi har medlemskort i ICA Exempel");
   await tick(page, /^Coop/);
@@ -169,6 +177,62 @@ test("BR-6 ett tryck godkänner en vara i alla butiker, och osäkra träffar är
   // It can still be changed.
   await link(page, "smör", "ICA Exempel", "Smör Osaltat, Exempel, 500 g");
   await expect(ware(page, "smör")).toContainText("Smör Osaltat");
+});
+
+test("BR-6 Koppla varorna ligger överst i Våra butiker och säger hur många varor som finns att granska", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseStores(account, "1", "3");
+  await saveSearch(account, "smör", "1", [hit("a", null, "Smör")]);
+  await saveSearch(account, "gurka", "3", [hit("b", null, "Gurka")]);
+  await openStores(page, account);
+  const toWares = page.getByRole("link", { name: "Koppla varorna" });
+  await expect(toWares).toHaveCount(1);
+  await expect(toWares).toContainText("2 varor att granska");
+  expect((await toWares.boundingBox())?.y).toBeLessThan((await page.getByLabel("Ort eller postnummer").boundingBox())?.y ?? 0);
+  // Only the chosen stores count.
+  await tick(page, /^City Gross/);
+  await expect(toWares).toContainText("1 vara att granska");
+  await toWares.click();
+  await expect(tab(page, "Att granska")).toHaveText("Att granska 1");
+  await press(page, "Rätt: smör");
+  await expect(page.getByText("Inget att granska just nu.")).toBeVisible();
+  await goTo(page, "Våra butiker");
+  await expect(toWares).toContainText("Inget att granska just nu.");
+});
+
+test("BR-6 antalet att granska räknas om innan det visas, när appen öppnas igen, och utan nät flyttar kortet inget", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseStores(account, "1");
+  await saveSearch(account, "smör", "1", [hit("a", null, "Smör")]);
+  await openStores(page, account);
+  const card = page.getByRole("main").locator(".surface-milk").first();
+  await expect(card).toContainText("1 vara att granska");
+  await tick(page, /^ICA Exempel/);
+  await expect(card).toContainText("Kryssa i en butik först.");
+  const height = (await card.boundingBox())?.height;
+
+  const wares = (url: URL) => url.pathname.endsWith("/rest/v1/stores") && url.search.includes("store_wares");
+  const { promise: isAllowed, resolve: allow } = Promise.withResolvers<void>();
+  await page.route(wares, async (route) => {
+    await isAllowed;
+    await route.continue();
+  });
+  await tick(page, /^ICA Exempel/);
+  await expect(card).toContainText("Hämtar varorna.");
+  allow();
+  await expect(card).toContainText("1 vara att granska");
+  await page.unroute(wares);
+
+  // The search goes on by itself.
+  await rpc(account, "save_ware_search", searchOf("gurka", "1", [hit("b", null, "Gurka")]));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(card).toContainText("2 varor att granska");
+
+  await page.route(wares, (route) => route.abort());
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect(card).toContainText("Antalet gick inte att hämta.", { timeout: 20_000 });
+  expect((await card.boundingBox())?.height).toBe(height);
 });
 
 test("BR-6-F säkra träffar är redan kopplade av appen i butiker med hela sortimentet, och de går att ändra", async ({ page }) => {
