@@ -16,15 +16,20 @@ export async function putFinger(page: Page, target: Locator, { x = 0, y = 0, fro
   if (!box) throw new Error("There is nothing to put the finger on");
   const start = { x: fromX ?? box.x + box.width / 2, y: box.y + box.height / 2 };
   const session = await page.context().newCDPSession(page);
-  const touch = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: { x: number; y: number }[]) => session.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await touch("touchStart", [start]);
+  // The touches say themselves when they were made, or a quick finger is slow on a busy machine.
+  let time = Date.now();
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: { x: number; y: number }[], after: number) => {
+    time += after;
+    return session.send("Input.dispatchTouchEvent", { type, touchPoints, timestamp: time / 1000 });
+  };
+  await touch("touchStart", [start], 0);
   // Rests first, so that only the move itself can be quick.
   await page.waitForTimeout(200);
   for (let step = 1; step <= 10; step++) {
-    await touch("touchMove", [{ x: start.x + (x * step) / 10, y: start.y + (y * step) / 10 }]);
+    await touch("touchMove", [{ x: start.x + (x * step) / 10, y: start.y + (y * step) / 10 }], step === 1 ? 200 : Math.max(pace, 1));
     await page.waitForTimeout(pace);
   }
-  return { lift: () => touch("touchEnd", []) };
+  return { lift: () => touch("touchEnd", [], Math.max(pace, 1)) };
 }
 
 export async function drag(page: Page, target: Locator, way: Way) {
