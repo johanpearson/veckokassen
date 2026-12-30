@@ -1,7 +1,6 @@
 import type { StoreProduct } from "@veckokassen/domain";
 import { expect, test } from "vitest";
-import { searchesOfPriceList } from "./searches-of-price-list";
-import { tabOf } from "./tab-of";
+import { stateOf } from "./state-of";
 import { toSave } from "./to-save";
 import { type Link, linksIn, type StoreWithWares, withChoice } from "./ware-links";
 
@@ -16,17 +15,10 @@ const linksOf = (...stores: StoreWithWares[]) => linksIn(stores)[0]?.links ?? []
 const ids = (saved: readonly Link[]) => saved.map(({ store: { storeId } }) => storeId);
 const chosen = (links: readonly Link[]) => links.map(({ product }) => product && product.id);
 
-test("BR-6 varorna kommer i samma ordning som prislistan, och en vara samlar alla butiker", () => {
+test("BR-6 en vara samlar alla butiker", () => {
   const wares = (...names: string[]) => names.map((ware) => ({ ware, hits: [], isReviewed: false, product: null }));
   const all = linksIn([{ ...store("1", []), wares: wares("ägg", "potatis") }, { ...store("2", []), wares: wares("potatis") }]);
-  expect(all.map(({ ware, links }) => [ware, links.length])).toEqual([["potatis", 2], ["ägg", 1]]);
-});
-
-test("BR-6-B varor från recepten som saknas i prislistan går att granska, i bokstavsordning efter resten", () => {
-  const wares = ["ägg", "ädelost", "drakfrukt"].map((ware) => ({ ware, hits: [], isReviewed: false, product: null }));
-  const all = linksIn([{ ...store("1", []), wares }]);
-  expect(all.map(({ ware }) => ware)).toEqual(["ägg", "drakfrukt", "ädelost"]);
-  expect(searchesOfPriceList(all)).toBe(1);
+  expect(all.map(({ ware, links }) => [ware, links.length])).toEqual([["ägg", 1], ["potatis", 2]]);
 });
 
 test("BR-6 bara en säker träff föreslås", () => {
@@ -54,14 +46,14 @@ test("BR-6 ett val följer med till butiker som har samma streckkod, men inte ti
   expect(chosen(withChoice(links, 0, null))).toEqual([null, "a", "x", undefined, null]);
 });
 
-test("BR-6 varan ligger under Att granska så länge ett förslag väntar", () => {
+test("BR-6 ett förslag går att godkänna tills hushållet har svarat", () => {
   const known = hit("a", null);
-  expect(tabOf(linksOf(store("1", [known]), store("2", [known], known)))).toBe("review");
-  expect(tabOf(linksOf(store("1", [hit("a", null, "Smörgås")]), store("2", [known], known)))).toBe("unlinked");
-  expect(tabOf(linksOf(store("1", [])))).toBe("unlinked");
+  expect(stateOf(linksOf(store("1", [known]), store("2", [known], known)))).toBe("suggested");
+  expect(stateOf(linksOf(store("1", [hit("a", null, "Smörgås")]), store("2", [known], known)))).toBe("unlinked");
+  expect(stateOf(linksOf(store("1", [])))).toBe("unlinked");
   // Nothing to choose from in the first store.
-  expect(tabOf(linksOf(store("1", []), store("2", [known], known)))).toBe("done");
-  expect(tabOf(linksOf(store("1", [known], null)))).toBe("done");
+  expect(stateOf(linksOf(store("1", []), store("2", [known], known)))).toBe("done");
+  expect(stateOf(linksOf(store("1", [known], null)))).toBe("done");
 });
 
 test("BR-6 samma streckkod föreslås inte där varan saknar pris eller mängd", () => {
@@ -83,10 +75,10 @@ const automatic = (storeId: string, product: StoreProduct, ...others: StoreProdu
 test("BR-6-F det som appen har kopplat visas som det är och behöver inte granskas", () => {
   const links = linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null)], hit("b", null)));
   expect(links.map(({ isAutomatic }) => isAutomatic)).toEqual([true, false]);
-  expect(tabOf(links)).toBe("done");
+  expect(stateOf(links)).toBe("done");
   // Something else still waits for the household.
-  expect(tabOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null)])))).toBe("review");
-  expect(tabOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null, "Smörgås")])))).toBe("unlinked");
+  expect(stateOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null)])))).toBe("suggested");
+  expect(stateOf(linksOf(automatic("1", hit("a", null)), store("2", [hit("b", null, "Smörgås")])))).toBe("unlinked");
 });
 
 test("BR-6-F ett förslag är inte kopplat av appen", () => {

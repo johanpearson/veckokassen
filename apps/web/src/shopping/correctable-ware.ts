@@ -14,7 +14,7 @@ export interface CorrectableWare {
 
 const own: ReadonlySet<StorePurchase["kind"] | undefined> = new Set(["estimated", "corrected"]);
 
-/** undefined when the store has a price, or when nobody knows what a package is. A wrong price from the store is most often the wrong product, and that is put right under Koppla varorna. */
+/** undefined when the store has a price, or when nobody knows what a package is. A wrong price from the store is most often the wrong product, and that is put right in ChooseProductSheet. */
 export function correctableWare(item: ShoppingItem, source: PriceSource): CorrectableWare | undefined {
   const estimate = own.has(purchaseIn(item, source)?.kind) && purchaseOf(item);
   if (!estimate) return undefined;

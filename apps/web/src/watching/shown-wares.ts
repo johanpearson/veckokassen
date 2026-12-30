@@ -1,5 +1,5 @@
 import type { WatchedOffer } from "@veckokassen/domain";
-import { tabOf } from "../stores/tab-of";
+import { stateOf } from "../stores/state-of";
 import type { Link, WareLinks } from "../stores/ware-links";
 import type { StoreOffers } from "./store-offers";
 import type { WatchedWare } from "./watched-wares";
@@ -18,7 +18,7 @@ const isMissing = ({ product, isReviewed, hits }: Link) => !product && (isReview
 function statusOf(links: readonly Link[], isSearched: boolean): Status {
   if (!isSearched) return "notSearched";
   if (links.every(isMissing)) return "missing";
-  return tabOf(links) === "done" ? "noOffer" : "notLinked";
+  return stateOf(links) === "done" ? "noOffer" : "notLinked";
 }
 
 /** What the household watches, with what each of its stores has. What is on offer goes first. */

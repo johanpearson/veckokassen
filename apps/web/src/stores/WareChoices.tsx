@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LinkList } from "./LinkList";
-import { tabOf } from "./tab-of";
+import { stateOf } from "./state-of";
 import { toSave } from "./to-save";
 import type { Link, WareLinks } from "./ware-links";
 import { WareForm } from "./WareForm";
@@ -41,7 +41,7 @@ export function WareChoices({ ware, onSave, onToggle }: WareChoicesProps) {
             <button type="button" className="text-button" aria-label={waresTexts.changeFor(ware)} onClick={() => open(true)}>
               {waresTexts.change}
             </button>
-            {tabOf(links) === "review" && (
+            {stateOf(links) === "suggested" && (
               <button type="button" className="mark" aria-label={waresTexts.rightFor(ware)} onClick={() => save(links)}>
                 {waresTexts.right}
               </button>

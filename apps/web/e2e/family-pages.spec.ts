@@ -118,17 +118,15 @@ test("BR-19 Min profil har namn, startflik, notiser, konto och utloggning i var 
   await expectToWorkOnPhones(page);
 });
 
-test("BR-6 vägen tillbaka ligger överst i Våra butiker och Koppla varorna, som på andra undersidor", async ({ page }) => {
+test("BR-6 vägen tillbaka ligger överst i Våra butiker, som på andra undersidor", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await addStore(account, { chain: "ica", name: "ICA Exempel" }, []);
   await signIn(page, account, "butiker");
-  for (const [screen, above] of [["Våra butiker", "Hushåll"], ["Koppla varorna", "Våra butiker"]] as const) {
-    await expect(title(page)).toHaveText(screen);
-    const back = await page.getByRole("banner").getByRole("link", { name: above }).boundingBox();
-    const heading = await title(page).boundingBox();
-    expect(back?.x).toBeLessThan(40);
-    expect(back?.y).toBeLessThan(heading?.y ?? 0);
-    await expectToWorkOnPhones(page);
-    if (screen === "Våra butiker") await goTo(page, "Koppla varorna");
-  }
+  await expect(title(page)).toHaveText("Våra butiker");
+  await expect(page.getByRole("link", { name: "Koppla varorna" })).toHaveCount(0);
+  const back = await page.getByRole("banner").getByRole("link", { name: "Hushåll" }).boundingBox();
+  const heading = await title(page).boundingBox();
+  expect(back?.x).toBeLessThan(40);
+  expect(back?.y).toBeLessThan(heading?.y ?? 0);
+  await expectToWorkOnPhones(page);
 });

@@ -73,7 +73,7 @@ test("BR-14-A flikarna syns även på skärmarna under en flik, och fliken ovanf
   const account = await createPlanned(1);
   const [{ recipe_id: id }] = (await chosenRecipes(account)) as [{ recipe_id: string }];
   await openHome(page, account, "Ingen middag planerad");
-  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["standardval", "Hushåll"], ["koper-ofta", "Hushåll"], ["butiker", "Hushåll"], ["butiker/varor", "Hushåll"], ["profil", "Hushåll"], ["profil/losenord", "Hushåll"]] as const;
+  const screens = [["planera", "Hem"], ["vecka-2020-W53", "Hem"], [`vecka-2020-W53/${id}`, "Recept"], [`vara-recept/${id}`, "Recept"], [`vara-recept/${id}/andra`, "Recept"], ["vara-recept/nytt", "Recept"], [`vara-recept/${id.replace(/^.{8}/, "00000000")}`, "Recept"], ["standardval", "Hushåll"], ["koper-ofta", "Hushåll"], ["butiker", "Hushåll"], ["profil", "Hushåll"], ["profil/losenord", "Hushåll"]] as const;
   for (const [path, tab] of screens) {
     await page.goto(path);
     await expect(tabs(page).locator("[aria-current=page]")).toHaveText(tab);

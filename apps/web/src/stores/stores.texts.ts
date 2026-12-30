@@ -1,8 +1,6 @@
 import { chainNames, storeName } from "@veckokassen/price-sources";
 import type { Problem } from "./ask-primat";
 import type { Store } from "./store";
-import type { WareCount } from "./use-wares-to-review";
-import { waresTexts } from "./wares.texts";
 
 /** "28 december" */
 const day = new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "long" });
@@ -38,13 +36,6 @@ export const storesTexts = {
   pricesFetched: ({ pricesFetchedAt }: Store) => (pricesFetchedAt ? `Priser hämtade ${day.format(new Date(pricesFetchedAt))}` : "Inga priser hämtade än"),
   card: "Vi har medlemskort",
   cardIn: (store: Store) => `Vi har medlemskort i ${storeName(store)}`,
-  toWares: waresTexts.title,
-  chooseFirst: "Kryssa i en butik först.",
-  toReview(count: WareCount) {
-    if (count === undefined) return waresTexts.loading;
-    if (count === "unreachable") return "Antalet gick inte att hämta.";
-    return count === 0 ? waresTexts.empty.review : `${count} ${count === 1 ? "vara" : "varor"} att granska`;
-  },
   attribution: "Prisdata från primat.nu",
   estimated: "Priserna är uppskattade",
   aboutEstimated: "Butikernas priser är inte påslagna för ert hushåll. Den som driver appen kan slå på dem.",

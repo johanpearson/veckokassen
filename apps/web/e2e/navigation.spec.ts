@@ -287,9 +287,9 @@ test("BR-14-A bakåt från en delad länk leder uppåt i appen till Hem, även e
   await expectTitle(page, "Våra recept");
   await phoneBack(page);
   await expectTitle(page, home);
-  await page.goto("butiker/varor");
-  await expectTitle(page, "Koppla varorna");
-  for (const title of ["Våra butiker", "Vårt hushåll", home]) {
+  await page.goto("butiker");
+  await expectTitle(page, "Våra butiker");
+  for (const title of ["Vårt hushåll", home]) {
     await phoneBack(page);
     await expectTitle(page, title);
   }

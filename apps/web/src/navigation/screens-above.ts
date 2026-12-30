@@ -3,7 +3,7 @@ const above: readonly (readonly [RegExp, string])[] = [
   [/^(?:planera|vara-recept|familj|dela|vecka-\d{4}-W\d\d\/inkopslista)$/, ""],
   [/^vecka-\d{4}-W\d\d$/, "planera"],
   [/^(?:butiker|standardval|koper-ofta|profil)$/, "familj"],
-  [/^((?:butiker|profil|vara-recept|vecka-\d{4}-W\d\d).*)\/[^/]+$/, "$1"],
+  [/^((?:profil|vara-recept|vecka-\d{4}-W\d\d).*)\/[^/]+$/, "$1"],
 ];
 
 /** The way down from Hem to a screen that was opened from a link, Hem first. Empty for Hem itself, an invite and addresses that do not exist. */

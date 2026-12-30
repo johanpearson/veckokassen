@@ -4,8 +4,8 @@ import { type Database, fetchPrices, type StoreToPrice } from "./fetch-prices.ts
 const key = "hemlig-nyckel";
 const shelf = "Mejeri > Smör";
 const product = (id: string, more = {}) => ({ id, gtin: `0${id}`, name: "Smör", brand: null, amount: 500, unit: "g", isForSale: true, ...more });
-const ica: StoreToPrice = { chain: "ica", store_id: "1", is_whole: true, is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("7") }] };
-const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_whole: false, is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("5", { gtin: null, category: "Kyla" }) }] };
+const ica: StoreToPrice = { chain: "ica", store_id: "1", is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("7") }] };
+const lidl: StoreToPrice = { chain: "lidl", store_id: "3", is_waiting: true, links: [{ ware: "smör", isReviewed: true, isWatched: false, product: product("5", { gtin: null, category: "Kyla" }) }] };
 
 /** Made up, with the same fields as https://primat.nu/api/v3/openapi.json. */
 const found = (id: string, category: string, more = {}) => ({ product_id: id, gtin: `0${id}`, name: "Smör", brand: null, category, amount: 500, unit: "g", prices: { regular: 55, effective: 55 }, ...more });
@@ -125,7 +125,7 @@ test("BR-6-B en kopplad vara som har kampanj sparas en gång", async () => {
 });
 
 test("BR-6-B hyllan från en butik gäller i kedjans andra butiker, även när varan inte finns där", async () => {
-  const other: StoreToPrice = { chain: "ica", store_id: "2", is_whole: true, is_waiting: true, links: [] };
+  const other: StoreToPrice = { chain: "ica", store_id: "2", is_waiting: true, links: [] };
   const { steps, saved } = await run({ stores: [ica, other], answerTo: ({ path, store }) => (path === "batch" ? working({ path, store, limit: 0, cursor: null, body: undefined }, 0) : Response.json({ data: [campaign({ product_id: "8", name: "Smör Osaltat" })] })) });
   expect(steps).not.toContain("batch ica:2");
   expect(saved).toEqual({ ica: [["8", ["smör"]]] });
@@ -224,11 +224,10 @@ test("BR-6-F det som appen har kopplat får kampanjer på andra märken, tills h
   expect((await run({ stores: [{ ...ica, links: [biscuits] }, reviewed], answerTo: onlyOffers })).saved).toEqual({ ica: [["8", ["smör"]]] });
 });
 
-test("BR-6-F det som appen har kopplat ger inga kampanjer i en butik med mest erbjudanden", async () => {
-  const offers: StoreToPrice = { ...ica, store_id: "2", is_whole: false, links: [] };
-  const { steps } = await run({ stores: [{ ...ica, links: [biscuits] }, offers], answerTo: onlyOffers });
-  expect(steps).toContain("prices ica:1");
-  expect(steps).not.toContain("prices ica:2");
+test("BR-6-F, BR-18-A det som appen har kopplat ger kampanjer på andra märken även i Lidl", async () => {
+  const automatic = { ...lidl, links: [{ ware: "smör", isReviewed: false, isWatched: true, product: product("7", { category: shelf }) }] };
+  const answerTo: AnswerTo = ({ path }) => Response.json({ data: path === "batch" ? [] : [campaign({ product_id: "8", name: "Smör Osaltat" })] });
+  expect((await run({ stores: [automatic], answerTo })).saved).toEqual({ lidl: [["8", ["smör"], "smör"]] });
 });
 
 test("BR-18-C på det bevakades hylla sparas alla kampanjer, vad de än heter och utan fler rader, men de ger inget pris på listan", async () => {

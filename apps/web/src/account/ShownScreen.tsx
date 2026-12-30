@@ -11,14 +11,13 @@ import { ProfileScreen } from "../profile/ProfileScreen";
 import { ReceiveShare } from "../recipes/ReceiveShare";
 import { RecipesRoute } from "../recipes/RecipesRoute";
 import { StoresScreen } from "../stores/StoresScreen";
-import { WaresScreen } from "../stores/WaresScreen";
 import { WithStorePrices } from "../stores/WithStorePrices";
 import { WatchedScreen } from "../watching/WatchedScreen";
 import { WeekRoute } from "../week/WeekRoute";
 
 // A new address needs a line in screens-above.ts too, or back from a shared link leaves the app.
 // shortcut: one expression for all addresses, add a router when one needs a third level.
-const screenAt = (path: string) => /^(?:(?<simple>dela|planera|standardval|familj|butiker(?:\/varor)?|koper-ofta|profil(?:\/(?:losenord|hushall))?)|(?<invite>inbjudan|nytt-hushall)|(?<list>vara-recept|vecka-(?<week>\d{4}-W\d\d))(?:\/(?:(?<step>nytt|granska)|(?<shopping>inkopslista)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?)$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
+const screenAt = (path: string) => /^(?:(?<simple>dela|planera|standardval|familj|butiker|koper-ofta|profil(?:\/(?:losenord|hushall))?)|(?<invite>inbjudan|nytt-hushall)|(?<list>vara-recept|vecka-(?<week>\d{4}-W\d\d))(?:\/(?:(?<step>nytt|granska)|(?<shopping>inkopslista)|(?<id>[\da-f-]{36})(?<form>\/andra)?))?)$/.exec(path.slice(import.meta.env.BASE_URL.length))?.groups ?? {};
 
 /** Those that need nothing but their address. */
 const simpleScreens: Readonly<Record<string, ReactNode>> = {
@@ -29,11 +28,6 @@ const simpleScreens: Readonly<Record<string, ReactNode>> = {
   butiker: (
     <WithStorePrices>
       <StoresScreen />
-    </WithStorePrices>
-  ),
-  "butiker/varor": (
-    <WithStorePrices>
-      <WaresScreen />
     </WithStorePrices>
   ),
   "koper-ofta": (

@@ -234,7 +234,7 @@ test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att
   await openEmptyList(page, account);
   await write(page, "tandkräm");
   const menu = await openMenu(page, "tandkräm");
-  // Koppla varorna only has what the recipes need.
+  // The stores are only searched for what the recipes need.
   await expect(menu.getByRole("listitem")).toHaveText([/^Har hemma/, /^Bevaka priset/, /^Ta bort från listan/]);
   await menu.getByRole("button", { name: /^Har hemma/ }).click();
   await expect(basket(page)).toHaveText("0 av 0 i korgen");
@@ -262,7 +262,7 @@ test("BR-6-C menyn säger inte att ett ungefärligt pris är butikens", async ({
   await chooseRecipe(account, "Aaa ett", ["500 g lammfärs"]);
   await openList(page, account);
   await expect(rows(page)).toHaveText([/^lammfärs 500 g ca 90 kr$/i]);
-  await expect((await openMenu(page, "lammfärs")).getByRole("link", { name: /^Rätta priset/ })).toHaveText("Rätta priset Butikens pris saknas. Välj rätt produkt under Koppla varorna");
+  await expect((await openMenu(page, "lammfärs")).getByRole("button", { name: /^Välj rätt produkt/ })).toHaveText("Välj rätt produkt Om butikens pris saknas eller är fel");
 });
 
 test("BR-16-B Rensa veckan rör inte egna varor", async ({ page }) => {

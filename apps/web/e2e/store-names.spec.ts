@@ -50,7 +50,7 @@ test("BR-6-A inköpslistan visar kedjans namn i rubriken, jämförelsen och när
   await expect(page.getByText("Ert pris för smör på City Gross Exempelstad är sparat.")).toBeVisible();
 });
 
-test("BR-6-A Våra butiker och Koppla varorna visar kedjans namn på sparade butiker, utan en ny sökning", async ({ page }) => {
+test("BR-6-A Våra butiker visar kedjans namn på sparade butiker, utan en ny sökning", async ({ page }) => {
   await openList(page, await householdWithSavedStores(), "City Gross Exempelstad");
   await page.goto("");
   await openTab(page, "Hushåll");
@@ -60,11 +60,5 @@ test("BR-6-A Våra butiker och Koppla varorna visar kedjans namn på sparade but
     await expect(page.getByRole("checkbox", { name: new RegExp(`^${name}`) })).toBeChecked();
     await expect(page.getByRole("checkbox", { name: `Vi har medlemskort i ${name}`, exact: true })).toBeVisible();
   }
-  await expectAccessible(page);
-  await goTo(page, "Koppla varorna");
-  await page.getByRole("button", { name: /^Ej kopplade/ }).click();
-  for (const name of shown) await expect(page.getByRole("term").filter({ hasText: new RegExp(`^${name}$`) })).toBeVisible();
-  await page.getByRole("button", { name: "Ändra: smör" }).click();
-  for (const name of shown) await expect(page.getByLabel(name, { exact: true })).toBeVisible();
   await expectAccessible(page);
 });

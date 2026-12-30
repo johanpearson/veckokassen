@@ -96,13 +96,13 @@ test("BR-7-C går veckan över budget syns det utan att öppna något", async ({
   await expect(top(page)).toHaveText("ICA Exempel Jämför 127 kr Ca 27 kr över budget");
 });
 
-test("BR-7-C varje vara har en meny med Har hemma och Rätta priset, och Ångra lägger tillbaka varan som den var", async ({ page }) => {
+test("BR-7-C varje vara har en meny med Har hemma och Välj rätt produkt, och Ångra lägger tillbaka varan som den var", async ({ page }) => {
   await openIca(page);
   await pressAndSave(page, "salt");
   await openBasket(page);
   await openMenu(page, "potatis");
   const menu = sheet(page, "Potatis 2 × 1 kg");
-  await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Rätta priset Priset är butikens. Välj rätt produkt under Koppla varorna", "Bevaka priset Läggs under Köper ofta", "Ta bort från listan Räknas inte som köpt"]);
+  await expectSheet(menu, "item-menu.png", ["Har hemma Räknas inte i summan", "Välj rätt produkt Om butikens pris saknas eller är fel", "Bevaka priset Läggs under Köper ofta", "Ta bort från listan Räknas inte som köpt"]);
   await press(page, "Stäng");
   await expect(more(page, "potatis")).toBeFocused();
 
@@ -118,8 +118,8 @@ test("BR-7-C varje vara har en meny med Har hemma och Rätta priset, och Ångra 
   await expect(more(page, "salt")).toBeFocused();
 
   await openMenu(page, "potatis");
-  await menu.getByRole("link", { name: /^Rätta priset/ }).click();
-  await expect(title(page)).toHaveText("Koppla varorna");
+  await menu.getByRole("button", { name: /^Välj rätt produkt/ }).click();
+  await expect(sheet(page, "Rätt produkt för potatis")).toBeVisible();
 });
 
 test("BR-7-C avbockade varor samlas längst ner, och med tangentbordet står man på nästa vara", async ({ page }) => {

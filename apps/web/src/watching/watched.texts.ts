@@ -40,7 +40,6 @@ export const watchedTexts = {
   putFor: ({ ware }: Named) => `Lägg på listan: ${ware}`,
   change: ({ ware }: Named) => `Ändra ${ware}`,
   chooseBrand: "Märke",
-  inStores: "Varan i era butiker",
   stop: "Sluta bevaka",
   stopped: (ware: Named) => `${wareName(ware)} bevakas inte längre`,
   field: "Vara att bevaka",

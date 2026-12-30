@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from "react";
+import { ChooseProductSheet } from "../stores/ChooseProductSheet";
 import { watchFromList } from "../watching/watch-from-list";
 import { AtHomeItems } from "./AtHomeItems";
 import { correctPriceTexts } from "./correct-price.texts";
@@ -32,6 +33,8 @@ export function ShoppingItems({ toBuy, store, sources, atHome, toAsk, onAsked, o
   const { menu, openMenu, closeMenu } = useItemMenu(toBuy);
   /** As the list was when it was opened, so that the person never writes a price for another store if the list changes meanwhile. */
   const [correcting, setCorrecting] = useState<Pick<CorrectPriceFieldsProps, "item" | "sources">>();
+  /** The ware whose product in the stores is being chosen. */
+  const [choosing, setChoosing] = useState<string>();
   const { settling, boxRef, buttonRef, check, haveIt, haveAll, focusOn, putBack, remove } = useRowActions({ toBuy, move: (row, place) => onMove(row, place, store), onLatest });
   const answer = (work: () => void) => () => {
     onAsked(toAsk);
@@ -51,8 +54,9 @@ export function ShoppingItems({ toBuy, store, sources, atHome, toAsk, onAsked, o
         <ItemGroups toBuy={toBuy} settling={settling} store={store} actions={{ boxRef, buttonRef, onCheck: check, onHaveIt: haveIt, onMore: more }} />
         <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={putBack} />
       </div>
-      {menu && <ItemMenu row={menu} sources={sources} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, sources })} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
+      {menu && <ItemMenu row={menu} sources={sources} store={store} onHaveIt={() => haveIt(menu)} onCorrect={() => setCorrecting({ item: menu.item, sources })} onChooseProduct={() => setChoosing(menu.item.name)} onWatch={() => watch(menu)} onRemove={() => remove(menu)} onClose={closeMenu} />}
       {correcting && <CorrectPriceDialog {...correcting} onSaved={(paid) => onLatest({ text: correctPriceTexts.saved(paid) })} onClose={() => setCorrecting(undefined)} />}
+      {choosing && <ChooseProductSheet ware={choosing} onClose={() => setChoosing(undefined)} />}
     </>
   );
 }

@@ -8,7 +8,7 @@ export const salmon = "7310000000017";
 /** Of a ware that is not on the list. */
 export const crispbread = "7310000000024";
 export const basket = (page: Page) => page.getByRole("main").getByRole("status");
-/** As under Koppla varorna. */
+/** As when the household has chosen the product. */
 async function link({ token }: Account, { store_id, ware, gtin }: { store_id: string; ware: string; gtin: string }) {
   const product = { id: gtin, gtin, name: ware, brand: null, amount: 600, unit: "g", isForSale: true };
   const row = { chain: "ica", store_id, ware, hits: [product], is_reviewed: true, product };
@@ -16,7 +16,7 @@ async function link({ token }: Account, { store_id, ware, gtin }: { store_id: st
 }
 /** They are fetched last. */
 export const codesOnPhone = (page: Page) => page.waitForFunction(() => JSON.parse(localStorage.getItem("veckokassen-list") ?? "{}").codes);
-/** Salmon and rice, with a price in the store and the code from Koppla varorna. */
+/** Salmon and rice, with a price in the store and the code of the chosen product. */
 export async function openListWithSalmon(page: Page) {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g laxfilé", "2 dl ris"]);

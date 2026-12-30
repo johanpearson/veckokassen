@@ -47,8 +47,6 @@ async function householdWithCoffee() {
 test("BR-18-C en vara som saknas i prislistan bevakas, söks i butiken och kopplas, och hela hushållet ser den", async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   const lidl = { chain: "lidl", store_id: await addStore(account, { chain: "lidl", name: "Lidl Exempel" }, []) };
-  // Mostly offers, so the app links nothing by itself.
-  runSql(`update public.stores set is_whole = false where store_id = '${lidl.store_id}'`);
   let isUsedUp = true;
   await answerSearch(page, async () => {
     if (isUsedUp) return { left: 1, problem: "usedUp" };
