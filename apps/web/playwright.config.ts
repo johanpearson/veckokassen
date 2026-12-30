@@ -14,6 +14,10 @@ if (!process.env.VITE_SUPABASE_KEY) {
 export default defineConfig({
   testDir: "e2e",
   forbidOnly: !!process.env.CI,
+  // The default is half of the processors. They wait for the database and the browser more than they count.
+  ...(process.env.CI && { workers: "100%" }),
+  // Says how long each test takes, unlike the default in CI.
+  reporter: "list",
   use: {
     ...devices["Desktop Chrome"],
     baseURL: "http://localhost:4173/veckokassen/",

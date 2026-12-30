@@ -1,11 +1,18 @@
 // Stop hook: Claude may not finish while typecheck, tests or code-ratchet fail.
 // Printing decision "block" keeps Claude working and gives it the reason.
-import { spawnSync } from "node:child_process";
+import { exec, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const run = (command) =>
   spawnSync(command, { cwd: root, shell: true, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+/** The exit code and the end of the output, also when the command fails. Without a number when it was killed. */
+const check = (command) =>
+  new Promise((resolve) => {
+    exec(command, { cwd: root, maxBuffer: 64 * 1024 * 1024 }, (error, stdout, stderr) =>
+      resolve({ status: error ? error.code : 0, output: (stdout + stderr).slice(-4000) }),
+    );
+  });
 
 let input = {};
 try {
@@ -23,17 +30,22 @@ const changed = run("git status --porcelain").stdout + (base ? run(`git diff --n
 if (!changed.trim()) process.exit(0);
 
 const { scripts = {} } = JSON.parse(readFileSync(`${root}/package.json`, "utf8"));
-const failures = [];
-for (const name of ["typecheck", "test"]) {
-  if (!scripts[name]) continue;
-  const result = run(`npm run --silent ${name}`);
-  if (result.status !== 0) failures.push(`npm run ${name} failed:\n${(result.stdout + result.stderr).slice(-4000)}`);
-}
+// At the same time, since none of them changes a file that another one reads.
+const checks = ["typecheck", "test"]
+  .filter((name) => scripts[name])
+  .map(async (name) => {
+    const { status, output } = await check(`npm run --silent ${name}`);
+    return status !== 0 && `npm run ${name} failed:\n${output}`;
+  });
 if (existsSync(`${root}/node_modules/code-ratchet`)) {
-  const result = run("npx --no-install code-ratchet");
-  // 1 = a file got worse. 2 = it could not run, which is a warning and not a block.
-  if (result.status === 1) failures.push(`code-ratchet failed:\n${(result.stdout + result.stderr).slice(-4000)}`);
+  checks.push(
+    check("npx --no-install code-ratchet").then(
+      // 1 = a file got worse. 2 = it could not run, which is a warning and not a block.
+      ({ status, output }) => status === 1 && `code-ratchet failed:\n${output}`,
+    ),
+  );
 }
+const failures = (await Promise.all(checks)).filter(Boolean);
 if (failures.length > 0) {
   console.log(JSON.stringify({ decision: "block", reason: failures.join("\n\n") }));
 }

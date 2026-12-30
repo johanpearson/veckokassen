@@ -2,6 +2,7 @@
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { expect, type Page } from "@playwright/test";
 
 export const newEmail = () => `${randomUUID()}@example.test`;
@@ -23,7 +24,10 @@ export async function createAccount() {
   return { email, token, refreshToken, id: user.id };
 }
 
-export const runSql = (sql: string) => execFileSync("npx", ["supabase", "db", "query", sql], { stdio: "pipe" });
+/** Not through npx, which takes 0.3 seconds more each time. Almost every test comes here. */
+const supabaseCli = fileURLToPath(new URL("../../../node_modules/.bin/supabase", import.meta.url));
+/** Takes SQL, or "--file" and the path of a file with it. */
+export const runSql = (...sql: string[]) => execFileSync(supabaseCli, ["db", "query", ...sql], { stdio: "pipe" });
 
 /** Runs the same script as docs/SETUP.md tells the owner to run. */
 function runScript(name: string, account: { id: string }) {

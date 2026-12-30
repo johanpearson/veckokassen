@@ -64,7 +64,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --only-shell chromium
       # Builds the app first, see apps/web/playwright.config.ts.
       - run: npm run test:e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # Expected, actual and diff images when a screenshot test fails.
