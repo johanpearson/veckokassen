@@ -16,7 +16,7 @@ function oneChanged(recipes: Week, toFill: WeekToFill) {
   const resortsOf = new Map(recipes.map((recipe) => [recipe, String(countedResorts(recipe, toFill.exactly))]));
   return (week: Week) => {
     const canReplace = canReplaceIn(week, toFill.frequencies);
-    return week.flatMap((before, place) => others(week).filter((recipe) => resortsOf.get(recipe) === resortsOf.get(before) && canReplace(before, recipe)).map((recipe) => week.with(place, recipe)));
+    return week.flatMap((before, place) => (before.id === toFill.weekendDish ? [] : others(week)).filter((recipe) => resortsOf.get(recipe) === resortsOf.get(before) && canReplace(before, recipe)).map((recipe) => week.with(place, recipe)));
   };
 }
 

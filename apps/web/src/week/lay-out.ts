@@ -15,14 +15,14 @@ interface WeekToFill extends Dishes {
 }
 
 /** Those that can be planned and have no dish. */
-function freeDays({ firstDay, dishes, recipeIds }: WeekToFill): readonly number[] {
+export function freeDays({ firstDay, dishes, recipeIds }: WeekToFill): readonly number[] {
   const taken = recipeIds.map((id) => dayOf(dishes, id));
   return Array.from({ length: 8 - firstDay }, (_, index) => firstDay + index).filter((day) => !taken.includes(day));
 }
 
-/** The recipes on the free days of the week. */
-export function laidOut(recipes: readonly SavedRecipe[], week: WeekToFill): readonly PlacedDish[] {
-  const placed = layOutWeek(recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, tags: tagsOf(recipe) })), freeDays(week));
+/** The recipes on the free days of the week. The dearer one is on the weekend. */
+export function laidOut(recipes: readonly SavedRecipe[], week: WeekToFill, dearerDish?: string): readonly PlacedDish[] {
+  const placed = layOutWeek(recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, tags: tagsOf(recipe) })), freeDays(week), dearerDish);
   return recipes.map(({ id }) => ({ id, day: placed.get(id) }));
 }
 

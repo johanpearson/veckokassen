@@ -16,5 +16,5 @@ interface MatTopProps extends Pick<Sum, "cost" | "choice"> {
 
 export function MatTop({ week, list, wholeWeek, cost, choice, store }: MatTopProps) {
   const choosing = useChoosingStore(week);
-  return <ShoppingTop cost={cost} budgetLeft={budgetLeft(list, { wholeWeek, store })} choice={choice} choosing={choosing} />;
+  return <ShoppingTop cost={cost} budget={budgetLeft(list ?? {}, { wholeWeek, store })} choice={choice} choosing={choosing} />;
 }

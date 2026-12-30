@@ -24,7 +24,8 @@ export function lowWeeks(recipes: Week, request: SuggestionRequest & WeekToFill,
     const longer = bestOf(possibleNext(others(week), week, request).map((recipe) => [...week, recipe]));
     return longer ? filled(longer) : week;
   };
-  const starts = possibleNext(recipes, [], request).slice(0, mostStarts).map((first) => filled([first]));
+  const kept = recipes.filter(({ id }) => id === request.weekendDish);
+  const starts = possibleNext(others(kept), kept, request).slice(0, mostStarts).map((first) => filled([...kept, first]));
   const ends = [...starts, known].map(improving({ recipes, toFill: request, scoreOf }));
   return { lowest: bestOf(ends) ?? known, ends };
 }

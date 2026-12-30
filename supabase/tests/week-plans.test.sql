@@ -85,6 +85,11 @@ select is(public.change_week_plan('2027-W09', '{"priceLevel": "any", "budget": 9
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W09', change), '23514', null, 'BR-5-A går inte att spara: ' || change)
   from unnest(array['{"priceLevel": "free"}', '{"priceLevel": null}', '{"priceLevel": 1}', '{"budget": 0}', '{"budget": -5}', '{"budget": 100000}', '{"budget": 99.5}', '{"budget": "900"}', '{"budget": null}', '{"budget": [900]}']) as change;
 
+select is(public.change_week_plan('2026-W50', '{"priceLevel": "cheapest", "dearerWeekend": true}') - '{adults,children}'::text[], '{"priceLevel": "cheapest", "dearerWeekend": true}', 'BR-5-D en dyrare rätt på helgen sparas för en vecka');
+select is(public.change_week_plan('2026-W50', '{"dearerWeekend": false}') -> 'dearerWeekend', 'false', 'BR-5-D en dyrare rätt på helgen går att stänga av');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W14', change), '23514', null, 'BR-5-D går inte att spara: ' || change)
+  from unnest(array['{"dearerWeekend": 1}', '{"dearerWeekend": "true"}', '{"dearerWeekend": null}', '{"dearerWeekend": [true]}']) as change;
+
 -- The usual choices. Weeks 10 and 11 have a recipe, and only week 11 has choices of its own.
 select public.save_own_recipe('dddddddd-0000-0000-0000-000000000000', 'Ris', 20, 2, null, '[{"original": "2 dl ris", "status": "clear", "item": "ris", "amount": 2, "unit": "dl"}]');
 insert into public.week_recipes (week, recipe_id) select week, 'dddddddd-0000-0000-0000-000000000000' from unnest(array['2027-W10', '2027-W11']) as week;
@@ -95,6 +100,7 @@ select results_eq($$select week, preferences::jsonb from public.week_plans where
   'BR-1-A veckor som redan har recept behåller sina val när standardvalen ändras');
 select is(public.change_week_plan('2027-W12', '{"dinners": 4}'), '{"adults": 6, "children": ["child_1_3"], "fisk": 2, "dinners": 4}', 'BR-1-A en vecka utan recept får de nya standardvalen');
 select is(public.change_usual_plan('{"fiberrik": true}') -> 'fiberrik', 'true', 'BR-4-E önskemål om näring sparas som standardval');
+select is(public.change_usual_plan('{"dearerWeekend": true}') -> 'dearerWeekend', 'true', 'BR-5-D en dyrare rätt på helgen sparas som standardval');
 select throws_ok(format('select public.change_usual_plan(%L)', change), '23514', null, 'BR-1-A går inte att spara som standardval: ' || change)
   from unnest(array['{"adults": 0}', '{"children": ["adult"]}', '{"dinners": 8}', '{"lunchboxes": 13}', '{"fisk": 4}', '{"snabb": 1}', '{"priceLevel": "free"}', '{"budget": 0}', '{"weight": 80}', '[]']) as change;
 
@@ -103,6 +109,7 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is_empty($$select defaults from public.households where id = 'aaaaaaaa-0000-0000-0000-000000000000'$$, 'BR-8-C det andra hushållets standardval ger noll rader');
 select is_empty($$select preferences from public.week_plans where preferences ? 'kalorisnål'$$, 'BR-8-C det andra hushållets önskemål om näring ger noll rader');
 select is_empty($$select preferences from public.week_plans where preferences ? 'atLeast'$$, 'BR-8-C det andra hushållets val av minst ger noll rader');
+select is_empty($$select preferences from public.week_plans where preferences ? 'dearerWeekend'$$, 'BR-8-C det andra hushållets val av en dyrare rätt ger noll rader');
 select is(public.change_usual_plan('{"dinners": 1}'), '{"dinners": 1}', 'BR-8-C det egna hushållets standardval ändras');
 
 -- An account without a household.
@@ -122,7 +129,7 @@ reset role;
 select results_eq($$select preferences::jsonb from public.week_plans where household_id = 'bbbbbbbb-0000-0000-0000-000000000000'$$,
   $$values ('{"adults": 5}'::jsonb)$$, 'BR-8-C det andra hushållets val är orörda');
 
-select results_eq($$select defaults::jsonb from public.households where id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000') order by id$$, $$values ('{"adults": 6, "children": ["child_1_3"], "fisk": 2, "fiberrik": true}'::jsonb), ('{"dinners": 1}')$$, 'BR-8-C varje hushåll har sina egna standardval');
+select results_eq($$select defaults::jsonb from public.households where id in ('aaaaaaaa-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-000000000000') order by id$$, $$values ('{"adults": 6, "children": ["child_1_3"], "fisk": 2, "fiberrik": true, "dearerWeekend": true}'::jsonb), ('{"dinners": 1}')$$, 'BR-8-C varje hushåll har sina egna standardval');
 
 select * from finish();
 rollback;

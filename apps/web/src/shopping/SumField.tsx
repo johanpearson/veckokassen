@@ -14,11 +14,11 @@ interface SumFieldProps extends Sum {
   onOpen: () => void;
 }
 
-const hasMore = ({ cost, budgetLeft, choice }: Sum) => choice !== undefined || budgetLeft !== undefined || cost.toBuy + cost.withoutPrice > 0;
+const hasMore = ({ cost, budget, choice }: Sum) => choice !== undefined || budget !== undefined || cost.toBuy + cost.withoutPrice > 0;
 
 /** The store and the sum. A press anywhere here opens the rest. */
 export function SumField({ headingRef, isLost, onOpen, ...sum }: SumFieldProps) {
-  const { cost, budgetLeft = 0, choice } = sum;
+  const { cost, budget, choice } = sum;
   return (
     <header className="shopping-top">
       <Surface look="milk" className="sum-card">
@@ -33,7 +33,7 @@ export function SumField({ headingRef, isLost, onOpen, ...sum }: SumFieldProps) 
           )}
         </div>{" "}
         <TotalSum cost={cost} choice={choice} />{" "}
-        {budgetLeft < 0 && <p className="over-budget">{budgetTexts.over({ left: budgetLeft })}</p>}
+        {budget && budget.left < 0 && <p className="over-budget">{budgetTexts.over(budget)}</p>}
         {isLost && <p role="alert">{shoppingTexts.storeNotSaved}</p>}
       </Surface>
     </header>

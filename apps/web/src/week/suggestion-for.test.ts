@@ -6,7 +6,7 @@ import { choicesOf, limitsFor, replacementIn, suggestionFor } from "./suggestion
 import type { WeekPlan } from "./week-plan";
 import { storeIn } from "./week-store";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900 };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   id: `vego ${index}`,
   title: `Vego ${index}`,
@@ -18,7 +18,7 @@ const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   tags: ["vego"],
   hearts: [],
 }));
-const week = { recipeIds: [] as readonly string[], dishes: [], recentWeeks: [] as readonly (readonly string[])[], atHome: {}, stores: [] as readonly ListStore[], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
+const week = { firstDay: 1, recipeIds: [] as readonly string[], dishes: [], recentWeeks: [] as readonly (readonly string[])[], atHome: {}, stores: [] as readonly ListStore[], plan, exclusions: { allergies: [], dislikes: [], isChangeLost: false } };
 const suggested = (swappedOut: readonly string[]) => suggestionFor({ name: "2026-W53", week, recipes, seed: 1, swappedOut }).suggestion;
 
 test("BR-2-C det bortbytta föreslås inte igen", () => {

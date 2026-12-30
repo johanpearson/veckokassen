@@ -33,6 +33,8 @@ export interface FetchedList extends Marks, Partial<ListPrices> {
   readonly lunchboxesWithoutDish?: number;
   /** In kronor, when the household has one. Phones can have lists from before it existed. */
   readonly budget?: number;
+  /** What the dish on the weekend needs, when it may cost more than the budget says. Phones can have lists from before it existed. */
+  readonly dearerItems?: readonly ShoppingItem[];
   /** The week's recipes, in the order of the days. Phones can have lists from before it existed. */
   readonly dishes?: readonly DishOnPhone[];
   /** The dishes have changed on this phone since the items were fetched. */

@@ -31,6 +31,8 @@ export function rememberedFor(week: Week): Suggestion | undefined {
 interface Shown {
   readonly suggestion?: Suggestion | undefined;
   readonly weekIds: readonly string[];
+  /** See suggestionFor. */
+  readonly dearerDish?: string | undefined;
   readonly latestSwap?: LatestSwap;
   /** The person has asked for another week, and there is none. */
   readonly hasNoOther?: boolean;
@@ -55,8 +57,8 @@ function anotherFor(week: Week, recipes: readonly AnyRecipe[]): Shown | "none" |
 }
 
 /** The whole week, on the days that are left. false when it cannot be changed now. */
-const layOut = (week: Week, ids: readonly string[], recipes: readonly AnyRecipe[]) =>
-  week.recipeIds !== undefined && week.replaceWith(laidOut(ids.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }));
+const layOut = (week: Week, { weekIds, dearerDish }: Shown, recipes: readonly AnyRecipe[]) =>
+  week.recipeIds !== undefined && week.replaceWith(laidOut(weekIds.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }, dearerDish));
 
 /** Remembers the suggestion. True once after the person has asked for it, or for the next choices when nothing could be suggested then. */
 function isToBeFilled(week: Week, suggestion: Suggestion): boolean {
@@ -81,7 +83,7 @@ function rememberSwap(week: Week, change: LatestSwap): Suggestion | undefined {
 }
 
 /** Without a new week the old one stays, and the screen says why. */
-const isPutIn = (week: Week, { weekIds }: Shown, recipes: readonly AnyRecipe[]) => weekIds.length === 0 || layOut(week, weekIds, recipes);
+const isPutIn = (week: Week, shown: Shown, recipes: readonly AnyRecipe[]) => shown.weekIds.length === 0 || layOut(week, shown, recipes);
 
 interface Asked extends Pick<Shown, "suggestion"> {
   readonly week: Week;
@@ -105,11 +107,12 @@ function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["sw
 
 /** The suggestions stay while the person opens recipes and changes the week. An empty week is only filled when the person has asked for it. */
 export function useSuggestion({ recipes, week }: { readonly recipes: readonly AnyRecipe[]; readonly week: Week }) {
-  const [{ suggestion, weekIds, latestSwap, hasNoOther = false }, setLatest] = useState<Shown>(() => firstFor(week, recipes));
+  const [shown, setLatest] = useState<Shown>(() => firstFor(week, recipes));
+  const { suggestion, latestSwap, hasNoOther = false } = shown;
 
   useEffect(() => {
     const isAsked = suggestion !== undefined && isToBeFilled(week, suggestion);
-    if (isAsked && canBeFilled(week)) layOut(week, weekIds, recipes);
+    if (isAsked && canBeFilled(week)) layOut(week, shown, recipes);
   });
 
   const suggestAnother = () => {

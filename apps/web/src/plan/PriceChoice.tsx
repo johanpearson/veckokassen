@@ -3,9 +3,10 @@ import { Chip } from "../components/Chip";
 import { ChipRow } from "../components/ChipRow";
 import { Group } from "../design/Group";
 import { BudgetField } from "./BudgetField";
+import { DearerWeekend } from "./DearerWeekend";
 import { planTexts } from "./plan.texts";
 
-type PricePlan = Pick<WeekPlan, "priceLevel" | "budget">;
+type PricePlan = Pick<WeekPlan, "priceLevel" | "budget" | "dearerWeekend">;
 
 interface PriceChoiceProps {
   plan: PricePlan;
@@ -15,7 +16,7 @@ interface PriceChoiceProps {
 const levels = ["budget", "cheapest", "any"] as const;
 
 /** What the week may cost. */
-export function PriceChoice({ plan: { priceLevel, budget }, onChange }: PriceChoiceProps) {
+export function PriceChoice({ plan: { priceLevel, budget, dearerWeekend }, onChange }: PriceChoiceProps) {
   return (
     <Group title={planTexts.price} look="form-card">
       <div className="small-chips">
@@ -29,6 +30,7 @@ export function PriceChoice({ plan: { priceLevel, budget }, onChange }: PriceCho
       </div>
       {/* Starts again when somebody else in the household has changed it. */}
       {priceLevel === "budget" && <BudgetField key={budget} budget={budget} onChange={(kronor) => onChange({ budget: kronor })} />}
+      {priceLevel !== "any" && <DearerWeekend isAllowed={dearerWeekend} onChange={(isAllowed) => onChange({ dearerWeekend: isAllowed })} />}
     </Group>
   );
 }
