@@ -1,5 +1,5 @@
-import { canBeSuggested, type CountedType, countedTypes, hasFoodType, mostSuggested, suggestedTags } from "@veckokassen/domain";
-import { type Connection, type OnlineRecipe, receptApi } from "@veckokassen/recipe-sources";
+import { canBeSuggested, type CountedType, countedTypes, mostSuggested, suggestedTags } from "@veckokassen/domain";
+import { type Connection, type OnlineRecipe, receptApi, type Search, searchesInTurn } from "@veckokassen/recipe-sources";
 import type { Access } from "../_shared/access.ts";
 import { endFailedVisit } from "../_shared/end-visit.ts";
 import { type Database, type RecipeToSave } from "./database.ts";
@@ -67,42 +67,53 @@ async function visitReceptApi(visit: Visit, question: Question) {
   return isAnyUseful ? undefined : "nothing";
 }
 
+/** What is left to fetch for a kind of food. */
+interface Hits {
+  readonly type: CountedType;
+  readonly slugs: readonly string[];
+  /** To ask for when there are no more slugs. */
+  readonly next: readonly Search[];
+}
+
 /** Returns whether any of them can be suggested. */
 async function fetchRecipes({ source, database, pause, random }: Visit, { types, count }: Question) {
   const taken = new Set(await database.knownSlugs());
-  const found: string[][] = [];
-  for (const type of types) {
+  let calls = 0;
+  const call = async <T>(ask: () => Promise<T>): Promise<T> => {
+    calls += 1;
     await pause();
-    found.push([...(await source.search(type))]);
-  }
+    return ask();
+  };
+  const searchFor = async (type: CountedType, [search, ...next]: readonly Search[]): Promise<readonly Hits[]> =>
+    search ? [{ type, slugs: await call(() => source.search(search)), next }] : [];
+  let hits: readonly Hits[] = [];
+  for (const type of types) hits = [...hits, ...(await searchFor(type, searchesInTurn(type, random())))];
+
   let left = count;
-  for (let call = types.length; call < maxCalls && left > 0; call += 1) {
-    const slug = takeOne(found, taken, random);
-    if (slug === undefined) break;
-    await pause();
-    const recipe = await source.recipe(slug);
-    if (!recipe) continue;
-    const toSave = withRows(recipe);
-    // One at a time, since the calls are already used if the next one fails.
-    const isAdded = await database.save(toSave);
-    if (isAdded && isUseful(toSave)) left -= 1;
+  while (calls < maxCalls && left > 0) {
+    // One of each kind in turn.
+    const [first, ...others] = hits;
+    if (!first) break;
+    const slug = anyOf(first.slugs.filter((each) => !taken.has(each)), random);
+    if (slug === undefined) {
+      hits = [...(await searchFor(first.type, first.next)), ...others];
+      continue;
+    }
+    hits = [...others, first];
+    taken.add(slug);
+    left -= Number(await isUseful(await call(() => source.recipe(slug)), { database, types }));
   }
   return left < count;
 }
 
-/** Any of those that are left in the first list, which then goes last. */
-function takeOne(lists: string[][], taken: Set<string>, random: () => number): string | undefined {
-  for (let tries = lists.length; tries > 0; tries -= 1) {
-    const list = lists.shift()?.filter((slug) => !taken.has(slug)) ?? [];
-    lists.push(list);
-    const slug = list[Math.floor(random() * list.length)];
-    if (slug === undefined) continue;
-    taken.add(slug);
-    return slug;
-  }
-  return undefined;
+const anyOf = (slugs: readonly string[], random: Visit["random"]): string | undefined => slugs[Math.floor(random() * slugs.length)];
+
+/** Saves it first. One at a time, since the calls are already used if the next one fails. */
+async function isUseful(recipe: OnlineRecipe | undefined, { database, types }: Pick<Visit, "database"> & Pick<Question, "types">): Promise<boolean> {
+  if (!recipe) return false;
+  const toSave = withRows(recipe);
+  const isAdded = await database.save(toSave);
+  return isAdded && canBeSuggested(toSave.ingredients) && types.some((type) => suggestedTags(toSave).includes(type));
 }
 
 const withRows = ({ url, rows, ...recipe }: OnlineRecipe): RecipeToSave => ({ ...recipe, source_url: url, ingredients: rows.map(savedRow) });
-
-const isUseful = (recipe: RecipeToSave) => canBeSuggested(recipe.ingredients) && hasFoodType(suggestedTags(recipe));

@@ -6,8 +6,8 @@ import { requestWithout, weeksAgoOf } from "./suggestion-for";
 import type { Week } from "./use-week";
 import type { LoadedWeek } from "./week-recipes";
 
-/** As many as there are places for among the suggestions, see hasPlace in packages/domain. */
-const enoughNew = 3;
+/** With fewer the family has soon seen them all. Half of them get a place of their own among the suggestions, see hasPlace in packages/domain. */
+const enoughNew = 6;
 /** Each one is a call of the day's 100. */
 const maxTypes = 3;
 
@@ -62,7 +62,7 @@ function typesInTurn({ name, plan }: Asked["week"]): readonly CountedType[] {
   return [...possible.slice(first), ...possible.slice(0, first)];
 }
 
-/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and last week's do not count, nor those of the last four weeks when the price decides. */
+/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and those of the last four weeks do not count. */
 export function questionFor(asked: Asked): Question | undefined {
   const { ofType, ofFree, inAll } = missingFor(asked);
   const most = Math.max(0, ...ofType.values());

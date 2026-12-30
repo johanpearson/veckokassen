@@ -43,15 +43,13 @@ export interface Asked extends Wanted {
   readonly week: Wanted["week"] & PricedWeek;
 }
 
-/** When the price decides, the same recipes would come every other week if only last week counted. Without it the seed gives others. */
-export function weeksAgoOf({ id }: AnyRecipe, { plan, recentWeeks }: Pick<LoadedWeek, "plan" | "recentWeeks">): WeeksAgo | undefined {
-  const counted = plan.priceLevel === "any" ? rememberedWeeks.slice(0, 1) : rememberedWeeks;
-  return counted.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
-}
+/** If only last week counted, the same recipes would come every other week. */
+export const weeksAgoOf = ({ id }: AnyRecipe, { recentWeeks }: Pick<LoadedWeek, "recentWeeks">): WeeksAgo | undefined =>
+  rememberedWeeks.find((weeksAgo) => recentWeeks[weeksAgo - 1]?.includes(id));
 
 /** The starter pack is mostly cheap everyday food, so with "cheapest" it competes by price like all the others. */
 const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }, recipes, seed, seenWeeks = [] }: Omit<Wanted, "swappedOut">): SuggestionRequest => ({
-  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: plan.priceLevel !== "cheapest" && isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { plan, recentWeeks }) })),
+  recipes: recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, servings: recipe.servings, ingredients: recipe.ingredients, statedAllergies: recipe.statedAllergies, tags: tagsOf(recipe), isSaved: recipe.hearts.length > 0, isNew: isNew(recipe, Date.now()), isReserve: plan.priceLevel !== "cheapest" && isReserve(recipe), weeksAgo: weeksAgoOf(recipe, { recentWeeks }) })),
   dinners: plan.dinners,
   frequencies: plan,
   styles: plan,
