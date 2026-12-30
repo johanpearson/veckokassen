@@ -98,9 +98,34 @@ jobs:
           name: test-results-${{ matrix.part }}
           path: apps/web/test-results
           if-no-files-found: ignore
+  # As on an iPhone. Only the tests with the tag, so that it is done before the slowest part above.
+  webkit:
+    name: Webbtester i WebKit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Hämta koden
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Installera Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Installera paketen
+        run: npm ci
+      - name: Installera webbläsaren
+        run: npx playwright install --with-deps webkit
+      # Linux lends these ports to any connection out, and then the database cannot start.
+      - name: Håll databasens portar lediga
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      # Builds the app first, see apps/web/playwright.config.ts.
+      - name: Kör webbtesterna i WebKit
+        run: npm run test:webkit
   # The rule for main requires this name. It always runs, since GitHub lets a skipped check through.
   check:
-    needs: [code, database, web]
+    needs: [code, database, web, webkit]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

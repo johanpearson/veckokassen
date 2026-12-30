@@ -123,6 +123,7 @@ Välj sedan Försök igen i appen.
 | `npm test` | Kör enhetstesterna |
 | `npm run test:db` | Kör databastesterna |
 | `npm run test:e2e` | Kör webbtesterna. Första gången behövs `npx playwright install chromium` |
+| `npm run test:webkit` | Kör ett urval av dem i WebKit, motorn i iPhones webbläsare. Första gången behövs `npx playwright install --with-deps webkit` |
 | `npx code-ratchet` | Mäter kodkvaliteten |
 
 ## Dokumentation

@@ -24,7 +24,7 @@ const openSignUp = async (page: Page) => {
   await expect(page.getByRole("heading")).toHaveText("Skapa konto");
 };
 
-test("BR-8-C skapa konto, få ett hushåll med skriptet och se det i appen", async ({ page }) => {
+test("BR-8-C skapa konto, få ett hushåll med skriptet och se det i appen", { tag: "@webkit" }, async ({ page }) => {
   await openSignUp(page);
   await fillIn(page, newEmail(), password);
   await page.getByRole("button", { name: "Skapa konto" }).click();
@@ -34,7 +34,7 @@ test("BR-8-C skapa konto, få ett hushåll med skriptet och se det i appen", asy
   await expect(tabs(page)).toBeVisible();
 });
 
-test("BR-8-C inloggningen finns kvar när appen öppnas igen, tills man loggar ut", async ({ page, context }) => {
+test("BR-8-C inloggningen finns kvar när appen öppnas igen, tills man loggar ut", { tag: "@webkit" }, async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   await signIn(page, account);
   await page.close();

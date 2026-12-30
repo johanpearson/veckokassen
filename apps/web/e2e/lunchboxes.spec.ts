@@ -62,7 +62,7 @@ test("BR-3-A antalet matlådor väljs med minus och plus, och finns kvar efter o
   await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
 });
 
-test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A receptsidan och inköpslistan räknar likadant", async ({ page }) => {
+test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A receptsidan och inköpslistan räknar likadant", { tag: "@webkit" }, async ({ page }) => {
   const account = await createAccountWithHousehold();
   const dishes = { "Aaa lax": ["fisk"], "Aaa gryta": ["nöt", "matlåda"], "Aaa pasta": ["vego"], "Aaa pizza": ["vego"], "Aaa soppa": ["vego", "matlåda"], "Aaa sallad": ["vego"], "Aaa wok": ["vego"] };
   await planLunchboxes(account, dishes);

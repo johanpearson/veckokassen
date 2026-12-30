@@ -6,7 +6,8 @@
     "dev": "vite",
     "typecheck": "tsc && tsc -p src/offline",
     "build": "vite build && node -e \"fs.copyFileSync('dist/index.html', 'dist/404.html')\"",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:webkit": "playwright test -c playwright.webkit.config.ts"
   },
   "dependencies": {
     "@fontsource/familjen-grotesk": "5.3.1",
