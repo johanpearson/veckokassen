@@ -20,7 +20,7 @@ async function ask<T>(answer: () => Response, question: (source: ReturnType<type
   const source = receptApi({ key, fetch: async (request) => (asked.push(request), answer()) });
   return { result: await question(source), asked };
 }
-const search = (...data: unknown[]) => ask(() => Response.json({ data }), (source) => source.search("fisk"));
+const search = (...data: unknown[]) => ask(() => Response.json({ data }), (source) => source.search(["ingredient", "lax"]));
 const recipe = (changes: object = {}) => ask(() => Response.json({ data: { ...whole, ...changes } }), (source) => source.recipe("exempelgryta"));
 
 test("BR-11-A en mattyp söks bland huvudrätter, med nyckeln och utan något om hushållet", async () => {
@@ -84,7 +84,7 @@ test.each([404, 410])("BR-11-A ett recept som är borttaget (%i) hoppas över", 
 });
 
 test("BR-11-A dagens gräns är inget nekande, men robotspärren är det", async () => {
-  const asking = (headers: Record<string, string>) => ask(() => new Response(null, { status: 429, headers }), (source) => source.search("fisk"));
+  const asking = (headers: Record<string, string>) => ask(() => new Response(null, { status: 429, headers }), (source) => source.search(["ingredient", "lax"]));
   await expect(asking({ "x-ratelimit-remaining": "0" })).rejects.toBeInstanceOf(UsedUp);
   await expect(asking({})).rejects.toEqual(new Refused(429));
 });
@@ -98,7 +98,7 @@ test.each([
   ["en webbsida", () => new Response("<html>")],
   ["fel form", () => Response.json({ data: "inte en lista" })],
 ])("BR-11-A %s är ett fel men inget nekande", async (_, answer) => {
-  const failure = await ask(answer, (source) => source.search("fisk")).catch((error: unknown) => error);
+  const failure = await ask(answer, (source) => source.search(["ingredient", "lax"])).catch((error: unknown) => error);
   expect(failure).toBeInstanceOf(Error);
   expect(failure).not.toBeInstanceOf(Refused);
 });

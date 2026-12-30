@@ -3,13 +3,15 @@ import type { Access } from "../_shared/access.ts";
 import { askReceptApi, type Database } from "./ask-receptapi.ts";
 
 const key = "hemlig-nyckel";
+/** With "lax-0" there is salmon in it. */
+const rowsOf = (slug: string) => ["2 dl ris", "1 st gul lök", ...(slug.startsWith("vegetariskt") ? [] : [`400 g ${slug.split("-")[0]}`])];
 /** Made up. */
-const whole = (slug: string, rows = ["2 dl ris", "1 st gul lök"]) => ({
+const whole = (slug: string, rows = rowsOf(slug)) => ({
   slug, title: `Rätt ${slug}`, total_minutes: 30, servings: 4, tags: [], allergens: ["mjolk"], source: { url: `https://www.exempel.se/${slug}` },
   ingredients: rows.map((raw_text, index) => ({ position: index, raw_text })),
 });
 type AnswerTo = (url: URL, call: number) => Response;
-const slugOf = ({ pathname }: URL) => /\/recipes\/(.+)$/.exec(pathname)?.[1];
+const slugOf = ({ pathname }: URL) => /\/recipes\/(.+)$/.exec(decodeURIComponent(pathname))?.[1];
 /** Every search finds ten: "lax-0", "lax-1" and so on. */
 const found = (url: URL) => Response.json({ data: Array.from({ length: 10 }, (_, index) => whole(`${[...url.searchParams.values()][1]}-${index}`)) });
 const answering = (rows?: string[]): AnswerTo => (url) => {
@@ -26,10 +28,11 @@ interface Run {
   /** Slugs of recipes that the household has from a link. */
   fromLinks?: readonly string[];
   answerTo?: AnswerTo;
+  chance?: number;
 }
 
 /** steps has everything that was done, in order. */
-async function run({ answerTo = answering(), access = "member", isKeyMissing = false, claim = "free", known = [], fromLinks = [], body = { types: ["fisk", "kyckling"], count: 4 } }: Run = {}) {
+async function run({ answerTo = answering(), access = "member", isKeyMissing = false, claim = "free", known = [], fromLinks = [], chance = 0, body = { types: ["fisk", "kyckling"], count: 4 } }: Run = {}) {
   const steps: string[] = [];
   const saved: Parameters<Database["save"]>[0][] = [];
   let calls = 0;
@@ -42,8 +45,8 @@ async function run({ answerTo = answering(), access = "member", isKeyMissing = f
       return answerTo(url, (calls += 1));
     },
     pause: async () => void steps.push("pause"),
-    // The first one that is left.
-    random: () => 0,
+    // With 0 the usual ware, and the first recipe that is left.
+    random: () => chance,
     databaseFor: () => ({
       claim: async (wanted) => (steps.push(`claim ${wanted}`), claim),
       release: async ({ refusedStatus, isUsedUp }) => void steps.push(refusedStatus ? `refused ${refusedStatus}` : isUsedUp ? "used up" : "release"),
@@ -140,4 +143,25 @@ test.each([
   expect(answer).toEqual({ problem });
   expect(steps.slice(-2)).toEqual(["kyckling-0", last]);
   expect(saved).toHaveLength(1);
+});
+
+const fish = (count: number) => ({ chance: 0.99, body: { types: ["fisk"], count } });
+const waresIn = (saved: readonly { readonly slug: string }[]) => saved.map(({ slug }) => slug.split("-")[0]);
+
+test("BR-11-A slumpen väljer vilken vara som söks", async () => {
+  expect(waresIn((await answerOf(fish(1))).saved)).not.toContain("lax");
+});
+
+test.each([0, 1])("BR-11-A ger varan bara %s träffar söks den vanligaste också, så att mattypen inte fattas", async (hits) => {
+  const few: AnswerTo = (url, call) => (call === 1 ? Response.json({ data: [whole("räkor-0")].slice(0, hits) }) : answering()(url, call));
+  const { answer, made, saved } = await answerOf({ ...fish(3), answerTo: few });
+  expect(answer).toEqual({});
+  expect(waresIn(saved).filter((ware) => ware === "lax")).toHaveLength(3 - hits);
+  expect(made.filter((step) => step === "search")).toHaveLength(2);
+});
+
+test("BR-11-A recept av en annan mattyp än de som söks räknas inte, och efter 15 anrop är det slut", async () => {
+  const { answer, made } = await answerOf({ ...fish(3), answerTo: answering(["400 g nötfärs"]) });
+  expect(answer).toEqual({ problem: "nothing" });
+  expect(made).toHaveLength(1 + 15 + 1);
 });

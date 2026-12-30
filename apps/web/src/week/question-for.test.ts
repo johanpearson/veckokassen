@@ -37,9 +37,9 @@ test("BR-11-A så många som fattas till veckan och bytena hämtas, och inget n�
   expect(asked(some(12))).toBeUndefined();
 });
 
-test("BR-11-A räcker recepten men för få av dem är nya hämtas de som fattas till tre", () => {
-  expect(asked([...some(20, old), ...some(1)])?.count).toBe(2);
-  expect(asked([...some(20, old), ...some(3)])).toBeUndefined();
+test("BR-11-A räcker recepten men för få av dem är nya hämtas de som fattas till sex", () => {
+  expect(asked([...some(20, old), ...some(1)])?.count).toBe(5);
+  expect(asked([...some(20, old), ...some(6)])).toBeUndefined();
 });
 
 /** The function takes one of each type in turn, so every type gets its share of the count. */
@@ -86,16 +86,11 @@ test.each<[string, Partial<AnyRecipe>, boolean]>([
   expect(asked([...some(11), fetched("c", change)])?.count).toBe(isCounted ? undefined : 1);
 });
 
-test("BR-11-A förra veckans recept räknas inte till dem som räcker", () => {
-  expect(asked([...some(11), fetched("c")], {}, [["c"]])?.count).toBe(1);
-});
-
-test("BR-11-A, BR-5-C när priset styr räknas inte heller de fyra senaste veckornas recept till dem som räcker", () => {
+test("BR-11-A de fyra senaste veckornas recept räknas inte till dem som räcker", () => {
   // Eaten one, two, four and five weeks ago.
   const eaten = [1, 2, 4, 5].map((weeksAgo) => [...Array<readonly string[]>(weeksAgo - 1).fill([]), ["c"]]);
   const countsWith = (change: Partial<WeekPlan>) => eaten.map((recentWeeks) => asked([...some(11), fetched("c")], change, recentWeeks)?.count);
-  for (const priceLevel of ["budget", "cheapest"] as const) expect(countsWith({ priceLevel })).toEqual([1, 1, 1, undefined]);
-  expect(countsWith({ priceLevel: "any" })).toEqual([1, undefined, undefined, undefined]);
+  for (const priceLevel of ["budget", "cheapest", "any"] as const) expect(countsWith({ priceLevel })).toEqual([1, 1, 1, undefined]);
 });
 
 test("BR-11-A har ni valt bort alla mattyper finns inget att hämta", () => {

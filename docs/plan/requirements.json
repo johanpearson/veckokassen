@@ -79,6 +79,12 @@
      "given": "en tom vecka",
      "when": "någon öppnar receptvalet utan att ha tryckt på Hitta recept, till exempel från inköpslistan",
      "then": "visas förslagen, men veckan och inköpslistan är tomma tills någon väljer ett recept eller ber om en vecka"
+    },
+    {
+     "id": "BR-2-G",
+     "given": "recept som låg i någon av de fyra senaste veckorna",
+     "when": "förslagen skapas",
+     "then": "kommer de efter de andra som följer valen, även med hjärta, och det som ni åt senast allra sist. Hellre ett sådant recept än en tredje middag med samma huvudråvara"
     }
    ]
   },
