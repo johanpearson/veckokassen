@@ -13,14 +13,14 @@ export interface Profile {
 interface OwnRow extends Profile {
   readonly householdId: string;
   readonly isOwner: boolean;
-  readonly household: { readonly hasStorePrices: boolean; readonly guide: Guide | null };
+  readonly household: { readonly name: string; readonly hasStorePrices: boolean; readonly guide: Guide | null };
 }
 
 /** null when the account has no household. */
 export const askForProfile = () =>
   supabase
     .from("members")
-    .select("name, startTab:start_tab, householdId:household_id, isOwner:is_owner, household:households(hasStorePrices:has_store_prices, guide)")
+    .select("name, startTab:start_tab, householdId:household_id, isOwner:is_owner, household:households(name, hasStorePrices:has_store_prices, guide)")
     .eq("user_id", signedInAccount())
     .maybeSingle()
     .overrideTypes<OwnRow, { merge: false }>();

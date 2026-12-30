@@ -101,6 +101,10 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 
 **Guiden**: den som just har startat ett hushåll får fyra frågor i stället för appen, så där finns ingen docka. Överst ligger Tillbaka, Steg 2 av 4 och en linje för varje steg, i `pine` till och med det som visas. Svaren ligger i samma mjölkvita kort som i Standardval, Våra recept och Våra butiker. Knappen vidare ligger längst ner med Hoppa över under. I steget om allergier heter den Svara senare, och chipet Vi har inga allergier visas så länge ingen allergi är vald. Sist visas svaren på rader under en stor tallrik. Det som hoppades över ligger på Hem i kortet Kvar att fylla i, med ett kryss som stänger det. Raden om allergier har inget kryss.
 
+**Välkommen till hushållet**: den som går med ser en gång vad ni delar i ett mjölkvitt kort med fyra rader, och ett fält för namnet i ett eget. Sedan kommer Var ska appen öppnas? och sist stegen för hemskärmen, med iPhone och Android i en `Segmented` där den egna mobilen är vald från början. De visas inte i den installerade appen eller efter Hoppa över.
+
+**Så funkar appen**: fyra grupper med text i mjölkvita kort, från Min profil. I guidens sista steg öppnas samma texter i ett ark.
+
 **Gårdagens middag**: dagen efter en planerad rätt ligger ett mjölkvitt kort under kvällens kort, "I går: Laxgryta. Blev den inte av?", med knapparna Vi åt den och Flytta till höger. Flytta öppnar ett ark med veckans lediga dagar. Finns ingen ledig dag har arket bara Nästa vecka. Kortet har samma form som Brukar finnas hemma (`QuestionCard`). På måndagar visas det inte.
 
 **Hems matlådor**: under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.

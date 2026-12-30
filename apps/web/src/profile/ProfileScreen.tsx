@@ -4,13 +4,14 @@ import { Group } from "../design/Group";
 import { PlainPage } from "../design/PlainPage";
 import { familyUrl } from "../family/family-url";
 import { HouseholdsRow } from "../households/HouseholdsRow";
+import { howItWorksTexts } from "../how-it-works/how-it-works.texts";
 import { LeaveOrDelete } from "../leaving/LeaveOrDelete";
 import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
 import { NoticesRows } from "../notices/NoticesRows";
 import { AboutData } from "./AboutData";
 import { NameField } from "./NameField";
-import { passwordUrl } from "./profile-url";
+import { howItWorksUrl, passwordUrl } from "./profile-url";
 import { profileTexts } from "./profile.texts";
 import { ProfileStatusText } from "./ProfileStatusText";
 import { StartTabChoice } from "./StartTabChoice";
@@ -34,6 +35,9 @@ export function ProfileScreen() {
       <Group title={groups.account} look="rows-card">
         <a className="link-row" href={passwordUrl}>
           <RowContent title={profileTexts.password.title} />
+        </a>
+        <a className="link-row" href={howItWorksUrl}>
+          <RowContent title={howItWorksTexts.title} />
         </a>
         <HouseholdsRow />
         <AboutData />

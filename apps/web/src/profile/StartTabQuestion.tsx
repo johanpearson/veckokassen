@@ -5,13 +5,15 @@ import { answerOf } from "../account/supabase";
 import { Surface } from "../components/Surface";
 import { Page } from "../design/Page";
 import { RowContent } from "../design/RowContent";
+import { useStartAtTop } from "../design/use-start-at-top";
 import { profileTexts } from "./profile.texts";
 
 const { question, problems } = profileTexts;
 
-/** For the person who has just joined a household. */
+/** For everyone the first time. */
 export function StartTabQuestion({ onAnswer }: { onAnswer: (tab: StartTab) => void }) {
   const [status, setStatus] = useState<"busy" | "notSaved">();
+  useStartAtTop();
   const choose = async (tab: StartTab) => {
     if (status === "busy") return;
     setStatus("busy");

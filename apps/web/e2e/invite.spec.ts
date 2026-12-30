@@ -5,6 +5,7 @@ import { openBasket } from "./basket";
 import { pressAndSave } from "./check-item";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
+import { skipWelcome } from "./skip-welcome";
 import { answerStartTab } from "./start-tab";
 import { showWholePage } from "./whole-page";
 
@@ -65,6 +66,7 @@ test("BR-8-A den som får länken skapar ett konto, går med och ser samma recep
   await press(phone, "Skapa konto");
   await expect(phone.getByLabel("Kod")).toHaveValue(code);
   await press(phone, "Gå med i hushållet");
+  await skipWelcome(phone);
   await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
   await expect(phone).toHaveURL(/\/veckokassen\/$/);
@@ -92,6 +94,7 @@ test("BR-8-A koden går att skriva in för den som öppnade länken utanför app
   await signIn(phone, await createAccount());
   await expect(phone.getByLabel("Kod")).toHaveValue("");
   await join(phone, code.toLowerCase().replace("-", " "));
+  await skipWelcome(phone);
   await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
 });
@@ -126,6 +129,7 @@ test("BR-8-A en okänd, återkallad, använd eller för gammal inbjudan stoppas 
   const first = await newPhone(browser);
   await signIn(first, await createAccount());
   await join(first, used.code);
+  await skipWelcome(first);
   await answerStartTab(first, "Hem");
   await expect(tabs(first)).toBeVisible();
   await expectRefusal(used.code, "Inbjudan är redan använd. Be om en ny.");
@@ -244,6 +248,7 @@ test("BR-8-A den som gick med fast svaret försvann kommer in vid nästa försö
   await expect(phone.getByRole("alert")).toHaveText("Vi når inte servern. Kontrollera nätet och försök igen.");
   await phone.unroute("**/rpc/accept_invite");
   await press(phone, "Gå med i hushållet");
+  await skipWelcome(phone);
   await answerStartTab(phone, "Hem");
   await expect(tabs(phone)).toBeVisible();
 });

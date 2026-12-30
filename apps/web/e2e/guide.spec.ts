@@ -2,7 +2,7 @@ import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, callFunction, callSupabase, chooseStartTab, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, leaveGuide, letRunApp, newEmail, openTab, signIn, tabs } from "./accounts";
 import { title } from "./open-list";
 import { showWholePage } from "./whole-page";
-import { expectToWorkOnPhones } from "./works-on-phones";
+import { expectNoAxeErrors, expectToWorkOnPhones } from "./works-on-phones";
 
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const left = (page: Page) => page.getByRole("region", { name: "Kvar att fylla i" });
@@ -183,6 +183,10 @@ test("BR-23-D utan butikernas priser förklarar guiden de uppskattade", async ({
   await expectToWorkOnPhones(page);
   await press(page, "Klar");
   await expect(page.getByRole("listitem").last()).toHaveText("PriserUppskattade");
+  await press(page, "Så funkar appen");
+  await expect(page.getByRole("dialog").getByRole("heading", { level: 3 })).toHaveText(["Recepten", "Priserna", "Allergier", "Det ni delar"]);
+  await expectNoAxeErrors(page);
+  await press(page, "Stäng");
   await press(page, "Bjud in familjen");
   await expect(page.getByRole("heading", { name: "Medlemmar" })).toBeVisible();
 });
