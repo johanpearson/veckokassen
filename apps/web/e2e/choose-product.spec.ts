@@ -48,7 +48,7 @@ test("BR-6-F rätt produkt väljs från varan i listan, bara för den varan", as
   await expect(chooser(page)).toContainText("Potatis Mjölig");
   await expect(chooser(page)).not.toContainText("Vald av appen");
   await expect(chooser(page)).toContainText("Butikens pris för ett nytt val kommer när priserna hämtas nästa gång.");
-  expect(await reviewed(account)).toEqual([{ ware: "potatis", product: other }]);
+  await expect.poll(() => reviewed(account)).toEqual([{ ware: "potatis", product: other }]);
   await press(page, "Stäng");
   await expect(page.getByRole("button", { name: /^Mer om potatis/ })).toBeFocused();
 });
@@ -90,7 +90,7 @@ test("BR-6-F är priset uppskattat går det både att välja produkt och att skr
   await rice.getByLabel("ICA Exempel").selectOption("Finns inte i butiken");
   await press(page, "Spara");
   await expect(rice).toContainText("Finns inte");
-  expect(await reviewed(account)).toEqual([{ ware: "ris", product: null }]);
+  await expect.poll(() => reviewed(account)).toEqual([{ ware: "ris", product: null }]);
   // A wrong answer can still be changed.
   await press(page, "Stäng");
   await (await openMenu(page, "ris")).getByRole("button", { name: /^Välj rätt produkt/ }).click();
@@ -107,5 +107,5 @@ test("BR-6 ett tryck på Rätt godkänner ett förslag", async ({ page }) => {
   await openChooser(page);
   await press(page, "Rätt: potatis");
   await expect(page.getByRole("button", { name: "Rätt: potatis" })).toHaveCount(0);
-  expect(await reviewed(account)).toEqual([{ ware: "potatis", product: plain }]);
+  await expect.poll(() => reviewed(account)).toEqual([{ ware: "potatis", product: plain }]);
 });
