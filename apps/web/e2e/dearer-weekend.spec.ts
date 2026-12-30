@@ -70,7 +70,24 @@ test("BR-5-D budgeten gäller resten av veckan, och appen säger vad helgens rä
   await signIn(page, account);
   await goTo(page, "Hitta recept");
   const budget = page.getByRole("main").locator(".budget");
-  await expect(budget).toHaveText("Veckan kostar ca 88 kr. Helgens rätt står för ca 60 kr, som inte räknas mot budgeten. Det är ca 2 kr kvar av budgeten.");
+  await expect(budget).toHaveText("Veckan kostar ca 88 kr. Helgens rätt står för ca 60 kr. Resten ryms i budgeten på 30 kr, och det är ca 2 kr kvar.");
   await goTo(page, "Till inköpslistan");
-  await expect(await openSum(page)).toContainText("Ca 2 kr kvar av budgeten. Helgens rätt står för ca 60 kr, som inte räknas mot budgeten.");
+  await expect(await openSum(page)).toContainText("Ca 2 kr kvar av budgeten. Helgens rätt på ca 60 kr är inte inräknad.");
+});
+
+test("BR-5-D Föreslå en ny vecka ger helgen en annan rätt, även när resten bara kan vara densamma", async ({ page }) => {
+  // Saturday, so the week can be only the dish that may cost more.
+  await page.clock.setFixedTime(new Date(2021, 0, 2, 12));
+  const account = await createAccountWithHousehold();
+  for (const title of ["Aaa 1", "Aaa 2"]) await chooseRecipe(account, title, ["500 g laxfilé"], { week: "2026-W20" });
+  await planWeek(account, { priceLevel: "cheapest", dearerWeekend: true, dinners: 1 });
+  await signIn(page, account);
+  await page.getByRole("radio", { name: "Den här veckan" }).check();
+  await goTo(page, "Hitta recept");
+  const chosen = page.getByRole("button", { name: /^Ta bort Aaa/ });
+  await expect(chosen).toHaveCount(1);
+  const other = (await chosen.getAttribute("aria-label"))?.endsWith("1") ? "Ta bort Aaa 2" : "Ta bort Aaa 1";
+  await option(page, "Föreslå en ny vecka").click();
+  await page.getByRole("dialog").getByRole("button", { name: "Föreslå en ny vecka" }).click();
+  await expect(option(page, other)).toBeVisible();
 });

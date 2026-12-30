@@ -9,6 +9,7 @@ import { budgetOf } from "./week-budget";
 import type { WeekDish } from "./week-days";
 import { itemsFor } from "./week-items";
 import type { WeekPlan } from "./week-plan";
+import { dearerItemsIn } from "./weekend";
 
 const plan: WeekPlan = { adults: 2, children: [], dinners: 5, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "budget", budget: 110, dearerWeekend: true };
 /** 500 g of one ware for two, with the ware as its id. */
@@ -55,6 +56,14 @@ describe.each(["budget", "cheapest"] as const)("BR-5-D med %s och en dyrare rät
     for (const { dearerDish } of suggested(change)) expect(dearerDish).toBeUndefined();
   });
 
+  test("får helgen en annan rätt än dem som har setts där", () => {
+    const [first] = suggested({});
+    const dearerDish = first?.dearerDish ?? "";
+    const again = suggestionFor({ name: "2026-W53", week: weekWith({}), recipes, seed: 1, swappedOut: [], notOnWeekend: [dearerDish] });
+    expect(again.dearerDish).toBeDefined();
+    expect(again.dearerDish).not.toBe(dearerDish);
+  });
+
   test("är startpaketet reserv för helgens rätt", () => {
     const withStarters = [...recipes.map((recipe) => ({ ...recipe, householdId: null })), using("fläskfilé")];
     const saturday = { ...weekWith({ dinners: 1 }), firstDay: 6 };
@@ -85,9 +94,9 @@ describe("BR-5-D budgeten gäller resten av veckan", () => {
 
   test("och bytena är inte för helgens rätt", () => {
     const { swaps, ...sums } = budgetWith(butterOnSaturday);
-    expect(sums).toMatchObject({ kronor: 88, beside: 60, left: -8 });
+    expect(sums).toMatchObject({ kronor: 88, weekendKronor: 60, left: -8 });
     expect(swaps.map(({ from }) => from.id)).not.toContain("smör");
-    expect(budgetWith({ ...butterOnSaturday, plan: { ...plan, budget: 20, dearerWeekend: false } })).toMatchObject({ kronor: 88, beside: 0, left: -68 });
+    expect(budgetWith({ ...butterOnSaturday, plan: { ...plan, budget: 20, dearerWeekend: false } })).toMatchObject({ kronor: 88, weekendKronor: 0, left: -68 });
   });
 
   test.each([
@@ -95,30 +104,35 @@ describe("BR-5-D budgeten gäller resten av veckan", () => {
     ["inte på söndag", onDays({ ris: 1, smör: 7 }), 0],
     ["inte när den är borttagen", { ...butterOnSaturday, recipeIds: ["ris"] }, 0],
     ["inte när allt finns hemma", { ...butterOnSaturday, atHome: { smör: "500 g" } }, 0],
-  ] as const)("utom rätten %s", (_which, change, beside) => {
-    expect(budgetWith(change).beside).toBe(beside);
+  ] as const)("utom rätten %s", (_which, change, kronor) => {
+    expect(budgetWith(change).weekendKronor).toBe(kronor);
   });
 
   test("och de andra betalar bara vad de lägger till i ett delat paket", () => {
     // 600 g is two packages of 60 kr, and one of them is for the dish on Saturday.
-    expect(budgetWith(onDays({ "mer smör": 1, smör: 6 }))).toMatchObject({ kronor: 120, beside: 60, left: -40 });
+    expect(budgetWith(onDays({ "mer smör": 1, smör: 6 }))).toMatchObject({ kronor: 120, weekendKronor: 60, left: -40 });
+  });
+
+  test("även för helgens matlådor", () => {
+    // With two boxes 1 000 g of butter is two packages of 60 kr. The second one is for the boxes.
+    expect(budgetWith({ ...onDays({ smör: 6 }), plan: { ...plan, budget: 20, lunchboxes: 2 } })).toMatchObject({ kronor: 120, weekendKronor: 60, left: -40 });
   });
 
   test("även på listan, och en lista från före valet är som förut", () => {
     const { dishes } = butterOnSaturday;
     const { items } = itemsFor({ recipes: bank, dishes, plan });
-    const dearerItems = itemsFor({ recipes: bank, dishes, plan, only: "smör" }).items;
+    const dearerItems = dearerItemsIn({ recipes: bank, plan, ...butterOnSaturday });
     const spent = { wholeWeek: items, store: { hasCard: false, prices: [] } };
-    expect(budgetLeft({ budget: 20, dearerItems }, spent)).toEqual({ left: -8, beside: 60 });
-    expect(budgetLeft({ budget: 20 }, spent)).toEqual({ left: -68, beside: 0 });
+    expect(budgetLeft({ budget: 20, dearerItems }, spent)).toEqual({ left: -8, weekendKronor: 60 });
+    expect(budgetLeft({ budget: 20 }, spent)).toEqual({ left: -68, weekendKronor: 0 });
     expect(budgetLeft({}, spent)).toBeUndefined();
   });
 
   test("och texterna säger vad helgens rätt kostar", () => {
     const budget = budgetWith({ ...butterOnSaturday, plan: { ...plan, budget: 50 } });
-    expect(plain(budgetTexts.within(budget))).toBe("Veckan kostar ca 88 kr. Helgens rätt står för ca 60 kr, som inte räknas mot budgeten. Det är ca 22 kr kvar av budgeten.");
-    expect(plain(budgetTexts.sum(budget, 50))).toBe("Med hela förpackningar landar veckan på ca 88 kr. Helgens rätt står för ca 60 kr, som inte räknas mot budgeten. Budgeten är 50 kr.");
-    expect(plain(budgetTexts.left(budget))).toBe("Ca 22 kr kvar av budgeten. Helgens rätt står för ca 60 kr, som inte räknas mot budgeten.");
-    expect(plain(budgetTexts.left({ left: 22, beside: 0 }))).toBe("Ca 22 kr kvar av budgeten");
+    expect(plain(budgetTexts.within(budget, 50))).toBe("Veckan kostar ca 88 kr. Helgens rätt står för ca 60 kr. Resten ryms i budgeten på 50 kr, och det är ca 22 kr kvar.");
+    expect(plain(budgetTexts.sum(budget, 20))).toBe("Med hela förpackningar landar veckan på ca 88 kr. Helgens rätt står för ca 60 kr. Budgeten på 20 kr gäller resten.");
+    expect(plain(budgetTexts.left(budget))).toBe("Ca 22 kr kvar av budgeten. Helgens rätt på ca 60 kr är inte inräknad.");
+    expect(plain(budgetTexts.left({ left: 22, weekendKronor: 0 }))).toBe("Ca 22 kr kvar av budgeten");
   });
 });

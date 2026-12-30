@@ -177,7 +177,7 @@
      "id": "BR-5-D",
      "given": "att en budget eller så billigt som möjligt är valt, och att en dyrare rätt på helgen är tillåten",
      "when": "en tom vecka fylls",
-     "then": "väljs en rätt som när priset inte spelar någon roll, och den hamnar på lördag, eller på fredag om lördag inte planeras. Den följer alla andra val. Planeras ingen av dagarna undantas ingen rätt. Resten av veckan är så billig som möjligt eller ryms i budgeten. Hela inköpslistan får kosta mer än budgeten, och då säger appen vad helgens rätt står för och föreslår inget billigare byte av den. Valet är av från början"
+     "then": "väljs en rätt som när priset inte spelar någon roll, och den hamnar på lördag, eller på fredag om lördag inte planeras. Den följer alla andra val. Planeras ingen av dagarna undantas ingen rätt. Resten av veckan är så billig som möjligt eller ryms i budgeten. Matlådorna räknas till resten. Hela inköpslistan får kosta mer än budgeten, och då säger appen vad helgens rätt står för och föreslår inget billigare byte av den. Byt på helgens rätt ser inte till priset. Valet är av från början"
     }
    ]
   },

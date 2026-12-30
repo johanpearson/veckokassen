@@ -60,7 +60,7 @@ function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionReque
   return recipes.toSorted(bestFirst({ ...request, recipes }));
 }
 
-/** With a budget the kept one is there already, and then the week stays the one that the household would get if the price did not matter. */
+/** The week as it is when it has the kept one already, or else filled around it. */
 function filledAround(kept: Recipes, fill: (chosen: Recipes) => Recipes): Recipes {
   const free = fill([]);
   return kept.every((recipe) => free.includes(recipe)) ? free : fill(kept);

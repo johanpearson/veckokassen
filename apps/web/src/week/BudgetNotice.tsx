@@ -22,7 +22,7 @@ export function BudgetNotice({ week, recipes, swapping }: BudgetNoticeProps) {
   if (budget.left >= 0) {
     return (
       <div className="surface-milk budget">
-        <p>{budgetTexts.within(budget)}</p>
+        <p>{budgetTexts.within(budget, week.plan.budget)}</p>
         {missing}
       </div>
     );

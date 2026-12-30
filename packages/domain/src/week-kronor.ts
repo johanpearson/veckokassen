@@ -88,7 +88,7 @@ export interface WeekKronor {
   readonly freshLeft: number;
 }
 
-/** Counts what weeks of these recipes cost. The dish on the weekend that may cost more is not in it, only what the others add to its packages. Reads the rows only once for each number of lunch boxes. */
+/** Counts what weeks of these recipes cost. A dish on the weekend that may cost more is taken off, as it is without lunch boxes. With them it would be free to put them all there. Reads the rows only once for each number of lunch boxes. */
 export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes, store, weekendDish }: Pick<SuggestionRequest, "portions" | "lunchboxes" | "store" | "weekendDish">): (week: readonly PlannableRecipe[]) => WeekKronor {
   const { wareOf, count } = wareList(store);
   const needsOf = (recipe: PlannableRecipe, extra: number): readonly Need[] =>
@@ -111,10 +111,9 @@ export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunc
     // A suggested week is saved by id, and the lunch boxes are spread in the order of the week.
     const chosen = week.flatMap((recipe) => dishes.get(recipe) ?? []).sort((a, b) => (a.id < b.id ? -1 : 1));
     const { inDish } = lunchboxesIn(lunchboxes, chosen);
-    const needsIn = (some: typeof chosen) => sumOf(some.map(({ id, needsWith }) => needsWith(inDish.get(id) ?? 0)));
-    const all = needsIn(chosen);
+    const all = sumOf(chosen.map(({ id, needsWith }) => needsWith(inDish.get(id) ?? 0)));
     if (weekendDish === undefined) return all;
-    const alone = needsIn(chosen.filter(({ id }) => id === weekendDish));
+    const alone = sumOf(chosen.filter(({ id }) => id === weekendDish).map(({ needsWith }) => needsWith(0)));
     return { kronor: all.kronor - alone.kronor, freshLeft: all.freshLeft - alone.freshLeft };
   };
 }

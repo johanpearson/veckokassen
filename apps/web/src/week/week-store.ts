@@ -8,7 +8,7 @@ import type { LoadedWeek } from "./week-recipes";
 
 export type PricedWeek = Pick<LoadedWeek, "recipeIds" | "dishes" | "plan" | "atHome" | "stores" | "withoutStore">;
 
-/** What the shopping list says for the week: its store, and what it costs there. */
+/** What the shopping list says for the week: its store, what is on it, and what it costs there. */
 export function weekList({ recipeIds, dishes, plan, atHome, stores, withoutStore }: PricedWeek, recipes: readonly SavedRecipe[]) {
   const { items } = itemsFor({ recipes, dishes: dishesIn({ recipeIds, dishes }, recipes), plan });
   const wholeWeek = byPlace({ items, earlier: [] }, { checked: {}, atHome }).toBuy.map(({ item }) => item);

@@ -43,6 +43,8 @@ export interface Asked extends Wanted {
   /** "2026-W53" */
   readonly name: string;
   readonly week: Wanted["week"] & PricedWeek & Pick<LoadedWeek, "firstDay">;
+  /** Not for the weekend, since the weeks with them there have been seen. */
+  readonly notOnWeekend?: readonly string[];
 }
 
 /** If only last week counted, the same recipes would come every other week. */
@@ -97,7 +99,7 @@ const withAnyPrice = <Week extends Pick<LoadedWeek, "plan">>(week: Week): Week =
 
 /** A week that has recipes is not filled, so nothing is put on its weekend. */
 const dearerDishFor = (asked: Asked): string | undefined =>
-  hasDearerWeekend(asked.week.plan) && asked.week.recipeIds.length === 0 ? weekendDish(requestWithout({ ...asked, week: withAnyPrice(asked.week) }), freeDays(asked.week)) : undefined;
+  hasDearerWeekend(asked.week.plan) && asked.week.recipeIds.length === 0 ? weekendDish(requestWithout({ ...asked, week: withAnyPrice(asked.week), swappedOut: [...asked.swappedOut, ...(asked.notOnWeekend ?? [])] }), freeDays(asked.week)) : undefined;
 
 /** Planned at the prices of one store, the same as the shopping list will have. */
 function planFor(asked: Asked): Plan {

@@ -31,7 +31,7 @@ export function rememberedFor(week: Week): Suggestion | undefined {
 interface Shown {
   readonly suggestion?: Suggestion | undefined;
   readonly weekIds: readonly string[];
-  /** See suggestionFor. */
+  /** The one of them that is for the weekend, when it may cost more. */
   readonly dearerDish?: string | undefined;
   readonly latestSwap?: LatestSwap;
   /** The person has asked for another week, and there is none. */
@@ -48,12 +48,17 @@ function firstFor(week: Week, recipes: readonly AnyRecipe[]): Shown {
 const seenIn = (week: Week): readonly (readonly string[])[] =>
   week.plan?.priceLevel === "cheapest" && week.recipeIds?.length ? [...(rememberedFor(week)?.seenWeeks ?? []), week.recipeIds] : [];
 
+/** So that a phone with many recipes does not stop for long. */
+const mostOnWeekend = 5;
+
 /** For the days that are left, since the dishes on those that have passed go too. "none" when every week that is nearly as cheap has been seen. */
-function anotherFor(week: Week, recipes: readonly AnyRecipe[]): Shown | "none" | undefined {
+function anotherFor(week: Week, recipes: readonly AnyRecipe[], notOnWeekend: readonly string[] = []): Shown | "none" | undefined {
   if (!week.recipeIds) return undefined;
   const seenWeeks = seenIn(week);
-  const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [], plan: planLeft(week.plan, { ...week, dishes: [] }) }, recipes, seed: anySeed(), swappedOut: swappedOut(week), seenWeeks });
-  return seenWeeks.some((seen) => isSameWeek(another.weekIds, seen)) ? "none" : another;
+  const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [], plan: planLeft(week.plan, { ...week, dishes: [] }) }, recipes, seed: anySeed(), swappedOut: swappedOut(week), seenWeeks, notOnWeekend });
+  if (!seenWeeks.some((seen) => isSameWeek(another.weekIds, seen))) return another;
+  // The rest of the week can be the only one that is as cheap, but with another dish on the weekend it is another week.
+  return another.dearerDish && notOnWeekend.length < mostOnWeekend ? anotherFor(week, recipes, [...notOnWeekend, another.dearerDish]) : "none";
 }
 
 /** The whole week, on the days that are left. false when it cannot be changed now. */

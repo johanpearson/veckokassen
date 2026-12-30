@@ -28,7 +28,7 @@
   margin-bottom: 0;
 }
 
-/* With a switch last. */
+/* With a switch. The card has its own space. */
 .form-card > .link-row {
   min-height: 0;
   padding: 0;

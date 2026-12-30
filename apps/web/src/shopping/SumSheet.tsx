@@ -11,7 +11,7 @@ import { StoreSums } from "./StoreSums";
 
 export interface Sum {
   readonly cost: StoreCost;
-  /** When the household has a budget. It is for the whole week, also when the list no longer is. */
+  /** When the household has a budget. It counts the days that have passed too, also when the list does not. */
   readonly budget: BudgetLeft | undefined;
   readonly choice: StoreChoice | undefined;
 }

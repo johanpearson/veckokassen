@@ -30,9 +30,9 @@ function weekOf(changes: Partial<SuggestionRequest>): readonly string[] {
   if (answer === "tooFew") throw new Error("Ingen vecka");
   return answer.week;
 }
-/** What the shopping list says. The dishes can be only some of the week, with their share of its lunch boxes. */
-function sumOf(ids: readonly string[], { week = ids, lunchboxes = 0 } = {}) {
-  const { inDish } = lunchboxesIn(lunchboxes, week.toSorted().map((id) => ({ id, isSuitable: false })));
+/** What the shopping list says. */
+function sumOf(ids: readonly string[], { lunchboxes = 0 } = {}) {
+  const { inDish } = lunchboxesIn(lunchboxes, ids.toSorted().map((id) => ({ id, isSuitable: false })));
   return costIn(shoppingList(recipes.filter(({ id }) => ids.includes(id)).flatMap((each) => forPortions(each, 2 + (inDish.get(each.id) ?? 0)) as readonly ShoppingRow[]))).toBuy;
 }
 const seeds = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -76,8 +76,12 @@ describe("BR-5-D helgens rätt", () => {
 });
 
 describe("BR-5-D en vecka med en dyrare rätt på helgen", () => {
-  test("är densamma som i dag när valet är av", () => {
-    for (const seed of seeds) for (const priceLevel of ["cheapest", "budget"] as const) expect(suggest(requestOf({ priceLevel, budget: 150, seed, weekendDish: undefined }))).toEqual(suggest(requestOf({ priceLevel, budget: 150, seed })));
+  test.each([
+    ["cheapest", [["kikärtor", "majs", "pasta"], ["kikärtor", "majs", "pasta"], ["kikärtor", "majs", "pasta"]]],
+    ["budget", [["kikärtor", "pasta", "karré"], ["kikärtor", "pasta", "lax"], ["kikärtor", "ris", "lövbiff"]]],
+  ] as const)("är densamma som före valet när det är av, med %s", (priceLevel, weeks) => {
+    // From the planner as it was before the choice existed.
+    expect([1, 2, 3].map((seed) => weekOf({ priceLevel, budget: 150, dinners: 3, seed }))).toEqual(weeks);
   });
 
   test("har så billigt som möjligt resten av veckan", () => {
@@ -87,14 +91,22 @@ describe("BR-5-D en vecka med en dyrare rätt på helgen", () => {
 
   test("håller budgeten för resten av veckan, med matlådorna", () => {
     for (const seed of seeds) {
-      for (const lunchboxes of [0, 5]) {
-        const week = weekOf({ priceLevel: "budget", budget: 150, seed, lunchboxes, weekendDish: "högrev" });
+      // A box in the beef is a second package, and that is for the budget too.
+      for (const [lunchboxes, budget] of [[0, 150], [5, 250]] as const) {
+        const week = weekOf({ priceLevel: "budget", budget, seed, lunchboxes, weekendDish: "högrev" });
         expect(week).toContain("högrev");
-        const [all, alone] = [sumOf(week, { lunchboxes }), sumOf(["högrev"], { week, lunchboxes })];
-        expect(all).toBeGreaterThan(150);
-        expect(all - alone).toBeLessThanOrEqual(150);
+        const [all, alone] = [sumOf(week, { lunchboxes }), sumOf(["högrev"])];
+        expect(all).toBeGreaterThan(budget);
+        expect(all - alone).toBeLessThanOrEqual(budget);
       }
     }
+  });
+
+  test("lägger inte matlådor i helgens rätt för att de skulle bli gratis där", () => {
+    // One more box of the beef is a second package of 140 kr. The soup takes the box itself, and costs 3 kr more than the corn.
+    const soup = recipe("löksoppa", ["500 g gul lök"], { tags: ["vego", "matlåda"] });
+    const few = [...dear.slice(0, 1), ...cheap.slice(2, 3), soup];
+    for (const priceLevel of ["cheapest", "budget"] as const) expect(weekOf({ recipes: few, dinners: 2, lunchboxes: 1, priceLevel, budget: 15, weekendDish: "högrev" })).toContain("löksoppa");
   });
 
   test("är samma som när priset inte spelar någon roll, när resten ryms i budgeten", () => {
