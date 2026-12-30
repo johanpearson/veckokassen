@@ -115,14 +115,19 @@ jobs:
           cache: npm
       - name: Installera paketen
         run: npm ci
-      - name: Installera webbläsaren
-        run: npx playwright install --with-deps webkit
+      # From Playwright's image, since installing what WebKit needs takes minutes. The server is ours, so it always fits the tests.
+      - name: Starta webbläsaren
+        run: |
+          version=$(node -p 'require("@playwright/test/package.json").version')
+          docker run --detach --network host --ipc host --volume "$PWD/node_modules:/w/node_modules:ro" --workdir /w "mcr.microsoft.com/playwright:v$version-noble" node node_modules/playwright-core/cli.js run-server --host 127.0.0.1 --port 3333
       # Linux lends these ports to any connection out, and then the database cannot start.
       - name: Håll databasens portar lediga
         run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       # Builds the app first, see apps/web/playwright.config.ts.
       - name: Kör webbtesterna i WebKit
         run: npm run test:webkit
+        env:
+          PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3333/
   # The rule for main requires this name. It always runs, since GitHub lets a skipped check through.
   check:
     needs: [code, database, web, webkit]
