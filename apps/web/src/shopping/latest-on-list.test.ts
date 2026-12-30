@@ -11,3 +11,9 @@ test("BR-16-E, BR-8-B Ångra försvinner när varan är tillbaka på listan, men
   expect(ifStillTrue(latest, [row(false, "own mjölk")])).toBe(latest);
   expect(ifStillTrue(latest, [row(false)])).toBeUndefined();
 });
+
+test("SYN-4-C Ångra för flera varor är kvar tills alla är tillbaka på listan", () => {
+  const several = { text: "2 varor finns hemma", gone: ["ris", "salt"] };
+  expect(ifStillTrue(several, [row(false, "ris")])).toBe(several);
+  expect(ifStillTrue(several, [row(false, "ris"), row(false, "salt")])).toBeUndefined();
+});

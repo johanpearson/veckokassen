@@ -1,3 +1,4 @@
+import { atHomeTexts } from "./at-home.texts";
 import type { LatestOnList } from "./latest-on-list";
 import type { NewPlace } from "./list-changes";
 import type { ListRow } from "./list-rows";
@@ -26,6 +27,19 @@ export function useRowActions({ toBuy, move, onLatest }: RowActionOptions) {
     move(row, place);
   };
   const undoFor = (row: ListRow) => () => putBack(row, row.isChecked ? "basket" : "list");
+  /** The focus goes with the first of them. */
+  const haveAll = (rows: readonly ListRow[]) => {
+    const [first] = rows;
+    if (!first) return;
+    focusOn(first.key);
+    const undo = () => {
+      focusOn(first.key);
+      onLatest(undefined);
+      for (const row of rows) move(row, "list");
+    };
+    onLatest({ text: atHomeTexts.areAtHome(rows), gone: rows.map(({ key }) => key), undo });
+    for (const row of rows) move(row, "home");
+  };
   const tick = (row: ListRow) => {
     focusOn(boxOf(nextToBuy(toBuy, row.key)));
     // The basket is folded, so a slip of the finger is undone here.
@@ -44,6 +58,8 @@ export function useRowActions({ toBuy, move, onLatest }: RowActionOptions) {
     buttonRef: ({ key }: ListRow) => refFor(key),
     putBack: (row: ListRow) => putBack(row, "list"),
     check: (row: ListRow, isNowChecked: boolean) => (isNowChecked ? tick(row) : untick(row)),
+    haveAll,
+    focusOn: ({ key }: ListRow) => focusOn(key),
     haveIt: (row: ListRow) => {
       focusOn(row.key);
       onLatest({ text: shoppingTexts.isAtHome(row.item), gone: row.key, undo: undoFor(row) });

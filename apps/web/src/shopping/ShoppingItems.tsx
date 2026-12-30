@@ -10,6 +10,7 @@ import type { LatestOnList } from "./latest-on-list";
 import type { NewPlace } from "./list-changes";
 import type { ListRow } from "./list-rows";
 import type { PriceSource } from "./list-stores";
+import { UsuallyAtHome } from "./UsuallyAtHome";
 import { useItemMenu } from "./use-item-menu";
 import { useRowActions } from "./use-row-actions";
 
@@ -18,17 +19,24 @@ interface ShoppingItemsProps extends Pick<CorrectPriceFieldsProps, "sources"> {
   /** Whose prices to show. */
   store: PriceSource;
   atHome: readonly ListRow[];
+  /** Those to buy that are usually at home. */
+  toAsk: readonly ListRow[];
+  onAsked: (rows: readonly ListRow[]) => void;
   onMove: (row: ListRow, place: NewPlace, store: PriceSource) => void;
   onLatest: (latest: LatestOnList | undefined) => void;
   /** What the person needs to know about the list. */
   children: ReactNode;
 }
 
-export function ShoppingItems({ toBuy, store, sources, atHome, onMove, onLatest, children }: ShoppingItemsProps) {
+export function ShoppingItems({ toBuy, store, sources, atHome, toAsk, onAsked, onMove, onLatest, children }: ShoppingItemsProps) {
   const { menu, openMenu, closeMenu } = useItemMenu(toBuy);
   /** As the list was when it was opened, so that the person never writes a price for another store if the list changes meanwhile. */
   const [correcting, setCorrecting] = useState<Pick<CorrectPriceFieldsProps, "item" | "sources">>();
-  const { settling, boxRef, buttonRef, check, haveIt, putBack, remove } = useRowActions({ toBuy, move: (row, place) => onMove(row, place, store), onLatest });
+  const { settling, boxRef, buttonRef, check, haveIt, haveAll, focusOn, putBack, remove } = useRowActions({ toBuy, move: (row, place) => onMove(row, place, store), onLatest });
+  const answer = (work: () => void) => () => {
+    onAsked(toAsk);
+    work();
+  };
   const watch = async ({ item }: ListRow) => onLatest({ text: await watchFromList({ ware: item.name }) });
   const more = (row: ListRow) => {
     onLatest(undefined);
@@ -39,6 +47,7 @@ export function ShoppingItems({ toBuy, store, sources, atHome, onMove, onLatest,
     <>
       <div className="shopping">
         {children}
+        <UsuallyAtHome rows={toAsk} onHaveAll={answer(() => haveAll(toAsk))} onNotNow={answer(() => toAsk[0] && focusOn(toAsk[0]))} />
         <ItemGroups toBuy={toBuy} settling={settling} store={store} actions={{ boxRef, buttonRef, onCheck: check, onHaveIt: haveIt, onMore: more }} />
         <AtHomeItems rows={atHome} buttonRef={buttonRef} onPutBack={putBack} />
       </div>

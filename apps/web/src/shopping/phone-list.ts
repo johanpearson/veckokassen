@@ -39,6 +39,8 @@ export interface FetchedList extends Marks, Partial<ListPrices> {
   readonly isBeforeDishes?: boolean;
   /** A recipe from ReceptAPI is in the week. Phones can have lists from before it existed. */
   readonly hasReceptApi?: boolean;
+  /** The wares to ask about. Phones can have lists from before it existed. */
+  readonly usuallyAtHome?: readonly string[];
 }
 
 interface Saved {
@@ -61,6 +63,8 @@ interface Saved {
   readonly others?: readonly Other[];
   /** The id of the one that was shown last. undefined is Mat. */
   readonly shownList?: string | undefined;
+  /** For each week, the wares that somebody has been asked about on this phone. Phones can lack it, from before it existed. */
+  readonly askedAtHome?: Readonly<Record<string, readonly string[]>>;
 }
 
 const nothing: Saved = { account: "", lists: {}, waiting: [] };
@@ -106,8 +110,15 @@ export function save(change: Partial<Saved>) {
 }
 
 /** Only two weeks can be opened, this one and the next. */
-export const keepList = (week: string, list: FetchedList) =>
-  save({ lists: Object.fromEntries(Object.entries({ ...phoneList().lists, [week]: list }).sort().slice(-2)) });
+const latestTwo = <T>(weeks: Readonly<Record<string, T>>): Readonly<Record<string, T>> => Object.fromEntries(Object.entries(weeks).sort(([a], [b]) => a.localeCompare(b)).slice(-2));
+
+export const keepList = (week: string, list: FetchedList) => save({ lists: latestTwo({ ...phoneList().lists, [week]: list }) });
+
+/** Whatever the answer was, nobody is asked again that week. */
+export function keepAsked(week: string, wares: readonly string[]) {
+  const { askedAtHome = {} } = phoneList();
+  save({ askedAtHome: latestTwo({ ...askedAtHome, [week]: [...(askedAtHome[week] ?? []), ...wares] }) });
+}
 
 export const keepOwn = (own: Required<Pick<Saved, "own" | "ownLists">>) => save(own);
 
