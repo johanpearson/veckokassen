@@ -613,6 +613,32 @@
      ]
     },
     {
+     "id": "ad-kallor",
+     "type": "list",
+     "title": "Räcker dagens hämtningar?",
+     "items": [
+      {
+       "title": "Butikernas priser",
+       "subtitle": "28 dec. 1 500 av 1 900 rader"
+      },
+      {
+       "title": "Butiker som väntar på kampanjer",
+       "subtitle": "2 butiker"
+      },
+      {
+       "title": "Varor kvar att söka",
+       "subtitle": "120 sökningar"
+      },
+      {
+       "title": "Recept från ReceptAPI",
+       "subtitle": "12 av 90 anrop i dag"
+      }
+     ],
+     "satisfies": [
+      "BR-21-D"
+     ]
+    },
+    {
      "id": "ad-bjud",
      "type": "button",
      "label": "Bjud in ett nytt hushåll",
@@ -2841,12 +2867,13 @@
    "id": "nya-hushall",
    "kind": "rpc",
    "group": "Supabase",
-   "summary": "runs_app(), households_in_app(), set_store_prices(household, is_on), create_household_invite(), create_household(code, name), rename_household(name), reset_statistics(first_day)",
-   "description": "Bara den som driver appen får köra households_in_app, som ger namn, antal personer och om hushållet har butikernas priser, set_store_prices, som slår på och av dem, och create_household_invite. En ändring berättas för hushållets mobiler. Hen sätts på konto-id med supabase/scripts/set-app-runner.sql. create_household ger kontot ett eget hushåll och gör det till ägare, eller svarar som accept_invite varför det inte gick. Försöken räknas ihop med accept_invite. rename_household och reset_statistics är bara för ägaren. reset_statistics sparar den första dagen som statistiken räknar, och raderar inget.",
+   "summary": "runs_app(), households_in_app(), api_usage(wares), set_store_prices(household, is_on), create_household_invite(), create_household(code, name), rename_household(name), reset_statistics(first_day)",
+   "description": "Bara den som driver appen får köra households_in_app, som ger namn, antal personer och om hushållet har butikernas priser, set_store_prices, som slår på och av dem, och create_household_invite. api_usage ger summor för hela appen: den senaste prishämtningen, dagens anrop, det som väntar och källornas svarskoder. En ändring berättas för hushållets mobiler. Hen sätts på konto-id med supabase/scripts/set-app-runner.sql. create_household ger kontot ett eget hushåll och gör det till ägare, eller svarar som accept_invite varför det inte gick. Försöken räknas ihop med accept_invite. rename_household och reset_statistics är bara för ägaren. reset_statistics sparar den första dagen som statistiken räknar, och raderar inget.",
    "satisfies": [
     "BR-21-A",
     "BR-21-B",
     "BR-21-C",
+    "BR-21-D",
     "BR-20-C"
    ]
   },

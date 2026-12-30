@@ -3,6 +3,8 @@ import { Sheet } from "../components/Sheet";
 import { Surface } from "../components/Surface";
 import { Invites } from "../family/Invites";
 import type { InviteList } from "../family/use-invites";
+import { ApiUsageRows } from "./ApiUsageRows";
+import { apiUsageTexts } from "./api-usage.texts";
 import { HouseholdRow } from "./HouseholdRow";
 import { householdInvites } from "./household-invites";
 import type { Households } from "./households";
@@ -12,7 +14,7 @@ interface HouseholdListProps extends Omit<InviteList, "kind" | "invites"> {
   loaded: Households;
 }
 
-export function HouseholdList({ loaded: { households, invites }, setInvites, reload }: HouseholdListProps) {
+export function HouseholdList({ loaded: { households, invites, usage }, setInvites, reload }: HouseholdListProps) {
   const sheet = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -27,6 +29,7 @@ export function HouseholdList({ loaded: { households, invites }, setInvites, rel
       <button type="button" className="main-button" aria-haspopup="dialog" onClick={() => sheet.current?.showModal()}>
         {householdsTexts.invite}
       </button>
+      {usage ? <ApiUsageRows usage={usage} /> : <p role="alert">{apiUsageTexts.unreachable}</p>}
       <Sheet ref={sheet} title={householdsTexts.invite}>
         <Invites kind={householdInvites} invites={invites} setInvites={setInvites} reload={reload} />
       </Sheet>
