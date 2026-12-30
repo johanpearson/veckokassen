@@ -65,6 +65,8 @@ interface Saved {
   readonly shownList?: string | undefined;
   /** For each week, the wares that somebody has been asked about on this phone. Phones can lack it, from before it existed. */
   readonly askedAtHome?: Readonly<Record<string, readonly string[]>>;
+  /** The week, day and dish that somebody has last said was made, on this phone. Phones can lack it, from before it existed. */
+  readonly eatenDish?: string;
 }
 
 const nothing: Saved = { account: "", lists: {}, waiting: [] };
@@ -121,6 +123,8 @@ export function keepAsked(week: string, wares: readonly string[]) {
 }
 
 export const keepOwn = (own: Required<Pick<Saved, "own" | "ownLists">>) => save(own);
+
+export const keepEaten = (eatenDish: string) => save({ eatenDish });
 
 /** undefined is Mat. */
 export const showList = (id: string | undefined) => save({ shownList: id });

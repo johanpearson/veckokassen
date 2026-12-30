@@ -99,6 +99,8 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 
 **Hem**: överst ligger ett mjölkvitt kort för kvällens middag. Tallriken är delvis utanför kortet, och texten ligger under den. Sista raden i kortet säger hur många av kvällens varor som saknas och leder till listan. Raden under kortet har hela veckans summa och antal. Resten av veckan är en `Carousel` där varje dag är en liten variant av kvällens kort, och hela kortet är en knapp. En dag utan middag har en streckad tallrik och ett plus. Rätter utan dag ligger sist, märkta Extra. Är det bara ett kort fyller det bredden, och pilarna döljs.
 
+**Gårdagens middag**: dagen efter en planerad rätt ligger ett mjölkvitt kort under kvällens kort, "I går: Laxgryta. Blev den inte av?", med knapparna Vi åt den och Flytta till höger. Flytta öppnar ett ark med veckans lediga dagar. Finns ingen ledig dag har arket bara Nästa vecka. Kortet har samma form som Brukar finnas hemma (`QuestionCard`). På måndagar visas det inte.
+
 **Hems matlådor**: under karusellen ligger ett mjölkvitt kort med veckans matlådor för varje rätt. Det är hopfällt, och öppnat har varje rätt minus och plus med samma gränser som i Planera. Matlådor som ingen rätt har står under raderna, också när kortet är hopfällt. Sist står det att antalet är det planerade. Appen räknar inte uppätna lådor. En vecka utan matlådor har inget kort.
 
 **Skanna**: ett ark med kamerabilden, en tunn ram att hålla koden i och ett mjölkvitt kort för den senaste varan med namn, pris, Ångra och Fel vara. Arket ligger kvar mellan varorna. Kortet har sin plats innan något har skannats, så att kameran inte flyttar sig. En kod räknas igen först när den har varit borta från bilden i ungefär två sekunder. En fråga ersätter kameran, och efter svaret är den på igen.

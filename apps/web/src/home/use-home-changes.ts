@@ -7,6 +7,7 @@ import { dishChanges, type Result } from "./dish-changes";
 import { homeTexts } from "./home.texts";
 import { dishesOf } from "./home-dishes";
 import { keepDishes } from "./keep-dishes";
+import { yesterdayChanges } from "./yesterday-changes";
 
 interface HomeList {
   readonly name: string;
@@ -61,5 +62,5 @@ export function useHomeChanges(home: HomeList) {
     forget();
     clearing.closeUndo();
   };
-  return { clearing: { ...clearing, clear, closeUndo }, problem, latest, ...dishChanges({ week: name, during }) };
+  return { clearing: { ...clearing, clear, closeUndo }, problem, latest, ...dishChanges({ week: name, during }), ...yesterdayChanges({ week: name, during }) };
 }

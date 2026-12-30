@@ -9,7 +9,7 @@ import { withMove } from "./with-move";
 /** What to say when it is saved. */
 export type Result = LatestChange | "undone" | "failed";
 
-interface Changing {
+export interface Changing {
   readonly week: string;
   /** Does one change at a time, and says how it went. */
   readonly during: (work: () => Promise<Result>) => Promise<void>;

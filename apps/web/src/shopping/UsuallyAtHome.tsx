@@ -1,4 +1,4 @@
-import { Surface } from "../components/Surface";
+import { QuestionCard } from "../components/QuestionCard";
 import { atHomeTexts } from "./at-home.texts";
 import type { ListRow } from "./list-rows";
 import { shoppingTexts } from "./shopping.texts";
@@ -13,16 +13,13 @@ interface UsuallyAtHomeProps {
 export function UsuallyAtHome({ rows, onHaveAll, onNotNow }: UsuallyAtHomeProps) {
   if (rows.length === 0) return null;
   return (
-    <section aria-label={atHomeTexts.title}>
-      <Surface look="milk" className="usually-at-home">
-        <p>{atHomeTexts.ask(rows)}</p>
-        <button type="button" className="text-button" onClick={onNotNow}>
-          {atHomeTexts.notNow}
-        </button>
-        <button type="button" className="text-button" onClick={onHaveAll}>
-          {shoppingTexts.haveIt}
-        </button>
-      </Surface>
-    </section>
+    <QuestionCard label={atHomeTexts.title} question={atHomeTexts.ask(rows)}>
+      <button type="button" className="text-button" onClick={onNotNow}>
+        {atHomeTexts.notNow}
+      </button>
+      <button type="button" className="text-button" onClick={onHaveAll}>
+        {shoppingTexts.haveIt}
+      </button>
+    </QuestionCard>
   );
 }

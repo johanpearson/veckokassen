@@ -4,6 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn } from "./accounts";
 import { monday } from "./open-list";
 import { showWholePage } from "./whole-page";
+import { expectStill } from "./works-on-phones";
 
 const sharedId = randomUUID();
 test.beforeAll(() => {
@@ -87,6 +88,7 @@ test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte
   await expect(nutrition(page).getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toHaveAttribute("href", /^https:\/\/www\.livsmedelsverket\.se\//);
   await expect(nutrition(page).getByRole("link", { name: "Licens CC BY 4.0" })).toHaveAttribute("href", /creativecommons\.org\/licenses\/by\/4\.0/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expectStill(page);
   for (const target of await nutrition(page).getByRole("link").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
@@ -169,5 +171,6 @@ test("BR-13-A receptsidan håller i 360 px och har tryckytor på minst 44 px", a
   const long = "superlångtnamnutanmellanslagsominteryms";
   await openRecipe(page, await createRecipe({ ...salmon, title: long, ingredients: [clear(long, long, 12345.678, "förpackning")] }));
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  await expectStill(page);
   for (const target of await page.locator("button, textarea, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });

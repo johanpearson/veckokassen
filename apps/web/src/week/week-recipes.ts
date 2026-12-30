@@ -14,7 +14,7 @@ import { isUsualChangeLost, loadPlan, type WeekPlan } from "./week-plan";
 
 const saves = pendingSaves();
 
-const weekRecipes = () => supabase.from("week_recipes");
+export const weekRecipes = () => supabase.from("week_recipes");
 
 /** The prices are for every ware that can be priced. No stores when they could not be loaded. */
 export interface LoadedWeek extends ListPrices {
@@ -116,7 +116,7 @@ export interface WeekChange {
 }
 
 /** Waits for earlier choices, or one of them could arrive after this. */
-function saveInTurn(ask: (limit: AbortSignal) => PromiseLike<{ error: unknown }>): Promise<boolean> {
+export function saveInTurn(ask: (limit: AbortSignal) => PromiseLike<{ error: unknown }>): Promise<boolean> {
   const limit = timeLimit();
   return saves.save(saves.finished().then(() => ask(limit)));
 }

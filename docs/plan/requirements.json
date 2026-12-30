@@ -430,6 +430,18 @@
      "given": "en rätt vars dag har passerat",
      "when": "inköpslistan eller summan på Hem visas",
      "then": "ger rätten inga varor, och en vara som också behövs senare i veckan är kvar med den mängd som då behövs"
+    },
+    {
+     "id": "BR-15-E",
+     "given": "en rätt som låg på gårdagen",
+     "when": "Hem öppnas",
+     "then": "går det att flytta den till en ledig dag som är kvar i veckan. Är alla dagar upptagna går den att flytta till nästa vecka"
+    },
+    {
+     "id": "BR-15-F",
+     "given": "att dagen har hunnit bli upptagen",
+     "when": "rätten från i går flyttas dit",
+     "then": "ligger den andra rätten kvar på sin dag, och appen säger att flytten inte gick"
     }
    ]
   },
