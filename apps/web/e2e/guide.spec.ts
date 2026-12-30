@@ -56,7 +56,7 @@ async function chooseStore(page: Page) {
 }
 const newPhone = async (browser: Browser) => (await browser.newContext()).newPage();
 
-test("BR-23-A guiden frågar i fyra steg, sparar svaren och slutar med att planera", async ({ page }) => {
+test("BR-23-A guiden frågar i fyra steg, sparar svaren och slutar med att planera", { tag: "@webkit" }, async ({ page }) => {
   const account = await startHousehold({ hasStorePrices: true });
   await openGuide(page, account);
   await expect(tabs(page)).toHaveCount(0);

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-/** A color on its way to another can have too little contrast for a moment. */
+/** A color on its way to another can have too little contrast for a moment, and a button in a moving sheet is measured as 43.99997 px instead of 44. */
 export const expectStill = (page: Page) => expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
 
 export async function expectNoAxeErrors(page: Page) {

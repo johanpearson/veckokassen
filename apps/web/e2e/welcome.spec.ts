@@ -20,7 +20,7 @@ async function openWelcome(page: Page, account: { email: string }) {
   await expect(title(page)).toHaveText("Välkommen till Familjen Ek");
 }
 
-test("BR-23-H den som går med ser vad hushållet delar, anger sitt namn och får veta hur appen läggs på hemskärmen", async ({ page }) => {
+test("BR-23-H den som går med ser vad hushållet delar, anger sitt namn och får veta hur appen läggs på hemskärmen", { tag: "@webkit" }, async ({ page }) => {
   await openWelcome(page, await joinHousehold());
   await expect(page.getByRole("listitem")).toHaveText([/^Veckans middagar/, /^Recepten/, /^Inköpslistan/, /^Allergier och ogillat/]);
   await expect(page).toHaveScreenshot("welcome.png", { fullPage: true });

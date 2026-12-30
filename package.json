@@ -16,7 +16,8 @@
     "foods": "node packages/nutrition-source/src/write-foods.ts",
     "db:start": "supabase start && supabase migration up",
     "test:db": "npm run db:start && supabase test db",
-    "test:e2e": "npm run db:start && npm run test:e2e -w apps/web --"
+    "test:e2e": "npm run db:start && npm run test:e2e -w apps/web --",
+    "test:webkit": "npm run db:start && npm run test:webkit -w apps/web --"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

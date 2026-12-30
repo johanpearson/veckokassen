@@ -72,8 +72,8 @@ Kör inte alla webbtester lokalt. Det tar flera minuter och CI gör det ändå.
 
 | Var | Vad |
 |---|---|
-| Lokalt, före PR | `npm run lint`, `npm run typecheck`, `npm test`, `npx code-ratchet` och de webbtester som ändringen berör: `npm run test:e2e -- e2e/<fil>.spec.ts`. `npm run test:db` bara om `supabase/` är ändrat |
-| CI, på PR:en | Allt, med webbtesterna delade på flera jobb |
+| Lokalt, före PR | `npm run lint`, `npm run typecheck`, `npm test`, `npx code-ratchet` och de webbtester som ändringen berör: `npm run test:e2e -- e2e/<fil>.spec.ts`. `npm run test:webkit` om testet är märkt `@webkit`. `npm run test:db` bara om `supabase/` är ändrat |
+| CI, på PR:en | Allt, med webbtesterna delade på flera jobb. De viktigaste körs också i WebKit, motorn på iPhone: märk testet med `{ tag: "@webkit" }`. |
 | Efter merge | Bygge och publicering. Testerna körs bara om samma filer inte redan har en grön `check` |
 
 Använd inte `retries` för ett ostadigt test. Skriv en issue med hur ofta det faller.

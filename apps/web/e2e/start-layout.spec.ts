@@ -41,7 +41,7 @@ for (const [address, text] of [
   });
 }
 
-test("BR-8-A, BR-14-D den som inte har något hushåll skriver koden i ett kort, och går sedan med", async ({ page }) => {
+test("BR-8-A, BR-14-D den som inte har något hushåll skriver koden i ett kort, och går sedan med", { tag: "@webkit" }, async ({ page }) => {
   const { code } = await callFunction("create_invite", await createAccountWithHousehold());
   await signIn(page, await createAccount(), "");
   await expect(card(page).getByLabel("Kod")).toBeVisible();

@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { callSupabase, createAccountWithHousehold, signIn } from "./accounts";
 import { addSheet, fetchLink, linkField, linkStatus, openAdd } from "./add-recipe";
+import { expectStill } from "./works-on-phones";
 
 const names = ["Ugnslax med dill och potatis", "Kycklingfajitas i ugn", "Pasta med ärtor och citron", "Högrevschili med svarta bönor, lime och rostad majs", "Linsgryta"];
 const cards = (page: Page) => page.getByRole("main").getByRole("listitem");
@@ -51,6 +52,7 @@ test("BR-11-B plusknappen öppnar ett ark med en länk och ett eget recept, som 
     await page.setViewportSize({ width, height: 740 });
     expect(await page.locator(".sheet-content").evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
   }
+  await expectStill(page);
   for (const target of await addSheet(page).locator("button, input, a").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });

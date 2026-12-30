@@ -36,7 +36,7 @@ interface Row {
 /** What the database has, in the order of the days. */
 const savedRows = async ({ token }: Account): Promise<Row[]> => (await callSupabase("/rest/v1/week_recipes?select=week,recipe_id,added_at,day,lunchboxes&order=week,added_at,recipe_id", {}, token)).json();
 
-test("BR-2-E Rensa veckan tömmer veckan för hela hushållet och listan, och Ångra lägger tillbaka samma recept, ordning och matlådor", async ({ page, browser }) => {
+test("BR-2-E Rensa veckan tömmer veckan för hela hushållet och listan, och Ångra lägger tillbaka samma recept, ordning och matlådor", { tag: "@webkit" }, async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   await chooseThree(account);
   await planWeek(account, { lunchboxes: 4 });

@@ -16,7 +16,7 @@ const expectNoAxeErrors = async (page: Page) => expect((await new AxeBuilder({ p
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
-test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butikens ordning", async ({ page }) => {
+test("BR-7-A, BR-7-B veckans recept blir en lista med sammanslagna varor i butikens ordning", { tag: "@webkit" }, async ({ page }) => {
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["1 st gul lök", "600 g potatis", "salt och svartpeppar", "5 dl vatten", "1 st drakfrukt", "50 g smör"]);
   await chooseRecipe(account, "Aaa två", ["2 st gula lökar", "1 kg potatis", "1 tsk salt", "2 msk smör", "drakfrukt"]);
@@ -53,7 +53,7 @@ test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visa
   await expect(page.getByRole("contentinfo")).toHaveCount(0);
 });
 
-test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den andra i hushållet, BR-8-C men inte för andra", async ({ page, browser }) => {
+test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den andra i hushållet, BR-8-C men inte för andra", { tag: "@webkit" }, async ({ page, browser }) => {
   const account = await createAccountWithHousehold();
   const rows = ["1 st gul lök", "600 g potatis", "salt"];
   await chooseRecipe(account, "Aaa ett", rows);

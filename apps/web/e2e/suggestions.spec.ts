@@ -109,7 +109,7 @@ test("BR-12-A hjärtmärkta recept får förtur, så att tre av dem är med i ve
   for (const name of names) await expect(page.getByRole("button", { name: `Ta bort ${name}` })).toBeVisible();
 });
 
-test("BR-1-B den som ändrar veckan ser avvikelsen", async ({ page }) => {
+test("BR-1-B den som ändrar veckan ser avvikelsen", { tag: "@webkit" }, async ({ page }) => {
   const account = await createAccountWithHousehold();
   for (const name of ["Aaa ett", "Aaa två", "Aaa tre"]) await saveRecipe(account, name, ["fisk"]);
   await planWeek(account, { fisk: 2, vego: 0 });

@@ -20,7 +20,7 @@ async function expectGroups(page: Page) {
   await expect(group(page, "Pris").getByRole("button")).toHaveCount(3);
 }
 
-test("BR-1, BR-5 Planera visar valen i grupper med segment, chips och plus och minus", async ({ page }) => {
+test("BR-1, BR-5 Planera visar valen i grupper med segment, chips och plus och minus", { tag: "@webkit" }, async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
   await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await openChoices(page);
