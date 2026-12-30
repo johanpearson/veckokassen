@@ -3,6 +3,7 @@ import { BentoCard } from "../components/BentoCard";
 import { BentoGrid } from "../components/BentoGrid";
 import { Carousel } from "../components/Carousel";
 import { Price } from "../components/Price";
+import { QuestionCard } from "../components/QuestionCard";
 import { Surface } from "../components/Surface";
 import type { LatestChange } from "../design/latest-change";
 import { samples } from "../plates/samples";
@@ -31,6 +32,14 @@ export const CardSamples = ({ onChange }: { onChange: (latest: LatestChange) => 
         <Badge tone="sage">{texts.saved}</Badge>
       </BentoCard>
     </BentoGrid>
+    <QuestionCard label={texts.yesterday} question={texts.question}>
+      <button type="button" className="text-button" onClick={() => onChange({ text: texts.pressed(texts.no) })}>
+        {texts.no}
+      </button>
+      <button type="button" className="text-button" onClick={() => onChange({ text: texts.pressed(texts.yes) })}>
+        {texts.yes}
+      </button>
+    </QuestionCard>
     <Carousel title={texts.week}>
       {texts.days.map((day, index) => (
         <DaySample key={day} day={day} recipe={samples[index]} onChange={onChange} />

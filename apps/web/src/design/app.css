@@ -1163,6 +1163,10 @@ html:has(.basket) {
   margin-top: var(--space-xs);
 }
 
+.shopping .question-card {
+  margin-bottom: var(--space-m);
+}
+
 .shopping > p {
   margin-top: 16px;
 }
@@ -1216,20 +1220,6 @@ html:has(.basket) {
 
 .shopping > .text-button {
   padding: 0;
-}
-
-.usually-at-home {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  margin-bottom: var(--space-m);
-}
-
-.usually-at-home p {
-  width: 100%;
-  margin: 0;
-  padding: var(--space-m) var(--space-l) 0;
-  overflow-wrap: anywhere;
 }
 
 .at-home li {

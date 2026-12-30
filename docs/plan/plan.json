@@ -149,6 +149,29 @@
      ]
     },
     {
+     "id": "hem-igar",
+     "type": "card",
+     "title": "Gårdagens middag",
+     "satisfies": [
+      "BR-15-E",
+      "BR-15-F"
+     ],
+     "elements": [
+      {
+       "type": "text",
+       "label": "I går: Linsbolognese. Blev den inte av?"
+      },
+      {
+       "type": "button",
+       "label": "Vi åt den"
+      },
+      {
+       "type": "button",
+       "label": "Flytta"
+      }
+     ]
+    },
+    {
      "id": "hem-handla",
      "type": "button",
      "label": "792 kr, 8 varor kvar att handla",

@@ -17,6 +17,7 @@ import { LeftToBuy } from "./LeftToBuy";
 import { PlannedLunchboxes } from "./PlannedLunchboxes";
 import { TodayTop } from "./TodayTop";
 import type { HomeWeek } from "./use-home-week";
+import { Yesterday } from "./Yesterday";
 
 interface PlannedWeekProps {
   week: HomeWeek;
@@ -44,6 +45,7 @@ export function PlannedWeek({ week, dishes, date, about, offers, onChange }: Pla
     <>
       <TodayTop week={week} date={date} today={today} onChange={onChange} />
       <main className="content home">
+        <Yesterday week={week} today={today} nextWeek={nextWeekAfter(date)} onChange={onChange} />
         <LeftToBuy week={week} />
         {about}
         <Carousel title={homeTexts.rest} heading="h2" action={<ChangeWeek week={week} onClear={onChange} />}>
