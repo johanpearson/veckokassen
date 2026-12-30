@@ -2,6 +2,7 @@ import type { StoreCost } from "@veckokassen/domain";
 import type { RefObject } from "react";
 import { Sheet } from "../components/Sheet";
 import { Attribution } from "../stores/Attribution";
+import type { BudgetLeft } from "./budget-left";
 import { AboutSum } from "./AboutSum";
 import type { ListStore } from "./list-stores";
 import { shoppingTexts } from "./shopping.texts";
@@ -10,8 +11,8 @@ import { StoreSums } from "./StoreSums";
 
 export interface Sum {
   readonly cost: StoreCost;
-  /** In kronor, when the household has a budget. It is for the whole week, also when the list no longer is. */
-  readonly budgetLeft: number | undefined;
+  /** When the household has a budget. It counts the days that have passed too, also when the list does not. */
+  readonly budget: BudgetLeft | undefined;
   readonly choice: StoreChoice | undefined;
 }
 
@@ -21,13 +22,13 @@ interface SumSheetProps extends Sum {
 }
 
 /** What the list costs in each store, and everything else about the sum. */
-export function SumSheet({ ref, cost, budgetLeft, choice, onChoose }: SumSheetProps) {
+export function SumSheet({ ref, cost, budget, choice, onChoose }: SumSheetProps) {
   const compared = choice?.others.length ? choice : undefined;
   return (
     <Sheet ref={ref} title={compared ? shoppingTexts.inStores : shoppingTexts.aboutSum}>
       {compared && <StoreSums choice={compared} onChoose={onChoose} />}
       {!compared && cost.toBuy > 0 && <p>{shoppingTexts.estimates(cost)}</p>}
-      <AboutSum cost={cost} budgetLeft={budgetLeft} />
+      <AboutSum cost={cost} budget={budget} />
       {choice && <Attribution />}
     </Sheet>
   );

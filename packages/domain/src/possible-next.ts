@@ -58,6 +58,8 @@ export interface WeekToFill {
   readonly frequencies: Frequencies;
   /** Exactly this many of them. Any number of one that is left out. */
   readonly exactly?: Readonly<Partial<Record<LastResort, number | undefined>>>;
+  /** The id of one that stays in the week. */
+  readonly weekendDish?: string | undefined;
 }
 
 /** Those that the week has a chosen number of. */

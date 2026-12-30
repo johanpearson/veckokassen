@@ -31,6 +31,8 @@ export function rememberedFor(week: Week): Suggestion | undefined {
 interface Shown {
   readonly suggestion?: Suggestion | undefined;
   readonly weekIds: readonly string[];
+  /** The one of them that is for the weekend, when it may cost more. */
+  readonly dearerDish?: string | undefined;
   readonly latestSwap?: LatestSwap;
   /** The person has asked for another week, and there is none. */
   readonly hasNoOther?: boolean;
@@ -46,17 +48,22 @@ function firstFor(week: Week, recipes: readonly AnyRecipe[]): Shown {
 const seenIn = (week: Week): readonly (readonly string[])[] =>
   week.plan?.priceLevel === "cheapest" && week.recipeIds?.length ? [...(rememberedFor(week)?.seenWeeks ?? []), week.recipeIds] : [];
 
+/** So that a phone with many recipes does not stop for long. */
+const mostOnWeekend = 5;
+
 /** For the days that are left, since the dishes on those that have passed go too. "none" when every week that is nearly as cheap has been seen. */
-function anotherFor(week: Week, recipes: readonly AnyRecipe[]): Shown | "none" | undefined {
+function anotherFor(week: Week, recipes: readonly AnyRecipe[], notOnWeekend: readonly string[] = []): Shown | "none" | undefined {
   if (!week.recipeIds) return undefined;
   const seenWeeks = seenIn(week);
-  const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [], plan: planLeft(week.plan, { ...week, dishes: [] }) }, recipes, seed: anySeed(), swappedOut: swappedOut(week), seenWeeks });
-  return seenWeeks.some((seen) => isSameWeek(another.weekIds, seen)) ? "none" : another;
+  const another = suggestionFor({ name: week.name, week: { ...week, recipeIds: [], plan: planLeft(week.plan, { ...week, dishes: [] }) }, recipes, seed: anySeed(), swappedOut: swappedOut(week), seenWeeks, notOnWeekend });
+  if (!seenWeeks.some((seen) => isSameWeek(another.weekIds, seen))) return another;
+  // The rest of the week can be the only one that is as cheap, but with another dish on the weekend it is another week.
+  return another.dearerDish && notOnWeekend.length < mostOnWeekend ? anotherFor(week, recipes, [...notOnWeekend, another.dearerDish]) : "none";
 }
 
 /** The whole week, on the days that are left. false when it cannot be changed now. */
-const layOut = (week: Week, ids: readonly string[], recipes: readonly AnyRecipe[]) =>
-  week.recipeIds !== undefined && week.replaceWith(laidOut(ids.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }));
+const layOut = (week: Week, { weekIds, dearerDish }: Shown, recipes: readonly AnyRecipe[]) =>
+  week.recipeIds !== undefined && week.replaceWith(laidOut(weekIds.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }, dearerDish));
 
 /** Remembers the suggestion. True once after the person has asked for it, or for the next choices when nothing could be suggested then. */
 function isToBeFilled(week: Week, suggestion: Suggestion): boolean {
@@ -81,7 +88,7 @@ function rememberSwap(week: Week, change: LatestSwap): Suggestion | undefined {
 }
 
 /** Without a new week the old one stays, and the screen says why. */
-const isPutIn = (week: Week, { weekIds }: Shown, recipes: readonly AnyRecipe[]) => weekIds.length === 0 || layOut(week, weekIds, recipes);
+const isPutIn = (week: Week, shown: Shown, recipes: readonly AnyRecipe[]) => shown.weekIds.length === 0 || layOut(week, shown, recipes);
 
 interface Asked extends Pick<Shown, "suggestion"> {
   readonly week: Week;
@@ -105,11 +112,12 @@ function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["sw
 
 /** The suggestions stay while the person opens recipes and changes the week. An empty week is only filled when the person has asked for it. */
 export function useSuggestion({ recipes, week }: { readonly recipes: readonly AnyRecipe[]; readonly week: Week }) {
-  const [{ suggestion, weekIds, latestSwap, hasNoOther = false }, setLatest] = useState<Shown>(() => firstFor(week, recipes));
+  const [shown, setLatest] = useState<Shown>(() => firstFor(week, recipes));
+  const { suggestion, latestSwap, hasNoOther = false } = shown;
 
   useEffect(() => {
     const isAsked = suggestion !== undefined && isToBeFilled(week, suggestion);
-    if (isAsked && canBeFilled(week)) layOut(week, weekIds, recipes);
+    if (isAsked && canBeFilled(week)) layOut(week, shown, recipes);
   });
 
   const suggestAnother = () => {

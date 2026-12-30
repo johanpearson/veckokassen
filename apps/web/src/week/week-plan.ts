@@ -11,6 +11,8 @@ export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
   readonly priceLevel: PriceLevel;
   /** In whole kronor for the week. Kept when something else than "budget" is chosen. */
   readonly budget: number;
+  /** One dish on the weekend may cost more, see weekend.ts. */
+  readonly dearerWeekend: boolean;
 }
 
 export interface LoadedPlan extends WeekPlan {
@@ -30,7 +32,7 @@ interface PlanChange {
 }
 
 /** For what the household has never chosen. */
-const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, atLeast: [], snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900 };
+const defaults: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, atLeast: [], snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false };
 
 const inTurn = oneAtATime();
 

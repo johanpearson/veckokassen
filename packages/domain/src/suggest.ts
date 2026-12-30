@@ -60,6 +60,12 @@ function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionReque
   return recipes.toSorted(bestFirst({ ...request, recipes }));
 }
 
+/** The week as it is when it has the kept one already, or else filled around it. */
+function filledAround(kept: Recipes, fill: (chosen: Recipes) => Recipes): Recipes {
+  const free = fill([]);
+  return kept.every((recipe) => free.includes(recipe)) ? free : fill(kept);
+}
+
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
 export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
   const { dinners, priceLevel } = request;
@@ -75,7 +81,7 @@ export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
     const [next] = chosen.length < dinners ? sortedForMix(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
     return next ? fill([...chosen, next]) : chosen;
   };
-  const varied = fill([]);
+  const varied = filledAround(possible.filter(({ id }) => id === request.weekendDish), fill);
   const week = priceLevel === "any" ? varied : pricedWeek(varied, possible, request);
 
   const sorted = mix === request ? sortedForMix : sorting(request);

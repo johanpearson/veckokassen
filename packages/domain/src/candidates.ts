@@ -32,6 +32,8 @@ export interface SuggestionRequest {
   readonly priceLevel: PriceLevel;
   /** In kronor for the whole week, with "budget". Without it the week has the cheapest recipes by the portion, which is fast and near enough to choose a store with. */
   readonly budget?: number | undefined;
+  /** The id of a dish that is in the week whatever it costs, see weekend-dish.ts. The lowest sum and the budget are for the others. */
+  readonly weekendDish?: string | undefined;
   /** Where the household shops that week. Without a store it can be only what the household has paid, and without that the prices are our own estimates. */
   readonly store?: StoreWithPrices | undefined;
   /** For one dinner, without lunch boxes. */

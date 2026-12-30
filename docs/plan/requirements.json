@@ -165,13 +165,19 @@
      "id": "BR-5-B",
      "given": "valet så billigt som möjligt",
      "when": "förslagen skapas",
-     "then": "sorteras de efter lägst pris per portion, och veckan är den där hela inköpslistan blir billigast, så att rätter som delar förpackningar går före. Bland veckor som kostar högst 10 procent mer väljs den med flest hjärtmärkta recept. Föreslå en ny vecka ger en annan vecka inom samma 10 procent, och finns ingen säger appen det. Startpaketets recept tävlar på samma villkor som de andra"
+     "then": "sorteras de efter lägst pris per portion, och veckan är den där hela inköpslistan blir billigast, så att rätter som delar förpackningar går före. Bland veckor som kostar högst 10 procent mer väljs den med flest hjärtmärkta recept. Föreslå en ny vecka ger en annan vecka inom samma 10 procent, och finns ingen säger appen det. Startpaketets recept tävlar på samma villkor som de andra. Med en dyrare rätt på helgen gäller det resten av veckan, se BR-5-D"
     },
     {
      "id": "BR-5-C",
      "given": "att en budget eller så billigt som möjligt är valt",
      "when": "förslagen skapas",
-     "then": "kommer det billigaste per portion först med kampanjpriser inräknade, och när skillnaden är högst 10 procent går hjärtmärkta recept först och sedan recept med varor på extrapris. Med en budget är veckan lika varierad som när priset inte spelar någon roll, och bara så många rätter byts som behövs för att hela inköpslistan ska kosta högst 90 procent av budgeten, eller högst hela om det inte går. Startpaketet används bara om inget annat ryms, och ryms ingen vecka visas den billigaste"
+     "then": "kommer det billigaste per portion först med kampanjpriser inräknade, och när skillnaden är högst 10 procent går hjärtmärkta recept först och sedan recept med varor på extrapris. Med en budget är veckan lika varierad som när priset inte spelar någon roll, och bara så många rätter byts som behövs för att hela inköpslistan ska kosta högst 90 procent av budgeten, eller högst hela om det inte går. Startpaketet används bara om inget annat ryms, och ryms ingen vecka visas den billigaste. Med en dyrare rätt på helgen gäller budgeten resten av veckan, se BR-5-D"
+    },
+    {
+     "id": "BR-5-D",
+     "given": "att en budget eller så billigt som möjligt är valt, och att en dyrare rätt på helgen är tillåten",
+     "when": "en tom vecka fylls",
+     "then": "väljs en rätt som när priset inte spelar någon roll, och den hamnar på lördag, eller på fredag om lördag inte planeras. Den följer alla andra val. Planeras ingen av dagarna undantas ingen rätt. Resten av veckan är så billig som möjligt eller ryms i budgeten. Matlådorna räknas till resten. Hela inköpslistan får kosta mer än budgeten, och då säger appen vad helgens rätt står för och föreslår inget billigare byte av den. Byt på helgens rätt ser inte till priset. Valet är av från början"
     }
    ]
   },

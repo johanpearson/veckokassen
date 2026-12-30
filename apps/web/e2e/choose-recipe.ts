@@ -16,10 +16,10 @@ export async function call(account: Account, path: string, body: object) {
   expect(response.ok).toBe(true);
 }
 /** Saves the recipe and puts it in the week. A new household is two adults, so with two servings the amounts are the written ones. */
-export async function chooseRecipe(account: Account, title: string, rows: string[], { week = thisWeek, servings = 2 } = {}) {
+export async function chooseRecipe(account: Account, title: string, rows: string[], { week = thisWeek, servings = 2, day }: { week?: string; servings?: number; day?: number } = {}) {
   const id = randomUUID();
   await call(account, "rpc/save_own_recipe", { id, title, minutes: 20, servings, own_steps: null, ingredients: rows.map(ingredient) });
-  await call(account, "week_recipes", { week, recipe_id: id });
+  await call(account, "week_recipes", { week, recipe_id: id, day });
 }
 /** Only this week. */
 export const planWeek = (account: Account, change: object) => call(account, "rpc/change_week_plan", { week: thisWeek, change });

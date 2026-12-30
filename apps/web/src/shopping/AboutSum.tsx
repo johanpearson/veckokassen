@@ -7,11 +7,11 @@ import type { Sum } from "./SumSheet";
 const whyThisSum = (cost: StoreCost) => [cost.corrected > 0 && shoppingTexts.isCorrected, cost.fetched > 0 && shoppingTexts.fetched(cost), shoppingTexts.whyMore(cost)].filter(Boolean).join(" ");
 
 /** What the sum does not say itself. */
-export function AboutSum({ cost, budgetLeft }: Pick<Sum, "cost" | "budgetLeft">) {
+export function AboutSum({ cost, budget }: Pick<Sum, "cost" | "budget">) {
   const about = whyThisSum(cost);
   return (
     <>
-      {budgetLeft !== undefined && <p>{budgetTexts.left({ left: budgetLeft })}</p>}
+      {budget && <p>{budgetTexts.left(budget)}</p>}
       {cost.withoutPrice > 0 && <p>{shoppingTexts.withoutPrice(cost)}</p>}
       {about && <p>{about}</p>}
     </>

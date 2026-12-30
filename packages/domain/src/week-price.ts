@@ -25,7 +25,7 @@ export function pricing(recipes: Week, request: SuggestionRequest) {
     const { kronor, freshLeft } = kronorOf(week);
     return {
       penalty: tooManyOfSame(week) * sameMainWare + week.filter((recipe) => others.has(recipe)).length * withoutStyle,
-      kronor: week.reduce((sum, recipe) => sum + (missing.get(recipe) ?? 0), kronor + freshLeft * leftOver),
+      kronor: week.reduce((sum, recipe) => sum + (recipe.id === request.weekendDish ? 0 : (missing.get(recipe) ?? 0)), kronor + freshLeft * leftOver),
     };
   };
 }

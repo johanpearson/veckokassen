@@ -2,6 +2,7 @@ import { type ChildAge, countedTypes, type Frequency, isAtLeast, wishedStyles } 
 import { nutritionTexts } from "../recipes/nutrition.texts";
 import { tagsTexts } from "../recipes/tags.texts";
 import type { WeekPlan } from "../week/week-plan";
+import { hasDearerWeekend } from "../week/weekend";
 import { weekNumber, weekTexts } from "../week/week.texts";
 
 const numbers = ["noll", "en", "två", "tre", "fyra", "fem", "sex", "sju"];
@@ -14,7 +15,8 @@ const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåd
 /** "1 vuxen", "2 vuxna". Nothing for 0. */
 const counted = ([count, one, more]: readonly [number, string, string]) => (count === 0 ? [] : [`${count} ${count === 1 ? one : more}`]);
 
-const priceIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr.`, cheapest: "Så billigt som möjligt.", any: "" })[priceLevel];
+const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr.`, cheapest: "Så billigt som möjligt.", any: "" })[priceLevel];
+const priceIn = (plan: WeekPlan) => (hasDearerWeekend(plan) ? `${levelIn(plan)} En rätt på helgen får vara dyrare.` : levelIn(plan));
 
 /** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." Leaves out what does not matter to the household. */
 function summary(plan: WeekPlan): string {
@@ -66,6 +68,7 @@ export const planTexts = {
   price: "Pris",
   priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },
   budget: "Budget, kr per vecka",
+  dearerWeekend: { title: "Tillåt dyrare rätt på helgen", about: "Gäller rätten på lördag, eller på fredag om ni inte planerar lördag." },
   wrongBudget: "Skriv ett belopp i hela kronor, från 1 till 99 999.",
   loadingPlan: "Hämtar valen.",
   problems: {

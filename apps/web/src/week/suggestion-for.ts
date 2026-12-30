@@ -1,12 +1,14 @@
-import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import type { PriceSource } from "../shopping/list-stores";
+import { freeDays } from "./lay-out";
 import { dishesIn } from "./week-lunchboxes";
 import type { LoadedWeek } from "./week-recipes";
 import { type PricedWeek, storeForEmpty, storeIn } from "./week-store";
+import { dearerDishIn, hasDearerWeekend } from "./weekend";
 
 /** What Välj recept shows, until the screen is opened again from Planera. */
 export interface Suggestion {
@@ -26,7 +28,7 @@ export interface Suggestion {
 
 /** With the store that the household has chosen, when the price matters. */
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }: Pick<LoadedWeek, "plan" | "exclusions" | "stores">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => (isAtLeast(type, plan) ? `minst ${plan[type]}` : plan[type])), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
+  JSON.stringify([plan.dinners, countedTypes.map((type) => (isAtLeast(type, plan) ? `minst ${plan[type]}` : plan[type])), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, hasDearerWeekend(plan), plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
   readonly week: Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
@@ -40,7 +42,9 @@ interface Wanted {
 export interface Asked extends Wanted {
   /** "2026-W53" */
   readonly name: string;
-  readonly week: Wanted["week"] & PricedWeek;
+  readonly week: Wanted["week"] & PricedWeek & Pick<LoadedWeek, "firstDay">;
+  /** Not for the weekend, since the weeks with them there have been seen. */
+  readonly notOnWeekend?: readonly string[];
 }
 
 /** If only last week counted, the same recipes would come every other week. */
@@ -91,10 +95,16 @@ function planIn(request: SuggestionRequest, store?: PriceSource): Plan {
   return { request: priced, ...(found === "tooFew" ? { week: [], others: [] } : found) };
 }
 
+const withAnyPrice = <Week extends Pick<LoadedWeek, "plan">>(week: Week): Week => ({ ...week, plan: { ...week.plan, priceLevel: "any" } });
+
+/** A week that has recipes is not filled, so nothing is put on its weekend. */
+const dearerDishFor = (asked: Asked): string | undefined =>
+  hasDearerWeekend(asked.week.plan) && asked.week.recipeIds.length === 0 ? weekendDish(requestWithout({ ...asked, week: withAnyPrice(asked.week), swappedOut: [...asked.swappedOut, ...(asked.notOnWeekend ?? [])] }), freeDays(asked.week)) : undefined;
+
 /** Planned at the prices of one store, the same as the shopping list will have. */
 function planFor(asked: Asked): Plan {
   const { week, recipes } = asked;
-  const request = requestWithout(asked);
+  const request = { ...requestWithout(asked), weekendDish: dearerDishFor(asked) };
   if (week.plan.priceLevel === "any") return planIn(request);
   const known = storeIn(week, { recipes });
   if (known || week.recipeIds.length > 0) return planIn(request, known ?? week.withoutStore);
@@ -106,8 +116,15 @@ function planFor(asked: Asked): Plan {
   return listStore === store ? plan : planIn(request, listStore ?? week.withoutStore);
 }
 
-/** Returns the recipes for the week too. They are none when there is no week that follows the choices. */
-export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; readonly weekIds: readonly string[] } {
+interface Suggested {
+  readonly suggestion: Suggestion;
+  /** The recipes for the week. None when there is no week that follows the choices. */
+  readonly weekIds: readonly string[];
+  /** The one of them that is for the weekend, when it may cost more. */
+  readonly dearerDish: string | undefined;
+}
+
+export function suggestionFor(asked: Asked): Suggested {
   const { name, week, seed, seenWeeks = [] } = asked;
   const { request, week: weekIds, others } = planFor(asked);
   const count = weekIds.length + others.length;
@@ -119,12 +136,14 @@ export function suggestionFor(asked: Asked): { readonly suggestion: Suggestion; 
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   // When the price does not matter, the week is planned without a store.
   const store = request.store ?? storeIn({ ...week, recipeIds: week.recipeIds.length > 0 ? week.recipeIds : weekIds }, { recipes: asked.recipes });
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId, seenWeeks }, weekIds };
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId, seenWeeks }, weekIds, dearerDish: request.weekendDish };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */
 export function replacementIn({ recipeId, suggestion, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestion: Pick<Suggestion, "recipeIds" | "storeId"> }): string | undefined {
-  const { recipeIds } = asked.week;
-  const store = storeIn(asked.week, { recipes: asked.recipes, suggestion }) ?? asked.week.withoutStore;
-  return replacementFor({ ...requestFor(asked), store }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
+  const { week } = asked;
+  const { recipeIds } = week;
+  const mayCostMore = dearerDishIn(week.plan, week) === recipeId;
+  const store = storeIn(week, { recipes: asked.recipes, suggestion }) ?? week.withoutStore;
+  return replacementFor({ ...requestFor({ ...asked, week: mayCostMore ? withAnyPrice(week) : week }), store }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
 }
