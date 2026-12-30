@@ -24,9 +24,9 @@
 |---|---|
 | **Planera veckan** | Ange antal personer, middagar och matlådor, hur ofta ni vill äta till exempel fisk eller vego, och en budget om ni vill. Appen föreslår recept för hela veckan. |
 | **Samla recept** | Klistra in en länk, skriv ett eget recept eller välj bland förslagen. Allergier och sådant ni ogillar sorteras bort. |
-| **Handla ihop** | Recepten blir en gemensam lista som uppdateras direkt hos alla i hushållet. Den går att läsa och bocka av utan nät, och varor kan strykas genom att skanna streckkoden. |
-| **Se vad det kostar** | Listan visar priset i era butiker och räknar med kampanjer. Saknas ett pris visar appen ett uppskattat, märkt med "ca". |
-| **Bevaka varor** | Få en notis när något ni köper ofta är nedsatt. |
+| **Handla ihop** | Recepten blir en gemensam lista som uppdateras direkt hos alla i hushållet. Den går att läsa och bocka av utan nät. På mobiler som stöder det går det också att bocka av genom att skanna streckkoden. |
+| **Se vad det kostar** | Listan har uppskattade priser, märkta med "ca". Hushåll som har fått butikernas priser påslagna ser priset i sina egna butiker, med kampanjer. |
+| **Bevaka varor** | Välj varor att bevaka och slå på notiser, så säger appen till när de är nedsatta. |
 | **Följ upp** | Se vad maten kostar per vecka och vad ni äter mest. |
 
 Veckokassen är en webbapp som går att lägga till på mobilens hemskärm. Den är ett privat projekt, och nya hushåll behöver en inbjudan.
@@ -46,7 +46,7 @@ flowchart LR
     fn["Edge Functions"]
   end
   jobs["Schemalagda jobb<br/>GitHub Actions"]
-  sources["ReceptAPI och Primat"]
+  sources["ReceptAPI, Primat<br/>och länkade recept"]
 
   app <-->|"inloggning, data, realtid"| db
   app --> fn
@@ -58,7 +58,17 @@ flowchart LR
 - **Webbapp:** TypeScript, React och Vite.
 - **Server:** Supabase med Postgres, Auth, Realtime och Edge Functions. Varje hushåll ser bara sin egen data, och det testas i databasen.
 - **Tester:** Vitest, Playwright, axe och databastester. Kodkvaliteten mäts med code-ratchet i varje PR.
-- **Drift:** allt körs på gratisnivåer.
+
+### Gratis i drift
+
+Appen har ingen egen server och inga AI-anrop. Den ryms i gratisnivåerna hos tjänsterna, och det sätter några gränser:
+
+- ReceptAPI ger 100 anrop per dag och Primat 2 000 prisrader per dag. Alla hushåll delar på dem.
+- Supabase kan pausa ett gratisprojekt som används för lite under en vecka.
+- Svarar en källa inte fungerar resten av appen ändå, med uppskattade priser och recept som redan finns.
+
+### Paketen
+
 
 ```
 apps/web                   skärmar, offline-kö och Supabase-klient
@@ -79,7 +89,7 @@ supabase                   migrationer, databastester och Edge Functions
 | [Primat](https://primat.nu) | Butikernas priser och kampanjer |
 | [Livsmedelsverket](https://www.livsmedelsverket.se) | Näringsvärden, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.sv). Appen räknar om dem per portion. |
 
-Varje källas villkor är genomgångna i [docs/sources](docs/sources). Hämtade recept och priser ligger bakom inloggning och aldrig i repot.
+Villkoren för källorna i tabellen är genomgångna i [docs/sources](docs/sources). Hämtade recept och priser kan bara läsas av medlemmar i ett hushåll och ligger aldrig i repot.
 
 ## Kom igång lokalt
 
@@ -98,15 +108,21 @@ VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_KEY=<Publishable key>
 ```
 
-Starta sedan appen med `npm run dev`.
+Starta sedan appen med `npm run dev` och skapa ett konto. Appen visar ditt konto-id. Byt `KONTO-ID` mot det och kör raden, så får kontot ett hushåll:
+
+```bash
+sed "s/DITT-KONTO-ID/KONTO-ID/" supabase/scripts/create-household.sql | npx supabase db query -f /dev/stdin
+```
+
+Välj sedan Försök igen i appen.
 
 | Kommando | Gör |
 |---|---|
 | `npm run lint` | Kontrollerar kodreglerna |
 | `npm run typecheck` | Kontrollerar typerna |
 | `npm test` | Kör enhetstesterna |
-| `npm run test:db` | Kör databastesterna, kräver Docker |
-| `npm run test:e2e` | Kör webbtesterna, kräver Docker |
+| `npm run test:db` | Kör databastesterna |
+| `npm run test:e2e` | Kör webbtesterna. Första gången behövs `npx playwright install chromium` |
 | `npx code-ratchet` | Mäter kodkvaliteten |
 
 ## Dokumentation
