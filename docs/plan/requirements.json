@@ -523,7 +523,7 @@
     },
     {
      "id": "BR-17-D",
-     "text": "På mobiler där webbläsaren inte kan läsa streckkoder syns inte skanningen."
+     "text": "På mobiler där webbläsaren inte kan läsa streckkoder, till exempel iPhone, läser appens egen läsare dem. Går kameran inte att använda alls syns inte skanningen."
     }
    ]
   },

@@ -1,7 +1,7 @@
 import { type Barcode, readBarcode } from "@veckokassen/domain";
-import { barcodeDetector } from "./barcode-detector";
+import { barcodeDetector, type Detector, NoReader } from "./barcode-detector";
 
-export type CameraProblem = "denied" | "broken";
+export type CameraProblem = "denied" | "broken" | "noReader";
 
 interface Watching {
   readonly video: HTMLVideoElement;
@@ -27,13 +27,12 @@ async function startCamera({ video, signal }: Watched) {
 }
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, 150));
-type Detector = Awaited<ReturnType<typeof barcodeDetector>>;
 type Reading = Watched & Pick<Watching, "newIn" | "onRead">;
 
 /** By their codes. One that the store has made is only known by its digits. */
 async function barcodesIn(video: HTMLVideoElement, detector: Detector) {
   const barcodes = new Map<string, Barcode>();
-  for (const { rawValue } of (await detector?.detect(video)) ?? []) {
+  for (const { rawValue } of await detector.detect(video)) {
     const barcode = readBarcode(rawValue);
     if (barcode) barcodes.set(barcode.kind === "product" ? barcode.code : rawValue, barcode);
   }
@@ -57,7 +56,10 @@ async function readBarcodes(reading: Reading) {
   }
 }
 
-const problemOf = (error: unknown): CameraProblem => (error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "broken");
+function problemOf(error: unknown): CameraProblem {
+  if (error instanceof NoReader) return "noReader";
+  return error instanceof DOMException && error.name === "NotAllowedError" ? "denied" : "broken";
+}
 
 /** Reads barcodes for as long as it is on. The pictures are only read here and never saved or sent. Returns what turns the camera off. */
 export function watchCamera({ video, newIn, onRead, onProblem }: Watching): () => void {

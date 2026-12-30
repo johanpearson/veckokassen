@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { Sheet } from "../components/Sheet";
+import { likelyPhone } from "../welcome/phone";
 import { Camera } from "./Camera";
 import { scanTexts } from "./scan.texts";
 import { ScannedWare } from "./ScannedWare";
@@ -25,11 +26,12 @@ function contentOf({ step, scanning, rows, store, children }: Omit<ScanSheetProp
         </>
       );
     case "denied":
-      return <p>{scanTexts.aboutDenied}</p>;
+      return <p>{scanTexts.aboutDenied[likelyPhone()]}</p>;
+    case "noReader":
     case "broken":
       return (
         <>
-          <p>{scanTexts.aboutBroken}</p>
+          <p>{scanTexts.aboutTryAgain[step.kind]}</p>
           <button type="button" className="main-button" onClick={scanOn}>
             {scanTexts.tryAgain}
           </button>

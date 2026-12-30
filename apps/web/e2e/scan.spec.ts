@@ -86,7 +86,7 @@ test("BR-17-B det man skriver stryks om det står på listan och läggs annars t
   await readsBarcodes(page);
   const account = await openListWithSalmon(page);
   await context.setOffline(true);
-  await scan(page, salmon.replace("017", "031"));
+  await scan(page, "7310000000031");
   await question(page).getByRole("button", { name: "Lägg i korgen" }).click();
   await expect(question(page).getByRole("alert")).toHaveText("Skriv vad varan är.");
   await expect(answer(page)).toBeFocused();
@@ -203,27 +203,29 @@ test("BR-17-B butikens egna koder kopplas inte, och kameran väntar tills den se
   await expect(camera(page)).toBeVisible();
 });
 
-test("BR-17-D knappen syns inte där webbläsaren inte kan läsa varors streckkoder", async ({ page, browser }) => {
-  const account = await openListWithSalmon(page);
+test("BR-17-D knappen syns inte där det inte går att använda kameran", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "mediaDevices", { value: undefined }));
+  await openListWithSalmon(page);
+  await expect(box(page, "laxfilé")).toBeVisible();
   await expect(scanButton(page)).toHaveCount(0);
-  const other = await browser.newPage();
-  await readsBarcodes(other, { formats: ["qr_code"] });
-  await other.clock.setFixedTime(monday);
-  await openList(other, account, "ICA Exempel");
-  await expect(box(other, "laxfilé")).toBeVisible();
-  await expect(scanButton(other)).toHaveCount(0);
 });
 
-test("BR-17 nekas kameran säger appen hur man slår på den, och listan fungerar ändå", async ({ page }) => {
-  await readsBarcodes(page, { cameraError: "NotAllowedError" });
-  await openListWithSalmon(page);
-  await scanButton(page).click();
-  const denied = sheet(page, "Appen får inte använda kameran");
-  await expect(denied).toContainText("Webbplatsinställningar");
-  await denied.getByRole("button", { name: "Stäng" }).click();
-  await box(page, "ris").click();
-  await expect(basket(page)).toHaveText("1 av 2 i korgen");
-});
+for (const { phone, where } of [
+  { phone: "Android", where: "Webbplatsinställningar" },
+  { phone: "iPhone", where: "tillåt kameran för Safari" },
+]) {
+  test(`BR-17 nekas kameran på ${phone} säger appen hur man slår på den, och listan fungerar ändå`, async ({ page }) => {
+    await page.addInitScript((userAgent) => Object.defineProperty(navigator, "userAgent", { value: userAgent }), phone);
+    await readsBarcodes(page, { cameraError: "NotAllowedError" });
+    await openListWithSalmon(page);
+    await scanButton(page).click();
+    const denied = sheet(page, "Appen får inte använda kameran");
+    await expect(denied).toContainText(where);
+    await denied.getByRole("button", { name: "Stäng" }).click();
+    await box(page, "ris").click();
+    await expect(basket(page)).toHaveText("1 av 2 i korgen");
+  });
+}
 
 test("BR-17 en kamera som inte startar stänger inte ute någon från listan", async ({ page }) => {
   await readsBarcodes(page, { cameraError: "NotReadableError" });

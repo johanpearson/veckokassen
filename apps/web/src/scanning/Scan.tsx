@@ -1,6 +1,5 @@
 import { ScanBarcode } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { barcodeDetector } from "./barcode-detector";
+import { type ReactNode, useRef } from "react";
 import { ScanSheet } from "./ScanSheet";
 import { scanTexts } from "./scan.texts";
 import { type ScanProps, useScanning } from "./use-scanning";
@@ -11,19 +10,20 @@ interface ScanButtonProps extends ScanProps {
   children: ReactNode;
 }
 
-/** Ticks off wares by their barcodes. Not shown where the browser cannot read barcodes. */
+/** Browsers only have it on a secure address. */
+const hasCamera = () => navigator.mediaDevices !== undefined;
+
+/** Ticks off wares by their barcodes. */
 export function Scan({ onOpen, children, ...props }: ScanButtonProps) {
-  const [canScan, setCanScan] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const scanning = useScanning(props);
   const { step, setStep, open } = scanning;
-  useEffect(() => void barcodeDetector().then((detector) => setCanScan(detector !== undefined)), []);
   const onClose = () => {
     setStep(undefined);
     // The sheet can have been opened from another sheet, or from a button that is gone.
     button.current?.focus({ preventScroll: true });
   };
-  if (!canScan) return null;
+  if (!hasCamera()) return null;
   return (
     <>
       <button ref={button} type="button" aria-label={scanTexts.scan} aria-haspopup="dialog" onClick={() => {

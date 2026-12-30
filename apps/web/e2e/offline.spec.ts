@@ -10,6 +10,7 @@ const savedFiles = (page: Page) =>
     return requests.flat().map((request) => new URL(request.url).pathname);
   });
 
+const readerFile = /^(own-reader|zxing_reader)-/;
 const scriptOf = (page: Page) => page.locator("script").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
 
 /** Resolves when the app's files are saved. */
@@ -62,7 +63,10 @@ test("BR-9-A bara appens egna filer sparas för offline", async ({ page, context
   // The page for the new look is not part of the app, see main.tsx. It has its own js and css.
   const appFiles = files.filter((file) => !file.startsWith("StyleguideScreen-"));
   expect(files.length - appFiles.length).toBe(2);
-  expect((await savedFiles(page)).sort()).toEqual(appFiles.map((file) => `/veckokassen/assets/${file}`).sort());
+  // Fetched by those who need it, see own-reader.spec.ts.
+  const reader = appFiles.filter((file) => readerFile.test(file));
+  expect(reader).toHaveLength(2);
+  expect((await savedFiles(page)).sort()).toEqual(appFiles.filter((file) => !reader.includes(file)).map((file) => `/veckokassen/assets/${file}`).sort());
 });
 
 test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte den som skriver", async ({ page, context }, testInfo) => {
@@ -80,6 +84,8 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
     await page.reload();
     const oldScript = await scriptOf(page);
     expect(await savedFiles(page)).toContain(oldScript);
+    const readers = () => readdirSync(`${dist}/assets`).filter((file) => readerFile.test(file));
+    const oldReaders = readers();
     // Other projects on johanpearson.github.io share the same storage.
     await page.evaluate(() => caches.open("another-app"));
     await page.getByLabel("E-postadress").fill("halvskriven@");
@@ -89,6 +95,8 @@ test("BR-9-A en ny version används nästa gång appen öppnas och avbryter inte
     copyFileSync(oldPage, `${dist}/index.html`);
     await context.newPage().then((other) => other.goto(url));
     await expect.poll(() => savedFiles(page)).not.toContain(oldScript);
+    // Who scans with an open app, or without a network after the change, asks for the same files as before.
+    expect(readers()).toEqual(oldReaders);
 
     await expect(page.getByLabel("E-postadress")).toHaveValue("halvskriven@");
     expect(await scriptOf(page)).toBe(oldScript);
