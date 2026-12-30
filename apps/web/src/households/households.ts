@@ -1,5 +1,6 @@
 import { answerOf, supabase } from "../account/supabase";
 import { askForInvites, type Invite } from "../family/family";
+import { type ApiUsage, askForUsage } from "./api-usage";
 import { householdInvites } from "./household-invites";
 
 /** Nothing about what they plan or buy. */
@@ -16,6 +17,8 @@ export interface Households {
   readonly households: readonly HouseholdInApp[];
   /** Only those that still work. */
   readonly invites: readonly Invite[];
+  /** Nothing when only this could not be reached. */
+  readonly usage: ApiUsage | null | undefined;
 }
 
 /** undefined when the database did not answer. */
@@ -26,6 +29,6 @@ export async function loadHouseholds(): Promise<Households | "notYours" | "unrea
   const runsApp = await askIfRunsApp();
   if (runsApp === false) return "notYours";
   if (!runsApp) return "unreachable";
-  const [households, invites] = await Promise.all([answerOf<HouseholdInApp[] | null>(supabase.rpc("households_in_app")), askForInvites(householdInvites)]);
-  return households && invites ? { households, invites } : "unreachable";
+  const [households, invites, usage] = await Promise.all([answerOf<HouseholdInApp[] | null>(supabase.rpc("households_in_app")), askForInvites(householdInvites), askForUsage()]);
+  return households && invites ? { households, invites, usage } : "unreachable";
 }

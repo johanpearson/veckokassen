@@ -636,6 +636,10 @@
     {
      "id": "BR-21-C",
      "text": "Adminvyn visar namn, antal medlemmar och prisval, men inte vad hushållen planerar eller handlar."
+    },
+    {
+     "id": "BR-21-D",
+     "text": "Adminvyn visar om dagens rader hos Primat och anrop till ReceptAPI räcker, hur mycket som väntar på att hämtas och om en källa har sagt nej. Den visar bara summor för hela appen."
     }
    ]
   },

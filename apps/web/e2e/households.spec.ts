@@ -225,6 +225,24 @@ test("BR-21-C utan nät säger Hushåll i appen det", async ({ page, context }) 
   await expect(page.getByRole("alert")).toHaveText("Vi når inte hushållen. Kontrollera nätet och försök igen.");
 });
 
+const usage = { primat: { pricesAt: "2020-12-28T04:12:00Z", priceRows: 1500, refusedStatus: null }, receptApi: { calls: 12, refusedStatus: null }, storesWaiting: 1, searchesLeft: 120 };
+const usageRows = (page: Page) => page.getByRole("list", { name: "Räcker dagens hämtningar?" }).getByRole("listitem");
+
+test("BR-21-D den som driver appen ser om dagens rader och anrop räcker, och om en källa har sagt nej", async ({ page }) => {
+  await openHouseholds(page, await createRunner());
+  await expect(usageRows(page)).toHaveText([/^Butikernas priser/, /^Butiker som väntar på kampanjer\d+ butik/, /^Varor kvar att söka/, /^Recept från ReceptAPI\d+ av 90 anrop i dag/]);
+  await page.route("**/rpc/api_usage", (route) => route.fulfill({ json: { ...usage, primat: { ...usage.primat, refusedStatus: 429 }, receptApi: { calls: 0, refusedStatus: 401 } } }));
+  await page.reload();
+  const refused = (code: number) => `Har sagt nej med svarskoden ${code}, så vi frågar inte mer. Se docs/SETUP.md.`;
+  await expect(usageRows(page)).toHaveText([new RegExp(`^Butikernas priser28 dec.*rader\\. ${refused(429)}$`), "Butiker som väntar på kampanjer1 butik", "Varor kvar att söka120 sökningar, utöver receptens egna varor", `Recept från ReceptAPI0 av 90 anrop i dag. ${refused(401)}`]);
+
+  // The rest works without them.
+  await page.route("**/rpc/api_usage", (route) => route.fulfill({ status: 400 }));
+  await page.reload();
+  await expect(page.getByRole("alert")).toHaveText("Vi når inte siffrorna just nu.");
+  await expect(households(page).first()).toBeVisible();
+});
+
 test("BR-13-A Hushåll i appen och Starta ert hushåll ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page, browser }) => {
   const runner = await createRunner();
   runSql(`insert into public.members (household_id, age_group, portion_factor) select household_id, 'child_1_3', 0.4 from public.members where user_id = '${runner.id}'`);
@@ -238,12 +256,14 @@ test("BR-13-A Hushåll i appen och Starta ert hushåll ser ut som senast godkän
     }),
   );
   await page.route("**/rest/v1/household_invites?*", (route) => route.fulfill({ json: [] }));
+  await page.route("**/rpc/api_usage", (route) => route.fulfill({ json: usage }));
   await signIn(page, runner, "profil");
   await expect(page.getByRole("link", { name: "Hushåll i appen" })).toBeVisible();
   await expect(page).toHaveScreenshot("profile.png");
   await goTo(page, "Hushåll i appen");
   await expect(households(page)).toHaveText(["Vårt hushåll3 personerButikernas priser", "Familjen Exempel1 personBara uppskattade priser"]);
-  await expect(page).toHaveScreenshot("households.png");
+  await expect(usageRows(page).first()).toHaveText(/^Butikernas priser28 dec\. 1\s500 av 1\s900 rader$/);
+  await expect(page).toHaveScreenshot("households.png", { fullPage: true });
   await expectToWorkOnPhones(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await press(page, "Bjud in ett nytt hushåll");
