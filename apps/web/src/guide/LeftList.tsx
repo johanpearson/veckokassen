@@ -18,7 +18,8 @@ export function LeftList({ left, onClosed }: { left: readonly LeftToAnswer[]; on
   const id = useId();
   const [isNotSaved, setIsNotSaved] = useState(false);
   const close = async () => {
-    const isClosed = await saveGuide("closed");
+    // Somebody else can have closed it already.
+    const isClosed = (await saveGuide("closed")) !== "notSaved";
     setIsNotSaved(!isClosed);
     if (!isClosed) return;
     onClosed();

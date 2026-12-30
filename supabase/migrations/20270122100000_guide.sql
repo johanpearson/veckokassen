@@ -14,3 +14,15 @@ alter table public.households
 alter table public.households alter column guide set default 'household';
 
 grant update (guide, no_allergies) on public.households to authenticated;
+
+-- Otherwise the old answer would count again when the allergy is taken away.
+create function private.forget_no_allergies() returns trigger
+language plpgsql set search_path = '' as $$
+begin
+  update public.households set no_allergies = false where id = new.household_id and no_allergies;
+  return null;
+end
+$$;
+revoke execute on function private.forget_no_allergies from public;
+create trigger forget_no_allergies after insert on public.exclusions
+  for each row when (new.kind = 'allergy') execute function private.forget_no_allergies();

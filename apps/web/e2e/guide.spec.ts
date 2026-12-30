@@ -94,9 +94,9 @@ test("BR-23-A guiden frågar i fyra steg, sparar svaren och slutar med att plane
   await expect(title(page)).toHaveText("Nu kan ni planera första veckan");
   await expect(page.getByRole("listitem")).toHaveText([
     "Så här brukar ni ha det2 vuxna, 1 barn och 5 middagar.",
-    "Allergier och ogillatJordnötter, oliver",
+    "Allergier och ogillatJordnötter, oliver. Läs ändå alltid originalreceptet och förpackningen.",
     "Recept ni brukar laga1 recept",
-    "ButikICA Exempel",
+    "ButikICA Exempel. Priserna syns om några dagar.",
   ]);
   await expect(page).toHaveScreenshot("summary.png", { fullPage: true });
   await press(page, "Planera första veckan");
@@ -118,19 +118,33 @@ test("BR-23-B att gå vidare utan att svara om allergier går inte, men att svar
   await expect(page.getByRole("alert")).toHaveText("Välj era allergier eller Vi har inga allergier. Vet ni inte än, tryck på Svara senare.");
   await expect(title(page)).toHaveText("Vad äter ni inte?");
 
-  // One takes away the other.
+  // An allergy takes the old answer away, also after it is gone again.
   const none = page.getByRole("button", { name: "Vi har inga allergier" });
-  await press(page, "Mjölk");
   await none.click();
   await expect(none).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Mjölk", exact: true })).toHaveAttribute("aria-pressed", "false");
-  await press(page, "Ägg");
+  await press(page, "Mjölk");
+  await expect(none).toHaveCount(0);
+  await press(page, "Mjölk");
   await expect(none).toHaveAttribute("aria-pressed", "false");
+  await press(page, "Nästa");
+  await expect(page.getByRole("alert")).toContainText("Välj era allergier");
   await none.click();
   await press(page, "Nästa");
   await press(page, "Hoppa över");
   await press(page, "Klar");
   await expect(page.getByRole("listitem").nth(1)).toHaveText("Allergier och ogillatInga allergier. Ni gillar inte koriander.");
+});
+
+test("BR-23-B en allergi som inte gick att spara blir inte till inga allergier", async ({ page }) => {
+  await openGuide(page, await startHousehold());
+  await press(page, "Nästa");
+  await whenSaved(page, "households", () => press(page, "Vi har inga allergier"));
+  await page.route("**/rest/v1/exclusions*", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await press(page, "Ägg");
+  await press(page, "Nästa");
+  await expect(page.getByText("Valet sparades inte. Kontrollera nätet och försök igen.").first()).toBeVisible();
+  await expect(title(page)).toHaveText("Vad äter ni inte?");
+  await expect(page.getByRole("button", { name: "Vi har inga allergier" })).toHaveAttribute("aria-pressed", "false");
 });
 
 test("BR-23-C en länk som inte går att läsa stoppar inte de andra", async ({ page }) => {
@@ -142,7 +156,7 @@ test("BR-23-C en länk som inte går att läsa stoppar inte de andra", async ({ 
   await expect(page.getByLabel("Titel")).toHaveValue("Ugnslax");
   await press(page, "Spara i Våra recept");
   await fetchLink(page, "https://exempel.se/trasig");
-  await expect(page.getByRole("status")).toHaveText("Vi hittade inget recept på sidan. Prova en annan länk. Du kan skriva in receptet själv sedan, under Recept.");
+  await expect(page.locator("#link-status")).toHaveText("Vi hittade inget recept på sidan. Prova en annan länk. Du kan skriva in receptet själv sedan, under Recept.");
   await fetchLink(page, "https://exempel.se/soppa");
   await expect(page.getByLabel("Titel")).toHaveValue("Laxsoppa");
   await page.getByRole("link", { name: "Hämta ett annat recept" }).click();
@@ -151,8 +165,11 @@ test("BR-23-C en länk som inte går att läsa stoppar inte de andra", async ({ 
   await expect(page.getByRole("listitem")).toHaveCount(2);
   await expect(page.getByText("2 recept sparade.")).toBeVisible();
   await page.getByRole("button", { name: "Ta bort Laxsoppa" }).click();
+  await expect(page.getByRole("listitem")).toContainText(["Ugnslax"]);
   await expect(page.getByRole("listitem")).toHaveCount(1);
-  await expect(page.getByRole("listitem")).toContainText("Ugnslax");
+  await expect(page.getByText("Laxsoppa är borttaget.")).toBeVisible();
+  await press(page, "Ångra");
+  await expect(page.getByRole("listitem")).toHaveCount(2);
 });
 
 test("BR-23-D utan butikernas priser förklarar guiden de uppskattade", async ({ page }) => {
@@ -183,15 +200,25 @@ test("BR-23-E guiden fortsätter på samma steg, och går att backa", async ({ p
   await press(page, "Tillbaka");
   await expect(page.getByRole("group", { name: "Vuxna" }).getByRole("status")).toHaveText("3");
 
-  // The family gets the app and not the owner's guide.
+  // The family gets the app and not the owner's guide, but is told that nobody has answered about allergies.
   const phone = await newPhone(browser);
   await signIn(phone, await createAccountInHouseholdOf(account), "");
   await expect(title(phone)).toHaveText("Vad vill ni äta i veckan?");
+  await expect(rows(phone)).toHaveText([allergyRow]);
 
   await page.context().setOffline(true);
   await press(page, "Nästa");
-  await expect(page.getByRole("alert")).toHaveText("Det gick inte att spara. Kontrollera nätet och försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
   await expect(title(page)).toHaveText("Vilka är ni?");
+});
+
+test("BR-23-E en guide som är klar på en annan mobil börjar inte om", async ({ page }) => {
+  const account = await startHousehold();
+  await openGuide(page, account);
+  await leaveGuide(account, "left");
+  await press(page, "Nästa");
+  await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
+  await expect(rows(page).first()).toHaveText(allergyRow);
 });
 
 test("BR-23-F Hem visar det som är kvar, och allergierna tills någon har svarat", async ({ page }) => {

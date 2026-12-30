@@ -16,6 +16,7 @@ import { guideTexts } from "./guide.texts";
 import type { GuideAnswers } from "./guide-answers";
 import { loadAnswers } from "./load-answers";
 import type { StepProps } from "./StepFrame";
+import { useMove } from "./use-move";
 
 const texts = guideTexts.summary;
 
@@ -34,11 +35,10 @@ async function loadSummary(): Promise<Summary | "unreachable"> {
 /** What was answered, and the two ways on. */
 export function SummaryStep({ onMove }: Pick<StepProps, "onMove">) {
   const [summary, setSummary] = useState<Summary | "unreachable">();
-  const [isNotSaved, setIsNotSaved] = useState(false);
+  const { problem, move } = useMove(onMove);
   useEffect(() => void loadSummary().then(setSummary), []);
   const leaveTo = async (path: string) => {
-    if (await onMove("left")) goTo({ path });
-    else setIsNotSaved(true);
+    if (await move("left")) goTo({ path });
   };
   const planFirst = () => {
     rememberWeek(weekToPlan(new Date()));
@@ -57,7 +57,7 @@ export function SummaryStep({ onMove }: Pick<StepProps, "onMove">) {
         {summary === "unreachable" && <RetryButton className="text-button" />}
         {typeof summary === "object" && <SummaryRows {...summary} />}
         <div className="guide-buttons">
-          {isNotSaved && <p role="alert">{guideTexts.notSaved}</p>}
+          {problem && <p role="alert">{problem}</p>}
           <button type="button" className="main-button" onClick={planFirst}>
             {texts.plan}
           </button>

@@ -31,6 +31,12 @@ select throws_ok($$update public.households set guide = 'finished'$$, '22P02', n
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000aa');
 select results_eq('update public.households set no_allergies = true returning guide::text', $$values ('exclusions')$$, 'BR-23-F en annan medlem svarar om allergier');
 
+insert into public.exclusions (kind, name) values ('dislike', 'koriander');
+select results_eq('select no_allergies from public.households', $$values (true)$$, 'BR-23-B något ni inte gillar ändrar inte svaret om allergier');
+insert into public.exclusions (kind, name) values ('allergy', 'mjölk');
+delete from public.exclusions where name = 'mjölk';
+select results_eq('select no_allergies from public.households', $$values (false)$$, 'BR-23-B ett gammalt svar om inga allergier kommer inte tillbaka när en allergi tas bort');
+
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is_empty($$select id from public.households where guide is not null or no_allergies$$, 'BR-23-E ett annat hushåll ser inget av det');
 select is_empty($$update public.households set guide = 'closed', no_allergies = false where id = 'aaaaaaaa-0000-0000-0000-000000000000' returning id$$, 'BR-23-E ett annat hushåll ändrar inget av det');

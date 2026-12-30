@@ -1,13 +1,23 @@
+import { oneAtATime } from "../account/in-turn";
 import { answerOf, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
-import type { Guide } from "./guide";
+import { type Guide, guideSteps } from "./guide";
 
-/** The row rules leave only the own household. false when it was not saved. */
-async function changeHousehold(change: { guide: Guide } | { no_allergies: boolean }): Promise<boolean> {
-  // The database refuses an update of every row, so the filter says so in words.
-  const changed = await answerOf(supabase.from("households").update(change).not("id", "is", null).select("id").abortSignal(timeLimit()));
-  return changed?.length === 1;
-}
+export const inTurn = oneAtATime();
 
-export const saveGuide = (guide: Guide) => changeHousehold({ guide });
-export const saveNoAllergies = (isAnswered: boolean) => changeHousehold({ no_allergies: isAnswered });
+/** "finished" when the guide was finished on another phone. That one is right, so nothing is saved. */
+export const saveGuide = (guide: Guide) =>
+  inTurn(async (): Promise<"saved" | "finished" | "notSaved"> => {
+    const before = guide === "closed" ? ["left"] : guideSteps;
+    const changed = await answerOf(supabase.from("households").update({ guide }).in("guide", before).select("id").abortSignal(timeLimit()));
+    if (!changed) return "notSaved";
+    return changed.length > 0 ? "saved" : "finished";
+  });
+
+/** false when it was not saved. The database takes the answer back when somebody adds an allergy. */
+export const saveNoAllergies = (isAnswered: boolean) =>
+  inTurn(async () => {
+    // The row rules leave only the own household, but the database refuses a change of every row.
+    const changed = await answerOf(supabase.from("households").update({ no_allergies: isAnswered }).not("id", "is", null).select("id").abortSignal(timeLimit()));
+    return changed?.length === 1;
+  });

@@ -6,7 +6,7 @@
   display: flex;
   gap: var(--space-xs);
   align-items: center;
-  margin-left: -6px;
+  margin-left: calc(-1 * var(--space-xs));
   padding: 0;
 }
 
@@ -16,7 +16,7 @@
 
 .guide-progress {
   display: flex;
-  gap: 6px;
+  gap: var(--space-xs);
   margin-bottom: var(--space-xl);
 }
 
@@ -83,7 +83,7 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -10px;
+  margin-right: calc(-1 * var(--space-m));
   padding: 0;
   border: 0;
   background: none;

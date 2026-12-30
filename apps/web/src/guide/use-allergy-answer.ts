@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { hasAnsweredAllergies } from "./guide-answers";
+import type { ExclusionChange } from "../exclusions/exclusions";
+import { useExclusions } from "../exclusions/use-exclusions";
 import { loadAnswers } from "./load-answers";
 import { saveNoAllergies } from "./save-guide";
-import { useExclusions } from "../exclusions/use-exclusions";
 
-/** What the household leaves out, and whether anybody has answered about allergies. */
+/** What the household leaves out, and whether somebody has answered that there are no allergies. */
 export function useAllergyAnswer() {
   const { exclusions, problem, change } = useExclusions();
   // undefined until it is loaded, or answered before that.
@@ -12,18 +12,16 @@ export function useAllergyAnswer() {
   const [isNotSaved, setIsNotSaved] = useState(false);
   useEffect(() => void loadAnswers().then((loaded) => loaded && setNoAllergies((now) => now ?? loaded.noAllergies)), []);
 
-  const allergies = exclusions?.allergies ?? [];
-  const isNone = noAllergies === true && allergies.length === 0;
-  const answerNone = (isNowNone: boolean) => {
+  const answerNone = async (isNowNone: boolean) => {
     setNoAllergies(isNowNone);
-    setIsNotSaved(false);
-    for (const name of allergies) change({ ware: { kind: "allergy", name }, isExcluded: false });
-    void saveNoAllergies(isNowNone).then((isSaved) => {
-      if (isSaved) return;
-      setNoAllergies(!isNowNone);
-      setIsNotSaved(true);
-    });
+    const isSaved = await saveNoAllergies(isNowNone);
+    setIsNotSaved(!isSaved);
+    if (!isSaved) setNoAllergies((await loadAnswers())?.noAllergies ?? false);
   };
-  const isAnswered = hasAnsweredAllergies({ noAllergies: isNone, exclusions: allergies.map((name) => ({ kind: "allergy", name })) });
-  return { exclusions, problem: isNotSaved ? ("failed" as const) : problem, change, isNone, isAnswered, answerNone };
+  const changeWare = (next: ExclusionChange) => {
+    // Before the allergy is saved, so that a lost one is no answer instead of the old one.
+    if (noAllergies && next.ware.kind === "allergy") void answerNone(false);
+    change(next);
+  };
+  return { exclusions, problem: isNotSaved ? ("failed" as const) : problem, change: changeWare, isNone: noAllergies === true, answerNone };
 }

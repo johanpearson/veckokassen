@@ -16,11 +16,13 @@ export function AllergyAnswer({ exclusions, problem, change, isNone, answerNone 
         <>
           <Surface look="milk" className="form-card">
             <AllergyPicker allergies={exclusions.allergies} onChange={change} />
-            <div className="no-allergies small-chips">
-              <Chip isChosen={isNone} onPress={() => answerNone(!isNone)}>
-                {guideTexts.exclusions.none}
-              </Chip>
-            </div>
+            {exclusions.allergies.length === 0 && (
+              <div className="no-allergies small-chips">
+                <Chip isChosen={isNone} onPress={() => answerNone(!isNone)}>
+                  {guideTexts.exclusions.none}
+                </Chip>
+              </div>
+            )}
           </Surface>
           <Surface look="milk" className="form-card">
             <DislikeForm dislikes={exclusions.dislikes} onChange={change} />

@@ -23,6 +23,10 @@ test("BR-23-F bara allergierna är kvar när listan är stängd", () => {
   expect(leftToAnswer({ ...nothing, guide: "closed", noAllergies: true }, true)).toEqual([]);
 });
 
-test.each([null, "household", "summary"] as const)("BR-23-G inget är kvar när guiden är %s", (guide) => {
-  expect(leftToAnswer({ ...nothing, guide }, true)).toEqual([]);
+test("BR-23-F familjen ser att allergierna är kvar medan ägaren är mitt i guiden", () => {
+  expect(leftToAnswer({ ...nothing, guide: "recipes" }, true)).toEqual(["exclusions"]);
+});
+
+test("BR-23-G inget är kvar för ett hushåll från före guiden", () => {
+  expect(leftToAnswer({ ...nothing, guide: null }, true)).toEqual([]);
 });

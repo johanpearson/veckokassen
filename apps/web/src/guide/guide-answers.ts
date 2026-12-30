@@ -18,10 +18,10 @@ export const hasAnsweredAllergies = ({ noAllergies, exclusions }: Pick<GuideAnsw
 
 export type LeftToAnswer = "exclusions" | "recipes" | "stores";
 
-/** What to remind of on Hem. The allergies stay also when the list is closed, or no answer would look like no allergies. */
+/** What to remind of on Hem. The allergies are there until somebody has answered, or no answer would look like no allergies. */
 export function leftToAnswer(answers: GuideAnswers, hasStorePrices: boolean): readonly LeftToAnswer[] {
   const { guide, recipes, stores } = answers;
-  if (guide !== "left" && guide !== "closed") return [];
+  if (guide === null) return [];
   const isOpen = guide === "left";
   const isLeft = {
     exclusions: !hasAnsweredAllergies(answers),

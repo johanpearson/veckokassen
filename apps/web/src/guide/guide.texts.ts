@@ -1,7 +1,7 @@
-import type { Exclusions } from "@veckokassen/domain";
 import { storeName } from "@veckokassen/price-sources";
 import { exclusionsTexts } from "../exclusions/exclusions.texts";
 import { recipesTexts } from "../recipes/recipes.texts";
+import type { SavedRecipe } from "../recipes/saved-recipes";
 import { storesTexts } from "../stores/stores.texts";
 import { type GuideAnswers, hasAnsweredAllergies } from "./guide-answers";
 
@@ -12,7 +12,7 @@ function excluded(answers: GuideAnswers): string {
   const { exclusions } = answers;
   const allergies = exclusions.flatMap((ware) => (ware.kind === "allergy" ? [ware.name] : []));
   const dislikes = exclusions.flatMap((ware) => (ware.kind === "dislike" ? [ware.name] : []));
-  if (allergies.length > 0) return exclusionsTexts.summary({ allergies, dislikes } satisfies Exclusions);
+  if (allergies.length > 0) return `${exclusionsTexts.summary({ allergies, dislikes })}. Läs ändå alltid originalreceptet och förpackningen.`;
   const aboutAllergies = hasAnsweredAllergies(answers) ? "Inga allergier." : "Ni har inte svarat om allergier.";
   return dislikes.length > 0 ? `${aboutAllergies} Ni gillar inte ${list.format(dislikes)}.` : aboutAllergies;
 }
@@ -48,7 +48,8 @@ export const guideTexts = {
     },
     list: "Sparade recept",
     saved: (count: number) => `${count} recept ${count === 1 ? "sparat" : "sparade"}.`,
-    remove: (title: string) => `Ta bort ${title}`,
+    remove: ({ title }: Pick<SavedRecipe, "title">) => `Ta bort ${title}`,
+    removed: ({ title }: Pick<SavedRecipe, "title">) => `${title} är borttaget.`,
   },
   stores: {
     title: "Var handlar ni?",
@@ -74,7 +75,7 @@ export const guideTexts = {
     recipes: "Recept ni brukar laga",
     recipeCount: ({ recipes }: GuideAnswers) => (recipes.length === 0 ? "Inga än" : `${recipes.length} recept`),
     stores: "Butik",
-    storeNames: ({ stores }: GuideAnswers) => list.format(stores.map(storeName)) || "Ingen vald än",
+    storeNames: ({ stores }: GuideAnswers) => stores.length === 0 ? "Ingen vald än" : `${list.format(stores.map(storeName))}. Priserna syns om några dagar.`,
     prices: "Priser",
     estimated: "Uppskattade",
     loading: "Hämtar era svar.",

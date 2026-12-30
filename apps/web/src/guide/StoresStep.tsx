@@ -2,6 +2,7 @@ import { useHasStorePrices } from "../account/store-prices";
 import { Price } from "../components/Price";
 import { Surface } from "../components/Surface";
 import { StorePicker } from "../stores/StorePicker";
+import { afterStoreChanges } from "../stores/use-stores";
 import { guideTexts } from "./guide.texts";
 import { StepFrame, type StepProps } from "./StepFrame";
 
@@ -10,7 +11,7 @@ const { stores, estimated } = guideTexts;
 export function StoresStep(props: StepProps) {
   if (!useHasStorePrices()) return <EstimatedStep {...props} />;
   return (
-    <StepFrame {...props} title={stores.title} intro={stores.intro} next={guideTexts.done} skip={guideTexts.skip}>
+    <StepFrame {...props} title={stores.title} intro={stores.intro} next={guideTexts.done} skip={guideTexts.skip} check={afterStoreChanges}>
       <StorePicker />
       <p className="support">{stores.wait}</p>
     </StepFrame>
