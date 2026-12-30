@@ -8,12 +8,14 @@ on:
 permissions: {}
 jobs:
   remove:
+    name: Radera det som ReceptAPI har tagit bort
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       # The answer only says how many were deleted, or why it failed. See docs/SETUP.md.
-      - run: |
+      - name: Fråga ReceptAPI, högst en gång i veckan, och radera
+        run: |
           curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/radera-borttagna-recept"
         env:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}

@@ -10,12 +10,14 @@ concurrency:
   group: primat
 jobs:
   search:
+    name: Sök varor i butikerna
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       # Ten searches at a time, until nothing is left or the rows of the day are used up. The answers only say how many are left, or why it stopped. See docs/SETUP.md.
-      - run: |
+      - name: Sök tills allt är klart eller dagens gräns är nådd
+        run: |
           for _ in $(seq 25); do
             answer=$(curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/sok-varor") || { echo "$answer"; exit 1; }
             echo "$answer"
