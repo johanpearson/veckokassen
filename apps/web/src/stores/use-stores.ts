@@ -1,5 +1,6 @@
 import type { NearbyStore } from "@veckokassen/price-sources";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { oneAtATime } from "../account/in-turn";
 import { orAfter } from "../account/supabase";
 import { askPrimat, type Problem } from "./ask-primat";
 import { loadStores } from "./load-stores";
@@ -8,11 +9,14 @@ import { keyOf, type Store } from "./store";
 
 export type StoresStatus = Problem | "finding" | "notSaved" | "unreachable" | { readonly found: number };
 
+const inTurn = oneAtATime();
+/** When every change so far has been saved or lost. */
+export const afterStoreChanges = () => inTurn(async () => undefined);
+
 /** The household's stores, and those near a place that they can add. A change shows at once, and is taken back if it was not saved. */
 export function useStores() {
   const [stores, setStores] = useState<readonly Store[]>();
   const [status, setStatus] = useState<StoresStatus>();
-  const last = useRef<Promise<unknown>>(Promise.resolve());
   useEffect(
     () =>
       void loadStores().then((loaded) => {
@@ -33,7 +37,7 @@ export function useStores() {
   const change = (store: Store, part: Partial<Store>) => {
     show(store, part);
     // In turn, or an older change could arrive after a newer one.
-    last.current = last.current.then(async () => {
+    void inTurn(async () => {
       const saved = await orAfter(15, undefined, saveStore(store, part));
       if (saved?.error === null) return;
       setStatus("notSaved");

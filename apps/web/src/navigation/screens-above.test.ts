@@ -4,6 +4,7 @@ import { screensAbove } from "./screens-above";
 const recipe = "00000000-0000-4000-8000-000000000001";
 
 test.each([
+  ["allergier", [""]],
   ["planera", [""]],
   ["vara-recept", [""]],
   ["familj", [""]],

@@ -1,6 +1,7 @@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { type Account, acceptInvite, callFunction, callSupabase, createAccount, createAccountInHouseholdOf, createAccountWithHousehold, createHousehold, fillAndSignIn, letRunApp, newEmail, password, runSql, signIn, tabs } from "./accounts";
 import { goTo, title } from "./open-list";
+import { skipGuide } from "./skip-guide";
 import { answerStartTab } from "./start-tab";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -63,8 +64,10 @@ test("BR-21-A den som får länken skapar ett konto, ger hushållet ett namn, bl
   const name = newName();
   await start(phone, name);
   await answerStartTab(phone, "Hem");
-  await expect(tabs(phone)).toBeVisible();
+  await expect(title(phone)).toHaveText("Vilka är ni?");
   await expect(phone).toHaveURL(/\/veckokassen\/$/);
+  await skipGuide(phone);
+  await expect(tabs(phone)).toBeVisible();
   // The code is never sent to the server that has the page.
   expect(requests.filter((url) => url.includes(code))).toEqual([]);
 
@@ -93,6 +96,7 @@ test("BR-21-A koden går att skriva in, och då frågar appen vad hushållet ska
   const name = newName();
   await start(page, name);
   await answerStartTab(page, "Hem");
+  await skipGuide(page);
   // The answer is saved.
   await expect(tabs(page)).toBeVisible();
   await page.goto("familj");
@@ -138,6 +142,7 @@ test("BR-21-A den som har startat hushållet fast svaret försvann kommer in vid
   await page.unroute("**/rpc/create_household");
   await press(page, "Starta hushållet");
   await answerStartTab(page, "Hem");
+  await skipGuide(page);
   await expect(tabs(page)).toBeVisible();
 });
 

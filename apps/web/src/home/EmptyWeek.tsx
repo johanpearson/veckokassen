@@ -1,6 +1,7 @@
 import type { PlateRecipe } from "@veckokassen/domain";
 import type { ReactNode } from "react";
 import { pageTexts } from "../design/page.texts";
+import { LeftOnHome } from "../guide/LeftOnHome";
 import { planTexts } from "../plan/plan.texts";
 import { Attribution } from "../stores/Attribution";
 import { WatchedOffers } from "../watching/WatchedOffers";
@@ -48,6 +49,7 @@ export function EmptyWeek({ week: { name, dishes }, today, about, offers }: Empt
         <a className="outline-button" href={shoppingUrl(name)} onClick={showMat}>
           {texts.list}
         </a>
+        <LeftOnHome />
         <WatchedOffers offers={offers} />
         {offers.length > 0 && <Attribution />}
       </main>

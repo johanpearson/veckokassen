@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Carousel } from "../components/Carousel";
+import { LeftOnHome } from "../guide/LeftOnHome";
 import { Sources } from "../shopping/Sources";
 import { WatchedOffers } from "../watching/WatchedOffers";
 import type { StoreOffers } from "../watching/store-offers";
@@ -48,6 +49,7 @@ export function PlannedWeek({ week, dishes, date, about, offers, onChange }: Pla
         <Yesterday week={week} today={today} nextWeek={nextWeekAfter(date)} onChange={onChange} />
         <LeftToBuy week={week} />
         {about}
+        <LeftOnHome />
         <Carousel title={homeTexts.rest} heading="h2" action={<ChangeWeek week={week} onClear={onChange} />}>
           {daysLeft.map(({ name, day }) => {
             const dish = dishes.find((each) => each.day === day);

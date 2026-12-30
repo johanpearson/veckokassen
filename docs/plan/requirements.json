@@ -675,6 +675,65 @@
      "then": "säger appen det direkt och behåller ändringarna. Inget skickas senare av sig självt"
     }
    ]
+  },
+  {
+   "id": "BR-23",
+   "title": "Kom igång",
+   "statement": "Ett nytt hushåll ska få hjälp att fylla i det som appen behöver, och en ny medlem ska få veta vad hushållet delar.",
+   "normative_strength": "should",
+   "verification_note": "E2E från inbjudan till första planeringen, databastest på vem som får ändra guiden.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-23-A",
+     "given": "en person som just har startat ett hushåll",
+     "when": "hen öppnar appen",
+     "then": "frågar en guide i fyra steg vilka ni är, vad ni inte äter, vad ni brukar laga och var ni handlar. Det första steget måste besvaras, de andra går att hoppa över. Guiden slutar med Planera första veckan och Bjud in familjen"
+    },
+    {
+     "id": "BR-23-B",
+     "given": "steget om vad hushållet inte äter",
+     "when": "personen går vidare",
+     "then": "har hen valt allergier, svarat att hushållet inte har några eller valt att svara senare. Att inte svara räknas aldrig som inga allergier"
+    },
+    {
+     "id": "BR-23-C",
+     "given": "steget om recept",
+     "when": "personen klistrar in flera länkar efter varandra",
+     "then": "granskas och sparas varje recept för sig. En länk som inte går att läsa stoppar inte de andra"
+    },
+    {
+     "id": "BR-23-D",
+     "given": "ett hushåll utan butikernas priser",
+     "when": "guiden kommer till butiken",
+     "then": "står det i stället att priserna är uppskattade och hur hushållet rättar dem"
+    },
+    {
+     "id": "BR-23-E",
+     "given": "en påbörjad guide",
+     "when": "appen stängs och öppnas igen",
+     "then": "är svaren sparade och guiden fortsätter på samma steg"
+    },
+    {
+     "id": "BR-23-F",
+     "given": "att något hoppades över",
+     "when": "någon i hushållet öppnar Hem",
+     "then": "visas det i en kort lista tills det är gjort eller någon stänger listan. Raden om allergier ligger kvar tills någon har svarat, även när listan är stängd"
+    },
+    {
+     "id": "BR-23-G",
+     "text": "Hushåll som fanns före guiden får varken guiden eller listan."
+    },
+    {
+     "id": "BR-23-H",
+     "given": "en person som just har gått med i ett hushåll",
+     "when": "hen öppnar appen",
+     "then": "visas en gång vad hushållet delar, ett fält för namnet och hur appen läggs på hemskärmen på iPhone och Android. Det går att hoppa över"
+    },
+    {
+     "id": "BR-23-I",
+     "text": "Sidan Så funkar appen förklarar varifrån recept och priser kommer, varför vissa priser är uppskattade, vad hushållet delar och att förpackningen alltid ska läsas vid allergi. Den öppnas från Min profil och från guiden."
+    }
+   ]
   }
  ]
 }

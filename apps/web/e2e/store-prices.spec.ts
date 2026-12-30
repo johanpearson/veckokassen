@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { type Account, callFunction, callSupabase, chooseStartTab, createAccount, createAccountWithHousehold, letRunApp, newEmail, openTab, signIn } from "./accounts";
+import { type Account, callFunction, callSupabase, chooseStartTab, createAccount, createAccountWithHousehold, leaveGuide, letRunApp, newEmail, openTab, signIn } from "./accounts";
 import { addStore } from "./add-store";
 import { call, chooseRecipe, nextWeek } from "./choose-recipe";
 import { openMenu, openSum, openWeeks, sheet } from "./list-sheets";
@@ -24,6 +24,7 @@ async function createInvited(runner: Account, name = `Familjen ${newEmail().slic
   const { code } = await callFunction("create_household_invite", runner);
   expect(await callFunction("create_household", account, { code, name })).toBe("created");
   await chooseStartTab(account, "home");
+  await leaveGuide(account, null);
   return { account, name };
 }
 const householdOf = async ({ token }: Account): Promise<string> => (await (await callSupabase("/rest/v1/households?select=id", {}, token)).json())[0].id;

@@ -162,19 +162,24 @@ test("SYN-3-A receptsidan säger varför receptet inte går att lägga i veckan"
 
 test("SYN-3-A en allergi som inte gick att spara tas tillbaka och appen säger det, även på nästa skärm", async ({ page }) => {
   await openChoices(page, await createAccountWithRecipes());
+  let answer = Promise.resolve();
   await page.route("**/rest/v1/exclusions*", async (route) => {
     if (route.request().method() !== "POST") return route.continue();
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await answer;
     return route.fulfill({ status: 400 });
   });
   await button(page, "Jordnötter").click();
   await expect(page.getByRole("alert")).toHaveText("Valet sparades inte. Kontrollera nätet och försök igen.");
   await expect(button(page, "Jordnötter")).toHaveAttribute("aria-pressed", "false");
 
+  // Not until the person is on the next screen.
+  const { promise, resolve } = Promise.withResolvers<void>();
+  answer = promise;
   await button(page, "Jordnötter").click();
   await openTab(page, "Hem");
   await goTo(page, "Planera veckan");
   await goTo(page, "Hitta recept");
+  resolve();
   await expect(page.getByRole("alert")).toHaveText("Ditt senaste val sparades inte. Försök igen under Planera eller Standardval.");
   // It is said once more where it can be tried again, and then no more.
   await openTab(page, "Hushåll");

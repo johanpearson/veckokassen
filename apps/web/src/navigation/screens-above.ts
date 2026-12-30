@@ -1,6 +1,6 @@
 /** Each kind of address, without the first part that they all have, and the screen above it. The first one that fits counts. */
 const above: readonly (readonly [RegExp, string])[] = [
-  [/^(?:planera|vara-recept|familj|dela|vecka-\d{4}-W\d\d\/inkopslista)$/, ""],
+  [/^(?:allergier|planera|vara-recept|familj|dela|vecka-\d{4}-W\d\d\/inkopslista)$/, ""],
   [/^vecka-\d{4}-W\d\d$/, "planera"],
   [/^(?:butiker|standardval|koper-ofta|profil)$/, "familj"],
   [/^((?:profil|vara-recept|vecka-\d{4}-W\d\d).*)\/[^/]+$/, "$1"],

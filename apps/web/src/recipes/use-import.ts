@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { recall, remember } from "../navigation/memory";
 import { goTo } from "../navigation/navigation";
 import { type ImportedRecipe, type ImportError, importRecipe } from "./import-recipe";
-import { recipesUrl } from "./recipes-url";
+import { reviewUrl } from "./recipes-url";
 
 /** A link from another app, or "" when what was shared had none. */
 export interface Shared {
   shared: string;
 }
 
-type ImportStatus = ImportError | "fetching" | "noLink";
+export type ImportStatus = ImportError | "fetching" | "noLink";
 
 function firstStatus(shared: string | undefined): ImportStatus | undefined {
   if (shared === undefined) return undefined;
@@ -30,7 +30,7 @@ export function useImport() {
     if (isLeft.current) return;
     if (typeof result !== "string" || !canWorkLater.has(result)) remember({ shared: undefined });
     if (typeof result === "string") setStatus(result);
-    else goTo({ path: `${recipesUrl}/granska`, memory: { imported: result } });
+    else goTo({ path: reviewUrl, memory: { imported: result } });
   };
 
   useEffect(() => {
