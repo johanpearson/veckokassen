@@ -7,6 +7,8 @@ import type { LatestChange } from "../design/latest-change";
 import { Tabs } from "../navigation/Tabs";
 import { whenShown } from "../navigation/when-shown";
 import { Eaten } from "../statistics/Eaten";
+import { ResetStatistics } from "../statistics/ResetStatistics";
+import { statisticsTexts } from "../statistics/statistics.texts";
 import { WeekCosts } from "../statistics/WeekCosts";
 import { type Family, loadFamily } from "./family";
 import { familyTexts } from "./family.texts";
@@ -23,6 +25,7 @@ export function FamilyScreen() {
   const [family, setFamily] = useState<Family>();
   const [isUnreachable, setIsUnreachable] = useState(false);
   const [latest, setLatest] = useState<LatestChange>();
+  const [resets, setResets] = useState(0);
   const latestRef = useRef<HTMLDivElement>(null);
   const load = useCallback(async () => {
     const loaded = await loadFamily();
@@ -36,19 +39,31 @@ export function FamilyScreen() {
     latestRef.current?.focus();
     void load();
   };
+  const showReset = () => {
+    setResets(resets + 1);
+    showChange(statisticsTexts.reset.done);
+  };
 
   return (
     <div className="page">
       <FamilyTop family={family} setInvites={(invites) => family && setFamily({ ...family, invites })} reload={load} />
       <main className="content family">
         <FamilyStatus isLoaded={family !== undefined} isUnreachable={isUnreachable} />
-        <BentoGrid>
+        {/* Counted again after each reset. */}
+        <BentoGrid key={resets}>
           <WeekCosts />
           <Eaten />
         </BentoGrid>
         <h2>{familyTexts.settings}</h2>
         <Surface look="milk" className="rows-card">
-          <FamilyLinks>{family && isOwnedBy(signedInAccount(), family.members) && <RenameHousehold name={family.name} onDone={showChange} />}</FamilyLinks>
+          <FamilyLinks>
+            {family && isOwnedBy(signedInAccount(), family.members) && (
+              <>
+                <RenameHousehold name={family.name} onDone={showChange} />
+                <ResetStatistics onDone={showReset} />
+              </>
+            )}
+          </FamilyLinks>
         </Surface>
         {family && (
           <>
