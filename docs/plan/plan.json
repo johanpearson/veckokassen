@@ -252,6 +252,28 @@
       "BR-15-C"
      ],
      "goto": "val"
+    },
+    {
+     "id": "hem-kvar",
+     "type": "list",
+     "title": "Kvar att fylla i",
+     "items": [
+      {
+       "title": "Allergier och ogillat",
+       "subtitle": "Ni har inte svarat. Vi döljer inga recept än.",
+       "goto": "guide-inte"
+      },
+      {
+       "title": "Recept ni brukar laga",
+       "goto": "receptbank"
+      },
+      {
+       "title": "Butik"
+      }
+     ],
+     "satisfies": [
+      "BR-23-F"
+     ]
     }
    ]
   },
@@ -2209,6 +2231,201 @@
      ]
     }
    ]
+  },
+  {
+   "device": "mobile",
+   "id": "guide-vilka",
+   "title": "Vilka är ni?",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-A"
+   ],
+   "description": "Steg 1 av 4. Måste besvaras. Guiden visas i stället för appen tills den är klar, och hushållets databasrad minns steget.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Vilka är ni?",
+     "level": 1
+    },
+    {
+     "type": "list",
+     "title": "Hushållet",
+     "items": [
+      {
+       "title": "Vuxna"
+      },
+      {
+       "title": "Barn"
+      },
+      {
+       "title": "Barnets ålder"
+      },
+      {
+       "title": "Middagar"
+      }
+     ]
+    },
+    {
+     "type": "button",
+     "label": "Nästa",
+     "goto": "guide-inte"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "guide-inte",
+   "title": "Vad äter ni inte?",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-A",
+    "BR-23-B"
+   ],
+   "description": "Steg 2 av 4. Samma innehåll öppnas från Hem på adressen allergier.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Vad äter ni inte?",
+     "level": 1
+    },
+    {
+     "type": "list",
+     "title": "Allergier",
+     "items": [
+      {
+       "title": "Samma val som i Standardval"
+      },
+      {
+       "title": "Vi har inga allergier"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "title": "Gillar inte",
+     "items": [
+      {
+       "title": "Koriander"
+      }
+     ]
+    },
+    {
+     "type": "button",
+     "label": "Nästa",
+     "goto": "guide-recept"
+    },
+    {
+     "type": "button",
+     "label": "Svara senare",
+     "goto": "guide-recept"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "guide-recept",
+   "title": "Vad brukar ni laga?",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-A",
+    "BR-23-C"
+   ],
+   "description": "Steg 3 av 4. Varje länk granskas på samma skärm som annars, och sedan kommer personen tillbaka hit.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Vad brukar ni laga?",
+     "level": 1
+    },
+    {
+     "type": "button",
+     "label": "Hämta",
+     "goto": "import"
+    },
+    {
+     "type": "list",
+     "title": "Sparade recept",
+     "items": [
+      {
+       "title": "Ugnslax med potatis"
+      }
+     ]
+    },
+    {
+     "type": "button",
+     "label": "Nästa",
+     "goto": "guide-butik"
+    },
+    {
+     "type": "button",
+     "label": "Hoppa över",
+     "goto": "guide-butik"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "guide-butik",
+   "title": "Var handlar ni?",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-A",
+    "BR-23-D"
+   ],
+   "description": "Steg 4 av 4. Utan butikernas priser heter skärmen Priserna är uppskattade och visar vad ca och Ert pris betyder.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Var handlar ni?",
+     "level": 1
+    },
+    {
+     "type": "list",
+     "title": "Butiker",
+     "items": [
+      {
+       "title": "ICA Exempel"
+      }
+     ]
+    },
+    {
+     "type": "button",
+     "label": "Klar",
+     "goto": "guide-klart"
+    },
+    {
+     "type": "button",
+     "label": "Hoppa över",
+     "goto": "guide-klart"
+    }
+   ]
+  },
+  {
+   "device": "mobile",
+   "id": "guide-klart",
+   "title": "Nu kan ni planera första veckan",
+   "group": "Kom igång",
+   "satisfies": [
+    "BR-23-A"
+   ],
+   "description": "Visar det som har svarats och det som är kvar.",
+   "elements": [
+    {
+     "type": "heading",
+     "text": "Nu kan ni planera första veckan",
+     "level": 1
+    },
+    {
+     "type": "button",
+     "label": "Planera första veckan",
+     "goto": "val"
+    },
+    {
+     "type": "button",
+     "label": "Bjud in familjen",
+     "goto": "familj"
+    }
+   ]
   }
  ],
  "interfaces": [
@@ -2853,13 +3070,14 @@
   {
    "id": "Household",
    "name": "Household",
-   "description": "Hushåll och veckoförval. has_store_prices sätts bara av den som driver appen och är av för nya hushåll. Avstängt läser hushållet inga hämtade priser, och Primat får inga frågor för det. statistics_from är den första dagen som statistiken räknar, och tom när allt räknas.",
+   "description": "Hushåll och veckoförval. has_store_prices sätts bara av den som driver appen och är av för nya hushåll. Avstängt läser hushållet inga hämtade priser, och Primat får inga frågor för det. statistics_from är den första dagen som statistiken räknar, och tom när allt räknas. guide är steget som ägaren är på i guiden, sedan left, eller closed när listan på Hem är stängd. Den är tom för hushåll som fanns före guiden. no_allergies är sant när någon har svarat att hushållet inte har några allergier. Vad som är kvar räknas fram ur det som är sparat.",
    "satisfies": [
     "BR-1-A",
     "BR-8",
     "BR-21-A",
     "BR-21-B",
-    "BR-20-C"
+    "BR-20-C",
+    "BR-23"
    ],
    "fields": [
     {
@@ -2886,6 +3104,16 @@
      "name": "statistics_from",
      "type": "date",
      "required": false
+    },
+    {
+     "name": "guide",
+     "type": "enum(household, exclusions, recipes, stores, summary, left, closed)",
+     "required": false
+    },
+    {
+     "name": "no_allergies",
+     "type": "bool",
+     "required": true
     }
    ],
    "relations": []
@@ -4486,6 +4714,17 @@
    "rationale": "Johan sa ja 28 december 2026. En notis för varje vara hade blivit för många. Mobilen minns personens egna ändringar, så databasen behöver ingen historik över vem som ändrade vad. Ändringar från en annan mobil kommer därför inte med. Ändrat 29 december 2026: knappen visas alltid när det finns någon att meddela, eftersom Johan inte hittade den. Texten räknar bara upp egna varor, eftersom ett receptbyte kan ändra många rader på en gång.",
    "satisfies": [
     "BR-22"
+   ]
+  },
+  {
+   "id": "D-guide",
+   "title": "Raden om allergier ligger kvar på Hem tills någon har svarat",
+   "status": "accepted",
+   "context": "Listan över det som hoppades över går att stänga. Ett hushåll som aldrig har svarat om allergier får förslag utan att något döljs.",
+   "rationale": "Johan godkände skissen och sa ja till detta 30 december 2026. Att inte svara får aldrig se ut som inga allergier.",
+   "satisfies": [
+    "BR-23-B",
+    "BR-23-F"
    ]
   }
  ],

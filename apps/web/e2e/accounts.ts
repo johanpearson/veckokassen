@@ -44,6 +44,10 @@ export const acceptInvite = async (account: { token: string }, code: string) => 
 /** The app asks everyone who joins. Here they have already answered. */
 export const chooseStartTab = async (account: { token: string }, tab: "home" | "list") => expect(await callFunction("save_my_start_tab", account, { start_tab: tab })).toBe(true);
 
+/** For an account that was invited to a household of its own. "left" when nothing but the first question was answered, and null as for a household from before the guide. */
+export const leaveGuide = async ({ token }: { token: string }, guide: "left" | null) =>
+  expect((await callSupabase("/rest/v1/households?guide=not.is.null", { method: "PATCH", body: JSON.stringify({ guide }) }, token)).ok).toBe(true);
+
 export async function createAccountInHouseholdOf(member: { token: string }) {
   const account = await createAccount();
   const { code } = await callFunction("create_invite", member);

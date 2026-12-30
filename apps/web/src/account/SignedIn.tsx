@@ -1,16 +1,22 @@
 import { useEffect, useLayoutEffect, useSyncExternalStore } from "react";
+import { GuideScreen } from "../guide/GuideScreen";
 import "../navigation/links";
 import { restoreScroll } from "../navigation/memory";
 import { listen, shownPath } from "../navigation/navigation";
 import { StartTabQuestion } from "../profile/StartTabQuestion";
+import type { Household } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
 import { ShownScreen } from "./ShownScreen";
+import { reviewUrl } from "../recipes/recipes-url";
 import { forgetSavedRecipes } from "../recipes/saved-recipes";
 import { keepSending } from "../shopping/sync-list";
 import { useHousehold } from "./use-household";
 
+/** The guide sends each fetched recipe to its review, and is there again after it. */
+const guideStepAt = (path: string, household: Household) => (household.kind === "found" && path !== reviewUrl ? household.guideStep : undefined);
+
 export function SignedIn() {
-  const { household, start } = useHousehold();
+  const { household, start, moveGuide } = useHousehold();
   useEffect(() => forgetSavedRecipes, []);
   useEffect(keepSending, []);
   const path = useSyncExternalStore(listen, shownPath);
@@ -22,5 +28,7 @@ export function SignedIn() {
 
   if (household.kind === "none") return <NoHouseholdScreen accountId={household.accountId} />;
   if (household.kind === "found" && !household.startTab) return <StartTabQuestion onAnswer={start} />;
+  const guideStep = guideStepAt(path, household);
+  if (guideStep) return <GuideScreen step={guideStep} onMove={moveGuide} />;
   return <ShownScreen path={path} household={household} />;
 }

@@ -4,6 +4,7 @@ import { forgetFetchedPrices } from "../shopping/phone-prices";
 import { onNetworkChange } from "../shopping/sync-list";
 import { forgetFormerHousehold } from "./forget-household";
 import { type Household, loadHousehold } from "./household";
+import { moveGuideIn } from "./move-guide";
 import type { StartTab } from "./profile";
 import { goToStartTab, keepStartTab, openKeptStartTab, openStartTab } from "./start-tab";
 import { keepStorePrices } from "./store-prices";
@@ -45,5 +46,5 @@ export function useHousehold() {
     setHousehold((now) => (now.kind === "found" ? { ...now, startTab } : now));
     goToStartTab(startTab);
   };
-  return { household, start };
+  return { household, start, moveGuide: moveGuideIn(setHousehold) };
 }

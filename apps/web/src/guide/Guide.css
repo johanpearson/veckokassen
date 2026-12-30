@@ -1,0 +1,126 @@
+.guide .content {
+  gap: var(--space-l);
+}
+
+.guide .top-bar .text-button {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  margin-left: -6px;
+  padding: 0;
+}
+
+.guide .top-bar .support {
+  margin-left: auto;
+}
+
+.guide-progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: var(--space-xl);
+}
+
+.guide-progress span {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--color-control);
+  opacity: 0.35;
+}
+
+.guide-progress .is-reached {
+  background: var(--color-pine);
+  opacity: 1;
+}
+
+.guide-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: auto;
+  padding-top: var(--space-m);
+}
+
+.exclusion-answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.exclusion-answer .dislikes {
+  margin-bottom: 0;
+}
+
+.exclusion-answer .no-allergies {
+  padding-top: var(--space-m);
+  border-top: var(--line);
+}
+
+.rows.guide-recipes > li {
+  flex-direction: row;
+  gap: var(--space-m);
+  align-items: center;
+}
+
+.guide-recipes .plate {
+  flex: none;
+  width: 48px;
+}
+
+.guide-recipes li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-recipes strong,
+.guide-recipes .support {
+  display: block;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-control);
+}
+
+.rows.guide-prices > li {
+  flex-direction: row;
+  gap: var(--space-m);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.guide-summary .plate {
+  width: 188px;
+  margin: var(--space-xl) auto;
+}
+
+.guide-summary .rows > li {
+  align-items: stretch;
+  padding: var(--space-m) 0;
+}
+
+.guide-summary .rows .support {
+  display: block;
+  margin-top: var(--space-xs);
+}
+
+.guide-summary .outline-button {
+  margin-top: var(--space-xs);
+  background: none;
+}
+
+.left-to-answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
