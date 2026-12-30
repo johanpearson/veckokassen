@@ -4,7 +4,8 @@ import { addStore } from "./add-store";
 import { chooseRecipe } from "./choose-recipe";
 import { openList } from "./open-list";
 
-export const salmon = "7310000000017";
+/** With a right check digit, since a reader refuses others. */
+export const salmon = "7310000000010";
 /** Of a ware that is not on the list. */
 export const crispbread = "7310000000024";
 export const basket = (page: Page) => page.getByRole("main").getByRole("status");

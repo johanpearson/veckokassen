@@ -285,7 +285,7 @@
    "satisfies": [
     "BR-17"
    ],
-   "description": "Ett ark som öppnas från listan och ligger kvar medan flera varor skannas i följd. Knappen syns bara där webbläsaren kan läsa streckkoder. En kod som ligger kvar framför kameran räknas en gång. Efter en fråga är kameran på igen. Kameran stängs av när arket stängs.",
+   "description": "Ett ark som öppnas från listan och ligger kvar medan flera varor skannas i följd. Knappen syns där det går att använda kameran. Kan webbläsaren inte läsa streckkoder hämtas appens egen läsare första gången någon skannar, och sedan fungerar den utan nät. En kod som ligger kvar framför kameran räknas en gång. Efter en fråga är kameran på igen. Kameran stängs av när arket stängs.",
    "elements": [
     {
      "type": "heading",
@@ -373,7 +373,7 @@
     {
      "id": "sk-stod",
      "type": "text",
-     "text": "Går koder inte att läsa på mobilen syns inte skanningen.",
+     "text": "Går kameran inte att använda alls syns inte skanningen.",
      "satisfies": [
       "BR-17-D"
      ]

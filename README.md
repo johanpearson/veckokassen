@@ -24,7 +24,7 @@
 |---|---|
 | **Planera veckan** | Ange antal personer, middagar och matlådor, hur ofta ni vill äta till exempel fisk eller vego, och en budget om ni vill. Appen föreslår recept för hela veckan. |
 | **Samla recept** | Klistra in en länk, skriv ett eget recept eller välj bland förslagen. Allergier och sådant ni ogillar sorteras bort. |
-| **Handla ihop** | Recepten blir en gemensam lista som uppdateras direkt hos alla i hushållet. Den går att läsa och bocka av utan nät. På mobiler som stöder det går det också att bocka av genom att skanna streckkoden. |
+| **Handla ihop** | Recepten blir en gemensam lista som uppdateras direkt hos alla i hushållet. Den går att läsa och bocka av utan nät. Det går också att bocka av genom att skanna streckkoden. |
 | **Se vad det kostar** | Listan har uppskattade priser, märkta med "ca". Hushåll som har fått butikernas priser påslagna ser priset i sina egna butiker, med kampanjer. |
 | **Bevaka varor** | Välj varor att bevaka och slå på notiser, så säger appen till när de är nedsatta. |
 | **Följ upp** | Se vad maten kostar per vecka och vad ni äter mest. |
