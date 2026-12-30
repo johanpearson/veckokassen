@@ -11,6 +11,7 @@ concurrency:
 jobs:
   # True only if a green CI run of a pull request in this repository had exactly these files. A fork could have changed the tests, so its runs do not count.
   tested:
+    name: Är filerna redan testade?
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -19,7 +20,8 @@ jobs:
     outputs:
       tested: ${{ steps.look.outputs.tested }}
     steps:
-      - id: look
+      - name: Leta efter en grön CI-körning med samma filer
+        id: look
         run: |
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
           runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=tested-$tree&per_page=100" --jq '.artifacts[] | select(.expired | not) | .workflow_run.id')
@@ -36,11 +38,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
   # Everything is tested if the job above failed too.
   ci:
+    name: Testa om de inte är det
     needs: tested
     if: ${{ !cancelled() && needs.tested.outputs.tested != 'true' }}
     uses: ./.github/workflows/ci.yml
   # A job of its own, so that GitHub has time to register the artifact before it is published, and a failed publishing can run again without a new upload.
   build:
+    name: Bygg appen
     needs: [tested, ci]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.tested.outputs.tested == 'true' || needs.ci.result == 'success') }}
     runs-on: ubuntu-latest
@@ -48,28 +52,35 @@ jobs:
     outputs:
       artifact: ${{ steps.name.outputs.artifact }}
     steps:
-      - uses: actions/checkout@v7
+      - name: Hämta koden
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Installera Node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Installera paketen
+        run: npm ci
       # Fails if a value is missing or is not the public key, see apps/web/vite.config.ts.
-      - run: npm run build
+      - name: Bygg appen
+        run: npm run build
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
           VITE_PUSH_KEY: ${{ vars.VITE_PUSH_KEY }}
       # The artifacts of earlier attempts are still there, and publishing stops when two have the same name.
-      - id: name
+      - name: Välj namn på bygget
+        id: name
         run: echo "artifact=github-pages-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v5
+      - name: Spara bygget
+        uses: actions/upload-pages-artifact@v5
         with:
           name: ${{ steps.name.outputs.artifact }}
           path: apps/web/dist
   deploy:
+    name: Publicera appen
     needs: build
     # Without this it is skipped every time the tests are.
     if: ${{ !cancelled() && needs.build.result == 'success' }}
@@ -82,7 +93,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - id: deployment
+      - name: Publicera på GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact }}

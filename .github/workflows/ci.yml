@@ -10,45 +10,58 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   code:
+    name: Kod och enhetstester
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Hämta koden
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Installera Node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Installera paketen
+        run: npm ci
       # Each check runs even if an earlier one failed, so one push shows every problem.
-      - name: Lint, including the rules that keep packages/domain pure
+      - name: Kontrollera kodreglerna, även att packages/domain är ren
         run: npm run lint
         if: ${{ !cancelled() }}
-      - run: npm run typecheck
+      - name: Kontrollera typerna
+        run: npm run typecheck
         if: ${{ !cancelled() }}
-      - run: npm test
+      - name: Kör enhetstesterna
+        run: npm test
         if: ${{ !cancelled() }}
-      - run: npx code-ratchet --format github
+      - name: Kontrollera att kodkvaliteten inte sjunker
+        run: npx code-ratchet --format github
         if: ${{ !cancelled() }}
   database:
+    name: Databastester
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Hämta koden
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Installera Node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      - name: Installera paketen
+        run: npm ci
       # Linux lends these ports to any connection out, and then the database cannot start.
-      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
-      - name: Database tests against a local Supabase
+      - name: Håll databasens portar lediga
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - name: Kör databastesterna mot en lokal Supabase
         run: npm run test:db
   web:
+    name: Webbtester, del ${{ matrix.part }} av ${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -58,21 +71,28 @@ jobs:
         # Only this list decides the number of parts.
         part: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v7
+      - name: Hämta koden
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Installera Node
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --only-shell chromium
+      - name: Installera paketen
+        run: npm ci
+      - name: Installera webbläsaren
+        run: npx playwright install --only-shell chromium
       # Linux lends these ports to any connection out, and then the database cannot start.
-      - run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
+      - name: Håll databasens portar lediga
+        run: sudo sysctl -w net.ipv4.ip_local_reserved_ports=54320-54329
       # Builds the app first, see apps/web/playwright.config.ts.
-      - run: npm run test:e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      - name: Kör webbtesterna
+        run: npm run test:e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # Expected, actual and diff images when a screenshot test fails.
-      - uses: actions/upload-artifact@v7
+      - name: Spara skärmbilderna från fel
+        uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
           name: test-results-${{ matrix.part }}
@@ -85,12 +105,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Every part is green
+      - name: Kontrollera att alla delar är gröna
         run: jq --exit-status 'all(.result == "success")' <<< "$NEEDS"
         env:
           NEEDS: ${{ toJSON(needs) }}
       # Deploy looks for this name, to not test the same files again. A pull request tests a merge with main, so only the tree says which files they were.
-      - id: tree
+      - name: Ta reda på vilka filer som testades
+        id: tree
         if: ${{ github.event_name == 'pull_request' }}
         run: |
           tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$GITHUB_SHA" --jq .tree.sha)
@@ -98,7 +119,8 @@ jobs:
           echo "id=$tree" >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@v7
+      - name: Spara att de här filerna är testade
+        uses: actions/upload-artifact@v7
         if: ${{ github.event_name == 'pull_request' }}
         with:
           name: tested-${{ steps.tree.outputs.id }}
