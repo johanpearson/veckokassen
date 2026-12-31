@@ -530,6 +530,15 @@
      ]
     },
     {
+     "id": "pr-notis-igen",
+     "type": "button",
+     "label": "Slå på igen",
+     "required": false,
+     "satisfies": [
+      "BR-18-E"
+     ]
+    },
+    {
      "id": "pr-losen",
      "type": "button",
      "label": "Byt lösenord",
@@ -3224,9 +3233,11 @@
   {
    "id": "Member",
    "name": "Member",
-   "description": "Person i hushållet. Barn saknar konto.",
+   "description": "Person i hushållet. Barn saknar konto. wants_offers och wants_list är vad personen vill ha notiser om. Bara personen själv ändrar dem, med save_my_notice_choices.",
    "satisfies": [
-    "BR-8-C"
+    "BR-8-C",
+    "BR-18-E",
+    "BR-22-D"
    ],
    "fields": [
     {
@@ -3268,6 +3279,16 @@
      "name": "start_tab",
      "type": "enum?",
      "required": false
+    },
+    {
+     "name": "wants_offers",
+     "type": "boolean",
+     "required": true
+    },
+    {
+     "name": "wants_list",
+     "type": "boolean",
+     "required": true
     }
    ],
    "relations": [
@@ -3650,9 +3671,10 @@
   {
    "id": "Phone",
    "name": "Phone",
-   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa. Varje mobil har ett val för nedsatta varor och ett för inköpslistan. Mobiler från före BR-22 behåller nedsatta varor och har inköpslistan avstängd. save_my_phone sparar valen.",
+   "description": "En mobil där någon har slagit på notiser. Bara personen själv ser den, inte hushållet. Den försvinner med medlemmen, så den som lämnar hushållet får inga fler. Vad mobilen redan har fått veta ligger i private.told_offers, som ingen kan läsa. Valen ligger på Member, eftersom mobilen kan tappa sin adress när som helst. Appen jämför adressen när den öppnas och när man kommer tillbaka till den, och anmäler mobilen igen med save_my_phone (BR-18-E).",
    "satisfies": [
     "BR-18-B",
+    "BR-18-E",
     "BR-8-C",
     "BR-22-D"
    ],
@@ -3675,16 +3697,6 @@
     {
      "name": "auth",
      "type": "text",
-     "required": true
-    },
-    {
-     "name": "wants_offers",
-     "type": "boolean",
-     "required": true
-    },
-    {
-     "name": "wants_list",
-     "type": "boolean",
      "required": true
     }
    ],

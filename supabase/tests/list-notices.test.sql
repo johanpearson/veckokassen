@@ -11,7 +11,8 @@ create function pg_temp.be_the_function() returns void language sql as $$
   select set_config('request.jwt.claims', '{"role": "service_role"}', true), set_config('role', 'service_role', true);
 $$;
 create function pg_temp.save_phone(name text, wants_offers boolean, wants_list boolean) returns boolean language sql as $$
-  select public.save_my_phone('https://fcm.googleapis.com/' || name, repeat('p', 87), repeat('a', 22), wants_offers, wants_list);
+  select public.save_my_notice_choices(wants_offers, wants_list);
+  select public.save_my_phone('https://fcm.googleapis.com/' || name, repeat('p', 87), repeat('a', 22));
 $$;
 create temp table approved (name text primary key, notice jsonb);
 grant all on approved to authenticated, service_role;
@@ -39,24 +40,22 @@ insert into public.members (id, household_id, user_id, age_group, portion_factor
   ('aaaaaaaa-0000-0000-0000-000000000004', 'aaaaaaaa-0000-0000-0000-000000000000', null, 'child_4_9', 0.7, false, null),
   ('bbbbbbbb-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000000', '00000000-0000-0000-0000-00000000000b', 'adult', 1, true, 'Bo');
 
--- The two choices of each phone.
+-- The two choices of each person.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 insert into public.lists (id, name) values ('dddddddd-0000-0000-0000-00000000000a', 'Apoteket');
-select ok(pg_temp.save_phone('anna', true, true), 'BR-22-D en mobil kan ha båda sorterna');
-select throws_ok($$select pg_temp.save_phone('anna', false, false)$$, '23514', null, 'BR-22-D en mobil utan någon sort tas bort i stället för att sparas');
+select ok(pg_temp.save_phone('anna', true, true), 'BR-22-D en person kan ha båda sorterna');
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
-select ok(pg_temp.save_phone('ali', false, true), 'BR-22-D en mobil kan ha bara listan');
-select ok(pg_temp.save_phone('ali-old', true, false), 'BR-22-D en annan mobil kan ha bara nedsatta varor');
-select results_eq($$select split_part(endpoint, '/', 4), wants_offers, wants_list from public.phones order by 1$$, $$values ('ali', false, true), ('ali-old', true, false)$$, 'BR-22-D personen ser sina egna val');
-select throws_ok($$update public.phones set wants_list = true$$, '42501', null, 'bara funktionen ändrar valen');
+select ok(pg_temp.save_phone('ali', false, true), 'BR-22-D en person kan ha bara listan');
+select results_eq($$select wants_offers, wants_list from public.members where user_id = auth.uid()$$, $$values (false, true)$$, 'BR-22-D personen ser sina egna val');
+select throws_ok($$update public.members set wants_list = true$$, '42501', null, 'bara funktionen ändrar valen, så ingen ändrar någon annans');
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a3');
-select ok(public.save_my_phone('https://fcm.googleapis.com/adam', repeat('p', 87), repeat('a', 22)), 'en app från före BR-22 kan fortfarande slå på');
-select results_eq('select wants_offers, wants_list from public.phones', $$values (true, false)$$, 'BR-22-D då gäller det nedsatta varor, och listan är avstängd från början');
+select results_eq($$select wants_offers, wants_list from public.members where user_id = auth.uid()$$, $$values (false, false)$$, 'BR-22-D båda är avstängda från början, och den andras val ändrar inget');
+select ok(pg_temp.save_phone('adam', true, false), 'BR-22-D en person kan ha bara nedsatta varor');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 insert into public.lists (id, name) values ('dddddddd-0000-0000-0000-00000000000b', 'Bos lista');
 select ok(pg_temp.save_phone('bo', true, true), 'det andra hushållet har sina egna');
 select pg_temp.be_the_function();
-select set_eq($$select split_part(endpoint, '/', 4) from public.phones_to_tell()$$, array['adam', 'ali-old', 'anna', 'bo'], 'BR-22-D den som bara vill veta om listan får inget om nedsatta varor');
+select set_eq($$select split_part(endpoint, '/', 4) from public.phones_to_tell()$$, array['adam', 'anna', 'bo'], 'BR-22-D den som bara vill veta om listan får inget om nedsatta varor');
 
 -- Who can be reached. Yes or no, never how many phones or their addresses.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
@@ -65,6 +64,18 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is_empty('select * from public.who_hears_of_list()', 'BR-8-C ett annat hushåll får noll rader');
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is_empty('select * from public.who_hears_of_list()', 'BR-8-C och ett konto utan hushåll också');
+
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
+select public.save_my_notice_choices(false, false);
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select results_eq('select * from public.who_hears_of_list() where hears', $$select null::uuid, true where false$$, 'BR-22-D den som har slagit av går inte att nå, även om mobilen är kvar');
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
+select public.save_my_notice_choices(false, true);
+
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a3');
+select public.save_my_notice_choices(wants_list => true);
+select results_eq($$select wants_offers, wants_list from public.members where user_id = auth.uid()$$, $$values (true, true)$$, 'BR-22-D att ändra det ena valet rör inte det andra');
+select public.save_my_notice_choices(wants_list => false);
 
 -- What may be sent.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
@@ -117,7 +128,7 @@ select throws_ok(query, '42501', null, 'BR-8-C en medlem kan inte läsa andras m
 select set_eq($$select split_part(endpoint, '/', 4) from public.phones$$, array['anna'], 'BR-8-C bara de egna syns');
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok(query, '42501', null, 'BR-8-C en utloggad kan inte: ' || query)
-  from unnest(array['select public.claim_list_notice(null, null)', 'select * from public.who_hears_of_list()', 'select * from public.phones_for_list_notice(gen_random_uuid())', $$select public.save_my_phone('x', 'x', 'x', true, true)$$]) as query;
+  from unnest(array['select public.claim_list_notice(null, null)', 'select * from public.who_hears_of_list()', 'select * from public.phones_for_list_notice(gen_random_uuid())', $$select public.save_my_phone('x', 'x', 'x')$$]) as query;
 
 reset role;
 select * from finish();

@@ -22,7 +22,7 @@ async function turnOnBoth(page: Page) {
   await turn(page, list(page), { offers: false, list: true });
   await turn(page, offers(page), { offers: true, list: true });
 }
-const choicesOf = async ({ token }: Account) => (await callSupabase("/rest/v1/phones?select=wants_offers,wants_list", {}, token)).json();
+const choicesOf = async ({ token }: Account) => (await callSupabase("/rest/v1/members?select=wants_offers,wants_list", {}, token)).json();
 const listId = "dddddddd-0000-4000-8000-00000000000a";
 const makeList = async ({ token }: Account, name: string) => expect((await callSupabase("/rest/v1/lists", { method: "POST", body: JSON.stringify({ id: listId, name }) }, token)).status).toBe(201);
 const shownTab = (page: Page) => tabs(page).locator("[aria-current=page]");
@@ -44,8 +44,18 @@ test("BR-22-D notiser om inköpslistan har ett eget reglage, avstängt från bö
   expect(await isListening(page)).toBe(true);
   // The phone is only forgotten when both are off.
   await turn(page, offers(page), { offers: false, list: false });
-  expect(await choicesOf(account)).toEqual([]);
+  expect(await (await callSupabase("/rest/v1/phones?select=endpoint", {}, account.token)).json()).toEqual([]);
   expect(await isListening(page)).toBe(false);
+});
+
+test("BR-22-D det som har ändrats på en annan mobil är kvar när man ändrar det andra reglaget", async ({ page }) => {
+  await usePushService(page);
+  const account = await createAccountWithHousehold();
+  await openProfile(page, account);
+  await turn(page, offers(page), { offers: true, list: false });
+  runSql(`update public.members set wants_list = true where user_id = '${account.id}'`);
+  await turn(page, offers(page), { offers: false, list: true });
+  expect(await isListening(page)).toBe(true);
 });
 
 test("BR-22-D reglaget för listan finns även utan butikernas priser", async ({ page }) => {
@@ -69,7 +79,7 @@ test("BR-22-D utan nät säger appen att valet inte sparades, och reglaget står
 
 for (const [how, lose, regain] of [
   ["utan nät", (page: Page) => page.context().setOffline(true), (page: Page) => page.context().setOffline(false)],
-  ["när databasen svarar med ett fel", (page: Page) => page.route("**/rest/v1/phones*", (route) => route.fulfill({ status: 400, json: {}, headers: { "access-control-allow-origin": "*" } })), (page: Page) => page.unroute("**/rest/v1/phones*")],
+  ["när databasen svarar med ett fel", (page: Page) => page.route("**/rest/v1/members*phones*", (route) => route.fulfill({ status: 400, json: {}, headers: { "access-control-allow-origin": "*" } })), (page: Page) => page.unroute("**/rest/v1/members*phones*")],
 ] as const) {
   test(`BR-22-D öppnas profilen ${how} visas inga reglage, så att inget slås av av misstag`, async ({ page }) => {
     await turnOnBoth(page);

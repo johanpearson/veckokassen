@@ -6,9 +6,11 @@ import { title } from "./open-list";
 import { openProfile } from "./open-profile";
 import { isListening, usePushService } from "./push-service";
 import { showWholePage } from "./whole-page";
+import { expectToWorkOnPhones } from "./works-on-phones";
 
 const toggle = (page: Page) => page.getByRole("switch", { name: "Notiser om nedsatta varor" });
 const isOn = (page: Page, on: boolean) => expect(toggle(page)).toHaveAttribute("aria-checked", String(on));
+const startAgain = (page: Page) => page.getByRole("button", { name: "Slå på igen" });
 const press = (page: Page, name: string) => page.getByRole("button", { name, exact: true }).click();
 const phonesOf = async ({ token }: { token: string }): Promise<{ endpoint: string }[]> => (await callSupabase("/rest/v1/phones?select=endpoint", {}, token)).json();
 async function turnOn(page: Page) {
@@ -60,12 +62,12 @@ test("BR-18-B utan nät säger appen att det inte gick, och mobilen lyssnar inte
   await isOn(page, false);
   await context.setOffline(true);
   await toggle(page).click();
-  await expect(page.getByRole("alert")).toHaveText("Notiserna gick inte att slå på. Kontrollera nätet och försök igen.");
+  await expect(page.getByRole("alert")).toHaveText("Det sparades inte. Kontrollera nätet och försök igen.");
   await isOn(page, false);
   expect(await isListening(page)).toBe(false);
 });
 
-test("BR-18-B den som loggar ut får inga fler notiser på mobilen", async ({ page }) => {
+test("BR-18-B, BR-18-E den som loggar ut får inga fler notiser på mobilen förrän hen loggar in igen", async ({ page }) => {
   await usePushService(page);
   const account = await createAccountWithHousehold();
   await openProfile(page, account);
@@ -74,6 +76,10 @@ test("BR-18-B den som loggar ut får inga fler notiser på mobilen", async ({ pa
   await expect(title(page)).toHaveText("Logga in");
   expect(await isListening(page)).toBe(false);
   expect(await phonesOf(account)).toEqual([]);
+  // BR-18-E: the choices belong to the person.
+  await openProfile(page, account);
+  await isOn(page, true);
+  await expect.poll(async () => (await phonesOf(account)).length).toBe(1);
 });
 
 test("BR-18-B tar inloggningen slut av sig själv slutar mobilen också lyssna", async ({ page }) => {
@@ -86,13 +92,97 @@ test("BR-18-B tar inloggningen slut av sig själv slutar mobilen också lyssna",
   await expect.poll(() => isListening(page)).toBe(false);
 });
 
-test("BR-18-B stänger man av notiserna i mobilens inställningar är reglaget av", async ({ page }) => {
+for (const [how, lose] of [
+  ["mobilen har tappat sin adress", (page: Page) => page.evaluate(() => localStorage.removeItem("test-subscription"))],
+  ["jobbet har tagit bort mobilen", async (_page: Page, { id }: { id: string }) => runSql(`delete from public.phones where member_id = (select id from public.members where user_id = '${id}')`)],
+] as const) {
+  test(`BR-18-E när ${how} slår appen på notiserna igen av sig själv`, async ({ page }) => {
+    await usePushService(page);
+    const account = await createAccountWithHousehold();
+    await openProfile(page, account);
+    await turnOn(page);
+    const [before] = await phonesOf(account);
+    await lose(page, account);
+    // Not in Min profil, since nobody should have to look there.
+    await page.goto("./");
+    await expect.poll(async () => (await phonesOf(account)).some(({ endpoint }) => endpoint !== before?.endpoint)).toBe(true);
+    expect(await isListening(page)).toBe(true);
+    await openTab(page, "Hem");
+    await page.goto("profil");
+    await isOn(page, true);
+    await expect(startAgain(page)).toHaveCount(0);
+  });
+}
+
+test("BR-18-E en app som har legat öppen länge slår på notiserna igen när man kommer tillbaka till den", async ({ page }) => {
+  await usePushService(page);
+  const account = await createAccountWithHousehold();
+  await openProfile(page, account);
+  await turnOn(page);
+  await page.evaluate(() => localStorage.removeItem("test-subscription"));
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await expect.poll(() => isListening(page)).toBe(true);
+});
+
+test("BR-18-E tillåter mobilen inte längre notiser är valet kvar, och ett tryck slår på dem igen", async ({ page }) => {
+  await usePushService(page);
+  const account = await createAccountWithHousehold();
+  await openProfile(page, account);
+  await turnOn(page);
+  await page.evaluate(() => {
+    localStorage.setItem("test-permission", "default");
+    localStorage.removeItem("test-subscription");
+  });
+  await page.reload();
+  await isOn(page, true);
+  await expect(page.getByText("Den här mobilen tar inte emot notiser just nu.")).toBeVisible();
+  await expectToWorkOnPhones(page);
+  await startAgain(page).click();
+  await expect(startAgain(page)).toHaveCount(0);
+  await isOn(page, true);
+  expect(await isListening(page)).toBe(true);
+});
+
+test("BR-18-E tillåter man notiser igen i mobilens inställningar försvinner raden när man kommer tillbaka", async ({ page }) => {
   await usePushService(page);
   await openProfile(page, await createAccountWithHousehold());
   await turnOn(page);
   await page.evaluate(() => localStorage.setItem("test-permission", "denied"));
   await page.reload();
+  await expect(startAgain(page)).toBeVisible();
+  await page.evaluate(() => {
+    localStorage.setItem("test-permission", "granted");
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(startAgain(page)).toHaveCount(0);
+});
+
+test("BR-18-E öppnas appen utan nät slår den på notiserna igen när nätet är tillbaka", async ({ page, context }) => {
+  await usePushService(page);
+  await openProfile(page, await createAccountWithHousehold());
+  await turnOn(page);
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    localStorage.removeItem("test-subscription");
+  });
+  await context.setOffline(true);
+  await page.goto("./");
+  await expect(tabs(page)).toBeVisible();
+  await context.setOffline(false);
+  await expect.poll(() => isListening(page)).toBe(true);
+});
+
+test("BR-18-E den som har slagit av notiserna får inte på dem igen av sig själv", async ({ page }) => {
+  await usePushService(page);
+  const account = await createAccountWithHousehold();
+  await openProfile(page, account);
+  await turnOn(page);
+  await toggle(page).click();
   await isOn(page, false);
+  await page.reload();
+  await isOn(page, false);
+  expect(await isListening(page)).toBe(false);
+  expect(await phonesOf(account)).toEqual([]);
 });
 
 test("BR-18-B det går att logga ut även när webbläsaren inte svarar om notiser", async ({ page }) => {

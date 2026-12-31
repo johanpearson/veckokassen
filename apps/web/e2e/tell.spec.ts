@@ -38,7 +38,10 @@ const named = async (account: Account, name: string) => {
   runSql(`update public.members set name = '${name}' where user_id = '${account.id}'`);
   return account;
 };
-const listenToList = async (account: Account) => expect(await callFunction("save_my_phone", account, { endpoint: `https://fcm.googleapis.com/${account.id}`, p256dh: "p".repeat(87), auth: "a".repeat(22), wants_offers: false, wants_list: true })).toBe(true);
+const listenToList = async (account: Account) => {
+  expect(await callFunction("save_my_notice_choices", account, { wants_offers: false, wants_list: true })).toBe(true);
+  expect(await callFunction("save_my_phone", account, { endpoint: `https://fcm.googleapis.com/${account.id}`, p256dh: "p".repeat(87), auth: "a".repeat(22) })).toBe(true);
+};
 /** The member's id, for the only one who gets notices. */
 const hearerFor = async (account: Account) => ((await callFunction("who_hears_of_list", account)) as { member_id: string; hears: boolean }[]).find(({ hears }) => hears)?.member_id;
 
