@@ -37,6 +37,10 @@ export const weekTexts = {
   facts: ({ recipe, lunchboxes, price, nutrition }: Facts) => [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price, nutrition, recipesTexts.from(recipe)].filter(Boolean).join(", "),
   /** "Använder resten av dillen och crème fraichen" */
   usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,
+  /** "Använder upp purjo och grädde" */
+  usesUp: (wares: readonly string[]) => `Använder upp ${list.format(wares)}`,
+  /** "Ingen rätt i veckan använder purjo." */
+  notUsedUp: (wares: readonly string[]) => `Ingen rätt i veckan använder ${wares.join(" eller ")}.`,
   /** "Laxfilé och räkor på extrapris" */
   offers: (wares: readonly string[]) => `${namesOf(wares)} på extrapris`,
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,

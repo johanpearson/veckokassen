@@ -10,7 +10,7 @@ test.each([
   expect(planTexts.daysLeft(firstDay)).toBe(text);
 });
 
-const plan = { adults: 2, children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, kyckling: null, nöt: 1, fläsk: null, snabb: true, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false } as const;
+const plan = { adults: 2, children: ["child_1_3"], dinners: 5, lunchboxes: 4, fisk: 2, vego: 2, kyckling: null, nöt: 1, fläsk: null, snabb: true, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false, useUp: [] } as const;
 
 test.each([
   [plan, "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2, nöt 1. Gärna snabbt."],

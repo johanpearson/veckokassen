@@ -72,6 +72,8 @@ export { usedUp } from "./opened-wares.ts";
 export { rememberedWeeks, type WeeksAgo } from "./last-resort.ts";
 export { dishOnWeekend, layOutWeek } from "./lay-out-week.ts";
 export type { DishToPlace } from "./lay-out-week.ts";
+export { readWareToUseUp } from "./read-ware-to-use-up.ts";
+export { dishesToUseUp, usesOf, usingUp } from "./use-up.ts";
 export { weekendDish } from "./weekend-dish.ts";
 export { forDaysLeft } from "./for-days-left.ts";
 export { canAddOwn } from "./can-add-own.ts";

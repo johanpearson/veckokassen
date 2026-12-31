@@ -93,10 +93,12 @@ test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
     ...["Klar", "Färre: Vuxna", "Fler: Vuxna", "Färre: Barn", "Fler: Barn", "Färre: Middagar", "Fler: Middagar", "Färre: Matlådor", "Fler: Matlådor"].map(button),
     ...["Fisk", "Vego", "Kyckling", "Nöt", "Fläsk"].map((type) => chosen(`${type} Fritt`)),
     ...["Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Kalorisnålt", "Proteinrikt", "Fiberrikt", "Budget i kronor", "Så billigt som möjligt", "Spelar ingen roll"].map(button),
+    { control: page.getByRole("textbox", { name: "Behöver ätas upp" }), outlineColor: "rgb(22, 24, 23)" },
+    button("Lägg till"),
     { control: page.getByRole("link", { name: "Hitta recept" }), outlineColor: "rgb(22, 24, 23)" },
     ...["Hem", "Recept", "Lista", "Hushåll"].map((name) => ({ control: tabs(page).getByRole("link", { name }), outlineColor: "rgb(22, 24, 23)" })),
   ];
-  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.filter(({ ring }) => !ring).length);
+  await expect(page.getByRole("link").or(page.getByRole("button"))).toHaveCount(controls.filter(({ ring }) => !ring).length - 1);
   for (const { control, ring = control, outlineColor } of controls) {
     const box = await control.boundingBox();
     expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);

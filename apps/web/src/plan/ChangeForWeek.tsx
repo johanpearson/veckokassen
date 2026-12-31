@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Surface } from "../components/Surface";
 import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
+import { UseUpForm } from "./UseUpForm";
 import { WeekChoices } from "./WeekChoices";
 import { WishedNutrition } from "./WishedNutrition";
 
@@ -32,6 +33,7 @@ export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) 
           <WishedNutrition wishes={plan} />
         </Surface>
       )}
+      <UseUpForm wares={plan.useUp} onChange={onChange} />
       <p className="support">{planTexts.onlyThisWeek}</p>
     </div>
   );

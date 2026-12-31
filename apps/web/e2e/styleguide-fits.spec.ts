@@ -40,7 +40,7 @@ for (const width of [360, 375, 390]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("styleguide");
     const chips = page.locator(".chip");
-    await expect(chips).toHaveCount(8);
+    await expect(chips).toHaveCount(10);
     const outside = await chips.evaluateAll((all) => all.filter((chip) => chip.getBoundingClientRect().left < 20 || chip.getBoundingClientRect().right > innerWidth - 20).map((chip) => chip.textContent));
     expect(outside).toEqual([]);
   });

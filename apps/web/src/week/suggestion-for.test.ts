@@ -6,7 +6,7 @@ import { choicesOf, limitsFor, replacementIn, suggestionFor } from "./suggestion
 import type { WeekPlan } from "./week-plan";
 import { storeIn } from "./week-store";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 7, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "any", budget: 900, dearerWeekend: false, useUp: [] };
 const recipes: AnyRecipe[] = Array.from({ length: 9 }, (_, index) => ({
   id: `vego ${index}`,
   title: `Vego ${index}`,
@@ -37,6 +37,18 @@ test("BR-5-B så billigt som möjligt visar det billigaste per portion först, o
   const bank = [costing("okänt", "drakfrukt", 1), costing("dyrt", "ris", 8), costing("billigt", "ris", 2), costing("stort", "ris", 6, 6), costing("mellan", "ris", 5)];
   const cheapest = { ...week, recipeIds: ["mellan"], plan: { ...plan, dinners: 2, priceLevel: "cheapest" as const } };
   expect(suggestionFor({ name: "2026-W53", week: cheapest, recipes: bank, seed: 1, swappedOut: [] }).suggestion.recipeIds).toEqual(["billigt", "stort", "mellan", "dyrt", "okänt"]);
+});
+
+test.each([
+  ["any", {}, ["ris", "purjo"]],
+  ["any", { householdId: null, addedAt: "2026-01-01T00:00:00Z" }, ["ris", "purjo"]],
+  ["cheapest", {}, ["purjo"]],
+  ["budget", {}, ["purjo"]],
+] as const)("SYN-6-D rätten med varan kommer först bland förslagen i en vecka som har rätter (%s, %o)", (priceLevel, change, first) => {
+  const own = ["ris", "a", "b", "c"].map((id): AnyRecipe => ({ ...recipes[0]!, id, householdId: "a" }));
+  const leek: AnyRecipe = { ...own[0]!, id: "purjo", ingredients: [{ status: "clear", original: "", item: "purjolök", amount: 3, unit: "st" }], ...change };
+  const chosen = { ...week, recipeIds: ["ris"], recentWeeks: [["purjo"]], plan: { ...plan, dinners: 2, priceLevel, useUp: ["purjo"] } };
+  expect(suggestionFor({ name: "2026-W53", week: chosen, recipes: [...own, leek], seed: 1, swappedOut: [] }).suggestion.recipeIds.slice(0, first.length)).toEqual(first);
 });
 
 test("BR-5-B ett byte mellan budget och så billigt som möjligt ger nya förslag, och BR-5-C ett nytt belopp också", () => {

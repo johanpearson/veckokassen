@@ -33,6 +33,9 @@ function contentsOf(ware: Words): Contents | undefined {
   return fish.test(name) ? new Map([["fisk", "allergy"]]) : known.get(name);
 }
 
+/** Whether the whole name is a food that the app knows. */
+export const isKnownFood = (name: string): boolean => contentsOf(wordsIn(name)) !== undefined;
+
 /** What each ware in a text has in it. A word that the app does not know may have anything in it, and so may a text without a ware, such as "Tillbehör". */
 export function contentsIn(words: Words): readonly Contents[] {
   const wares = waresIn(words);

@@ -144,7 +144,7 @@ describe("BR-5-D helgens rätt läggs på helgen", () => {
     ["på lördag före ett långkok, som får söndag", ["fisk", "långkok", "a", "b", "c"], wholeWeek, { fisk: sat, långkok: sun, a: mon, b: tue, c: wed }],
     ["bland de dagar som är kvar", ["a", "fisk"], [fri, sat, sun], { fisk: sat, a: fri }],
   ] as const)("%s", (_name, ids, freeDays, expected) => {
-    expect(Object.fromEntries(layOutWeek(dishesOf(ids), freeDays, "fisk"))).toEqual(expected);
+    expect(Object.fromEntries(layOutWeek(dishesOf(ids), freeDays, { weekendDish: "fisk" }))).toEqual(expected);
   });
 });
 
@@ -156,7 +156,7 @@ test("BR-5-D i slumpade veckor hamnar helgens rätt där den räknas som helgens
     const kept = weekendDish(request, freeDays);
     if (!kept) continue;
     const week = weekOf({ ...request, weekendDish: kept });
-    const placed = layOutWeek(week.flatMap((id) => tagged.filter((each) => each.id === id)), freeDays, kept);
+    const placed = layOutWeek(week.flatMap((id) => tagged.filter((each) => each.id === id)), freeDays, { weekendDish: kept });
     expect(placed.size).toBe(week.length);
     expect(dishOnWeekend([...placed].map(([id, day]) => ({ id, day })))?.id).toBe(kept);
   }
