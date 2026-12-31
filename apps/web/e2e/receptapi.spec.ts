@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { askReceptApi } from "../../../supabase/functions/fraga-receptapi/ask-receptapi";
 import { databaseFor } from "../../../supabase/functions/fraga-receptapi/database";
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
-import { chooseRecipe } from "./choose-recipe";
+import { chooseRecipe, planWeek } from "./choose-recipe";
 import { goTo, monday } from "./open-list";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -306,4 +306,16 @@ test("BR-11-A, BR-11-D ett sparat recept vars rader appen har lärt sig läsa f�
   await expect(titles(page).filter({ hasText: "Nätets sparade" })).toBeVisible();
   await titles(page).filter({ hasText: "Nätets sparade" }).click();
   await expect(page.getByText("Osäker rad.")).toHaveCount(0);
+});
+
+test("SYN-6-F saknas rätter till det som behöver ätas upp söker appen på varan när en tom vecka planeras", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { useUp: ["2 st purjo"] });
+  const asked = await turnOn(page, answerFor(account));
+  await openSuggestions(page, account);
+  await expect(count(page)).toHaveText("7 av 7 valda");
+  const chosen = page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Ta bort / }), hasText: "Använder upp purjo" });
+  await expect(chosen.filter({ hasText: "Nätets purjo" })).not.toHaveCount(0);
+  // Only the name of the ware, and nothing else about the household.
+  expect(asked.map((body) => JSON.parse(body))).toEqual([{ types: expect.any(Array), count: 12, wares: ["purjo"], wareTypes: expect.any(Array) }]);
 });

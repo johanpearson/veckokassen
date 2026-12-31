@@ -24,7 +24,7 @@ const leeksIn = (week: readonly string[]) => week.filter((id) => id.startsWith("
 
 describe("SYN-6-A vad som går att skriva in", () => {
   test.each([["purjo", "purjo"], ["Purjolök ", "purjolök"], ["en halv purjo", "purjo"], ["2 dl grädde", "grädde"], ["morot", "morötter"], ["2 morötter", "morötter"], ["Crème fraîche", "crème fraiche"], ["kyckling", "kyckling"], ["köttfärs", "köttfärs"]])("%s är %s", (text, name) => expect(readWareToUseUp(text)?.name).toBe(name));
-  test.each(["", "fisk", "vatten", "grönsaker", "xylofon", "tandkräm", "kokt ris", "purjo och morot", "rester", "2"])("appen gissar inte vad %j är", (text) => expect(readWareToUseUp(text)).toBeUndefined());
+  test.each(["", "fisk", "vatten", "grönsaker", "xylofon", "tandkräm", "kokt ris", "purjo och morot", "rester", "2", "purjo 070-1234567", "kyckling 19850101-1234", "lax 2026", "annas kyckling"])("appen gissar inte vad %j är", (text) => expect(readWareToUseUp(text)).toBeUndefined());
 });
 
 describe("SYN-6-C vad som använder varan", () => {
