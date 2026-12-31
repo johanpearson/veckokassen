@@ -1,4 +1,4 @@
-import { layOutWeek } from "@veckokassen/domain";
+import { dishesToUseUp, layOutWeek } from "@veckokassen/domain";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import { tagsOf } from "../recipes/tags-of";
 import { type Dishes, dayOf } from "./week-days";
@@ -20,9 +20,14 @@ export function freeDays({ firstDay, dishes, recipeIds }: WeekToFill): readonly 
   return Array.from({ length: 8 - firstDay }, (_, index) => firstDay + index).filter((day) => !taken.includes(day));
 }
 
-/** The recipes on the free days of the week. The dearer one is on the weekend. */
-export function laidOut(recipes: readonly SavedRecipe[], week: WeekToFill, dearerDish?: string): readonly PlacedDish[] {
-  const placed = layOutWeek(recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, tags: tagsOf(recipe) })), freeDays(week), dearerDish);
+interface Wishes {
+  readonly dearerDish?: string | undefined;
+  readonly useUp?: readonly string[] | undefined;
+}
+
+/** The recipes on the free days of the week. The dearer one is on the weekend, and the first one for each ware that is to be used up comes early. */
+export function laidOut(recipes: readonly SavedRecipe[], week: WeekToFill, { dearerDish, useUp = [] }: Wishes = {}): readonly PlacedDish[] {
+  const placed = layOutWeek(recipes.map((recipe) => ({ id: recipe.id, minutes: recipe.minutes, tags: tagsOf(recipe) })), freeDays(week), { weekendDish: dearerDish, early: dishesToUseUp(recipes, useUp) });
   return recipes.map(({ id }) => ({ id, day: placed.get(id) }));
 }
 

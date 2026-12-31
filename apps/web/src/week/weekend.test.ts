@@ -11,7 +11,7 @@ import { itemsFor } from "./week-items";
 import type { WeekPlan } from "./week-plan";
 import { dearerItemsIn } from "./weekend";
 
-const plan: WeekPlan = { adults: 2, children: [], dinners: 5, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "budget", budget: 110, dearerWeekend: true };
+const plan: WeekPlan = { adults: 2, children: [], dinners: 5, lunchboxes: 0, fisk: null, vego: null, kyckling: null, nöt: null, fläsk: null, snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false, priceLevel: "budget", budget: 110, dearerWeekend: true, useUp: [] };
 /** 500 g of one ware for two, with the ware as its id. */
 const using = (item: string, change: Partial<AnyRecipe> = {}): AnyRecipe => ({
   id: item,
@@ -41,7 +41,7 @@ describe.each(["budget", "cheapest"] as const)("BR-5-D med %s och en dyrare rät
     for (const { weekIds, dearerDish = "" } of weeks) {
       expect(weekIds).toHaveLength(5);
       expect(dearIn(weekIds.filter((id) => id !== dearerDish))).toEqual([]);
-      const placed = laidOut(recipes.filter(({ id }) => weekIds.includes(id)), week, dearerDish);
+      const placed = laidOut(recipes.filter(({ id }) => weekIds.includes(id)), week, { dearerDish });
       expect(placed.find(({ id }) => id === dearerDish)?.day).toBe(5);
     }
     expect(dearIn(weeks.map(({ dearerDish }) => dearerDish)).length).toBeGreaterThan(1);

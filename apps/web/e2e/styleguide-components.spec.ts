@@ -149,7 +149,8 @@ for (const [name, show] of Object.entries(states)) {
 }
 
 test("BR-13-B kryssrutor och val är minst 44 px höga", async ({ page }) => {
-  const heights = await page.locator("label").evaluateAll((labels) => labels.map((label) => label.getBoundingClientRect().height));
+  // The label of a text field is a heading, so the field is measured instead.
+  const heights = await page.locator("label:not(.ware-form label), .ware-form input").evaluateAll((controls) => controls.map((control) => control.getBoundingClientRect().height));
   expect(heights.length).toBeGreaterThan(5);
   expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
 });

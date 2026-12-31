@@ -10,6 +10,7 @@ import { RestText } from "./RestText";
 import { SwapButton } from "./SwapButton";
 import type { Swapping } from "./swap-in";
 import type { Week } from "./use-week";
+import { UsesUpText } from "./UsesUpText";
 import { weekTexts } from "./week.texts";
 import { weekLunchboxes } from "./week-lunchboxes";
 import type { Rests } from "./week-rests";
@@ -41,6 +42,7 @@ export function ChooseList({ recipes, week, store, swapping, rests }: ChooseList
               <div>
                 <h2>{title}</h2>
                 <RecipeFacts recipe={recipe} plan={week.plan} lunchboxes={inDish.get(id)} store={store} />
+                <UsesUpText recipe={recipe} plan={week.plan} />
                 <RestText recipeId={id} rests={rests} />
               </div>
             </a>

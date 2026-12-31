@@ -41,6 +41,8 @@ export interface SuggestionRequest {
   readonly lunchboxes: number;
   /** Those that are in the week already, in its order. The suggestions use up what they open. */
   readonly inWeek?: readonly LunchboxDish[];
+  /** Names of wares that the household has at home and wants to use up. Each gets a dish if it can. */
+  readonly useUp?: readonly string[] | undefined;
   /** The ids in the weeks that the person has seen and wants another than. Only for "cheapest", since the seed gives another week otherwise. */
   readonly seenWeeks?: readonly (readonly string[])[];
 }

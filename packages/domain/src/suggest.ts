@@ -4,6 +4,8 @@ import { budgetWeek } from "./budget-week.ts";
 import { cheapestWeek } from "./cheapest-week.ts";
 import { inBestWeek } from "./in-best-week.ts";
 import { lastResorts, lastResortsOf } from "./last-resort.ts";
+import { dishesFor } from "./dishes-for.ts";
+import { usingUp } from "./use-up.ts";
 import { possibleNext } from "./possible-next.ts";
 
 type Recipes = readonly PlannableRecipe[];
@@ -35,9 +37,14 @@ function othersAfter(possible: Recipes, chosen: Recipes): Recipes {
   return left[0]?.isReserve && chosen.length >= fewestPromised ? [] : left;
 }
 
+const chosenIn = ({ recipes, inWeek = [] }: SuggestionRequest): Recipes => recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id));
+
+/** What a dish in the week uses already needs no other dish. */
+const withoutUsed = (request: SuggestionRequest): SuggestionRequest => ({ ...request, useUp: usingUp(request.useUp).unusedIn(chosenIn(request)) });
+
 /** The recipes that decide which packages are open: what the household has chosen, or for an empty week the suggested ones. */
-function openingIn({ recipes, inWeek = [] }: SuggestionRequest) {
-  const already = recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id));
+function openingIn(request: SuggestionRequest) {
+  const already = chosenIn(request);
   return (suggested: Recipes) => (already.length > 0 ? already : suggested);
 }
 
@@ -61,13 +68,14 @@ function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionReque
 }
 
 /** The week as it is when it has the kept one already, or else filled around it. */
-function filledAround(kept: Recipes, fill: (chosen: Recipes) => Recipes): Recipes {
-  const free = fill([]);
-  return kept.every((recipe) => free.includes(recipe)) ? free : fill(kept);
+function filledAround(kept: Recipes, fillFrom: (kept: Recipes) => Recipes): Recipes {
+  const free = fillFrom([]);
+  return kept.every((recipe) => free.includes(recipe)) ? free : fillFrom(kept);
 }
 
 /** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
-export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
+export function suggest(asked: SuggestionRequest): Suggestions | "tooFew" {
+  const request = withoutUsed(asked);
   const { dinners, priceLevel } = request;
   // Only those that fit in some week that follows the choices.
   const mix = mixFor(request);
@@ -75,13 +83,17 @@ export function suggest(request: SuggestionRequest): Suggestions | "tooFew" {
   if (possible.length === 0) return "tooFew";
   const sortedForMix = sorting(mix);
 
-  const canFollow = inBestWeek(possible, request);
-  const fill = (chosen: Recipes): Recipes => {
-    // Those that cannot follow are left out first, so that a fish is only compared with other fish when the week must have one.
-    const [next] = chosen.length < dinners ? sortedForMix(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
-    return next ? fill([...chosen, next]) : chosen;
+  const fillFrom = (kept: Recipes): Recipes => {
+    const canFollow = inBestWeek(possible, request, kept);
+    const fill = (chosen: Recipes): Recipes => {
+      // Those that cannot follow are left out first, so that a fish is only compared with other fish when the week must have one.
+      const [next] = chosen.length < dinners ? sortedForMix(without(possible, chosen).filter(canFollow(chosen)), chosen, chosen.length) : [];
+      return next ? fill([...chosen, next]) : chosen;
+    };
+    return fill(kept);
   };
-  const varied = filledAround(possible.filter(({ id }) => id === request.weekendDish), fill);
+  const kept = dishesFor(possible, request, sortedForMix)(possible.filter(({ id }) => id === request.weekendDish));
+  const varied = filledAround(kept, fillFrom);
   const week = priceLevel === "any" ? varied : pricedWeek(varied, possible, request);
 
   const sorted = mix === request ? sortedForMix : sorting(request);

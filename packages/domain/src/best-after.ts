@@ -1,6 +1,7 @@
 import { byPrice } from "./by-price.ts";
 import { byKind, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { type LunchboxDish, lunchboxesIn } from "./lunchboxes.ts";
+import { usingUp } from "./use-up.ts";
 import { type FreshNeeds, freshNeeds, reuseAfter } from "./opened-wares.ts";
 
 type Recipes = readonly PlannableRecipe[];
@@ -43,16 +44,18 @@ function reuseIn({ portions, lunchboxes, inWeek = [] }: SuggestionRequest) {
   };
 }
 
-/** Compares the given recipes, which are sorted by bestFirst already. Between those that are as good, the one that uses the most of what the week opens goes first. */
+/** Compares the given recipes, which are sorted by bestFirst already. First the one that uses the most of what is to be used up and that the week does not use. Between those that are as good, the one that uses the most of what the week opens. */
 export function bestAfter(request: SuggestionRequest) {
   const kind = byKind(request);
   const [price, reuse] = [byPrice(request, kind), reuseIn(request)];
+  const { unusedIn, countIn } = usingUp(request.useUp);
   return (week: Recipes, among: Recipes, isPreferred: (recipe: PlannableRecipe) => boolean = () => false) => {
     const priceAmong = price(among);
     const kronor = new Map(request.recipes.map((recipe) => [recipe, 0]));
     const reuseOf = reuse(week);
     for (const recipe of kronor.keys()) kronor.set(recipe, week.includes(recipe) ? 0 : reuseOf(recipe));
+    const unused = unusedIn(week);
     const reused = (recipe: PlannableRecipe) => kronor.get(recipe) ?? 0;
-    return (a: PlannableRecipe, b: PlannableRecipe) => kind(a, b) || Number(isPreferred(b)) - Number(isPreferred(a)) || priceAmong(a, b) || reused(b) - reused(a);
+    return (a: PlannableRecipe, b: PlannableRecipe) => countIn(b, unused) - countIn(a, unused) || kind(a, b) || Number(isPreferred(b)) - Number(isPreferred(a)) || priceAmong(a, b) || reused(b) - reused(a);
   };
 }

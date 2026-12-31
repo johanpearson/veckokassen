@@ -100,9 +100,9 @@ function lowestPenalty(recipes: Recipes, chosen: Recipes, choices: Choices): num
   return ways.get(0) ?? Number.POSITIVE_INFINITY;
 }
 
-/** Whether a recipe can come next, so that the others can still fill one of the best weeks: as few as possible beyond two with the same main ware, then from the latest weeks, and then from the reserve. */
-export function inBestWeek(recipes: Recipes, choices: Choices) {
-  const best = lowestPenalty(recipes, [], choices);
+/** Whether a recipe can come next, so that the others can still fill one of the best weeks: as few as possible beyond two with the same main ware, then from the latest weeks, and then from the reserve. The kept ones are in the week whatever they are. */
+export function inBestWeek(recipes: Recipes, choices: Choices, kept: Recipes = []) {
+  const best = lowestPenalty(recipes, kept, choices);
   return (chosen: Recipes) => {
     const known = new Map<string, boolean>();
     return (recipe: PlannableRecipe): boolean => {

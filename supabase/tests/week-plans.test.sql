@@ -90,6 +90,14 @@ select is(public.change_week_plan('2026-W50', '{"dearerWeekend": false}') -> 'de
 select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W14', change), '23514', null, 'BR-5-D går inte att spara: ' || change)
   from unnest(array['{"dearerWeekend": 1}', '{"dearerWeekend": "true"}', '{"dearerWeekend": null}', '{"dearerWeekend": [true]}']) as change;
 
+select is(public.change_week_plan('2026-W49', '{"useUp": ["purjo", "grädde"]}') - '{adults,children}'::text[], '{"useUp": ["purjo", "grädde"]}', 'SYN-6-A varor som behöver ätas upp sparas för en vecka');
+select is(public.change_week_plan('2026-W48', '{"dinners": 4}') -> 'useUp', null, 'SYN-6-B en annan vecka har inga varor');
+select is(public.change_week_plan('2026-W49', '{"useUp": []}') -> 'useUp', '[]', 'SYN-6-A varorna går att ta bort');
+select is(public.change_week_plan('2026-W49', '{"useUp": ["dill"]}') -> 'useUp', '["dill"]', 'SYN-6-A listan ersätts och slås inte ihop');
+select throws_ok(format('select public.change_week_plan(%L, %L)', '2027-W14', change), '23514', null, 'SYN-6-A går inte att spara: ' || change)
+  from unnest(array['{"useUp": "purjo"}', '{"useUp": null}', '{"useUp": [1]}', '{"useUp": [""]}', '{"useUp": [["purjo"]]}', '{"useUp": ["a", "b", "c", "d", "e", "f"]}', '{"useUp": ["' || repeat('a', 61) || '"]}']) as change;
+select throws_ok($$select public.change_usual_plan('{"useUp": ["purjo"]}')$$, '23514', null, 'SYN-6-B varorna går inte att spara som standardval');
+
 -- The usual choices. Weeks 10 and 11 have a recipe, and only week 11 has choices of its own.
 select public.save_own_recipe('dddddddd-0000-0000-0000-000000000000', 'Ris', 20, 2, null, '[{"original": "2 dl ris", "status": "clear", "item": "ris", "amount": 2, "unit": "dl"}]');
 insert into public.week_recipes (week, recipe_id) select week, 'dddddddd-0000-0000-0000-000000000000' from unnest(array['2027-W10', '2027-W11']) as week;
@@ -110,6 +118,7 @@ select is_empty($$select defaults from public.households where id = 'aaaaaaaa-00
 select is_empty($$select preferences from public.week_plans where preferences ? 'kalorisnål'$$, 'BR-8-C det andra hushållets önskemål om näring ger noll rader');
 select is_empty($$select preferences from public.week_plans where preferences ? 'atLeast'$$, 'BR-8-C det andra hushållets val av minst ger noll rader');
 select is_empty($$select preferences from public.week_plans where preferences ? 'dearerWeekend'$$, 'BR-8-C det andra hushållets val av en dyrare rätt ger noll rader');
+select is_empty($$select preferences from public.week_plans where preferences ? 'useUp'$$, 'SYN-6-B det andra hushållets varor ger noll rader');
 select is(public.change_usual_plan('{"dinners": 1}'), '{"dinners": 1}', 'BR-8-C det egna hushållets standardval ändras');
 
 -- An account without a household.

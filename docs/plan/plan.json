@@ -95,6 +95,36 @@
      "text": "Förslaget visar vilken vara det använder resten av."
     }
    ]
+  },
+  {
+   "id": "SYN-6",
+   "title": "Behöver ätas upp",
+   "statement": "Hushållet ska kunna skriva in vad som behöver ätas upp, så att veckan planeras efter det.",
+   "normative_strength": "should",
+   "why": "Mindre mat slängs, och det som redan är köpt används.",
+   "verification_note": "Enhetstest på planeraren: en vara får en rätt men inte fler. E2E där en vara skrivs in och veckan fylls.",
+   "acceptance_criteria": [
+    {
+     "id": "SYN-6-A",
+     "text": "Under Planera går det att skriva in högst fem råvaror och ta bort dem igen. Det är frivilligt. Känner appen inte igen varan säger den det och sparar den inte."
+    },
+    {
+     "id": "SYN-6-B",
+     "text": "Varorna delas i hushållet och gäller bara den veckan. De finns aldrig bland standardvalen."
+    },
+    {
+     "id": "SYN-6-C",
+     "given": "en tom vecka och varor som behöver ätas upp",
+     "when": "veckan fylls",
+     "then": "får varje vara en rätt om det går, men inte fler rätter för samma varas skull. Allergier, ogillat, hur ofta och budgeten går före. Rätterna går före hjärtan, stil, startpaketets plats som reserv och det som hushållet nyss har ätit, och med så billigt som möjligt väljs den billigaste veckan med dem. Får inte alla plats får så många varor som möjligt en rätt. Rätterna hamnar på de första lediga dagarna, utom helgens dyrare rätt. Rätten är märkt med varan, och appen säger vilka varor som inte fick någon rätt"
+    },
+    {
+     "id": "SYN-6-D",
+     "given": "en vecka som redan har rätter",
+     "when": "någon skriver in en vara",
+     "then": "ändras ingenting i veckan. Rätter som använder varan kommer först bland förslagen och vid Byt, tills en rätt i veckan använder den"
+    }
+   ]
   }
  ],
  "start": "hem",
@@ -2849,7 +2879,7 @@
    "group": "Modulgränser",
    "summary": "Ren funktion som väljer recept",
    "signature": "suggest(request med recept, val, butik, seed och helgens rätt): { week, others } | tooFew; weekendDish(request, lediga dagar): id | undefined; replacementFor(request, swap): id | undefined",
-   "note": "Hur ofta, allergier och ogillat går alltid först. En mattyp är exakt så många eller minst så många. Över minst väljs fler på samma villkor som för Fritt. Startpaketets recept är reserv tills hushållet ger dem ett hjärta, utom med så billigt som möjligt, där de tävlar på pris som alla andra. Veckan får så få ur reserven som möjligt, men hellre ett ur reserven än ett från de fyra senaste veckorna. Det som ni åt senast kommer allra sist, även med hjärta. Förslagen att byta till fylls på ur reserven bara upp till 10 recept. Sedan kommer recept med någon av de valda stilarna, även före hjärtmärkta. Byt ger ett recept i veckan samma mattyper. Med budget eller så billigt som möjligt sorteras resten efter pris per portion, räknat på det hushållet behöver och med samma prisregler som listan. Är skillnaden till gruppens billigaste högst 10 procent går hjärtmärkta recept först, sedan recept med extrapris, sedan det billigaste. Med budget börjar veckan som när priset inte spelar någon roll. Sedan byts så få rätter som möjligt tills inköpslistan i hela förpackningar kostar högst 90 procent av budgeten, eller högst hela budgeten om det inte går. En hjärtmärkt rätt byts hellre mot en annan hjärtmärkt, och en ny mot en ny. Ryms ingen vecka tas så få som möjligt ur startpaketet, och ryms den inte då heller visas den billigaste. Med så billigt som möjligt är veckan den med flest hjärtmärkta recept av dem som kostar högst 10 procent mer än den billigaste, och vid lika många den med lägst summa. Den som ber om en ny vecka får en annan inom samma gräns, med så få av de visade rätterna som möjligt. Ordningen gäller hur recepten visas och vilka som går att byta till. Priserna är från en butik i taget. Det är den som är vald för veckan, annars den där listan blir billigast. En tom vecka planeras för varje butik och får den billigaste. Tillåter hushållet en dyrare rätt på helgen väljs den först, som när priset inte spelar någon roll: ett långkok om helgen hade fått ett, annars det recept som väljs först. Sedan söks resten av veckan runt den, och det som den kostar ensam, utan matlådor, räknas inte i summan. Byt på den ser inte till priset. Har alla veckor med den redan visats väljs en annan till helgen. I en vecka som är utlagd är det rätten på lördag, annars den på fredag. Med spelar ingen roll får hjärtmärkta recept förtur. Mellan recept som passar lika bra väljs det som använder upp mest av de färskvaror som veckan redan öppnar, räknat i kronor på hela förpackningar. Högst två middagar i veckan har samma huvudråvara, om inte hur ofta kräver fler. Det går före reserven, de senaste veckorna och stil. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
+   "note": "Hur ofta, allergier och ogillat går alltid först. En mattyp är exakt så många eller minst så många. Över minst väljs fler på samma villkor som för Fritt. Startpaketets recept är reserv tills hushållet ger dem ett hjärta, utom med så billigt som möjligt, där de tävlar på pris som alla andra. Veckan får så få ur reserven som möjligt, men hellre ett ur reserven än ett från de fyra senaste veckorna. Det som ni åt senast kommer allra sist, även med hjärta. Förslagen att byta till fylls på ur reserven bara upp till 10 recept. Sedan kommer recept med någon av de valda stilarna, även före hjärtmärkta. Byt ger ett recept i veckan samma mattyper. Med budget eller så billigt som möjligt sorteras resten efter pris per portion, räknat på det hushållet behöver och med samma prisregler som listan. Är skillnaden till gruppens billigaste högst 10 procent går hjärtmärkta recept först, sedan recept med extrapris, sedan det billigaste. Med budget börjar veckan som när priset inte spelar någon roll. Sedan byts så få rätter som möjligt tills inköpslistan i hela förpackningar kostar högst 90 procent av budgeten, eller högst hela budgeten om det inte går. En hjärtmärkt rätt byts hellre mot en annan hjärtmärkt, och en ny mot en ny. Ryms ingen vecka tas så få som möjligt ur startpaketet, och ryms den inte då heller visas den billigaste. Med så billigt som möjligt är veckan den med flest hjärtmärkta recept av dem som kostar högst 10 procent mer än den billigaste, och vid lika många den med lägst summa. Den som ber om en ny vecka får en annan inom samma gräns, med så få av de visade rätterna som möjligt. Ordningen gäller hur recepten visas och vilka som går att byta till. Priserna är från en butik i taget. Det är den som är vald för veckan, annars den där listan blir billigast. En tom vecka planeras för varje butik och får den billigaste. Tillåter hushållet en dyrare rätt på helgen väljs den först, som när priset inte spelar någon roll: ett långkok om helgen hade fått ett, annars det recept som väljs först. Sedan söks resten av veckan runt den, och det som den kostar ensam, utan matlådor, räknas inte i summan. Byt på den ser inte till priset. Har alla veckor med den redan visats väljs en annan till helgen. I en vecka som är utlagd är det rätten på lördag, annars den på fredag. Med spelar ingen roll får hjärtmärkta recept förtur. Mellan recept som passar lika bra väljs det som använder upp mest av de färskvaror som veckan redan öppnar, räknat i kronor på hela förpackningar. Högst två middagar i veckan har samma huvudråvara, om inte hur ofta kräver fler. Det går före reserven, de senaste veckorna och stil. Det som behöver ätas upp (useUp) får först en rätt per vara, även ur reserven eller från de senaste veckorna, och resten av veckan fylls runt dem. Med en budget byts de bara när ingen vecka med dem ryms. Samma seed ger samma förslag, så den går att testa. Ingen AI i drift.",
    "satisfies": [
     "BR-2-A",
     "BR-2-G",
@@ -2858,6 +2888,8 @@
     "BR-5-B",
     "BR-10-A",
     "SYN-5-A",
+    "SYN-6-C",
+    "SYN-6-D",
     "BR-5-C",
     "BR-5-D"
    ]
@@ -3940,14 +3972,16 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, vilka mattyper som är minst (atLeast), stil, pris, budget och om en rätt på helgen får vara dyrare (dearerWeekend). Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har hushållets standardval. När standardvalen ändras får veckor som redan har recept en rad med sina gamla val. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, vilka mattyper som är minst (atLeast), stil, pris, budget, om en rätt på helgen får vara dyrare (dearerWeekend) och vad som behöver ätas upp (useUp, högst fem namn). useUp gäller bara veckan och finns aldrig bland standardvalen. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har hushållets standardval. När standardvalen ändras får veckor som redan har recept en rad med sina gamla val. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
     "BR-2-B",
     "BR-3-A",
     "BR-5-A",
     "BR-5-B",
-    "BR-5-D"
+    "BR-5-D",
+    "SYN-6-A",
+    "SYN-6-B"
    ],
    "fields": [
     {

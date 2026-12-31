@@ -1,4 +1,4 @@
-import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, usingUp, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -28,7 +28,7 @@ export interface Suggestion {
 
 /** With the store that the household has chosen, when the price matters. */
 export const choicesOf = ({ plan, exclusions: { allergies, dislikes }, stores }: Pick<LoadedWeek, "plan" | "exclusions" | "stores">) =>
-  JSON.stringify([plan.dinners, countedTypes.map((type) => (isAtLeast(type, plan) ? `minst ${plan[type]}` : plan[type])), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, hasDearerWeekend(plan), plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
+  JSON.stringify([plan.dinners, countedTypes.map((type) => (isAtLeast(type, plan) ? `minst ${plan[type]}` : plan[type])), wishedStyles.map((style) => plan[style]), plan.priceLevel, plan.priceLevel === "budget" ? plan.budget : undefined, plan.useUp, hasDearerWeekend(plan), plan.priceLevel === "any" ? undefined : stores.find(({ isForWeek }) => isForWeek)?.storeId, allergies, dislikes]);
 
 interface Wanted {
   readonly week: Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
@@ -64,6 +64,7 @@ const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
   inWeek: dishesIn({ recipeIds, dishes }, recipes),
+  useUp: plan.useUp,
   seenWeeks,
 });
 
@@ -81,6 +82,15 @@ function cheapestFirst(ids: readonly string[], request: SuggestionRequest): read
   const recipes = request.recipes.filter(({ id }) => ids.includes(id));
   const inOrder = recipes.toSorted(bestFirst({ ...request, recipes }));
   return [...new Set([...inOrder.map(({ id }) => id), ...ids])];
+}
+
+/** In a week that has recipes, those that use up what its dishes do not. An empty one is filled with them already. */
+function usingUpFirst(ids: readonly string[], { recipes, useUp, inWeek = [] }: SuggestionRequest): readonly string[] {
+  if (inWeek.length === 0) return ids;
+  const { unusedIn, countIn } = usingUp(useUp);
+  const unused = unusedIn(recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id)));
+  const counts = new Map(recipes.map((recipe) => [recipe.id, countIn(recipe, unused)]));
+  return ids.toSorted((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
 }
 
 interface Plan {
@@ -131,12 +141,12 @@ export function suggestionFor(asked: Asked): Suggested {
   const places = new Map(request.recipes.map((recipe) => [recipe.id, recipe.weeksAgo ? 2 : Number(recipe.isReserve)]));
   const placeOf = (id: string) => places.get(id) ?? 0;
   // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
-  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : [...weekIds, ...others].toSorted((a, b) => placeOf(a) - placeOf(b));
+  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : usingUpFirst([...weekIds, ...others].toSorted((a, b) => placeOf(a) - placeOf(b)), request);
   const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   // When the price does not matter, the week is planned without a store.
   const store = request.store ?? storeIn({ ...week, recipeIds: week.recipeIds.length > 0 ? week.recipeIds : weekIds }, { recipes: asked.recipes });
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : cheapestFirst(shown, request), count, storeId: store?.storeId, seenWeeks }, weekIds, dearerDish: request.weekendDish };
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : usingUpFirst(cheapestFirst(shown, request), request), count, storeId: store?.storeId, seenWeeks }, weekIds, dearerDish: request.weekendDish };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */

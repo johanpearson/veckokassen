@@ -913,6 +913,16 @@ html:has(.add-ware):has(.toast.surface-glass) {
   padding: 0 20px;
 }
 
+.not-used-up:not(:empty) {
+  display: block;
+  padding: var(--space-m) 20px 0;
+}
+
+/* The card has its own space below. */
+.use-up .ware-form {
+  margin-bottom: 0;
+}
+
 .budget {
   margin: var(--space-s) 20px;
   padding: var(--space-l);
@@ -1349,20 +1359,20 @@ html:has(.basket) {
 .folded .tags {
   margin: 12px 0 24px;
 }
-.dislikes {
+.ware-form {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-bottom: 20px;
 }
-.dislikes label {
+.ware-form label {
   font: var(--font-section);
 }
-.dislike-row {
+.ware-row {
   display: flex;
   gap: 8px;
 }
-.dislike-row input {
+.ware-row input {
   flex: 1;
   min-width: 0;
   height: 44px;
@@ -1373,7 +1383,7 @@ html:has(.basket) {
   color: inherit;
   font: inherit;
 }
-.dislike-row .mark {
+.ware-row .mark {
   padding: 0 14px;
 }
 .excluded {
