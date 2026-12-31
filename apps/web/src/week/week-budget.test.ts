@@ -102,3 +102,10 @@ test("BR-5-A, BR-6-C budgeten och bytena räknar med ett pris som hushållet har
   expect([kronor, left]).toEqual([45, -25]);
   expect(swaps.map(({ to, kronor: less }) => [to.id, less])).toEqual([["ris", 17]]);
 });
+
+test("SYN-6-E det som finns hemma dras av från summan, och utan mängd är priset detsamma", () => {
+  const kronorWith = (...useUp: string[]) => kronorOf({ plan: { ...plan, useUp } }).kronor;
+  expect(kronorWith("smör")).toBe(kronorWith());
+  expect(kronorWith("400 g smör")).toBe(0);
+  expect(kronorOf({ recipeIds: ["mycket smör", "ris"], plan: { ...plan, useUp: ["300 g smör"] } }).kronor).toBe(kronorOf({ recipeIds: ["ris"] }).kronor);
+});

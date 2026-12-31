@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, openTab, signIn } from "./accounts";
 import { chooseRecipe, planWeek } from "./choose-recipe";
-import { goTo, monday } from "./open-list";
+import { goTo, monday, openList } from "./open-list";
 import { option } from "./plan-screen";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -31,12 +31,16 @@ async function findRecipes(page: Page, wares: readonly string[], recipes: readon
 test("SYN-6-A, SYN-6-B varor som behöver ätas upp skrivs in på Planera och gäller bara den veckan", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold(), "planera");
   await add(page, "En halv purjo");
-  await expect(option(page, "Ta bort purjo")).toBeVisible();
+  await expect(option(page, "Ta bort purjo 0,5 st")).toBeVisible();
   await expect(field(page)).toHaveValue("");
   await write(page, "xylofon");
   await expect(page.getByRole("alert")).toContainText('Appen känner inte igen "xylofon".');
-  for (const ware of ["grädde", "dill", "broccoli", "kyckling"]) await add(page, ware);
+  await add(page, "2 dl grädde");
+  await expect(option(page, "Ta bort grädde 2 dl")).toBeVisible();
+  // Another amount takes the place of the first one.
+  for (const ware of ["grädde 3,5 dl", "dill", "broccoli", "kyckling"]) await add(page, ware);
   await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Ta bort grädde/ })).toHaveText("Grädde 3,5 dl");
   await write(page, "bacon");
   await expect(page.getByRole("alert")).toHaveText("Högst fem varor. Ta bort en för att lägga till en annan.");
   await expectToWorkOnPhones(page);
@@ -74,4 +78,21 @@ test("SYN-6-D en vecka som har rätter ändras inte, men rätten med varan komme
   await expect(page.getByText("Ingen rätt i veckan använder purjo.")).toBeVisible();
   await expect(option(page, "Ta bort Aaa ris")).toBeVisible();
   await expect(page.locator(".choose-list").first().getByRole("listitem").nth(1)).toContainText("Använder upp purjo");
+});
+
+test("SYN-6-E det som finns hemma dras av från listan, och listan räknas om när varan tas bort", { tag: "@webkit" }, async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseRecipe(account, "Aaa gryta", ["700 g smör", "200 g ris", "500 g pasta"]);
+  await planWeek(account, { useUp: ["200 g smör", "200 g ris", "pasta"] });
+  await openList(page, account);
+  await expect(page.getByRole("checkbox", { name: /^smör 500 g/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^pasta .*Ni har redan lite hemma$/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^ris/ })).toHaveCount(0);
+  await expectToWorkOnPhones(page);
+
+  // Somebody else in the household takes them away.
+  await planWeek(account, { useUp: [] });
+  await expect(page.getByRole("checkbox", { name: /^smör 2 × 500 g/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^ris/ })).toBeVisible();
+  await expect(page.getByText("Ni har redan lite hemma")).toHaveCount(0);
 });

@@ -6,6 +6,7 @@ import { freshWares } from "./fresh-wares.ts";
 import { itemsIn } from "./recipe-cost.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
 import { type ComparedProduct, ownPurchaseIn, productsFor, type StoreWithPrices } from "./store-purchase.ts";
+import { type FromStock, weekStock } from "./week-stock.ts";
 
 interface Ware {
   /** Where its packages start in the list of all packages. Much faster than its name, and the planner compares very many weeks. */
@@ -23,6 +24,8 @@ interface Need {
   readonly packs: readonly number[];
   /** Our own packages of a fresh ware with a certain amount, or else 0. */
   readonly freshPacks: number;
+  /** undefined when the household has not said that there is any at home. */
+  readonly fromStock: FromStock;
 }
 
 /** Not one more for a rounding error, as in packsNeeded. */
@@ -57,12 +60,13 @@ function kronorIn(packs: Float64Array, { first, price, kronorFor }: Ware): numbe
 }
 
 /** Adds what the recipes need. The arrays are only zeros before and after, and are used again since there are very many weeks. */
-function sumsIn(count: number) {
+function sumsIn(count: number, { takeFor }: Pick<ReturnType<typeof weekStock>, "takeFor">) {
   const packs = new Float64Array(count);
   const fresh = new Float64Array(count);
-  const add = ({ ware: { first }, packs: more, freshPacks }: Need) => {
-    for (let index = 0; index < more.length; index += 1) packs[first + index] = (packs[first + index] ?? 0) + (more[index] ?? 0);
-    fresh[first] = (fresh[first] ?? 0) + freshPacks;
+  const add = ({ ware: { first }, packs: more, freshPacks, fromStock }: Need) => {
+    const part = fromStock?.taker.part ?? 1;
+    for (let index = 0; index < more.length; index += 1) packs[first + index] = (packs[first + index] ?? 0) + (more[index] ?? 0) * part;
+    fresh[first] = (fresh[first] ?? 0) + freshPacks * part;
   };
   const take = (sum: { kronor: number; freshLeft: number }, { ware, packs: { length } }: Need) => {
     const { first, price } = ware;
@@ -75,6 +79,7 @@ function sumsIn(count: number) {
   };
   return (dishes: readonly (readonly Need[])[]): WeekKronor => {
     const sum = { kronor: 0, freshLeft: 0 };
+    takeFor(dishes);
     for (const needs of dishes) needs.forEach(add);
     for (const needs of dishes) needs.forEach((need) => take(sum, need));
     return sum;
@@ -89,15 +94,16 @@ export interface WeekKronor {
 }
 
 /** Counts what weeks of these recipes cost. A dish on the weekend that may cost more is taken off, as it is without lunch boxes. With them it would be free to put them all there. Reads the rows only once for each number of lunch boxes. */
-export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes, store, weekendDish }: Pick<SuggestionRequest, "portions" | "lunchboxes" | "store" | "weekendDish">): (week: readonly PlannableRecipe[]) => WeekKronor {
+export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunchboxes, store, weekendDish, stock }: Pick<SuggestionRequest, "portions" | "lunchboxes" | "store" | "weekendDish" | "stock">): (week: readonly PlannableRecipe[]) => WeekKronor {
+  const inStock = weekStock(stock);
   const { wareOf, count } = wareList(store);
   const needsOf = (recipe: PlannableRecipe, extra: number): readonly Need[] =>
-    itemsIn(recipe, portions + extra).flatMap((item) => {
+    itemsIn(recipe, portions + extra).flatMap(inStock.splitFor).flatMap(({ item, fromStock }) => {
       const purchase = ownPurchaseIn(item, store);
       if (!purchase) return [];
       const { price, packs: used } = packsUsed(purchase);
       const packs = [used, ...productsFor(item, store).map((product) => packsNeeded(item, product).needed)];
-      return [{ ware: wareOf(item, price), packs, freshPacks: freshWares.has(item.name) && !item.hasUnmeasured ? used : 0 }];
+      return [{ ware: wareOf(item, price), packs, fromStock, freshPacks: freshWares.has(item.name) && !item.hasUnmeasured ? used : 0 }];
     });
   /** By the number of lunch boxes. All the wares are in the first one, so count is right before the others are read. */
   const dishOf = (recipe: PlannableRecipe) => {
@@ -105,7 +111,7 @@ export function weekKronor(recipes: readonly PlannableRecipe[], { portions, lunc
     return { id: recipe.id, isSuitable: recipe.tags.includes("matlåda"), needsWith: (extra: number) => (known[extra] ??= needsOf(recipe, extra)) };
   };
   const dishes = new Map(recipes.map((recipe) => [recipe, dishOf(recipe)]));
-  const sumOf = sumsIn(count());
+  const sumOf = sumsIn(count(), inStock);
 
   return (week) => {
     // A suggested week is saved by id, and the lunch boxes are spread in the order of the week.

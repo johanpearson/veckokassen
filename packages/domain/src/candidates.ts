@@ -7,6 +7,7 @@ import { rankIn } from "./rank-in.ts";
 import { byPrice, type PriceLevel } from "./by-price.ts";
 import type { RecipeToBuy } from "./recipe-cost.ts";
 import type { RecipeTag } from "./recipe-tags.ts";
+import type { Stock } from "./stock.ts";
 import type { StoreWithPrices } from "./store-purchase.ts";
 import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
 import { hasFoodType } from "./tag-choice.ts";
@@ -43,6 +44,8 @@ export interface SuggestionRequest {
   readonly inWeek?: readonly LunchboxDish[];
   /** Names of wares that the household has at home and wants to use up. Each gets a dish if it can. */
   readonly useUp?: readonly string[] | undefined;
+  /** The same wares with how much there is, also those that a dish in the week uses already. It does not have to be bought. */
+  readonly stock?: Stock | undefined;
   /** The ids in the weeks that the person has seen and wants another than. Only for "cheapest", since the seed gives another week otherwise. */
   readonly seenWeeks?: readonly (readonly string[])[];
 }

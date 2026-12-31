@@ -39,3 +39,12 @@ test("BR-7-A, BR-15-D ett alternativ som är hoplagt för hela veckan byter inte
   expect(left(1)).toEqual([["smör", 70]]);
   expect(left(2)).toEqual([["smör", 20]]);
 });
+
+test("SYN-6-E det som finns hemma räcker till de första rätterna, och resten köps till dagarna efter", () => {
+  const left = (useUp: readonly string[], change: { readonly firstDay?: number } = {}) => itemsFor({ recipes, dishes, plan: { ...plan, useUp }, ...change }).items.filter(({ name }) => name === "ris").map(({ quantities, isPartlyAtHome }) => [quantities[0]?.amount, isPartlyAtHome]);
+  // 200 g on Monday and 300 g on Wednesday.
+  expect([left(["250 g ris"]), left(["250 g ris"], { firstDay: 2 })]).toEqual([[[250, undefined]], [[250, undefined]]]);
+  expect([left(["100 g ris"]), left(["100 g ris"], { firstDay: 2 })]).toEqual([[[400, undefined]], [[300, undefined]]]);
+  expect(left(["500 g ris"])).toEqual([]);
+  expect(left(["ris"])).toEqual([[500, true]]);
+});

@@ -117,6 +117,7 @@ export const shoppingTexts = {
   uncertain: (stores: readonly StoreTotal[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => storeName(store)))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
   withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(withoutPrice)} och är inte med i summan.`,
+  partlyAtHome: "Ni har redan lite hemma",
   noAmount: "Receptet anger ingen mängd.",
   isEstimated: "ca är vårt uppskattade pris.",
   isCorrected: "Ert pris är vad ni har betalat.",
