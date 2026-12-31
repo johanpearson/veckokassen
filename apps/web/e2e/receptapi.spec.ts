@@ -5,6 +5,7 @@ import { databaseFor } from "../../../supabase/functions/fraga-receptapi/databas
 import { type Account, callSupabase, createAccountInHouseholdOf, createAccountWithHousehold, signIn } from "./accounts";
 import { chooseRecipe } from "./choose-recipe";
 import { goTo, monday } from "./open-list";
+import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -124,6 +125,81 @@ test("BR-11-A en vecka som redan har recept hämtar inget, och samma recept häm
   }
 });
 
+/** A week with a recipe. ReceptAPI answers when the test says so. */
+async function openWithRecipe(page: Page, account: Account) {
+  let answer = () => {};
+  const mayAnswer = new Promise<void>((resolve) => (answer = resolve));
+  const asked = await turnOn(page, async (body) => {
+    await mayAnswer;
+    return answerFor(account)(body);
+  });
+  await chooseRecipe(account, "Aaa eget", ["2 dl ris"]);
+  await openSuggestions(page, account);
+  const before = await titles(page).allInnerTexts();
+  return { asked, answer, before };
+}
+const findMore = (page: Page) => page.getByRole("button", { name: "Hitta fler på nätet" });
+
+test("BR-11-E den som vill ha fler hämtar en omgång från nätet, och inget i veckan ändras", { tag: "@webkit" }, async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await callSupabase("/rest/v1/exclusions", { method: "POST", body: JSON.stringify({ kind: "allergy", name: "lupin" }) }, account.token);
+  const { asked, answer, before } = await openWithRecipe(page, account);
+  await findMore(page).click();
+  await expect(page.getByText("Letar recept på nätet. Det tar ungefär tio sekunder.")).toBeVisible();
+  await expect(findMore(page)).toBeDisabled();
+  answer();
+  await expect(page.getByText(/^\d+ nya recept ligger sist bland förslagen\.$/)).toBeVisible();
+  const after = await titles(page).allInnerTexts();
+  expect(after.slice(0, before.length)).toEqual(before);
+  expect(after.slice(before.length).every((title) => title.startsWith("Nätets") && !title.endsWith(" 0"))).toBe(true);
+  await expect(count(page)).toHaveText("1 av 7 valda");
+  expect(asked).toHaveLength(1);
+  await expectToWorkOnPhones(page);
+  // They are still there after a look at one of them.
+  await titles(page).last().click();
+  await goTo(page, "Tillbaka till veckans recept");
+  await expect(titles(page)).toHaveText(after);
+});
+
+for (const isBackFirst of [true, false]) {
+  test(`BR-11-E recepten kommer fram också när någon tittar på ett recept medan appen letar (tillbaka ${isBackFirst ? "före" : "efter"} svaret)`, async ({ page }) => {
+    const account = await createAccountWithHousehold();
+    const { asked, answer, before } = await openWithRecipe(page, account);
+    const isAsked = page.waitForRequest("**/functions/v1/fraga-receptapi");
+    await findMore(page).click();
+    await isAsked;
+    await titles(page).first().click();
+    if (!isBackFirst) {
+      const isAnswered = page.waitForResponse("**/functions/v1/fraga-receptapi");
+      answer();
+      await isAnswered;
+    }
+    await goTo(page, "Tillbaka till veckans recept");
+    if (isBackFirst) {
+      await expect(findMore(page)).toBeDisabled();
+      answer();
+    }
+    await expect(page.getByText(/nya recept ligger sist bland förslagen\.$/)).toBeVisible();
+    expect((await titles(page).allInnerTexts()).slice(before.length)).not.toEqual([]);
+    await expect(findMore(page)).toBeEnabled();
+    expect(asked).toHaveLength(1);
+  });
+}
+
+for (const [problem, text] of [["usedUp", "Dagens hämtningar från ReceptAPI är slut."], ["nothing", "Inget av recepten som vi hämtade från ReceptAPI gick att använda."], ["failed", "Det går inte att hämta från ReceptAPI just nu."]] as const) {
+  test(`BR-11-E går det inte att hitta fler säger appen det och behåller förslagen (${problem})`, async ({ page }) => {
+    const account = await createAccountWithHousehold();
+    await turnOn(page, async () => ({ problem }));
+    await chooseRecipe(account, "Aaa eget", ["2 dl ris"]);
+    await openSuggestions(page, account);
+    const before = await titles(page).allInnerTexts();
+    await findMore(page).click();
+    await expect(page.getByText(text)).toBeVisible();
+    await expect(findMore(page)).toBeEnabled();
+    await expect(titles(page)).toHaveText(before);
+  });
+}
+
 test("BR-11-A når appen inte ReceptAPI kommer förslagen från de andra recepten, och appen säger det", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await turnOn(page, async () => ({ problem: "failed" }));
@@ -150,7 +226,7 @@ test("BR-11-A är dagens gräns nådd frågar appen inte alls, men säger det", 
   expect(asked).toEqual([]);
 });
 
-test("BR-11-A källan är avstängd från början, och då görs och sägs inget", async ({ page }) => {
+test("BR-11-A, BR-11-E källan är avstängd från början, och då görs och sägs inget och knappen syns inte", async ({ page }) => {
   const account = await createAccountWithHousehold();
   const asked: string[] = [];
   page.on("request", (request) => void (request.url().includes("fraga-receptapi") && asked.push(request.url())));
@@ -169,6 +245,8 @@ test("BR-11-A källan är avstängd från början, och då görs och sägs inget
   expect(await (await status).json()).toBe("off");
   await expect(count(page)).toHaveText("7 av 7 valda");
   await expect(page.getByText("ReceptAPI")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  await expect(findMore(page)).toHaveCount(0);
   expect(asked).toEqual([]);
   // The function gets the same answer, and the names of its questions are right.
   const { VITE_SUPABASE_URL: supabaseUrl, VITE_SUPABASE_KEY: apikey = "" } = process.env;

@@ -995,6 +995,12 @@ html:has(.add-ware):has(.toast.surface-glass) {
   margin: 10px 0 4px;
 }
 
+.more-from-web {
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--space-m);
+}
+
 .more-recipes {
   display: flex;
   flex-direction: column;

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { isSameWeek } from "@veckokassen/domain";
 import { recall, remember } from "../navigation/memory";
 import type { AnyRecipe } from "../recipes/saved-recipes";
-import { choicesOf, type Suggestion, suggestionFor } from "./suggestion-for";
+import { choicesOf, limitsFor, type Suggestion, suggestionFor } from "./suggestion-for";
 import { laidOut } from "./lay-out";
 import { planLeft } from "./plan-left";
 import { type LatestSwap, swapIn, type Swapping, withSwap } from "./swap-in";
@@ -79,13 +79,21 @@ function isToBeFilled(week: Week, suggestion: Suggestion): boolean {
 const canBeFilled = ({ recipeIds, problem, clearing }: Week) => recipeIds?.length === 0 && !problem && !clearing.isCleared;
 
 /** From what is remembered, since more can have changed while the week was saved. undefined when the person has left the screen. */
-function rememberSwap(week: Week, change: LatestSwap): Suggestion | undefined {
+function rememberChange(week: Week, changed: (shown: Suggestion) => Suggestion): Suggestion | undefined {
   const shown = rememberedFor(week);
   if (!shown) return undefined;
-  const suggestion = { ...shown, recipeIds: withSwap(shown.recipeIds, change) };
+  const suggestion = changed(shown);
   remember({ suggestion } satisfies Memory);
   return suggestion;
 }
+
+/** Last, also after what somebody else has put in the week, so that nothing moves. Counted again when there was no week, since there can be one now. */
+const withFound = (ids: readonly string[], recipes: readonly AnyRecipe[], week: Week) => (shown: Suggestion): Suggestion => {
+  const added = ids.filter((id) => !shown.recipeIds.includes(id));
+  const { recipeIds } = week;
+  const count = shown.count === 0 && recipeIds ? limitsFor({ week: { ...week, recipeIds }, recipes, swappedOut: swappedOut(week) }).count : shown.count + added.length;
+  return { ...shown, recipeIds: [...new Set([...shown.recipeIds, ...(recipeIds ?? []), ...added])], count };
+};
 
 /** Without a new week the old one stays, and the screen says why. */
 const isPutIn = (week: Week, shown: Shown, recipes: readonly AnyRecipe[]) => shown.weekIds.length === 0 || layOut(week, shown, recipes);
@@ -98,7 +106,7 @@ interface Asked extends Pick<Shown, "suggestion"> {
 
 function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["swap"] {
   const show = (change: LatestSwap, latest?: Pick<Shown, "latestSwap">) => {
-    const next = rememberSwap(week, change);
+    const next = rememberChange(week, (before) => ({ ...before, recipeIds: withSwap(before.recipeIds, change) }));
     if (next) setLatest({ suggestion: next, weekIds: [], ...latest });
   };
   return (from, target) => {
@@ -109,6 +117,12 @@ function swapping({ suggestion, week, recipes, setLatest }: Asked): Swapping["sw
     return "swapped";
   };
 }
+
+const addingTo = (week: Week, setLatest: (changed: (before: Shown) => Shown) => void) => (ids: readonly string[], loaded: readonly AnyRecipe[]) => {
+  const suggestion = rememberChange(week, withFound(ids, loaded, week));
+  if (suggestion) setLatest((before) => ({ ...before, suggestion }));
+  return suggestion !== undefined;
+};
 
 /** The suggestions stay while the person opens recipes and changes the week. An empty week is only filled when the person has asked for it. */
 export function useSuggestion({ recipes, week }: { readonly recipes: readonly AnyRecipe[]; readonly week: Week }) {
@@ -126,5 +140,5 @@ export function useSuggestion({ recipes, week }: { readonly recipes: readonly An
     else if (another && isPutIn(week, another, recipes)) setLatest(another);
   };
   const swap = swapping({ suggestion, week, recipes, setLatest });
-  return { suggestion, suggestAnother, latestSwap, swap, notice: hasNoOther ? weekTexts.noOtherWeek : "" };
+  return { suggestion, suggestAnother, addFound: addingTo(week, setLatest), latestSwap, swap, notice: hasNoOther ? weekTexts.noOtherWeek : "" };
 }

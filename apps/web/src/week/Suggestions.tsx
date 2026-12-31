@@ -1,6 +1,7 @@
 import { fewestPromised } from "@veckokassen/domain";
 import { type RefObject, useEffect, useRef } from "react";
 import { BudgetNotice } from "./BudgetNotice";
+import { MoreFromWeb } from "./MoreFromWeb";
 import { SuggestAnother } from "./SuggestAnother";
 import { SuggestedList } from "./SuggestedList";
 import type { SuggestedRecipesProps } from "./SuggestedRecipes";
@@ -9,7 +10,7 @@ import { useSuggestion } from "./use-suggestion";
 import type { Week } from "./use-week";
 import { weekTexts } from "./week.texts";
 
-interface SuggestionsProps extends Pick<SuggestedRecipesProps, "recipes" | "everyRecipe"> {
+interface SuggestionsProps extends Pick<SuggestedRecipesProps, "recipes" | "everyRecipe" | "reload"> {
   /** New ones can be made. */
   isReady: boolean;
   week: Week;
@@ -17,8 +18,8 @@ interface SuggestionsProps extends Pick<SuggestedRecipesProps, "recipes" | "ever
   easingRef: RefObject<boolean>;
 }
 
-export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: SuggestionsProps) {
-  const { suggestion, suggestAnother, latestSwap, swap, notice } = useSuggestion({ recipes: everyRecipe, week });
+export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef, reload }: SuggestionsProps) {
+  const { suggestion, suggestAnother, addFound, latestSwap, swap, notice } = useSuggestion({ recipes: everyRecipe, week });
   const heading = useRef<HTMLHeadingElement>(null);
   // The pressed button disappeared with the old suggestions.
   useEffect(() => {
@@ -37,7 +38,9 @@ export function Suggestions({ recipes, everyRecipe, isReady, week, easingRef }: 
       </div>
       <output className="another-notice">{notice}</output>
       {count < fewestPromised && <TooFew count={count} recipes={everyRecipe} week={week} easingRef={easingRef} />}
-      <SuggestedList recipes={recipes} everyRecipe={everyRecipe} suggestion={suggestion} week={week} swapping={swapping} />
+      <SuggestedList recipes={recipes} everyRecipe={everyRecipe} suggestion={suggestion} week={week} swapping={swapping}>
+        <MoreFromWeb recipes={everyRecipe} week={week} isReady={isReady} reload={reload} onFound={addFound} />
+      </SuggestedList>
       <output className="visually-hidden">{latestSwap && weekTexts.swapped(latestSwap)}</output>
     </>
   );

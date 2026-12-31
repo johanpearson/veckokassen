@@ -8,7 +8,8 @@ export type ListStatus = "old" | "fresh" | "unreachable";
 
 interface LoadedRecipesProps<T extends SavedRecipe> {
   list: RecipeSource<T>;
-  children: (recipes: readonly T[], status: ListStatus, reload: () => Promise<void>) => ReactNode;
+  /** reload returns the new list, or undefined when it cannot be reached. */
+  children: (recipes: readonly T[], status: ListStatus, reload: () => Promise<readonly T[] | undefined>) => ReactNode;
 }
 
 /** Shows the latest list at once, while it is fetched again. */
@@ -19,9 +20,13 @@ export function LoadedRecipes<T extends SavedRecipe>({ list, children }: LoadedR
   const load = useCallback(
     () =>
       list.load().then((loaded) => {
-        if (loaded === "unreachable") return setStatus(loaded);
+        if (loaded === "unreachable") {
+          setStatus(loaded);
+          return undefined;
+        }
         setRecipes(loaded);
         setStatus("fresh");
+        return loaded;
       }),
     [list],
   );
