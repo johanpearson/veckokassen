@@ -129,6 +129,12 @@
      "given": "en vara med en mängd, till exempel 2 dl grädde",
      "when": "någon öppnar inköpslistan eller veckan planeras",
      "then": "dras mängden av från det som ska köpas, och resten räknas om till hela förpackningar. Räcker den till allt köps inget av varan. Summan, budgeten och så billigt som möjligt räknar med det. Räcker mängden till flera rätter får fler rätter använda varan. Utan mängd, eller när den inte går att räkna om till receptens enhet, står varan kvar till fullt pris med texten Ni har redan lite hemma"
+    },
+    {
+     "id": "SYN-6-F",
+     "given": "en vara som färre än två av hushållets recept som följer valen använder",
+     "when": "en tom vecka planeras",
+     "then": "söker appen på varan hos ReceptAPI, även när recepten annars räcker. Högst två varor söks per gång, bara sådana som appen känner igen, och bara namnet skickas. En vara som hushållet utesluter söks inte. Hittas inget fylls veckan med de recept som finns"
     }
    ]
   }
@@ -2584,13 +2590,21 @@
    "group": "Receptkällor",
    "summary": "Hämtar recept från ReceptAPI när någon planerar",
    "auth": "Inloggad medlem i ett hushåll",
-   "description": "Appen frågar när någon öppnar en tom vecka och har färre än tolv recept som följer valen, färre än sex nya, eller för få av en mattyp de har valt antal för. Reserven och recept från de fyra senaste veckorna räknas inte. Den frågar också när någon trycker på Hitta fler på nätet: då om tolv recept, av upp till tre mattyper som får vara i veckan, och slumpen väljer vilka. De nya läggs sist bland förslagen och veckan ändras inte. Varje mattyp utom vego har flera sökord, och slumpen väljer ett, så att all fisk inte blir lax. Räcker träffarna inte söker funktionen också på det vanligaste ordet. Bara recept av de mattyper som söks räknas. types är en till tre mattyper, count är hur många recept som fattas, högst tolv, och inget annat om hushållet skickas. Funktionen gör högst 15 anrop, ett i taget, och slutar när så många recept går att föreslå. Säger appen inget antal gäller tolv. Funktionen vet inte vad hushållet utesluter, så ett hämtat recept kan ändå falla bort. Då fyller reserven på. Recepten sparas i hushållet med originalraderna orörda och tolkningen bredvid, även de med en osäker rad, så att de inte hämtas igen. De som ingen har valt raderas inom 30 dagar. Före varje besök frågar funktionen databasen (claim_receptapi): högst 90 anrop per dag för alla hushåll, ett besök i taget, inget efter ett nekande och inget när källan är avstängd. Appen frågar först receptapi_status, så att funktionen inte startas i onödan. Bara Johan kan slå på källan och öppna igen, se docs/SETUP.md. Når vi inte tjänsten kommer förslagen från startpaketet och hushållets egna recept.",
+   "description": "Appen frågar när någon öppnar en tom vecka och har färre än tolv recept som följer valen, färre än sex nya, för få av en mattyp de har valt antal för, eller färre än två till en vara som behöver ätas upp. Reserven och recept från de fyra senaste veckorna räknas inte. Den frågar också när någon trycker på Hitta fler på nätet: då om tolv recept, av upp till tre mattyper som får vara i veckan, och slumpen väljer vilka. De nya läggs sist bland förslagen och veckan ändras inte. Varje mattyp utom vego har flera sökord, och slumpen väljer ett, så att all fisk inte blir lax. Räcker träffarna inte söker funktionen också på det vanligaste ordet. Bara recept av de mattyper som söks räknas. types är upp till tre mattyper, count är hur många recept av dem som fattas, högst tolv, wares är namnen på högst två varor som behöver ätas upp, och wareTypes är vilka mattyper rätterna till dem får vara. Inget annat om hushållet skickas, och funktionen släpper bara igenom varor som appen känner igen. Varorna söks först, med q, och varje vara får två rätter utöver count. Funktionen gör högst 15 anrop, ett i taget, och slutar när så många recept går att föreslå. Säger appen inget antal gäller tolv. Funktionen vet inte vad hushållet utesluter, så ett hämtat recept kan ändå falla bort. Då fyller reserven på. Recepten sparas i hushållet med originalraderna orörda och tolkningen bredvid, även de med en osäker rad, så att de inte hämtas igen. De som ingen har valt raderas inom 30 dagar. Före varje besök frågar funktionen databasen (claim_receptapi): högst 90 anrop per dag för alla hushåll, ett besök i taget, inget efter ett nekande och inget när källan är avstängd. Appen frågar först receptapi_status, så att funktionen inte startas i onödan. Bara Johan kan slå på källan och öppna igen, se docs/SETUP.md. Når vi inte tjänsten kommer förslagen från startpaketet och hushållets egna recept.",
    "request": {
     "types": [
      "fisk",
      "vego"
     ],
-    "count": 12
+    "count": 12,
+    "wares": [
+     "purjo"
+    ],
+    "wareTypes": [
+     "fisk",
+     "vego",
+     "kyckling"
+    ]
    },
    "responses": {
     "200": {
@@ -2598,7 +2612,7 @@
      "body": {}
     },
     "400": {
-     "description": "Inte en till tre kända mattyper, eller ett antal utanför 1 till 12."
+     "description": "Fler än tre mattyper eller två varor, någon okänd, ingen av dem alls, eller ett antal utanför 1 till 12."
     },
     "401": {
      "description": "Inte inloggad."
@@ -2609,6 +2623,7 @@
    },
    "satisfies": [
     "BR-11-A",
+    "SYN-6-F",
     "BR-11-E",
     "BR-11-C",
     "BR-11-D"

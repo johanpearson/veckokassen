@@ -1,4 +1,4 @@
-import { candidatesFor, type CountedType, countedTypes, isAtLeast, limitedTypes, mostSuggested, typeCounts } from "@veckokassen/domain";
+import { candidatesFor, type CountedType, countedTypes, exclusionOf, isAtLeast, isNameOfWare, limitedTypes, mostSuggested, toUseUp, typeCounts, usesOf } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -10,6 +10,9 @@ import type { LoadedWeek } from "./week-recipes";
 const enoughNew = 6;
 /** Each one is a call of the day's 100. */
 const maxTypes = 3;
+const maxWares = 2;
+/** With one the household cannot change to another. */
+const enoughWithWare = 2;
 
 interface Asked {
   readonly week: Pick<Week, "name"> & Pick<LoadedWeek, "recipeIds" | "dishes" | "recentWeeks" | "plan" | "exclusions">;
@@ -20,10 +23,14 @@ interface Asked {
 
 /** What to fetch from ReceptAPI. */
 export interface Question {
-  /** Those that the week lacks first. */
+  /** Those that the week lacks first. None when only the wares lack dishes. */
   readonly types: readonly CountedType[];
-  /** How many recipes that can be suggested. */
+  /** How many recipes of the types that can be suggested. */
   readonly count: number;
+  /** That are to be used up and have too few dishes. The function fetches two for each. */
+  readonly wares?: readonly string[];
+  /** What the dishes with the wares may be. */
+  readonly wareTypes?: readonly CountedType[];
 }
 
 /** What is missing for the week and those to change to. */
@@ -35,21 +42,41 @@ interface Missing {
   readonly inAll: number;
 }
 
-function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
-  const { plan } = week;
-  const others = recipes.filter((recipe) => !isReserve(recipe) && !weeksAgoOf(recipe, week));
-  const candidates = candidatesFor(requestWithout({ week, recipes: others, seed: 0, swappedOut }));
-  const free = candidates.filter((recipe) => limitedTypes(recipe, plan).length === 0);
-  const usable = freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => !free.includes(recipe));
-  const newIds = new Set(others.filter((recipe) => isNew(recipe, now)).map(({ id }) => id));
+/** The reserve and those of the last four weeks do not count. */
+const countedIn = ({ week, recipes }: Asked) => recipes.filter((recipe) => !isReserve(recipe) && !weeksAgoOf(recipe, week));
+const candidatesIn = (asked: Asked) => candidatesFor(requestWithout({ ...asked, recipes: countedIn(asked), seed: 0 }));
+
+/** With no free dinners only those of a chosen type can be in the week. */
+const withRoom = (candidates: ReturnType<typeof candidatesFor>, plan: Asked["week"]["plan"]) => (freeDinners(plan) > 0 ? candidates : candidates.filter((recipe) => limitedTypes(recipe, plan).length > 0));
+
+/** Only what the app knows as food, since the name is sent to ReceptAPI. */
+function waresFor(asked: Asked): readonly string[] {
+  const { plan, exclusions } = asked.week;
+  const candidates = withRoom(candidatesIn(asked), plan);
+  const isEaten = (ware: string) => !exclusionOf({ ingredients: [{ status: "clear", original: ware, item: ware }], statedAllergies: [] }, exclusions);
+  const isLacking = (ware: string) => candidates.filter((recipe) => usesOf(recipe, [ware]).length > 0).length < enoughWithWare;
+  return toUseUp(plan.useUp).useUp.filter((ware) => isNameOfWare(ware) && isEaten(ware) && isLacking(ware)).slice(0, maxWares);
+}
+
+function newOf(usable: ReturnType<typeof candidatesFor>, { recipes, now }: Asked) {
+  const newIds = new Set(recipes.filter((recipe) => isNew(recipe, now)).map(({ id }) => id));
+  return usable.filter(({ id }) => newIds.has(id));
+}
+
+/** The least numbers are taken from the same recipes, except for what is missing of them. */
+const leastFound = (plan: Asked["week"]["plan"], ofType: Missing["ofType"]) =>
+  countedTypes.filter((type) => isAtLeast(type, plan)).reduce((sum, type) => sum + (plan[type] ?? 0) - (ofType.get(type) ?? 0), 0);
+
+function missingFor(asked: Asked): Missing {
+  const { plan } = asked.week;
+  const candidates = candidatesIn(asked);
+  const usable = withRoom(candidates, plan);
   const ofType = new Map(typeCounts(usable, plan).filter(({ count, wanted }) => count < wanted).map(({ type, count, wanted }) => [type, wanted - count]));
   const open = candidates.filter((recipe) => limitedTypes(recipe, plan).every((type) => isAtLeast(type, plan)));
-  // The least numbers are taken from the same recipes, except for what is missing of them.
-  const least = countedTypes.filter((type) => isAtLeast(type, plan)).reduce((sum, type) => sum + (plan[type] ?? 0) - (ofType.get(type) ?? 0), 0);
   return {
     ofType,
-    ofFree: Math.max(0, freeDinners(plan) + least - open.length),
-    inAll: Math.max(0, mostSuggested - usable.length, enoughNew - usable.filter(({ id }) => newIds.has(id)).length),
+    ofFree: Math.max(0, freeDinners(plan) + leastFound(plan, ofType) - open.length),
+    inAll: Math.max(0, mostSuggested - usable.length, enoughNew - newOf(usable, asked).length),
   };
 }
 
@@ -71,8 +98,15 @@ export function moreFor(plan: Asked["week"]["plan"], chance: number): Question |
   return possible.length > 0 ? { types: startingAt(Math.floor(chance * possible.length), possible).slice(0, maxTypes), count: mostSuggested } : undefined;
 }
 
-/** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and those of the last four weeks do not count. */
+/** undefined when there are enough recipes that follow the choices, of each chosen type and with each ware that is to be used up too, and enough of them are new. */
 export function questionFor(asked: Asked): Question | undefined {
+  const [wares, ofTypes] = [waresFor(asked), questionOfTypes(asked)];
+  // With no kind of food there is no week to put them in.
+  const wareTypes = possibleTypes(asked.week.plan);
+  return wares.length > 0 && wareTypes.length > 0 ? { types: [], count: mostSuggested, ...ofTypes, wares, wareTypes } : ofTypes;
+}
+
+function questionOfTypes(asked: Asked): Question | undefined {
   const { ofType, ofFree, inAll } = missingFor(asked);
   const most = Math.max(0, ...ofType.values());
   if (inAll + most + ofFree === 0) return undefined;

@@ -73,6 +73,7 @@ export { rememberedWeeks, type WeeksAgo } from "./last-resort.ts";
 export { dishOnWeekend, layOutWeek } from "./lay-out-week.ts";
 export type { DishToPlace } from "./lay-out-week.ts";
 export { possibleNext } from "./possible-next.ts";
+export { isNameOfWare } from "./is-name-of-ware.ts";
 export { readWareToUseUp } from "./read-ware-to-use-up.ts";
 export { withoutStock } from "./stock.ts";
 export { dishesToUseUp, usesMoreOf, usesOf, usingUp } from "./use-up.ts";

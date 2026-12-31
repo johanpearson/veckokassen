@@ -105,3 +105,25 @@ test("BR-11-A de fyra senaste veckornas recept räknas inte till dem som räcker
 test("BR-11-A har ni valt bort alla mattyper finns inget att hämta", () => {
   expect(asked([], { fisk: 0, vego: 0, kyckling: 0, nöt: 0, fläsk: 0 })).toBeUndefined();
 });
+
+test("SYN-6-F har hushållet färre än två rätter till en vara söks den, även när recepten räcker", () => {
+  const leek = { ingredients: [{ status: "clear", original: "1 st purjolök", item: "purjolök", amount: 1, unit: "st" }] } satisfies Partial<AnyRecipe>;
+  const [first, second] = [fetched("a", leek), fetched("b", leek)];
+  const useUp = ["2 st purjo"];
+  expect(asked([...some(12), first], { useUp })).toEqual({ types: [], count: 12, wares: ["purjo"], wareTypes: ["fisk", "vego", "kyckling", "nöt", "fläsk"] });
+  expect(asked([...some(12), first, second], { useUp })).toBeUndefined();
+  // The starter pack is only a reserve.
+  expect(asked([...some(12), first, { ...second, householdId: null, receptapiSlug: null }], { useUp })?.wares).toEqual(["purjo"]);
+  // They have no room when all the dinners are of other kinds.
+  const chosen = [...some(9, { tags: ["fisk"] }), ...some(9, { tags: ["kyckling"] }), first, second];
+  expect(asked(chosen, { useUp, dinners: 5, fisk: 3, kyckling: 2 })).toMatchObject({ wares: ["purjo"], wareTypes: ["fisk", "kyckling"] });
+  expect(asked([], { useUp })).toMatchObject({ types: [expect.anything(), expect.anything(), expect.anything()], count: 12, wares: ["purjo"] });
+});
+
+test("SYN-6-F högst två varor söks, och bara sådana som appen känner igen och hushållet inte utesluter", () => {
+  expect(asked(some(12), { useUp: ["purjo", "dill", "broccoli"] })?.wares).toEqual(["purjo", "dill"]);
+  // The household in these tests is allergic to milk.
+  expect(asked(some(12), { useUp: ["grädde", "Anna Andersson", "purjo 070-1234567"] })).toBeUndefined();
+  expect(asked([], { useUp: [] })?.wares).toBeUndefined();
+  expect(asked([], { useUp: ["purjo"], fisk: 0, vego: 0, kyckling: 0, nöt: 0, fläsk: 0 })).toBeUndefined();
+});

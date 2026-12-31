@@ -67,7 +67,7 @@ test.each([["signed-out", 401], ["no-household", 403]] as const)("BR-11-A den so
   expect(steps).toEqual([]);
 });
 
-test.each([[null], [{}], [{ types: [] }], [{ types: "fisk" }], [{ types: ["annat"] }], [{ types: ["fisk", "vego", "kyckling", "nöt"] }], [{ types: ["fisk"], count: 0 }], [{ types: ["fisk"], count: 13 }], [{ types: ["fisk"], count: "4" }]])("BR-11-A frågan %j går inte att använda", async (body) => {
+test.each([[null], [{}], [{ types: [] }], [{ types: "fisk" }], [{ types: ["annat"] }], [{ types: ["fisk", "vego", "kyckling", "nöt"] }], [{ types: ["fisk"], count: 0 }], [{ types: ["fisk"], count: 13 }], [{ types: ["fisk"], count: "4" }], [{ types: [], wares: [] }], [{ types: ["fisk"], wares: "purjo" }], [{ types: ["fisk"], wares: ["purjo", "grädde", "dill"] }], [{ types: ["fisk"], wares: ["Anna Andersson"] }], [{ types: ["fisk"], wares: ["purjo 070-1234567"] }], [{ types: ["fisk"], wares: ["2 dl grädde"] }], [{ types: ["fisk"], wares: ["grädde", "grädde"] }]])("BR-11-A, SYN-6-F frågan %j går inte att använda", async (body) => {
   const { response, steps } = await run({ body });
   expect(response.status).toBe(400);
   expect(steps).toEqual([]);
@@ -164,4 +164,32 @@ test("BR-11-A recept av en annan mattyp än de som söks räknas inte, och efter
   const { answer, made } = await answerOf({ ...fish(3), answerTo: answering(["400 g nötfärs"]) });
   expect(answer).toEqual({ problem: "nothing" });
   expect(made).toHaveLength(1 + 15 + 1);
+});
+
+const withWares = (...wares: string[]) => ({ body: { types: ["kyckling"], count: 2, wares } });
+const searchedFor = (urls: readonly URL[]) => urls.filter((url) => !slugOf(url)).map(({ searchParams }) => [...searchParams].filter(([key]) => key !== "limit"));
+
+test("SYN-6-F varorna söks först, bara med sitt namn, och två rätter till varje hämtas utöver mattyperna", async () => {
+  const urls: URL[] = [];
+  const { answer, saved } = await answerOf({ ...withWares("purjo", "grädde"), answerTo: (url, call) => (urls.push(url), answering()(url, call)) });
+  expect(answer).toEqual({});
+  expect(searchedFor(urls).map((search) => search.at(-1)?.[1])).toEqual(["purjo", "grädde", "kyckling"]);
+  expect(searchedFor(urls).slice(0, 2).map((search) => search.at(-1)?.[0])).toEqual(["q", "q"]);
+  expect(waresIn(saved)).toEqual(["purjo", "grädde", "kyckling", "purjo", "grädde", "kyckling"]);
+});
+
+test("SYN-6-F behövs bara rätter till varorna söks inga mattyper", async () => {
+  const { made, saved } = await answerOf({ body: { types: [], wares: ["purjo"] } });
+  expect(waresIn(saved)).toEqual(["purjo", "purjo"]);
+  expect(made).toEqual(["claim 15", "search", "purjo-0", "purjo-1", "release"]);
+});
+
+test("SYN-6-F en rätt som inte använder varan räknas inte, och hittas inget hämtas mattyperna ändå", async () => {
+  const onlyRice: AnswerTo = (url, call) => (slugOf(url)?.startsWith("purjo") ? Response.json({ data: whole(slugOf(url) ?? "", ["2 dl ris", "400 g kycklingfilé"]) }) : answering()(url, call));
+  expect((await answerOf({ body: { types: [], wares: ["purjo"] }, answerTo: onlyRice })).answer).toEqual({ problem: "nothing" });
+  // They are vegetarian.
+  expect((await answerOf({ body: { types: [], wares: ["purjo"], wareTypes: ["fisk"] } })).answer).toEqual({ problem: "nothing" });
+  const none: AnswerTo = (url, call) => ([...url.searchParams.values()].includes("purjo") ? Response.json({ data: [] }) : answering()(url, call));
+  const { answer, saved } = await answerOf({ ...withWares("purjo"), answerTo: none });
+  expect([answer, waresIn(saved)]).toEqual([{}, ["kyckling", "kyckling"]]);
 });
