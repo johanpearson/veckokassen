@@ -340,6 +340,12 @@
      "given": "en ingrediensrad som inte kan tolkas säkert",
      "when": "receptet läses in",
      "then": "märks raden för granskning och receptet föreslås inte förrän den är löst"
+    },
+    {
+     "id": "BR-11-E",
+     "given": "förslagen till en vecka, även en som redan har rätter",
+     "when": "någon trycker på Hitta fler på nätet",
+     "then": "hämtas en omgång recept som följer veckans val och de läggs sist bland förslagen. Inget i veckan ändras. Går det inte säger appen varför. Är källan avstängd syns inte knappen"
     }
    ]
   },

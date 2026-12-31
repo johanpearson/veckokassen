@@ -1,7 +1,7 @@
 import type { RecipeTag } from "@veckokassen/domain";
 import { expect, test } from "vitest";
 import type { AnyRecipe } from "../recipes/saved-recipes";
-import { questionFor } from "./question-for";
+import { moreFor, questionFor } from "./question-for";
 import type { WeekPlan } from "./week-plan";
 
 const now = Date.parse("2026-12-26T12:00:00Z");
@@ -40,6 +40,15 @@ test("BR-11-A så många som fattas till veckan och bytena hämtas, och inget n�
 test("BR-11-A räcker recepten men för få av dem är nya hämtas de som fattas till sex", () => {
   expect(asked([...some(20, old), ...some(1)])?.count).toBe(5);
   expect(asked([...some(20, old), ...some(6)])).toBeUndefined();
+});
+
+test("BR-11-E den som ber om fler får en hel omgång av mattyper som får vara med, och slumpen väljer vilka", () => {
+  const chances = [0, 0.2, 0.4, 0.6, 0.8, 0.99];
+  const all = chances.map((chance) => moreFor({ ...plan, fisk: 0 }, chance));
+  expect(new Set(all.flatMap((question) => question?.types)).size).toBe(4);
+  for (const question of all) expect([question?.types.length, question?.types.includes("fisk"), question?.count]).toEqual([3, false, 12]);
+  expect(moreFor({ ...plan, dinners: 3, vego: 3 }, 0.5)?.types).toEqual(["vego"]);
+  expect(moreFor({ ...plan, fisk: 0, vego: 0, kyckling: 0, nöt: 0, fläsk: 0 }, 0.5)).toBeUndefined();
 });
 
 /** The function takes one of each type in turn, so every type gets its share of the count. */

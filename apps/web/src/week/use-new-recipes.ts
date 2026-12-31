@@ -14,7 +14,7 @@ interface NewRecipes {
   readonly week: Week;
   /** Both are loaded. */
   readonly isReady: boolean;
-  readonly reload: () => Promise<void>;
+  readonly reload: () => Promise<unknown>;
 }
 
 /** Only for somebody who plans an empty week, since ReceptAPI does not let us fetch in advance. */

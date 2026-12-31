@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { recall, remember, restoreScroll } from "../navigation/memory";
 import { NutritionSourceFor } from "../recipes/NutritionSourceFor";
 import type { SavedRecipe } from "../recipes/saved-recipes";
@@ -18,10 +18,12 @@ interface SuggestedListProps {
   suggestion: Suggestion;
   week: Week;
   swapping: Swapping;
+  /** Between the suggestions and the others. */
+  children: ReactNode;
 }
 
 /** The suggestions, and below them every other recipe if the person asks for it. */
-export function SuggestedList({ recipes, everyRecipe, suggestion, week, swapping }: SuggestedListProps) {
+export function SuggestedList({ recipes, everyRecipe, suggestion, week, swapping, children }: SuggestedListProps) {
   const [showsAll, setShowsAll] = useState(() => recall<{ showsAll: boolean }>().showsAll);
   const store = useWeekStore({ week, recipes: everyRecipe, suggestion });
   const more = useRef<HTMLDivElement>(null);
@@ -39,6 +41,7 @@ export function SuggestedList({ recipes, everyRecipe, suggestion, week, swapping
   return (
     <>
       <ChooseList recipes={shown} week={week} store={store} swapping={swapping} rests={restsIn(week, shown)} />
+      {children}
       <div ref={more} className="more-recipes" tabIndex={-1}>
         {showsAll ? (
           <>

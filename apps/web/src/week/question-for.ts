@@ -55,11 +55,20 @@ function missingFor({ week, recipes, swappedOut, now }: Asked): Missing {
 
 const freeDinners = (plan: Asked["week"]["plan"]) => plan.dinners - countedTypes.reduce((sum, type) => sum + (plan[type] ?? 0), 0);
 
-/** Those that can be in the week. Another first one each week, so that all of them get their turn. */
+/** Those that can be in the week. */
+const possibleTypes = (plan: Asked["week"]["plan"]) => countedTypes.filter((type) => (freeDinners(plan) > 0 ? plan[type] !== 0 : plan[type]));
+const startingAt = (first: number, types: readonly CountedType[]) => [...types.slice(first), ...types.slice(0, first)];
+
+/** Another first one each week, so that all of them get their turn. */
 function typesInTurn({ name, plan }: Asked["week"]): readonly CountedType[] {
-  const possible = countedTypes.filter((type) => (freeDinners(plan) > 0 ? plan[type] !== 0 : plan[type]));
-  const first = Number(name.slice(-2)) % possible.length || 0;
-  return [...possible.slice(first), ...possible.slice(0, first)];
+  const possible = possibleTypes(plan);
+  return startingAt(Number(name.slice(-2)) % possible.length || 0, possible);
+}
+
+/** For somebody who asks for more although there are enough. chance is from 0 up to 1, so that another time gives other kinds. undefined when no kind can be in the week. */
+export function moreFor(plan: Asked["week"]["plan"], chance: number): Question | undefined {
+  const possible = possibleTypes(plan);
+  return possible.length > 0 ? { types: startingAt(Math.floor(chance * possible.length), possible).slice(0, maxTypes), count: mostSuggested } : undefined;
 }
 
 /** undefined when there are enough recipes that follow the choices, of each chosen type too, and enough of them are new. The reserve and those of the last four weeks do not count. */

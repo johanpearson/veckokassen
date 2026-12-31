@@ -18,7 +18,7 @@ interface ChoosableRecipesProps {
   recipes: readonly AnyRecipe[];
   status: ListStatus;
   week: Week;
-  reload: () => Promise<void>;
+  reload: () => Promise<readonly AnyRecipe[] | undefined>;
 }
 
 /** Without the recipes that have something the household leaves out. One that is already in the week gets a warning. */
