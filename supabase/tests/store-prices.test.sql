@@ -44,6 +44,7 @@ insert into public.stores (chain, store_id, name, is_whole) values ('ica', '1', 
 insert into public.store_wares (ware, chain, store_id, hits, is_reviewed, product) values ('ost', 'ica', '1', '[{"id": "8"}]', true, '{"id": "8"}'), ('ost', 'lidl', '2', '[{"id": "9"}]', true, '{"id": "9"}');
 insert into public.watched_wares (ware) values ('smör');
 insert into public.corrected_prices (ware, chain, store_id, kronor) values ('smör', 'ica', '1', 52);
+select public.save_my_notice_choices(true, false);
 select is(public.save_my_phone('https://fcm.googleapis.com/fcm/send/bo', repeat('p', 87), repeat('a', 22)), true, 'Bo har notiser');
 
 select pg_temp.be_the_job();

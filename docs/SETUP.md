@@ -79,7 +79,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
     Notiser om inköpslistan skickas av `meddela-listan` med samma nyckel, när någon i hushållet trycker på Meddela.
 
-    Behåll båda värdena som de är. Byter du dem måste alla slå av och på notiserna igen.
+    Behåll båda värdena som de är. Byter du dem slutar notiserna fungera tills var och en slår av och på dem.
 
 Glömt lösenord: ägaren sätter ett nytt åt personen via Supabase.
 

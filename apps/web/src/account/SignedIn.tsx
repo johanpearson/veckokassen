@@ -7,6 +7,7 @@ import { StartTabQuestion } from "../profile/StartTabQuestion";
 import type { Household } from "./household";
 import { NoHouseholdScreen } from "./NoHouseholdScreen";
 import { ShownScreen } from "./ShownScreen";
+import { keepNotices } from "../notices/keep-notices";
 import { reviewUrl } from "../recipes/recipes-url";
 import { forgetSavedRecipes } from "../recipes/saved-recipes";
 import { keepSending } from "../shopping/sync-list";
@@ -20,6 +21,7 @@ export function SignedIn() {
   const { household, start, moveGuide } = useHousehold();
   useEffect(() => forgetSavedRecipes, []);
   useEffect(keepSending, []);
+  useEffect(() => keepNotices(() => {}), []);
   const path = useSyncExternalStore(listen, shownPath);
   useLayoutEffect(() => {
     restoreScroll();

@@ -11,6 +11,7 @@ create function pg_temp.be_the_job() returns void language sql as $$
   select set_config('request.jwt.claims', '{"role": "service_role"}', true), set_config('role', 'service_role', true);
 $$;
 create function pg_temp.save_phone(name text, host text default 'https://fcm.googleapis.com/') returns boolean language sql as $$
+  select public.save_my_notice_choices(true, false);
   select public.save_my_phone(host || name, repeat('p', 87), repeat('a', 22));
 $$;
 create function pg_temp.price(id text, more jsonb default '{}') returns jsonb language sql as $$
@@ -112,6 +113,14 @@ update public.store_prices set fetched_at = now() - interval '4 days 1 hour';
 select pg_temp.be_the_job();
 select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array[]::text[])$$, 'BR-18-B en kampanj som har gått ut skickas inte');
 
+-- The phone has lost its address, and the app has not been opened since.
+select public.remove_phone('https://fcm.googleapis.com/ali');
+select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
+select results_eq($$select wants_offers, wants_list from public.members where user_id = auth.uid()$$, $$values (true, false)$$, 'BR-18-E valet finns kvar när mobilen har tappat sin adress');
+select ok(public.save_my_phone('https://fcm.googleapis.com/ali', repeat('p', 87), repeat('a', 22)), 'BR-18-E appen anmäler mobilen igen');
+select pg_temp.be_the_job();
+select results_eq('select phone from pg_temp.to_tell()', array['ali', 'anna', 'bo'], 'BR-18-E och då får den notiser igen utan ett nytt val');
+
 -- The phone is handed over, or no longer answers.
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select ok(pg_temp.save_phone('anna'), 'BR-18-B en annan person tar över mobilen');
@@ -130,12 +139,13 @@ select results_eq('select phone from pg_temp.to_tell()', array['bo'], 'BR-18-B d
 
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
 select is(pg_temp.save_phone('bo'), null, 'BR-8-C ett konto utan hushåll kan inte slå på, och tar inte någon annans mobil');
+select is(public.save_my_notice_choices(true, true), null, 'BR-8-C och inte spara något val');
 select is_empty('select * from public.phones', 'BR-8-C ett konto utan hushåll ser inga mobiler');
 select throws_ok(query, '42501', null, 'BR-8-C bara jobbet kan: ' || query)
   from unnest(array['select * from public.phones_to_tell()', $$select public.save_told('x')$$, $$select public.remove_phone('x')$$, 'select * from private.told_offers', $$select * from private.offers_watched_by('aaaaaaaa-0000-0000-0000-000000000000')$$]) as query;
 select set_config('request.jwt.claims', '{"role": "anon"}', true), set_config('role', 'anon', true);
 select throws_ok(query, '42501', null, 'BR-8-C en utloggad kan inte: ' || query)
-  from unnest(array['select * from public.phones', 'select * from public.phones_to_tell()', $$select public.save_my_phone('x', 'x', 'x')$$, $$select public.save_told('x')$$, $$select public.remove_phone('x')$$]) as query;
+  from unnest(array['select * from public.phones', 'select * from public.phones_to_tell()', $$select public.save_my_phone('x', 'x', 'x')$$, $$select public.save_my_notice_choices(true, true)$$, $$select public.save_told('x')$$, $$select public.remove_phone('x')$$]) as query;
 reset role;
 select results_eq($$select count(*)::int from public.phones where endpoint like '%bo'$$, array[1], 'BR-8-C Bos mobil är kvar');
 
