@@ -23,7 +23,7 @@ const leek = (id: string, changes?: Partial<PlannableRecipe>) => recipe(id, ["1 
 const leeksIn = (week: readonly string[]) => week.filter((id) => id.startsWith("purjo"));
 
 describe("SYN-6-A vad som går att skriva in", () => {
-  test.each([["purjo", "purjo"], ["Purjolök ", "purjolök"], ["en halv purjo", "purjo"], ["2 dl grädde", "grädde"], ["morot", "morötter"], ["2 morötter", "morötter"], ["Crème fraîche", "crème fraiche"], ["kyckling", "kyckling"], ["köttfärs", "köttfärs"]])("%s är %s", (text, name) => expect(readWareToUseUp(text)).toBe(name));
+  test.each([["purjo", "purjo"], ["Purjolök ", "purjolök"], ["en halv purjo", "purjo"], ["2 dl grädde", "grädde"], ["morot", "morötter"], ["2 morötter", "morötter"], ["Crème fraîche", "crème fraiche"], ["kyckling", "kyckling"], ["köttfärs", "köttfärs"]])("%s är %s", (text, name) => expect(readWareToUseUp(text)?.name).toBe(name));
   test.each(["", "fisk", "vatten", "grönsaker", "xylofon", "tandkräm", "kokt ris", "purjo och morot", "rester", "2"])("appen gissar inte vad %j är", (text) => expect(readWareToUseUp(text)).toBeUndefined());
 });
 

@@ -1,7 +1,9 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { tooManyOfSame } from "./main-ware.ts";
 import { kronorWithoutPrice } from "./purchase.ts";
-import { recipeCost } from "./recipe-cost.ts";
+import { itemsIn } from "./recipe-cost.ts";
+import { withoutStock } from "./stock.ts";
+import { costIn } from "./store-purchase.ts";
 import { hasWishedStyle } from "./style-wish.ts";
 import { usingUp } from "./use-up.ts";
 import { weekKronor } from "./week-kronor.ts";
@@ -20,7 +22,7 @@ const [sameMainWare, notUsedUp, withoutStyle, leftOver] = [1e10, 1e9, 1e8, 1e-4]
 /** What decides between weeks before hearts do. */
 export function pricing(recipes: Week, request: SuggestionRequest) {
   const kronorOf = weekKronor(recipes, request);
-  const missing = new Map(recipes.map((recipe) => [recipe, recipeCost(recipe, request.portions, request.store).withoutPrice * kronorWithoutPrice]));
+  const missing = new Map(recipes.map((recipe) => [recipe, costIn(withoutStock(itemsIn(recipe, request.portions), request.stock ?? []).items, request.store).withoutPrice * kronorWithoutPrice]));
   const others = new Set(recipes.filter((recipe) => !hasWishedStyle(recipe, request.styles)));
   const { unusedIn } = usingUp(request.useUp);
   return (week: Week): Priced => {

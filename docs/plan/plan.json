@@ -123,6 +123,12 @@
      "given": "en vecka som redan har rätter",
      "when": "någon skriver in en vara",
      "then": "ändras ingenting i veckan. Rätter som använder varan kommer först bland förslagen och vid Byt, tills en rätt i veckan använder den"
+    },
+    {
+     "id": "SYN-6-E",
+     "given": "en vara med en mängd, till exempel 2 dl grädde",
+     "when": "någon öppnar inköpslistan eller veckan planeras",
+     "then": "dras mängden av från det som ska köpas, och resten räknas om till hela förpackningar. Räcker den till allt köps inget av varan. Summan, budgeten och så billigt som möjligt räknar med det. Räcker mängden till flera rätter får fler rätter använda varan. Utan mängd, eller när den inte går att räkna om till receptens enhet, står varan kvar till fullt pris med texten Ni har redan lite hemma"
     }
    ]
   }
@@ -2891,6 +2897,7 @@
     "SYN-5-A",
     "SYN-6-C",
     "SYN-6-D",
+    "SYN-6-E",
     "BR-5-C",
     "BR-5-D"
    ]
@@ -3973,7 +3980,7 @@
   {
    "id": "WeekPlan",
    "name": "WeekPlan",
-   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, vilka mattyper som är minst (atLeast), stil, pris, budget, om en rätt på helgen får vara dyrare (dearerWeekend) och vad som behöver ätas upp (useUp, högst fem namn). useUp gäller bara veckan och finns aldrig bland standardvalen. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har hushållets standardval. När standardvalen ändras får veckor som redan har recept en rad med sina gamla val. Recepten ligger i WeekRecipe.",
+   "description": "Veckans val: vuxna, barnens åldrar, antal middagar, antal matlådor, hur ofta, vilka mattyper som är minst (atLeast), stil, pris, budget, om en rätt på helgen får vara dyrare (dearerWeekend) och vad som behöver ätas upp (useUp, högst fem varor, till exempel purjo eller 2 dl grädde). useUp gäller bara veckan och finns aldrig bland standardvalen. Beloppet finns kvar även när hushållet väljer så billigt som möjligt eller spelar ingen roll. Ett hushåll har högst en rad per vecka. En vecka utan rad har hushållets standardval. När standardvalen ändras får veckor som redan har recept en rad med sina gamla val. Recepten ligger i WeekRecipe.",
    "satisfies": [
     "BR-1-A",
     "BR-2-B",
@@ -3982,7 +3989,8 @@
     "BR-5-B",
     "BR-5-D",
     "SYN-6-A",
-    "SYN-6-B"
+    "SYN-6-B",
+    "SYN-6-E"
    ],
    "fields": [
     {

@@ -19,6 +19,8 @@ export interface ShoppingItem extends Product {
   readonly isAnyPack?: boolean;
   /** Only the household wants it, so "2 kaffe" is two packages. In a recipe two of something are pieces. */
   readonly isOwn?: true;
+  /** The household has some of it at home, but nobody knows if it is enough. */
+  readonly isPartlyAtHome?: true;
 }
 
 /** What to buy for the recipes, in the order of the shop. With only a part of the week, week has all its rows, so that a ware keeps its name when a day has passed. */

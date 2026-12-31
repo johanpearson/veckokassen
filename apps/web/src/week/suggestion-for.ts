@@ -1,4 +1,4 @@
-import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, usingUp, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, toUseUp, usesMoreOf, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -64,7 +64,7 @@ const requestFor = ({ week: { plan, exclusions, recentWeeks, recipeIds, dishes }
   portions: portionsFor(plan),
   lunchboxes: plan.lunchboxes,
   inWeek: dishesIn({ recipeIds, dishes }, recipes),
-  useUp: plan.useUp,
+  ...toUseUp(plan.useUp),
   seenWeeks,
 });
 
@@ -85,11 +85,11 @@ function cheapestFirst(ids: readonly string[], request: SuggestionRequest): read
 }
 
 /** In a week that has recipes, those that use up what its dishes do not. An empty one is filled with them already. */
-function usingUpFirst(ids: readonly string[], { recipes, useUp, inWeek = [] }: SuggestionRequest): readonly string[] {
+function usingUpFirst(ids: readonly string[], request: SuggestionRequest): readonly string[] {
+  const { recipes, inWeek = [] } = request;
   if (inWeek.length === 0) return ids;
-  const { unusedIn, countIn } = usingUp(useUp);
-  const unused = unusedIn(recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id)));
-  const counts = new Map(recipes.map((recipe) => [recipe.id, countIn(recipe, unused)]));
+  const countIn = usesMoreOf(request)(recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id)));
+  const counts = new Map(recipes.map((recipe) => [recipe.id, countIn(recipe)]));
   return ids.toSorted((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
 }
 

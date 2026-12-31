@@ -13,7 +13,7 @@ export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
   readonly budget: number;
   /** One dish on the weekend may cost more, see weekend.ts. */
   readonly dearerWeekend: boolean;
-  /** Names of wares from readWareToUseUp. Never among the usual choices. */
+  /** Wares from writtenToUseUp, some with an amount. Never among the usual choices. */
   readonly useUp: readonly string[];
 }
 

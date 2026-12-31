@@ -33,7 +33,7 @@ export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onHaveIt, 
   return (
     <CheckRow
       name={`${item.name} ${quantity}`.trim()}
-      about={[ownText(row), aboutItem(item, purchase)].filter(Boolean).join(". ")}
+      about={[ownText(row), aboutItem(item, purchase), item.isPartlyAtHome && shoppingTexts.partlyAtHome].filter(Boolean).join(". ")}
       isChecked={isChecked}
       onCheck={(isNowChecked) => onCheck(row, isNowChecked)}
       onHaveIt={isOnMat(row) ? () => onHaveIt(row) : undefined}
