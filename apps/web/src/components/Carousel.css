@@ -29,6 +29,16 @@
   color: inherit;
 }
 
+/* Not disabled, or the focus would be lost at the last card. */
+.carousel-go[aria-disabled="true"] {
+  cursor: default;
+}
+
+/* Only the arrow, so that the focus still shows. */
+.carousel-go[aria-disabled="true"] svg {
+  opacity: 0.3;
+}
+
 /* Nowhere to go. */
 .carousel:not(:has(.carousel-row > li + li)) .carousel-go {
   display: none;

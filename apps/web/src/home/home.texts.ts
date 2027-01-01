@@ -42,7 +42,7 @@ export const homeTexts = {
   withoutDay: "Extra",
   /** "Fredag: Högrevschili" */
   dishOn: ({ title, day }: HomeDish) => (day ? `${fullDay(day)}: ${title}` : title),
-  changeDish: ({ title }: HomeDish) => `Flytta eller ta bort ${title}`,
+  changeDish: ({ title }: HomeDish) => `Byt, flytta eller ta bort ${title}`,
   move: "Flytta till en annan dag",
   moveTo: "Flytta till",
   moveResult: (other: HomeDish | undefined) => (other ? `Byter plats med ${other.title}` : "Ledig"),

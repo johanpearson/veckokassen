@@ -60,6 +60,22 @@ test("BR-13-A karusellen stannar vid varje kort och går att bläddra med knappa
   await expect.poll(async () => (await isAtStart(0)()) || (await isAtStart(1)())).toBe(true);
 });
 
+test("BR-14-B karusellens pil är dämpad när det inte går att bläddra åt det hållet, och behåller fokus", async ({ page }) => {
+  const carousel = page.getByRole("region", { name: /Resten av veckan/ });
+  const [previous, next] = [carousel.getByRole("button", { name: "Föregående" }), carousel.getByRole("button", { name: "Nästa" })];
+  await expect(previous).toBeDisabled();
+  await expect(next).toBeEnabled();
+  const cards = await carousel.getByRole("listitem").count();
+  await next.focus();
+  for (let card = 1; card < cards; card += 1) {
+    await page.keyboard.press("Enter");
+    await expect(previous).toBeEnabled();
+  }
+  await carousel.getByRole("list").evaluate((row) => row.scrollTo({ left: row.scrollWidth, behavior: "instant" }));
+  await expect(next).toBeDisabled();
+  await expect(next).toBeFocused();
+});
+
 test("BR-13-A toasten ligger ovanför dockan, tar ingen höjd och försvinner av sig själv", async ({ page }) => {
   await page.clock.install();
   const height = () => page.evaluate(() => document.documentElement.scrollHeight);

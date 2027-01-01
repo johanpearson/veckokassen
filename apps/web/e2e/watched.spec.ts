@@ -120,6 +120,23 @@ test("BR-18-A, BR-18-C en nedsatt vara syns på Hem med butik och pris, och Köp
   await expect(onOffer.getByRole("link")).toHaveText(["Kaffe Lyxrost, Kortmärke, 450 g. Kräver kort. 20 kr"]);
 });
 
+const topOf = (box: Element) => box.getBoundingClientRect().top;
+const bottomOf = (box: Element) => box.getBoundingClientRect().bottom;
+test("BR-18-A raderna med nedsatta varor har en pil, och det är lika långt ovanför varje butik", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  for (const store of [{ chain: "ica", name: "ICA Exempel" }, { chain: "lidl", name: "Lidl Exempel" }]) await addStore(account, store, [offer({ name: "Mörkrost", brand: "Annat märke" }, 45)]);
+  await watch(account, "kaffe");
+  await chooseRecipe(account, "Aaa ett", ["2 kg potatis"]);
+  await signIn(page, account, "");
+  const stores = page.getByRole("region", { name: /^Nedsatt/ });
+  await expect(stores).toHaveCount(2);
+  await expect(stores.getByRole("link").locator("svg")).toHaveCount(2);
+  const headings = stores.getByRole("heading");
+  const above = async (heading: number, card: string) => Math.round((await headings.nth(heading).evaluate(topOf)) - (await page.locator(card).first().evaluate(bottomOf)));
+  await expect.poll(() => above(0, ".carousel-row > li")).toBe(24);
+  await expect.poll(() => above(1, ".watched-offers")).toBe(24);
+});
+
 async function sheetChoice(page: Page, brand: string) {
   await press(page, "Ändra kaffe");
   await sheet(page).getByLabel("Märke").selectOption(brand);

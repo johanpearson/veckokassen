@@ -1490,9 +1490,18 @@ html:has(.basket) {
   order: 0;
 }
 
-/* On Hem. */
+/* On Hem. With the gap it is 24 px to what is above. */
+.offers-in-store {
+  margin-top: var(--space-m);
+}
+
+/* The row of cards has its own space below. */
+.carousel + .offers-in-store {
+  margin-top: var(--space-s);
+}
+
 .watched-offers {
-  margin: var(--space-s) 0 14px;
+  margin: var(--space-s) 0 0;
   padding: 0 var(--space-l);
   list-style: none;
 }
@@ -1515,6 +1524,10 @@ html:has(.basket) {
 .watched-offers a > span:first-child {
   flex: 1;
   min-width: 0;
+}
+
+.watched-offers svg {
+  flex: none;
 }
 
 .watched-offers strong {

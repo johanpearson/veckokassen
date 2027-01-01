@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef } from "react";
 import "./Carousel.css";
 import { carouselTexts } from "./carousel.texts";
+import { useEnds } from "./use-ends";
 
 interface CarouselProps {
   title: string;
@@ -23,6 +24,7 @@ function showFocused({ target }: FocusEvent) {
 export function Carousel({ title, heading: Heading = "h3", action, children }: CarouselProps) {
   const id = useId();
   const row = useRef<HTMLUListElement>(null);
+  const { isAtStart, isAtEnd } = useEnds(row);
   // onFocus on a list is not allowed by the linter.
   useEffect(() => {
     const cards = row.current;
@@ -40,10 +42,10 @@ export function Carousel({ title, heading: Heading = "h3", action, children }: C
       <div className="carousel-top">
         <Heading id={id}>{title}</Heading>
         {action}
-        <button type="button" className="carousel-go" aria-label={carouselTexts.previous} onClick={() => go(-1)}>
+        <button type="button" className="carousel-go" aria-label={carouselTexts.previous} aria-disabled={isAtStart} onClick={() => go(-1)}>
           <ChevronLeft aria-hidden="true" />
         </button>
-        <button type="button" className="carousel-go" aria-label={carouselTexts.next} onClick={() => go(1)}>
+        <button type="button" className="carousel-go" aria-label={carouselTexts.next} aria-disabled={isAtEnd} onClick={() => go(1)}>
           <ChevronRight aria-hidden="true" />
         </button>
       </div>

@@ -18,7 +18,7 @@ interface DishMenuProps {
   children: ReactNode;
 }
 
-/** A button that opens what can be done with a dish: see the recipe, move it or take it away. */
+/** A button that opens what can be done with a dish: see the recipe, swap it in the suggestions, move it or take it away. */
 export function DishMenu({ week, dish, today, onChange, className, label, children }: DishMenuProps) {
   const choices = useRef<HTMLDialogElement>(null);
   const targets = useRef<HTMLDialogElement>(null);
@@ -41,6 +41,9 @@ export function DishMenu({ week, dish, today, onChange, className, label, childr
         <ul>
           <li>
             <a href={`${weekUrl(week.name)}/${dish.id}`}>{homeTexts.showRecipe}</a>
+          </li>
+          <li>
+            <a href={weekUrl(week.name)}>{homeTexts.swap}</a>
           </li>
           {!isLastDay && (
             <li>

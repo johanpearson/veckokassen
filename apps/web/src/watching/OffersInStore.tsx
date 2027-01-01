@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import { useId } from "react";
 import { Badge } from "../components/Badge";
 import type { StoreOffers } from "./store-offers";
@@ -8,7 +9,7 @@ import { watchedUrl } from "./watched-url";
 export function OffersInStore({ store, offers }: StoreOffers) {
   const id = useId();
   return (
-    <section aria-labelledby={id}>
+    <section className="offers-in-store" aria-labelledby={id}>
       <h2 id={id}>{watchedTexts.onOfferIn(store)}</h2>
       <ul className="surface-milk watched-offers">
         {offers.map((offer) => (
@@ -18,6 +19,7 @@ export function OffersInStore({ store, offers }: StoreOffers) {
                 <strong>{watchedTexts.wareName(offer)}</strong> <span className="support">{watchedTexts.product(offer)}</span>
               </span>{" "}
               <Badge tone="terracotta">{watchedTexts.price(offer)}</Badge>
+              <ChevronRight aria-hidden="true" />
             </a>
           </li>
         ))}
