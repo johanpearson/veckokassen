@@ -60,8 +60,8 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 9. **Primat, bara om riktiga priser ska användas:**
    1. Logga in på [primat.nu/data](https://primat.nu/data) och tryck på Skapa nyckel. Stanna på gratisnivån. En nyckel som skapas utan inloggning slutar gälla efter sju dagar om den inte bekräftas.
    2. Lägg till `PRIMAT_API_KEY` på samma ställe som `RECEPTAPI_KEY`.
-   3. Två jobb i GitHub sköter resten. **Sök varor** körs varje kväll tills allt är sökt. **Hämta priser** körs måndag och torsdag och hämtar priset på de produkter som appen har kopplat eller som ni har valt i listan. Räcker inte dagens rader fortsätter det tisdag, onsdag och fredag. Då söks inga varor förrän det har körts. Vill du inte vänta: öppna Actions, välj jobbet och tryck på Run workflow. Svaret säger hur många butiker (`saved`, `failed`) och rader (`rows`) det blev och hur många butiker som saknar kampanjer (`waiting`), eller hur många sökningar som är kvar (`left`).
-   4. Blir ett jobb rött står orsaken i `problem`: `noKey` (nyckeln saknas), `refused` (se nästa punkt), `busy` (någon annan frågade, kör igen) eller `failed` (en butik svarade inte, de andra är sparade). `usedUp` (dagens rader räckte inte) gör inte jobbet rött, eftersom det fortsätter en annan dag. GitHub kan stänga av jobben om ingen ändrar i repot på länge. Våra butiker visar när priserna senast hämtades.
+   3. Två jobb i GitHub sköter resten. **Sök varor** körs varje kväll tills allt är sökt. **Hämta priser** körs måndag och torsdag och hämtar priset på de produkter som appen har kopplat eller som ni har valt i listan. Räcker inte dagens rader fortsätter det tisdag, onsdag och fredag. Då söks inga varor förrän det har körts. Vill du inte vänta: öppna Actions, välj jobbet och tryck på Run workflow. Hämta priser säger i klartext vad som hände, med resultatet som en egen rad bland stegen. Sök varor svarar med hur många sökningar som är kvar (`left`).
+   4. Blir Hämta priser rött står det på resultatraden vad du ska göra. Blir Sök varor rött står orsaken i `problem`: `noKey` (nyckeln saknas), `refused` (se nästa punkt), `busy` (någon annan frågade, kör igen) eller `failed` (en butik svarade inte, de andra är sparade). `usedUp` (dagens rader räckte inte) gör inte jobbet rött, eftersom det fortsätter en annan dag. GitHub kan stänga av jobben om ingen ändrar i repot på länge. Våra butiker visar när priserna senast hämtades.
    5. Säger appen att Primat har sagt nej? Då görs inga fler försök. Svarskoden står i Hushåll i appen. 401 betyder att nyckeln är fel, 429 att gränsen är nådd. Rätta orsaken och öppna sedan igen i SQL Editor: `update private.primat set refused_status = null where is_only_row;`.
 
 10. **Notiser, bara om appen ska kunna skicka dem:** nyckeln består av två halvor. Den hemliga ska bara ligga i Supabase, den publika byggs in i appen.
@@ -75,7 +75,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 
     2. Lägg till `PUSH_KEY` på samma ställe som `RECEPTAPI_KEY`. Värdet är hela raden, från `{` till `}`.
     3. Lägg till `VITE_PUSH_KEY` i GitHub som variable, på samma ställe som `VITE_SUPABASE_KEY`. Kör sedan Deploy under Actions, så att reglaget syns i Min profil.
-    4. Notiserna om nedsatta varor skickas sist i jobbet **Hämta priser**. Svaret säger hur många mobiler som fick en (`sent`), togs bort (`removed`) och misslyckades (`failed`). `noKey` betyder att `PUSH_KEY` saknas.
+    4. Notiserna om nedsatta varor skickas sist i jobbet **Hämta priser**. Resultatraden under steget säger hur många mobiler som fick en, och vad du ska göra om något gick fel.
 
     Notiser om inköpslistan skickas av `meddela-listan` med samma nyckel, när någon i hushållet trycker på Meddela.
 

@@ -8,7 +8,8 @@ on:
     # The rows of a day are not enough for all stores, so these days take only those that are left. ONLY below has the same text.
     - cron: "41 10 * * 2,3,5"
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: primat
 jobs:
@@ -16,21 +17,43 @@ jobs:
     name: Hämta priser och skicka notiser
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
-      # The answer only says how many stores and rows, or why it failed. Never a price. See docs/SETUP.md.
+      - name: Hämta koden
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: packages/job-report
+          persist-credentials: false
+      - name: Installera Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # The log is public, so it only says how many stores, or why it failed. Never a price. See packages/job-report and docs/SETUP.md.
       - name: Hämta priserna från Primat
-        run: |
-          curl --silent --show-error --fail-with-body --max-time 150 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/hamta-priser$ONLY"
+        id: prices
+        run: node packages/job-report/src/main.ts prices
         env:
-          ONLY: ${{ github.event.schedule == '41 10 * * 2,3,5' && '?only=waiting' || '' }}
+          QUERY: ${{ github.event.schedule == '41 10 * * 2,3,5' && '?only=waiting' || '' }}
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      # On its own, so that nothing here can stop the prices. Also when a store failed, since the others have new campaigns. The answer only says how many phones.
+      # The name is the result, since GitHub's app shows the names of the steps but not the summary. Red when the result is.
+      - name: ${{ steps.prices.outputs.result || '❌ Det är oklart om priserna hämtades. Se stegen ovanför.' }}
+        if: ${{ !cancelled() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.prices.outputs.result }}
+          OUTCOME: ${{ steps.prices.outcome }}
+      # On its own, so that nothing here can stop the prices. Also when a store failed, since the others have new campaigns.
       - name: Skicka notiser om kampanjer
-        run: |
-          curl --silent --show-error --fail-with-body --max-time 150 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/skicka-notiser"
+        id: notices
+        run: node packages/job-report/src/main.ts notices
         if: ${{ !cancelled() }}
         env:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - name: ${{ steps.notices.outputs.result || '❌ Det är oklart om notiserna skickades. Se stegen ovanför.' }}
+        if: ${{ !cancelled() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.notices.outputs.result }}
+          OUTCOME: ${{ steps.notices.outcome }}

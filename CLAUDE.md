@@ -21,6 +21,7 @@ packages/domain           planerare, näring, pris, inköpslista, ingredienstolk
 packages/recipe-sources   läser schema.org/Recipe, en liten fil per sajt
 packages/price-sources    läser priser från Primat, en butik i taget
 packages/nutrition-source hämtar näringsvärden från Livsmedelsverket, körs för hand
+packages/job-report       säger i klartext vad ett jobb i GitHub gjorde (BR-24)
 supabase/                 migrationer, RLS, databastester, edge functions
 .github/workflows/        ci, deploy, indexera-recept, hamta-priser
 ```
