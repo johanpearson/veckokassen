@@ -1,5 +1,5 @@
 import { type Job, jobs } from "./jobs.ts";
-import { lineOf, type Result } from "./result.ts";
+import { type Outcome, outcomeOf } from "./outcome.ts";
 
 interface Question {
   readonly job: keyof typeof jobs;
@@ -7,13 +7,6 @@ interface Question {
   readonly query: string;
   readonly url: string;
   readonly key: string;
-}
-
-export interface Outcome {
-  readonly line: string;
-  readonly isFailed: boolean;
-  /** Also has the answer when we have no words for it. */
-  readonly log: string;
 }
 
 /** Longer than Supabase lets the functions run. */
@@ -32,7 +25,7 @@ export async function runJob({ job, ...question }: Question, fetch: Fetch): Prom
   const result = resultOf(parsed(answer.text));
   // A red status is never good news, whatever it says.
   if (result && answer.isOk === (result.state !== "failed")) return outcomeOf(result);
-  return outcomeOf({ state: "failed", title, reason: `oväntat svar (${answer.status})`, action: "be Claude titta. Hela svaret står i loggen" }, answer.text);
+  return outcomeOf({ state: "failed", title, reason: `oväntat svar (${answer.status})`, action: "be Claude titta. Hela svaret står i loggen" }, [`Svaret: ${JSON.stringify(answer.text)}`]);
 }
 
 async function lastAnswer({ function: name, goesOn }: Job, { query, url, key }: Omit<Question, "job">, fetch: Fetch) {
@@ -52,11 +45,4 @@ function parsed(text: string): unknown {
   } catch {
     return undefined;
   }
-}
-
-/** GitHub takes a line that starts with "::" as a command, so the answer is always one line with something before it. */
-function outcomeOf(result: Result, answer?: string): Outcome {
-  const line = lineOf(result);
-  const isFailed = result.state === "failed";
-  return { line, isFailed, log: [answer !== undefined && `Svaret: ${JSON.stringify(answer)}`, isFailed ? `::error::${line}` : line].filter(Boolean).join("\n") };
 }
