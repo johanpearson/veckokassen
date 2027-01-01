@@ -68,3 +68,20 @@ test("BR-15-C en rätt på en dag som har gått räknas med på båda skärmarna
   await goTo(page, "Hitta recept");
   await expect(page.locator(".type-counts")).toHaveText(/Fisk \d av 1.*Vego \d av 2.*Kyckling \d av 1/);
 });
+
+test("BR-15-C en dag som har gått utan rätt har ingen streckad ring och säger att den har varit, och nästa vecka har inga sådana", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { dinners: 2 });
+  await chooseRecipe(account, "Aaa tisdag", ["salt"], { day: 2 });
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  const days = page.getByRole("list", { name: "Valda recept" }).getByRole("listitem");
+  const ringed = () => days.evaluateAll((all) => all.filter((day) => day.querySelector("div") && getComputedStyle(day.querySelector("div") as Element).borderStyle === "dashed").map((day) => day.textContent));
+  await expect(days).toHaveText(["Mån Har varit, inget valt", "Tis Aaa tisdag", "Ons Har varit, inget valt", "Tor Har varit, inget valt", "Fre Inget valt", "Lör Inget valt", "Sön Inget valt"]);
+  expect(await ringed()).toEqual(["Fre Inget valt", "Lör Inget valt", "Sön Inget valt"]);
+  await expect(days.nth(1).locator("svg")).toBeVisible();
+  await expectNoAxeErrors(page);
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
+  await expect(page.getByText(/av 7 valda/)).toBeVisible();
+  await expect(days).toHaveText(Array.from({ length: 7 }, () => /^(?!.*Har varit)/));
+});
