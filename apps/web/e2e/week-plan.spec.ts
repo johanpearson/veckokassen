@@ -216,7 +216,7 @@ test("BR-1-A mängderna i listan och på receptsidan räknas om efter vilka som 
   await goToRecipes(page);
   await page.getByRole("main").getByRole("link", { name: "Aaa ett" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna och 1 barn: 2,4 portioner")).toBeVisible();
-  await expect(items(page)).toHaveText(["360 gdrakfrukt", "0,6 stgul lök", "salt"]);
+  await expect(items(page)).toHaveText(["360 gdrakfruktFör 4 portioner: 600 g drakfrukt", "ca ½ stgul lökFör 4 portioner: 1 st gul lök", "salt"]);
   // The recipe itself is not changed.
   await goTo(page, "Ändra receptet");
   await expect(page.getByRole("button", { name: "Ändra: 600 g drakfrukt" })).toBeVisible();
