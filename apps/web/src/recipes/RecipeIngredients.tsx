@@ -2,7 +2,7 @@ import { forPortions, headingsIn, portionsFor } from "@veckokassen/domain";
 import type { Week } from "../week/use-week";
 import { weekLunchboxes } from "../week/week-lunchboxes";
 import type { SavedRecipe } from "./saved-recipes";
-import { quantityText } from "./quantity.texts";
+import { measuredText } from "./measured.texts";
 import { recipeTexts } from "./recipe.texts";
 import "./RecipeIngredients.css";
 import { useEveryRecipe } from "./use-every-recipe";
@@ -29,12 +29,12 @@ export function RecipeIngredients({ recipe, week }: { recipe: SavedRecipe; week:
               </li>
             );
           }
-          // Compared with the recipe's own amount, or every row would get a note.
-          const note = recipeTexts.note(rows[index] ?? row);
+          const amount = row.status === "clear" ? measuredText(row) : "";
+          const note = recipeTexts.note({ row: rows[index] ?? row, amount, servings: recipe.servings });
           return (
             // The same row can be written twice, and rows never move.
             <li key={index}>
-              <strong>{row.status === "clear" && quantityText(row)}</strong>
+              <strong>{amount}</strong>
               <div>
                 {row.status === "clear" ? row.item : row.original}
                 {note && <p className="support">{note}</p>}

@@ -62,17 +62,41 @@ test("BR-11-C receptet öppnas från Våra recept och visar källa, ingredienser
   await expect(page.getByRole("link", { name: "Läs stegen på exempel.se" })).toHaveAttribute("href", salmon.source_url);
   await expect(page.getByRole("listitem")).toHaveText([
     "600 glaxfilé",
-    "800 gpotatisI receptet: 800 g kokt potatis",
+    "800 gpotatisFör 2 portioner: 800 g kokt potatis",
     "2 dlcrème fraiche",
     "1 knippedill",
     "1 stcitron",
-    "2 förpackningarärtorI receptet: 2 förp ärtor",
+    "2 förpackningarärtorFör 2 portioner: 2 förp ärtor",
     "salt",
     "jordnötter till serveringHoppades över när receptet sparades.",
   ]);
   await expect(page.getByText("Är någon allergisk? Läs alltid originalreceptet och förpackningen.")).toBeVisible();
   await page.getByRole("link", { name: "Tillbaka till Våra recept" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Våra recept");
+});
+
+test("BR-3-A mängderna för veckan går att mäta upp, med receptets egen rad och portioner under", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const ingredients = [clear("1 msk riven färsk ingefära", "färsk ingefära", 1, "msk"), clear("2 klyftor vitlök", "vitlök", 2, "klyfta"), clear("400 g ris", "ris", 400, "g")];
+  // For two adults, a third of the recipe.
+  await openRecipe(page, await createRecipe({ ...salmon, servings: 6, ingredients }));
+  await expect(page.getByRole("listitem")).toHaveText([
+    "ca ¼ mskfärsk ingefäraFör 6 portioner: 1 msk riven färsk ingefära",
+    "ca ½ klyftavitlökFör 6 portioner: 2 klyftor vitlök",
+    "133,33 grisFör 6 portioner: 400 g ris",
+  ]);
+});
+
+test("BR-13-A tallriken lämnar plats för ingredienserna i 360 px, och tillbaka och hjärtat täcker inte varandra eller texten", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await openRecipe(page, await createRecipe());
+  await expectStill(page);
+  const [back, like, sheet] = [page.getByRole("link", { name: /^Tillbaka/ }), heart(page), page.getByRole("main")];
+  const box = async (each: typeof back) => (await each.boundingBox()) ?? { y: Number.NaN, height: Number.NaN };
+  const end = async (each: typeof back) => (await box(each)).y + (await box(each)).height;
+  expect((await box(sheet)).y).toBeLessThan(200);
+  expect(await end(back)).toBeLessThan((await box(like)).y);
+  expect(await end(like)).toBeLessThan((await box(sheet)).y);
 });
 
 const nutrition = (page: Page) => page.locator("section").filter({ has: page.getByRole("heading", { name: "Näring per portion" }) });

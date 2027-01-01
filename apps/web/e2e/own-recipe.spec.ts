@@ -62,7 +62,7 @@ test("BR-12-B ett eget recept skrivs, syns för den andra i hushållet, BR-8-C m
   await openPage(family, await createAccountInHouseholdOf(account));
   await expect(cards(family)).toHaveText([/^Mormors köttbullar650–750\skcal\/portion, Eget recept$/]);
   await cards(family).getByRole("link").click();
-  await expect(family.getByRole("listitem")).toHaveText(["500 gblandfärs", "saltI receptet: Salt efter smak", "25 gsmör", "1 dllingon"]);
+  await expect(family.getByRole("listitem")).toHaveText(["500 gblandfärs", "saltFör 2 portioner: Salt efter smak", "25 gsmör", "1 dllingon"]);
   await expect(family.getByText("Rulla bullarna. Stek i smör.")).toBeVisible();
   await expect(family.getByRole("banner").getByRole("button")).toHaveCount(0);
 

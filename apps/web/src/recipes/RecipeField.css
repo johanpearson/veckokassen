@@ -1,13 +1,13 @@
 .recipe-field {
   position: relative;
   flex: none;
-  height: 316px;
+  height: calc(216px + env(safe-area-inset-top));
   overflow: hidden;
 }
 
 .recipe-field .plate {
   position: absolute;
-  top: 8px;
+  top: calc(-40px + env(safe-area-inset-top));
   left: 22%;
   width: 340px;
 }
