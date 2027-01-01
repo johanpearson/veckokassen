@@ -30,6 +30,7 @@ export { cheapestFirst, costIn, purchaseIn } from "./store-purchase.ts";
 export type { OfferPurchase, StoreCost, StorePurchase, StoreSum, StoreWithPrices, WarePrice } from "./store-purchase.ts";
 export type { ProductPrice } from "./deals.ts";
 export type { Quantity } from "./added-quantities.ts";
+export { wholeQuantities } from "./whole-quantities.ts";
 export { canBePriced, suggestedProduct, waresOf } from "./suggested-product.ts";
 export type { StoreProduct, WareOnShelf } from "./suggested-product.ts";
 export { shelvesOf } from "./shelves-of.ts";

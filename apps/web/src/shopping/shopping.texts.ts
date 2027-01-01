@@ -1,4 +1,4 @@
-import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
+import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase, wholeQuantities } from "@veckokassen/domain";
 import { storeName } from "@veckokassen/price-sources";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
@@ -45,16 +45,12 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
-const inWholeOnes = new Set(["st", "burk", "förpackning", "kruka", "knippe", "klyfta", "skiva", "kvist", "stjälk", "bit"]);
-/** Nobody can buy 3.38 stock cubes. */
-const wholeOnes = (item: ShoppingItem): ShoppingItem => ({ ...item, quantities: item.quantities.map(({ amount, unit }) => ({ amount: inWholeOnes.has(unit) ? Math.ceil(amount) : amount, unit })) });
-
-/** An own ware without an amount and a known package is only its name. What the household wrote is shown as written. */
+/** An own ware without an amount and a known package is only its name. */
 function rowQuantity({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)): string {
   // A rough one says nothing about how much to buy.
   const known = purchase?.isRough ? undefined : purchase;
   if (item.isAnyPack && !known) return "";
-  return quantityIn(item.isOwn ? item : wholeOnes(item), known);
+  return quantityIn({ ...item, quantities: wholeQuantities(item) }, known);
 }
 
 /** "Kräver kort och köp av 2." */
