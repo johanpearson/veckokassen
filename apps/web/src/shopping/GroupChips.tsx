@@ -2,6 +2,7 @@ import type { ShopGroup } from "@veckokassen/domain";
 import { Chip } from "../components/Chip";
 import { ChipRow } from "../components/ChipRow";
 import { shoppingTexts } from "./shopping.texts";
+import "./GroupChips.css";
 
 function jumpTo(group: ShopGroup) {
   const heading = document.getElementById(`group-${group}`);
@@ -13,11 +14,13 @@ function jumpTo(group: ShopGroup) {
 /** Leads to each part of the shop that has something left to buy. With only one there is nowhere else to go. */
 export const GroupChips = ({ groups }: { groups: readonly ShopGroup[] }) =>
   groups.length > 1 && (
-    <ChipRow label={shoppingTexts.jumpTo}>
-      {groups.map((group) => (
-        <Chip key={group} onPress={() => jumpTo(group)}>
-          {shoppingTexts.chips[group]}
-        </Chip>
-      ))}
-    </ChipRow>
+    <div className="group-chips small-chips">
+      <ChipRow label={shoppingTexts.jumpTo}>
+        {groups.map((group) => (
+          <Chip key={group} onPress={() => jumpTo(group)}>
+            {shoppingTexts.chips[group]}
+          </Chip>
+        ))}
+      </ChipRow>
+    </div>
   );

@@ -89,7 +89,7 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 - Val för en rad och jämförelser öppnas i ett ark. Bekräftelser visas som toast, med Ångra när något har tagits bort.
 - Mörkt läge ingår inte i första versionen.
 
-**Lista**: varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, med kortare namn än rubrikerna så att de får plats på två rader. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
+**Lista**: varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, i stödtextens storlek och med kortare namn än rubrikerna. Det är 8 px mellan texten och kanten och 6 px mellan chipen, så att alla fem får plats på en rad i 360 px. Med större text i mobilen bryts raden. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
 **Brukar finnas hemma**: ovanför avdelningarna på Mat ligger ett mjölkvitt kort när det finns något att fråga om, till exempel "3 varor brukar ni ha hemma: ris, salt och svartpeppar". Under texten ligger knapparna Inte nu och Har hemma till höger. Har hemma flyttar alla varorna till gruppen Har hemma, och toasten har Ångra. Efter ett svar visas kortet inte igen för de varorna den veckan på den mobilen.
 
