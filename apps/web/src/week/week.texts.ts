@@ -1,9 +1,10 @@
 import { recipesTexts } from "../recipes/recipes.texts";
-import { freshWares, type TypeCount } from "@veckokassen/domain";
+import { freshWares, mostExtraToUseUp, type TypeCount } from "@veckokassen/domain";
 import { tagsTexts } from "../recipes/tags.texts";
 import { lunchboxesTexts } from "./lunchboxes.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { Week } from "./use-week";
+import type { WeekPlan } from "./week-plan";
 
 /** "2027-W01" is week 1. */
 export const weekNumber = ({ name }: Pick<Week, "name">) => Number(name.slice(-2));
@@ -40,7 +41,7 @@ export const weekTexts = {
   /** "Använder upp purjo och grädde" */
   usesUp: (wares: readonly string[]) => `Använder upp ${list.format(wares)}`,
   /** "Ingen rätt i veckan använder purjo." */
-  notUsedUp: (wares: readonly string[]) => `Ingen rätt i veckan använder ${wares.join(" eller ")}.`,
+  notUsedUp: (wares: readonly string[], plan: Pick<WeekPlan, "priceLevel"> | undefined) => `Ingen rätt i veckan använder ${wares.join(" eller ")}.${plan?.priceLevel === "cheapest" ? ` Veckan får bli högst ${mostExtraToUseUp} kr dyrare för det.` : ""}`,
   /** "Laxfilé och räkor på extrapris" */
   offers: (wares: readonly string[]) => `${namesOf(wares)} på extrapris`,
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,

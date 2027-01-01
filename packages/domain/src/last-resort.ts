@@ -15,3 +15,7 @@ export interface MaybeLastResort {
 }
 
 export const lastResortsOf = ({ isReserve, weeksAgo }: MaybeLastResort): readonly LastResort[] => [...(isReserve ? ["reserve" as const] : []), ...(weeksAgo ? [weeksAgo] : [])];
+
+/** How many of each kind the week has, for other weeks to have as many. */
+export const resortsIn = (week: readonly MaybeLastResort[]): Readonly<Partial<Record<LastResort, number>>> =>
+  Object.fromEntries(lastResorts.map((kind) => [kind, week.filter((recipe) => lastResortsOf(recipe).includes(kind)).length]));

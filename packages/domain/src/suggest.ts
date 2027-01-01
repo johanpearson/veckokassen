@@ -3,7 +3,7 @@ import { bestFirst, candidatesFor, type PlannableRecipe, type SuggestionRequest 
 import { budgetWeek } from "./budget-week.ts";
 import { cheapestWeek } from "./cheapest-week.ts";
 import { inBestWeek } from "./in-best-week.ts";
-import { lastResorts, lastResortsOf } from "./last-resort.ts";
+import { resortsIn } from "./last-resort.ts";
 import { dishesFor } from "./dishes-for.ts";
 import { usingUp } from "./use-up.ts";
 import { possibleNext } from "./possible-next.ts";
@@ -59,11 +59,11 @@ function sorting(request: SuggestionRequest) {
 const mixFor = (request: SuggestionRequest): SuggestionRequest => (request.budget !== undefined && request.priceLevel === "budget" ? { ...request, priceLevel: "any" } : request);
 
 /** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise, and with a budget one that fits it. */
-function pricedWeek(varied: Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
-  const exactly = Object.fromEntries(lastResorts.map((kind) => [kind, varied.filter((recipe) => lastResortsOf(recipe).includes(kind)).length]));
+function pricedWeek(variedFor: (wares: readonly string[]) => Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
+  const varied = variedFor(request.useUp ?? []);
   const { priceLevel, budget } = request;
-  const withBudget = budget === undefined ? varied : budgetWeek(possible, { ...request, budget, exactly }, varied);
-  const recipes = priceLevel === "cheapest" ? cheapestWeek(possible, { ...request, exactly }, varied) : withBudget;
+  const withBudget = budget === undefined ? varied : budgetWeek(possible, { ...request, budget, exactly: resortsIn(varied) }, varied);
+  const recipes = priceLevel === "cheapest" ? cheapestWeek(possible, request, variedFor) : withBudget;
   return recipes.toSorted(bestFirst({ ...request, recipes }));
 }
 
@@ -92,9 +92,9 @@ export function suggest(asked: SuggestionRequest): Suggestions | "tooFew" {
     };
     return fill(kept);
   };
-  const kept = dishesFor(possible, request, sortedForMix)(possible.filter(({ id }) => id === request.weekendDish));
-  const varied = filledAround(kept, fillFrom);
-  const week = priceLevel === "any" ? varied : pricedWeek(varied, possible, request);
+  const onWeekend = possible.filter(({ id }) => id === request.weekendDish);
+  const variedFor = (useUp: readonly string[]) => filledAround(dishesFor(possible, { ...request, useUp }, sortedForMix)(onWeekend), fillFrom);
+  const week = priceLevel === "any" ? variedFor(request.useUp ?? []) : pricedWeek(variedFor, possible, request);
 
   const sorted = mix === request ? sortedForMix : sorting(request);
   const addOthers = (chosen: Recipes): Recipes => {

@@ -72,6 +72,12 @@ export function usesMoreOf(request: Amounts) {
   };
 }
 
+/** Those of the wares that a dish uses. */
+export function usedIn(dishes: readonly WithRows[], wares: readonly string[]): readonly string[] {
+  const unused = usingUp(wares).unusedIn(dishes);
+  return wares.filter((ware) => !unused.includes(ware));
+}
+
 /** The ids of the first dish for each ware. The others can wait. */
 export function dishesToUseUp(dishes: readonly (WithRows & { readonly id: string })[], wares: readonly string[]): readonly string[] {
   const { unusedIn, countIn } = usingUp(wares);

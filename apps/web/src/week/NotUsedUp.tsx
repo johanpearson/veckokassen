@@ -7,5 +7,5 @@ import { weekTexts } from "./week.texts";
 export function NotUsedUp({ week, recipes }: { week: Week; recipes: readonly SavedRecipe[] }) {
   const { recipeIds = [], plan } = week;
   const wares = usingUp(toUseUp(plan?.useUp ?? []).useUp).unusedIn(recipes.filter(({ id }) => recipeIds.includes(id)));
-  return <output className="not-used-up">{recipeIds.length > 0 && wares.length > 0 && weekTexts.notUsedUp(wares)}</output>;
+  return <output className="not-used-up">{recipeIds.length > 0 && wares.length > 0 && weekTexts.notUsedUp(wares, plan)}</output>;
 }

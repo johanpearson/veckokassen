@@ -190,3 +190,13 @@ test("BR-3-B ett byte räknar med de matlådor som någon har valt i veckan", ()
   };
   expect([swappedWith({ a: 2, b: 0 }), swappedWith({ a: 0, b: 2 })]).toEqual(["mer gräddfil", "mer crème"]);
 });
+
+test("SYN-6-G butiken väljs så att veckan inte blir mer än 50 kr dyrare för att något ska ätas upp", () => {
+  const foods = ["laxfilé", "räkor", "nötfärs", "purjolök"];
+  const stores = [storeWith("dyr bas", { laxfilé: 70, räkor: 70, nötfärs: 70, purjolök: 10 }), storeWith("billig bas", { laxfilé: 20, räkor: 20, nötfärs: 20, purjolök: 250 })];
+  const empty = { ...week, stores, plan: { ...plan, dinners: 3, priceLevel: "cheapest" as const, useUp: ["purjo"] } };
+  const { suggestion, weekIds } = suggestionFor({ name: "2026-W53", week: empty, recipes: foods.map(dish), seed: 1, swappedOut: [] });
+  expect([suggestion.storeId, weekIds.toSorted()]).toEqual(["billig bas", ["laxfilé", "nötfärs", "räkor"]]);
+  // It is the first of the suggestions, also before the week has been saved.
+  expect(suggestion.recipeIds[0]).toBe("purjolök");
+});

@@ -96,3 +96,15 @@ test("SYN-6-E det som finns hemma dras av från listan, och listan räknas om n�
   await expect(page.getByRole("checkbox", { name: /^ris/ })).toBeVisible();
   await expect(page.getByText("Ni har redan lite hemma")).toHaveCount(0);
 });
+
+test("SYN-6-G en vara som skulle göra den billigaste veckan för dyr får ingen rätt, och appen säger varför", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseRecipe(account, "Dyr purjo", ["1 st purjolök", "1 kg högrev", "1 kg lax"], { week: "2026-W20" });
+  await planWeek(account, { useUp: ["purjo"], priceLevel: "cheapest", dinners: 3 });
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  await expect(page.getByText("Ingen rätt i veckan använder purjo. Veckan får bli högst 50 kr dyrare för det.")).toBeVisible();
+  // From the starter pack. It is the cheapest one with the ware.
+  await expect(page.getByRole("main").locator("li h2").first()).toHaveText("Potatis- och purjolökssoppa");
+  await expectToWorkOnPhones(page);
+});

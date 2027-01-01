@@ -4,6 +4,11 @@ import { countedResorts, type WeekToFill } from "./possible-next.ts";
 
 export type Week = readonly PlannableRecipe[];
 
+export interface LowWeeks {
+  readonly lowest: Week;
+  readonly ends: readonly Week[];
+}
+
 /** The first of those with the lowest score. */
 export const choosing = (scoreOf: (week: Week) => number) => (weeks: readonly Week[]) =>
   weeks.map((week) => ({ week, score: scoreOf(week) })).reduce<{ week: Week; score: number } | undefined>((best, each) => (best && best.score <= each.score ? best : each), undefined)?.week;

@@ -76,6 +76,7 @@ export { possibleNext } from "./possible-next.ts";
 export { isNameOfWare } from "./is-name-of-ware.ts";
 export { readWareToUseUp } from "./read-ware-to-use-up.ts";
 export { withoutStock } from "./stock.ts";
+export { mostExtraToUseUp } from "./affordable-use-up.ts";
 export { dishesToUseUp, usesMoreOf, usesOf, usingUp } from "./use-up.ts";
 export { toUseUp, wareToUseUp } from "./ware-to-use-up.ts";
 export { writtenToUseUp } from "./written-to-use-up.ts";
