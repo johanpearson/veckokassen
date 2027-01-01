@@ -38,7 +38,7 @@ export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onHaveIt, 
       name={item.name}
       quantity={quantity}
       badge={shown && badgeOf(shown) && <PriceBadge kind={shown.kind} />}
-      about={[ownText(row), aboutItem(item, purchase), item.isPartlyAtHome && shoppingTexts.partlyAtHome].filter(Boolean).join(". ")}
+      about={[ownText(row), shoppingTexts.spoonText(row, purchase), aboutItem(item, purchase), item.isPartlyAtHome && shoppingTexts.partlyAtHome].filter(Boolean).join(". ")}
       isChecked={isChecked}
       onCheck={(isNowChecked) => onCheck(row, isNowChecked)}
       onHaveIt={isOnMat(row) ? () => onHaveIt(row) : undefined}

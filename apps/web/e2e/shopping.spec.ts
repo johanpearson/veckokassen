@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { createAccountInHouseholdOf, createAccountWithHousehold } from "./accounts";
 import { basketSummary, openBasket } from "./basket";
-import { box, pressAndSave } from "./check-item";
+import { box, clickAndSave, pressAndSave } from "./check-item";
 import { chooseRecipe, suggestNothing } from "./choose-recipe";
 import { listening } from "./listening";
 import { goToRecipes, openSum } from "./list-sheets";
@@ -156,6 +156,24 @@ test("BR-7 utan valda recept säger listan vad man kan göra, och bakåt leder t
   await expectNoAxeErrors(page);
   await page.evaluate(() => void setTimeout(() => history.back()));
   await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+});
+
+test("BR-7-A, BR-7-B ett litet mått står under namnet, läses upp med varan och följer med till Har hemma", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  await chooseRecipe(account, "Aaa soppa", ["1.35 tsk hummerfond", "1 kg potatis"]);
+  await openList(page, account);
+  const fond = page.getByRole("checkbox", { name: /^hummerfond .*Receptet behöver 1,5 tsk/ });
+  await expect(fond).toBeVisible();
+  await clickAndSave(page, fond);
+  await page.reload();
+  await expect(basketSummary(page)).toHaveText("I korgen 1");
+  await openBasket(page);
+  await clickAndSave(page, fond);
+  await page.getByRole("button", { name: /^Mer om hummerfond/ }).click();
+  await page.getByRole("button", { name: /^Har hemma/ }).click();
+  await expect(page.getByRole("region", { name: "Har hemma, räknas inte in" })).toContainText("hummerfond Receptet behöver 1,5 tsk");
+  await page.setViewportSize({ width: 360, height: 741 });
+  await expectNoAxeErrors(page);
 });
 
 test("BR-13-A Inköpslistan ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

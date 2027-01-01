@@ -17,7 +17,7 @@ export function AtHomeItems({ rows, buttonRef, onPutBack }: AtHomeItemsProps) {
         {rows.map((row) => (
           <li key={row.key}>
             <span>
-              {row.item.name} {shoppingTexts.rowQuantity(row)}
+              {row.item.name} {shoppingTexts.rowQuantity(row)} <span className="support">{shoppingTexts.spoonText(row)}</span>
             </span>
             <button ref={buttonRef(row)} type="button" className="text-button" aria-label={shoppingTexts.putBackFor(row)} onClick={() => onPutBack(row)}>
               {shoppingTexts.putBack}
