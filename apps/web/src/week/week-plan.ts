@@ -2,6 +2,7 @@ import type { Eaters, Frequencies, PriceLevel, StyleWishes } from "@veckokassen/
 import { oneAtATime } from "../account/in-turn";
 import { answerOf, supabase } from "../account/supabase";
 import { timeLimit } from "../account/time-limit";
+import type { WeekDish } from "./week-days";
 
 /** What the household has chosen for a week. */
 export interface WeekPlan extends Eaters, Frequencies, StyleWishes {
@@ -22,6 +23,8 @@ export interface LoadedPlan extends WeekPlan {
   readonly usual: WeekPlan;
   /** The latest change on this phone was not saved. The person can have left the screen before that was known. */
   readonly isChangeLost: boolean;
+  /** Those on days that have passed count as dinners, see planLeft. */
+  readonly dishes: readonly Pick<WeekDish, "day">[];
 }
 
 /** In place of a week, for the household's usual choices. */
@@ -42,12 +45,12 @@ const inTurn = oneAtATime();
 const lost = new Set<string>();
 
 async function askForPlan(week: string): Promise<LoadedPlan | "unreachable"> {
-  const asked = supabase.from("households").select("defaults, week_plans(preferences)").eq("week_plans.week", week).abortSignal(timeLimit()).single();
-  const found = await answerOf(asked.overrideTypes<{ defaults: Partial<WeekPlan>; week_plans: { preferences: Partial<WeekPlan> }[] }, { merge: false }>());
+  const asked = supabase.from("households").select("defaults, week_plans(preferences), dishes:week_recipes(day)").eq("week_plans.week", week).eq("dishes.week", week).abortSignal(timeLimit()).single();
+  const found = await answerOf(asked.overrideTypes<{ defaults: Partial<WeekPlan>; week_plans: { preferences: Partial<WeekPlan> }[]; dishes: LoadedPlan["dishes"] }, { merge: false }>());
   if (!found) return "unreachable";
   // Only a week that somebody has changed has choices of its own.
   const [own] = found.week_plans;
-  return { ...defaults, ...(own?.preferences ?? found.defaults), usual: { ...defaults, ...found.defaults }, isChangeLost: lost.has(week) };
+  return { ...defaults, ...(own?.preferences ?? found.defaults), usual: { ...defaults, ...found.defaults }, isChangeLost: lost.has(week), dishes: found.dishes };
 }
 
 /** Only the answer can have been lost. Then the change is there after all. */

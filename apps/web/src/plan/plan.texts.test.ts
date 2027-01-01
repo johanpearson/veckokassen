@@ -23,3 +23,11 @@ test.each([
 ] as const)("BR-1-A, BR-1-D, BR-5-D valen sammanfattas kort %#", (choices, text) => {
   expect(planTexts.summary(choices).replaceAll(/\s/gu, " ")).toBe(text);
 });
+
+test.each([
+  ["Färre vego, eftersom tre dagar är kvar.", { ...plan, vego: 1 }, 5],
+  ["Färre fisk och vego, eftersom en dag är kvar.", { ...plan, fisk: 1, vego: null }, 7],
+  ["", plan, 3],
+] as const)("BR-1-B, BR-15-C Planera säger varför det blir färre av en mattyp: %s", (text, left, firstDay) => {
+  expect(planTexts.fewer({ plan, left, firstDay })).toBe(text);
+});

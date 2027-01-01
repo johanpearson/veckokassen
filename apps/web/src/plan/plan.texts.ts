@@ -35,6 +35,22 @@ function summaryRows(plan: WeekPlan): readonly string[] {
 /** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." */
 const summary = (plan: WeekPlan) => summaryRows(plan).map((row) => `${row}.`).join(" ");
 
+const list = new Intl.ListFormat("sv-SE");
+
+interface FewerDays {
+  readonly plan: WeekPlan;
+  /** The same choices for the days that are left. */
+  readonly left: WeekPlan;
+  readonly firstDay: number;
+}
+
+/** "Färre vego, eftersom tre dagar är kvar." Empty when no kind has fewer. */
+function fewer({ plan, left, firstDay }: FewerDays): string {
+  const types = countedTypes.filter((type) => left[type] !== plan[type]).map((type) => tagsTexts.names[type].toLowerCase());
+  const days = 8 - firstDay;
+  return types.length === 0 ? "" : `Färre ${list.format(types)}, eftersom ${numbers[days]} ${days === 1 ? "dag" : "dagar"} är kvar.`;
+}
+
 export const planTexts = {
   home: "Hem",
   title: "Planera veckan",
@@ -52,6 +68,7 @@ export const planTexts = {
   onlyThisWeek: "Gäller bara veckan ni planerar.",
   summary,
   summaryRows,
+  fewer,
   usual: {
     title: "Standardval",
     family: "Hushåll",

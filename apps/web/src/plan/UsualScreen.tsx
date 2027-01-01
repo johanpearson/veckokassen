@@ -26,7 +26,7 @@ export function UsualScreen() {
   return (
     <PlainPage title={texts.title} back={{ href: familyUrl, name: texts.family }} tabs={<Tabs shown="family" />}>
       <p>{texts.intro}</p>
-      <PlanStatus {...choices}>{(plan) => <WeekChoices plan={plan} daysLeft={7} onChange={change} />}</PlanStatus>
+      <PlanStatus {...choices}>{(plan) => <WeekChoices plan={plan} mostDinners={7} onChange={change} />}</PlanStatus>
       <ExcludeChoices {...exclusions} {...weeks} />
       {isUnreachable && <RetryButton className="text-button" />}
     </PlainPage>

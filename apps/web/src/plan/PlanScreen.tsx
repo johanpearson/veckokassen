@@ -12,6 +12,7 @@ import { ChangeForWeek } from "./ChangeForWeek";
 import { planTexts } from "./plan.texts";
 import { PlanStatus } from "./PlanStatus";
 import { usePlan } from "./use-plan";
+import "./PlanScreen.css";
 
 /** The choices for a week, before the recipes are chosen. */
 export function PlanScreen() {
@@ -31,12 +32,12 @@ export function PlanScreen() {
       <WeekSwitch {...weeks} shown={week} onChange={showWeek} />
       <p className="support">{planTexts.daysLeft(firstDay)}</p>
       <PlanStatus key={week} {...choices}>
-        {(plan) => <ChangeForWeek plan={plan} daysLeft={8 - firstDay} onChange={change} />}
+        {(plan) => <ChangeForWeek plan={plan} firstDay={firstDay} onChange={change} />}
       </PlanStatus>
       {choices.problem === "unreachable" && <RetryButton className="text-button" />}
       {/* The choices would move it, and then a press at that moment is lost. */}
       {(choices.plan || choices.problem) && (
-        <a className="main-button" href={weekUrl(week)} onClick={() => askToFill(week)}>
+        <a className="main-button find-recipes" href={weekUrl(week)} onClick={() => askToFill(week)}>
           {planTexts.findRecipes}
         </a>
       )}
