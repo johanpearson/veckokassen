@@ -25,20 +25,41 @@ jobs:
           node-version: 24
           cache: npm
       - name: Installera paketen
+        id: packages
         run: npm ci
-      # Each check runs even if an earlier one failed, so one push shows every problem.
+      # Each check runs even if an earlier one failed, so one push shows every problem. But not without the packages.
       - name: Kontrollera kodreglerna, även att packages/domain är ren
+        id: lint
         run: npm run lint
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
       - name: Kontrollera typerna
+        id: types
         run: npm run typecheck
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
       - name: Kör enhetstesterna
+        id: unit
         run: npm test
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
       - name: Kontrollera att kodkvaliteten inte sjunker
+        id: quality
         run: npx code-ratchet --format github
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.packages.outcome == 'success' }}
+      # Says in words how it went, also after a cancel. See packages/job-report.
+      - name: Sammanfatta resultatet
+        id: report
+        if: ${{ always() }}
+        run: node packages/job-report/src/ci.ts code
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          STATUS: ${{ job.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      # The name is the result, since GitHub's app shows the names of the steps but not the summary.
+      - name: ${{ steps.report.outputs.result || '❌ Kom inte igång eller avbröts. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}
   database:
     name: Databastester
     runs-on: ubuntu-latest
@@ -58,8 +79,26 @@ jobs:
           cache: npm
       - name: Installera paketen
         run: npm ci
-      - name: Kör databastesterna mot en lokal Supabase
-        run: npm run test:db
+      # A step of its own, to tell a database that did not start from a test that failed.
+      - name: Starta databasen
+        run: npm run db:start
+      - name: Kör databastesterna
+        id: tests
+        run: npx supabase test db
+      - name: Sammanfatta resultatet
+        id: report
+        if: ${{ always() }}
+        run: node packages/job-report/src/ci.ts database
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          STATUS: ${{ job.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: ${{ steps.report.outputs.result || '❌ Kom inte igång eller avbröts. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}
   web:
     name: Webbtester, del ${{ matrix.part }} av ${{ strategy.job-total }}
     runs-on: ubuntu-latest
@@ -89,6 +128,7 @@ jobs:
         run: npx playwright install --only-shell chromium
       # Builds the app first, see apps/web/playwright.config.ts.
       - name: Kör webbtesterna
+        id: tests
         run: npm run test:e2e -- --shard=${{ matrix.part }}/${{ strategy.job-total }}
       # Expected, actual and diff images when a screenshot test fails.
       - name: Spara skärmbilderna från fel
@@ -98,6 +138,20 @@ jobs:
           name: test-results-${{ matrix.part }}
           path: apps/web/test-results
           if-no-files-found: ignore
+      - name: Sammanfatta resultatet
+        id: report
+        if: ${{ always() }}
+        run: node packages/job-report/src/ci.ts web
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          STATUS: ${{ job.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: ${{ steps.report.outputs.result || '❌ Kom inte igång eller avbröts. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}
   # As on an iPhone. Only the tests with the tag, so that it is done before the slowest part above.
   webkit:
     name: Webbtester i WebKit
@@ -125,9 +179,24 @@ jobs:
           docker run --detach --network host --ipc host --volume "$PWD/node_modules:/w/node_modules:ro" --workdir /w "mcr.microsoft.com/playwright:v$version-noble" node node_modules/playwright-core/cli.js run-server --host 127.0.0.1 --port 3333
       # Builds the app first, see apps/web/playwright.config.ts.
       - name: Kör webbtesterna i WebKit
+        id: tests
         run: npm run test:webkit
         env:
           PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3333/
+      - name: Sammanfatta resultatet
+        id: report
+        if: ${{ always() }}
+        run: node packages/job-report/src/ci.ts webkit
+        env:
+          STEPS: ${{ toJSON(steps) }}
+          STATUS: ${{ job.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: ${{ steps.report.outputs.result || '❌ Kom inte igång eller avbröts. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}
   # The rule for main requires this name. It always runs, since GitHub lets a skipped check through.
   check:
     needs: [code, database, web, webkit]
@@ -156,3 +225,29 @@ jobs:
           name: tested-${{ steps.tree.outputs.id }}
           path: tree.txt
           retention-days: 7
+      # Only tells. The first step decides, so nothing here can make it green.
+      - name: Hämta koden
+        uses: actions/checkout@v7
+        if: ${{ always() }}
+        with:
+          sparse-checkout: packages/job-report
+          persist-credentials: false
+      - name: Installera Node
+        uses: actions/setup-node@v7
+        if: ${{ always() }}
+        with:
+          node-version: 24
+      - name: Sammanfatta resultatet
+        id: report
+        if: ${{ always() }}
+        run: node packages/job-report/src/ci.ts check
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          STATUS: ${{ job.status }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: ${{ steps.report.outputs.result || '❌ Kom inte igång eller avbröts. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}
