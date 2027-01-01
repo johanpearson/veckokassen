@@ -5,6 +5,7 @@ import { isLeftOutWare } from "./nutrition-wares.ts";
 import { estimatedPrices } from "./prices.ts";
 import { namesOfProducts, productFor } from "./products.ts";
 import { type Price, readPrices } from "./read-prices.ts";
+import { type Contents, contentsOf } from "./ware-contents.ts";
 
 /**
  * Our own rough estimates for kinds of wares, written as in prices.ts but with what the name ends with.
@@ -13,6 +14,11 @@ import { type Price, readPrices } from "./read-prices.ts";
  */
 const kinds = readPrices(`
   oxfilé | 500 g | 250 kr
+  oxfiléer | 500 g | 250 kr
+  lammfilé | 500 g | 180 kr
+  renfilé | 500 g | 250 kr
+  hjortfilé | 500 g | 200 kr
+  rådjursfilé | 500 g | 250 kr
   entrecôte | 500 g | 170 kr
   entrecote | 500 g | 170 kr
   ryggbiff | 500 g | 160 kr
@@ -50,6 +56,19 @@ const kinds = readPrices(`
   korv | 400 g | 40 kr | 1 st = 70 g
   korvar | 400 g | 40 kr | 1 st = 70 g
   chorizo | 300 g | 40 kr | 1 st = 75 g
+  salsiccia | 300 g | 45 kr | 1 st = 75 g
+  baconskivor | 140 g | 17 kr | 1 st = 14 g
+  bacontärningar | 140 g | 17 kr
+  pastrami | 100 g | 35 kr
+  flankstek | 1 kg | 180 kr
+  märgpipa | 1 kg | 70 kr | 1 st = 250 g
+  märgpipor | 1 kg | 70 kr | 1 st = 250 g
+  lägg | 1 kg | 70 kr
+  lammlägg | 1 kg | 130 kr | 1 st = 400 g
+  kalvlägg | 1 kg | 130 kr
+  kycklingvinge | 1 kg | 50 kr | 1 st = 90 g
+  kycklingvingar | 1 kg | 50 kr | 1 st = 90 g
+  kycklingben | 1 kg | 50 kr | 1 st = 120 g
   parmaskinka | 80 g | 35 kr
   prosciutto | 80 g | 35 kr
   lufttorkad skinka | 80 g | 35 kr
@@ -71,6 +90,7 @@ const kinds = readPrices(`
   gravad lax | 200 g | 60 kr
   laxsida | 1 kg | 200 kr | 1 st = 1000 g
   torsk | 400 g | 75 kr | 1 st = 125 g
+  kolja | 400 g | 75 kr | 1 st = 125 g
   torskrygg | 400 g | 120 kr | 1 st = 150 g
   sej | 400 g | 55 kr | 1 st = 125 g
   gös | 400 g | 130 kr | 1 st = 125 g
@@ -83,6 +103,9 @@ const kinds = readPrices(`
   laxbitar | 500 g | 110 kr
   böckling | 300 g | 45 kr | 1 st = 100 g
   sill | 400 g | 50 kr
+  sillfiléer | 400 g | 50 kr | 1 st = 60 g
+  strömming | 500 g | 45 kr | 1 st = 30 g
+  strömmingsfiléer | 500 g | 55 kr | 1 st = 30 g
   makrill | 125 g | 20 kr
   tonfisk | 1 burk | 18 kr | 120 g = 1 burk
   musslor | 1 kg | 70 kr
@@ -91,6 +114,13 @@ const kinds = readPrices(`
   krabba | 1 burk | 40 kr | 120 g = 1 burk
   hummer | 1 st | 250 kr | 500 g = 1 st
   löjrom | 80 g | 180 kr
+  stenbitsrom | 80 g | 30 kr
+  sardeller | 50 g | 25 kr | 1 st = 4 g
+  sardellfiléer | 50 g | 25 kr | 1 st = 4 g
+  ansjovis | 125 g | 25 kr | 1 st = 8 g
+  räka | 200 g | 45 kr | 1 st = 10 g
+  kräfta | 1 kg | 130 kr | 1 st = 45 g
+  kräftor | 1 kg | 130 kr | 1 st = 45 g
   tofu | 400 g | 30 kr
   svampar | 250 g | 30 kr | 1 st = 40 g
   svamp | 250 g | 30 kr | 1 st = 15 g
@@ -244,9 +274,18 @@ const prices = new Map<string, Price>([
 ]);
 const kindOf = byEnding(prices.keys());
 
+/** shortcut: a dear cut costs as any other of the same animal, add it to the kinds when it matters. */
+const ofAnimal = { fisk: "fisk", kyckling: "kycklingfilé", nöt: "kött", fläsk: "fläskkött", annat: "kött" } as const;
+
+/** "hokifilé" has no ending here, but the app knows that it is fish. */
+function byAnimal(contents: Contents): Price | undefined {
+  const [animal] = typeof contents === "string" ? [] : contents;
+  return animal && prices.get(ofAnimal[animal]);
+}
+
 /** undefined when nothing about the name is known. For "smör eller margarin" it is the first that is. */
 export const roughPrice = (name: string): Price | undefined =>
-  name.split(" eller ").map((each) => prices.get(kindOf(each) ?? (isLeftOutWare(each) ? "krydda" : ""))).find(Boolean);
+  name.split(" eller ").map((each) => prices.get(kindOf(each) ?? (isLeftOutWare(each) ? "krydda" : "")) ?? byAnimal(contentsOf({ name: each }))).find(Boolean);
 
 /**
  * Also true for what we do not know, since most of what a household buys on the list is food.

@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { type AmountRow, parseIngredient, type PlannableRecipe, purchaseIn, recipeCost, shoppingList, type ShoppingRow, suggest, unitNames } from "../src/index.ts";
 import { estimatedPrices } from "../src/prices.ts";
 import { roughPrice } from "../src/rough-prices.ts";
+import { contentsOf } from "../src/ware-contents.ts";
 
 function row(original: string): AmountRow {
   const parsed = parseIngredient(original);
@@ -22,6 +23,40 @@ test.each([
   ["dl av något som annars köps i kruka", "1 dl hackad persilja", 10],
 ])("BR-6-C en vara utan egen rad i prislistan får ett ungefärligt pris efter vad den är: %s", (_name, original, kronor) => {
   expect(purchaseFor(original)?.used).toBeCloseTo(kronor, 1);
+});
+
+test("BR-6-C hokifilé med en vikt får ett ungefärligt pris, märkt med ca", () => {
+  expect(purchaseFor("600 g hokifilé")).toMatchObject({ kind: "estimated", isRough: true, packs: 2, kronor: 140 });
+});
+
+const cutNames = "filé filéer färs bitar kött stek grytbitar kotlett kotletter rygg sida skav bog lägg bringa karré kinder skivor strimlor schnitzel".split(" ");
+const animalNames = "lax torsk sej kolja fisk röding regnbåge öring makrill strömming sill rödspätta spätta gös abborre hoki kummel tonfisk nöt kalv ox fläsk lamm ren älg vilt hjort rådjurs vildsvins kyckling".split(" ");
+const wholeNames = "räkor räka kräftor kräfta kräftstjärtar musslor blåmusslor krabba bläckfisk skaldjur sardeller sardellfiléer ansjovis kaviar löjrom scampi hälleflundra gravlax stenbitsrom böckling tonfisk kycklingvingar kycklingben kycklingklubbor kycklingbröstfilé kycklinglårfilé oxsvans högrev märgpipa märgpipor entrecôte flankstek lövbiff rostbiff fransyska pastrami stekfläsk sidfläsk karré kassler bacon baconskivor bacontärningar pancetta prosciutto parmaskinka serranoskinka skinka revbensspjäll chorizo salsiccia blandfärs falukorv lammracks".split(" ");
+
+test("BR-6-C all fisk och allt kött som appen känner igen får ett pris", () => {
+  const names = [...animalNames.flatMap((animal) => [animal, ...cutNames.map((cut) => animal + cut)]), ...wholeNames].filter((name) => typeof contentsOf({ name }) !== "string");
+  expect(names.length).toBeGreaterThan(400);
+  expect(names.filter((name) => !((purchaseIn({ name, group: "other", quantities: [{ amount: 400, unit: "g" }], hasUnmeasured: false })?.kronor ?? 0) > 0))).toEqual([]);
+});
+
+test.each([
+  ["6 st sardeller", 25],
+  ["8 st baconskivor", 17],
+  ["1 st räka", 45],
+  ["4 st kycklingvinge", 50],
+  ["6 st strömmingsfiléer", 55],
+  ["4 st kycklingvingar", 50],
+])("BR-6-C det som säljs i små förpackningar eller bitar får inte priset för en hel filé: %s", (original, kronor) => {
+  expect(purchaseFor(original)?.kronor).toBe(kronor);
+});
+
+test.each([
+  ["kolja är inte olja", "400 g kolja", 75],
+  ["lägg är inte ägg", "1 kg fläsklägg", 70],
+  ["kycklingbitar är inte hela kycklingar", "4 st kycklingskivor", 85],
+  ["oxfilé i flertal är lika dyr", "500 g oxfiléer", 250],
+])("BR-6-C priset gäller djuret och inte det som namnet råkar sluta på: %s", (_name, original, kronor) => {
+  expect(purchaseFor(original)?.kronor).toBe(kronor);
 });
 
 test("BR-6-C det ungefärliga priset är märkt som uppskattat, och mjöl är inte öl", () => {

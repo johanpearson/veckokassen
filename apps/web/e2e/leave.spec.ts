@@ -290,6 +290,8 @@ const expectToLookAs = async (page: Page, picture: string) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // Not a mask, which would cover the sheet that is on top of it.
   await page.getByText(/^Version /).evaluateAll((versions) => versions.forEach((version) => (version.textContent = "Version")));
+  // The widths of the picture before leave the page a pixel higher at times.
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   await expect(page).toHaveScreenshot(picture);
   await expectToWorkOnPhones(page);
 };
