@@ -750,6 +750,31 @@
      "text": "Sidan Så funkar appen förklarar varifrån recept och priser kommer, varför vissa priser är uppskattade, vad hushållet delar och att förpackningen alltid ska läsas vid allergi. Den öppnas från Min profil och från guiden."
     }
    ]
+  },
+  {
+   "id": "BR-24",
+   "title": "Begripliga jobb",
+   "statement": "Den som driver appen ska förstå vad ett jobb i GitHub har gjort utan att läsa siffror och svar, också i GitHubs app på mobilen.",
+   "normative_strength": "should",
+   "verification_note": "Enhetstest på varje text, och en riktig körning läst i GitHubs app på Android.",
+   "acceptance_criteria": [
+    {
+     "id": "BR-24-A",
+     "text": "Resultatet är en mening med samma text på tre ställen: som namn på en egen rad i steglistan, sist i stegets logg och i körningens sammanfattning."
+    },
+    {
+     "id": "BR-24-B",
+     "text": "Det finns tre lägen: klart, fortsätter av sig själv och något att titta på. Det sista säger också vad som ska göras, och bara det gör körningen röd."
+    },
+    {
+     "id": "BR-24-C",
+     "text": "Ett svar som jobbet inte känner till räknas aldrig som klart. Då visar loggen hela svaret."
+    },
+    {
+     "id": "BR-24-D",
+     "text": "Texterna har bara antal, aldrig butiker, varor eller priser, eftersom repot är publikt."
+    }
+   ]
   }
  ]
 }
