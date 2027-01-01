@@ -627,7 +627,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
 .week-choices {
   display: grid;
   gap: var(--space-m);
-  margin-top: var(--space-m);
 }
 
 .sheet li > .recipe-row {

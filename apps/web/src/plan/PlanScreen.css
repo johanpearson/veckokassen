@@ -1,0 +1,12 @@
+/* Always seen, just above the dock, however many choices there are. */
+.find-recipes {
+  position: sticky;
+  z-index: 1;
+  bottom: var(--dock-room);
+  scroll-margin-bottom: calc(-1 * var(--dock-room));
+}
+
+/* What gets the focus is not under the button. */
+html:has(.find-recipes) {
+  scroll-padding-bottom: calc(var(--dock-room) + 56px + var(--space-m));
+}
