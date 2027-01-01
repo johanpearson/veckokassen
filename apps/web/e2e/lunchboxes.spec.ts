@@ -72,7 +72,7 @@ test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A recep
   await expect(page.getByText("45 min, 1 matlåda")).toHaveCount(4);
   await page.getByRole("main").getByRole("link", { name: "Aaa gryta" }).click();
   await expect(page.getByText("Vecka 53, för 2 vuxna och 1 matlåda: 3 portioner")).toBeVisible();
-  await expect(page.getByRole("main").getByRole("listitem")).toHaveText(["300 gdrakfrukt"]);
+  await expect(page.getByRole("main").getByRole("listitem")).toHaveText(["300 gdrakfruktFör 2 portioner: 200 g drakfrukt"]);
   // Also without the list of recipes that the person came from.
   await page.reload();
   await expect(page.getByText("för 2 vuxna och 1 matlåda: 3 portioner")).toBeVisible();

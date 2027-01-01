@@ -1,4 +1,5 @@
 import { type Eaters, portionsFor, type StoreWithPrices } from "@veckokassen/domain";
+import { isRounded, measuredText } from "./measured.texts";
 import { quantityText } from "./quantity.texts";
 import { recipePriceText } from "./price.texts";
 import type { Recipe } from "./load-recipe";
@@ -13,10 +14,20 @@ import { weekNumber } from "../week/week.texts";
 
 const wordsIn = (text: string): string[] => text.toLowerCase().match(/\p{L}+|\p{N}+(?:[.,/]\p{N}+)*/gu) ?? [];
 
-/** The row as written, when it says something that the list does not: "1 msk riven färsk ingefära". */
-function originalNote(row: Extract<RecipeRow, { status: "clear" }>): string | undefined {
-  const shown = new Set(wordsIn(`${quantityText(row)} ${row.item} ${row.unit}`));
-  return wordsIn(row.original).every((word) => shown.has(word)) ? undefined : `I receptet: ${row.original}`;
+interface Noted {
+  /** As in the recipe. */
+  readonly row: RecipeRow;
+  /** The amount in the list, for those who eat. */
+  readonly amount: string;
+  /** The recipe's own. */
+  readonly servings: number;
+}
+
+/** The row as written, when the amount is another or it says something that the list does not: "För 4 portioner: 1 msk riven färsk ingefära". */
+function originalNote(row: Extract<RecipeRow, { status: "clear" }>, { amount, servings }: Noted): string | undefined {
+  const shown = new Set(wordsIn(`${amount} ${quantityText(row)} ${row.item} ${row.unit}`));
+  const isOwnAmount = amount === measuredText(row) && !isRounded(row);
+  return isOwnAmount && wordsIn(row.original).every((word) => shown.has(word)) ? undefined : `För ${recipesTexts.servings(servings)}: ${row.original}`;
 }
 
 interface Needs {
@@ -53,7 +64,7 @@ export const recipeTexts = {
     return `Vecka ${weekNumber(week)}, för ${list.format(who)}: ${portionsText(recipe, portionsFor(eaters, lunchboxes), store)}.`;
   },
   ownPortions: (recipe: SavedRecipe) => `För receptets ${portionsText(recipe, recipe.servings)}.`,
-  note: (row: RecipeRow) => (row.status === "clear" ? originalNote(row) : { skipped: "Hoppades över när receptet sparades.", unsure: "Osäker rad." }[row.status]),
+  note: (noted: Noted) => (noted.row.status === "clear" ? originalNote(noted.row, noted) : { skipped: "Hoppades över när receptet sparades.", unsure: "Osäker rad." }[noted.row.status]),
   allergy: ({ url }: Recipe) =>
     url
       ? "Är någon allergisk? Läs alltid originalreceptet och förpackningen. Appen kan ha tolkat något fel."
