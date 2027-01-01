@@ -4,7 +4,7 @@ import { callDatabase } from "../_shared/call-database.ts";
 import type { Subscription } from "../_shared/push.ts";
 
 interface Offer extends WatchedPrice {
-  /** The phone knows about it already. */
+  /** The person knows about it already. */
   readonly isTold: boolean;
 }
 
@@ -20,7 +20,7 @@ export interface Phone extends Subscription {
 
 export interface Database {
   phonesToTell(): Promise<readonly Phone[]>;
-  /** The phone knows about everything that is on offer now. */
+  /** The person with the phone knows about everything that is on offer now. */
   saveTold(endpoint: string): Promise<unknown>;
   removePhone(endpoint: string): Promise<unknown>;
 }

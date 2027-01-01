@@ -77,8 +77,8 @@ select lives_ok($$select public.save_store_prices('ica', '1', jsonb_build_array(
 select results_eq('select * from pg_temp.to_tell()', $$values ('ali', array['1 false', '2 false']), ('anna', array['1 false', '2 false']), ('bo', array[]::text[])$$, 'BR-18-B varje mobil får det egna hushållets kampanjer');
 select results_eq($$select stores -> 0 ->> 'chain', stores -> 0 ->> 'name', stores -> 0 ->> 'hasCard', p256dh, auth from public.phones_to_tell() where endpoint like '%anna'$$, $$values ('ica', 'ICA Exempel', 'true', repeat('p', 87), repeat('a', 22))$$, 'BR-18-B butik, kort och mobilens nycklar följer med');
 
-select lives_ok($$select public.save_told('https://fcm.googleapis.com/anna')$$, 'jobbet sparar vad mobilen har fått veta');
-select results_eq('select * from pg_temp.to_tell()', $$values ('ali', array['1 false', '2 false']), ('anna', array['1 true', '2 true']), ('bo', array[]::text[])$$, 'BR-18-B det gäller bara den mobilen');
+select lives_ok($$select public.save_told('https://fcm.googleapis.com/anna')$$, 'jobbet sparar vad personen har fått veta');
+select results_eq('select * from pg_temp.to_tell()', $$values ('ali', array['1 false', '2 false']), ('anna', array['1 true', '2 true']), ('bo', array[]::text[])$$, 'BR-18-B det gäller bara den personen');
 select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('1', '{"offerEndsOn": "2999-01-01"}'), pg_temp.price('2'), pg_temp.price('4')), true);
 select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array['1 true', '2 true', '4 false'])$$, 'BR-18-B samma kampanj är inte ny vid nästa hämtning, men en annan är det');
 select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('1', '{"offerEndsOn": "2999-01-08"}')), true);
@@ -113,6 +113,27 @@ update public.store_prices set fetched_at = now() - interval '4 days 1 hour';
 select pg_temp.be_the_job();
 select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array[]::text[])$$, 'BR-18-B en kampanj som har gått ut skickas inte');
 
+-- The phone gets a new address, and the person is the same.
+select public.save_store_prices('ica', '1', jsonb_build_array(pg_temp.price('2'), pg_temp.price('6')), true);
+select public.save_told('https://fcm.googleapis.com/anna');
+select public.remove_phone('https://fcm.googleapis.com/anna');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.save_phone('anna');
+select pg_temp.be_the_job();
+select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array['2 true', '6 true'])$$, 'BR-18-E samma kampanj är inte ny när mobilen har bytt adress');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.save_phone('anna2');
+select pg_temp.be_the_job();
+select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna2'$$, $$values (array['2 true', '6 true'])$$, 'BR-18-B och inte på personens andra mobil');
+select public.remove_phone('https://fcm.googleapis.com/anna2');
+select public.remove_phone('https://fcm.googleapis.com/anna');
+reset role;
+update private.told_offers set told_at = now() - interval '9 days';
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select pg_temp.save_phone('anna');
+select pg_temp.be_the_job();
+select results_eq($$select offers from pg_temp.to_tell() where phone = 'anna'$$, $$values (array['2 false', '6 false'])$$, 'BR-18-B efter mer än en vecka utan notiser är den ny');
+
 -- The phone has lost its address, and the app has not been opened since.
 select public.remove_phone('https://fcm.googleapis.com/ali');
 select pg_temp.sign_in('00000000-0000-0000-0000-0000000000a2');
@@ -126,7 +147,7 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select ok(pg_temp.save_phone('anna'), 'BR-18-B en annan person tar över mobilen');
 select set_eq('select endpoint from public.phones', array['https://fcm.googleapis.com/anna', 'https://fcm.googleapis.com/bo'], 'BR-18-B då är den bara den personens');
 reset role;
-select is_empty($$select * from private.told_offers$$, 'BR-18-B och den har inte fått veta något än');
+select is_empty($$select * from private.told_offers join public.members on id = member_id where user_id = '00000000-0000-0000-0000-00000000000b'$$, 'BR-18-B och den har inte fått veta något än');
 select pg_temp.be_the_job();
 select lives_ok($$select public.remove_phone('https://fcm.googleapis.com/anna')$$, 'jobbet tar bort en mobil som inte svarar');
 select results_eq('select phone from pg_temp.to_tell()', array['ali', 'bo'], 'BR-18-B de andra är kvar');
