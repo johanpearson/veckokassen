@@ -1,9 +1,11 @@
-import { canBeSuggested, recipeCost, type StoreWithPrices } from "@veckokassen/domain";
+import { canBeSuggested, recipeCost, type StoreCost, type StoreWithPrices } from "@veckokassen/domain";
 import type { SavedRecipe } from "./saved-recipes";
 
 /** "ca 118 kr". For our own estimates, and sums with them. */
 export const priceText = (kronor: number) => `ca ${kronorText(kronor)}`;
 export const kronorText = (kronor: number) => `${kronor.toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr`;
+/** With "ca" when some of the prices in it are our own estimates. */
+export const sumText = ({ toBuy, estimated }: Pick<StoreCost, "toBuy" | "estimated">) => (estimated > 0 ? priceText(toBuy) : kronorText(toBuy));
 
 /** "ca 30 kr/portion". For what one portion uses, so that recipes can be compared whatever they are for, at the store's prices when they are known. Says how many wares that are not in it. Empty when nothing costs anything. */
 export function recipePriceText(recipe: Pick<SavedRecipe, "servings" | "ingredients">, portions: number, store?: StoreWithPrices): string {

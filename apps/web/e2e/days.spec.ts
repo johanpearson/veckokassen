@@ -30,7 +30,7 @@ const createPlanned = async (names = ["Måndagsrätt", "Tisdagsrätt", "Onsdagsr
 const openHome = async (page: Page, account: Account, shown = "Onsdagsrätt") => {
   await signIn(page, account, "");
   await expect(title(page)).toHaveText(shown);
-  await expect(page.getByRole("link", { name: /kvar att handla$|^Allt är handlat$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /kvar$|^Allt är handlat$/ })).toBeVisible();
 };
 const openOnAnotherPhone = async (browser: Browser, account: Account) => {
   const phone = await browser.newPage();
@@ -258,7 +258,7 @@ test("BR-7-A, BR-15-D Lista och Hem räknar bara rätter från i dag, och det so
   await planWeek(account, { priceLevel: "budget", budget: 300 });
   await page.clock.setFixedTime(new Date(2020, 11, 28, 12));
   await signIn(page, account, "");
-  await expect(page.getByRole("link", { name: "2 varor kvar att handla" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "2 varor kvar" })).toBeVisible();
   await openTab(page, "Lista");
   await expect(await openSum(page)).toContainText("Ca 92 kr kvar av budgeten");
   await expect(page.getByRole("checkbox")).toHaveCount(2);
@@ -269,7 +269,7 @@ test("BR-7-A, BR-15-D Lista och Hem räknar bara rätter från i dag, och det so
   const next = await context.newPage();
   await next.clock.setFixedTime(wednesday);
   await next.goto("");
-  await expect(next.getByRole("link", { name: "60 kr 1 vara kvar att handla" })).toBeVisible();
+  await expect(next.getByRole("link", { name: "60 kr 1 vara kvar" })).toBeVisible();
   await context.setOffline(false);
   await openTab(next, "Lista");
   await expect(next.getByRole("checkbox")).toHaveCount(1);

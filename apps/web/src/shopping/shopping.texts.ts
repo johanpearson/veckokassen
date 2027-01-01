@@ -67,7 +67,7 @@ function offerText({ product, terms }: OfferPurchase): string {
 
 const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "Inga priser är uppskattade" : "Alla priser är hämtade");
 
-const itemsWithoutPrice = (count: number) => (count === 1 ? "1 vara saknar pris" : `${count} varor saknar pris`);
+const itemsWithoutPrice = ({ withoutPrice }: Pick<Cost, "withoutPrice">) => (withoutPrice === 1 ? "1 vara saknar pris" : `${withoutPrice} varor saknar pris`);
 const estimatesIn = (cost: StoreCost) => (cost.estimated === 0 ? noEstimates(cost) : `${cost.estimated} ${cost.estimated === 1 ? "pris är uppskattat" : "priser är uppskattade"}`);
 
 /** The whole list in one store. */
@@ -111,13 +111,14 @@ export const shoppingTexts = {
   putBackFor: (row: ListRow) => `Lägg tillbaka ${row.item.name} ${rowQuantity(row)}`.trim() + (row.recipe ? "" : ", egen vara"),
   compare: "Jämför",
   inStores: "Hela listan i era butiker",
+  chooseStore: "Tryck på en butik för att välja den.",
   aboutSum: "Om summan",
   estimates: (cost: StoreCost) => `${estimatesIn(cost)}.`,
-  /** Also what has no price, since that can make the sum lower. */
-  aboutSumIn: ({ cost }: Pick<StoreTotal, "cost">) => [estimatesIn(cost), cost.withoutPrice > 0 && itemsWithoutPrice(cost.withoutPrice)].filter(Boolean).join(", "),
+  estimatesIn,
+  itemsWithoutPrice,
   uncertain: (stores: readonly StoreTotal[]) => `Skillnaden är osäker. De flesta priserna är uppskattade för ${list.format(stores.map(({ store }) => storeName(store)))}.`,
   storeNotSaved: "Butiken byttes inte. Kontrollera nätet och försök igen.",
-  withoutPrice: ({ withoutPrice }: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(withoutPrice)} och är inte med i summan.`,
+  withoutPrice: (cost: Pick<Cost, "withoutPrice">) => `${itemsWithoutPrice(cost)} och är inte med i summan.`,
   partlyAtHome: "Ni har redan lite hemma",
   noAmount: "Receptet anger ingen mängd.",
   isEstimated: "ca är vårt uppskattade pris.",

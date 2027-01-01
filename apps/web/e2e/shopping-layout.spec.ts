@@ -7,7 +7,7 @@ import { monday, openList } from "./open-list";
 import { showWholePage } from "./whole-page";
 
 const widths = [390, 360];
-const total = (page: Page) => page.getByRole("banner").getByText("1 306 kr", { exact: true });
+const total = (page: Page) => page.getByRole("banner").getByText("ca 1 306 kr", { exact: true });
 const rows = (page: Page) => page.getByRole("main").getByRole("listitem");
 
 /** The middle of the first line, which is 22px high. */
@@ -72,6 +72,8 @@ for (const width of widths) {
   test(`BR-13-A långa butiksnamn, en summa över 1 000 kr och extrapris håller i ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    // On one line.
+    expect((await total(page).boundingBox())?.height).toBeLessThan(60);
     await page.evaluate(() => (document.activeElement as HTMLElement).blur());
     await showWholePage(page);
     await expect(page).toHaveScreenshot(`long-names-${width}.png`);

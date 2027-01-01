@@ -28,7 +28,7 @@ export function SumSheet({ ref, cost, budget, choice, onChoose }: SumSheetProps)
     <Sheet ref={ref} title={compared ? shoppingTexts.inStores : shoppingTexts.aboutSum}>
       {compared && <StoreSums choice={compared} onChoose={onChoose} />}
       {!compared && cost.toBuy > 0 && <p>{shoppingTexts.estimates(cost)}</p>}
-      <AboutSum cost={cost} budget={budget} />
+      <AboutSum cost={cost} budget={budget} choice={choice} />
       {choice && <Attribution />}
     </Sheet>
   );

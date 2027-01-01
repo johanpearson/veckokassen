@@ -249,7 +249,7 @@
      "id": "BR-7-C",
      "given": "en lista med priser",
      "when": "den öppnas",
-     "then": "syns bara butik, summa, hur mycket som är i korgen och varorna. Jämförelsen och förklaringarna öppnas med ett tryck. Bredvid summan får det stå vad hushållet sparar mot den näst billigaste butiken, om den visade butiken är billigast och ingen av de två summorna är osäker"
+     "then": "syns bara butik, summa, hur många varor som saknar pris, hur mycket som är i korgen och varorna. Summan har \"ca\" när något pris i den är uppskattat. Jämförelsen och förklaringarna öppnas med ett tryck. Bredvid summan får det stå vad hushållet sparar mot den näst billigaste butiken, om den visade butiken är billigast och ingen av de två summorna är osäker"
     }
    ]
   },

@@ -38,7 +38,7 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   // 22 + 15 + 89 + 65 + 15 + 15, where 15 is our own estimate.
   await expect(top(page)).toContainText("221 kr");
   const compared = await openSum(page);
-  await expect(stores(page)).toHaveText(["Lidl Exempel Visas nu. 3 priser är uppskattade 221 kr", "ICA Exempel 5 priser är uppskattade 345 kr", "City Gross Exempel 4 priser är uppskattade 352 kr"]);
+  await expect(stores(page)).toHaveText(["Lidl Exempel Visas nu. 3 priser är uppskattade ca 221 kr", "ICA Exempel 5 priser är uppskattade ca 345 kr", "City Gross Exempel 4 priser är uppskattade ca 352 kr"]);
   await expect(compared).toContainText("Skillnaden är osäker. De flesta priserna är uppskattade för ICA Exempel och City Gross Exempel.");
   await expect(compared).toContainText("Priser utan ca är butikens.");
   await page.keyboard.press("Escape");
@@ -145,8 +145,9 @@ test("BR-6-A, BR-6-B, BR-6-C en vara som saknas i prislistan får butikens pris,
   await expect(row(page, "drakfrukt")).toHaveText("drakfrukt 2 st");
   await expect(row(page, "salt")).toHaveText("salt Receptet anger ingen mängd.");
   await expect(top(page)).toContainText("55 kr");
-  await expect(await openSum(page)).toContainText("1 vara saknar pris och är inte med i summan.");
-  await expect(stores(page)).toHaveText(["ICA Exempel Visas nu. 1 pris är uppskattat, 1 vara saknar pris 55 kr", "Lidl Exempel 1 pris är uppskattat, 2 varor saknar pris 15 kr"]);
+  // Said for each store, since they differ.
+  await expect(await openSum(page)).not.toContainText("är inte med i summan");
+  await expect(stores(page)).toHaveText(["ICA Exempel Visas nu. 1 pris är uppskattat, 1 vara saknar pris ca 55 kr", "Lidl Exempel 1 pris är uppskattat, 2 varor saknar pris ca 15 kr"]);
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 900 });
   await expect(page).toHaveScreenshot("recipe-wares.png");

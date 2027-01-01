@@ -140,6 +140,8 @@ test("BR-7-B svep åt höger bockar av, och Ångra lägger tillbaka varan", asyn
   // The other way in the basket.
   await pressAndSave(page, "ris 1 kg");
   await openBasket(page);
+  // From under the field for new wares.
+  await row(page, "ris 1 kg").evaluate((each) => each.scrollIntoView({ block: "center" }));
   await swipe(page, "ris 1 kg", "right", "0 av 4");
 });
 
