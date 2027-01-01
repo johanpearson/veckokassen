@@ -45,11 +45,16 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
-/** An own ware without an amount and a known package is only its name. */
+const inWholeOnes = new Set(["st", "burk", "förpackning", "kruka", "knippe", "klyfta", "skiva", "kvist", "stjälk", "bit"]);
+/** Nobody can buy 3.38 stock cubes. */
+const wholeOnes = (item: ShoppingItem): ShoppingItem => ({ ...item, quantities: item.quantities.map(({ amount, unit }) => ({ amount: inWholeOnes.has(unit) ? Math.ceil(amount) : amount, unit })) });
+
+/** An own ware without an amount and a known package is only its name. What the household wrote is shown as written. */
 function rowQuantity({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)): string {
   // A rough one says nothing about how much to buy.
   const known = purchase?.isRough ? undefined : purchase;
-  return item.isAnyPack && !known ? "" : quantityIn(item, known);
+  if (item.isAnyPack && !known) return "";
+  return quantityIn(item.isOwn ? item : wholeOnes(item), known);
 }
 
 /** "Kräver kort och köp av 2." */
