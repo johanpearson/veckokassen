@@ -44,7 +44,7 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
    Källan är avstängd från början. Så slår du på den första gången:
    1. Öppna Actions i GitHub, välj Radera borttagna recept och tryck på Run workflow. Den ska bli grön. Då fungerar nyckeln till databasen.
    2. Slå på källan med raden nedan och hämta recept genom att öppna Hitta recept för en tom vecka.
-   3. Kör Radera borttagna recept igen. Först nu frågar jobbet ReceptAPI. Den ska bli grön, och Hushåll i appen ska visa dagens datum. Blir den röd: stäng av källan och skicka svaret, till exempel `failed`, till Claude.
+   3. Kör Radera borttagna recept igen. Först nu frågar jobbet ReceptAPI. Den ska bli grön, och Hushåll i appen ska visa dagens datum. Blir den röd: stäng av källan och skicka resultatraden till Claude.
 
    Kör i SQL Editor:
    - Slå på: `update private.receptapi set is_on = true where is_only_row;`
@@ -60,8 +60,8 @@ Klistra aldrig in lösenord eller nycklar i en chatt. De ska direkt in i Supabas
 9. **Primat, bara om riktiga priser ska användas:**
    1. Logga in på [primat.nu/data](https://primat.nu/data) och tryck på Skapa nyckel. Stanna på gratisnivån. En nyckel som skapas utan inloggning slutar gälla efter sju dagar om den inte bekräftas.
    2. Lägg till `PRIMAT_API_KEY` på samma ställe som `RECEPTAPI_KEY`.
-   3. Två jobb i GitHub sköter resten. **Sök varor** körs varje kväll tills allt är sökt. **Hämta priser** körs måndag och torsdag och hämtar priset på de produkter som appen har kopplat eller som ni har valt i listan. Räcker inte dagens rader fortsätter det tisdag, onsdag och fredag. Då söks inga varor förrän det har körts. Vill du inte vänta: öppna Actions, välj jobbet och tryck på Run workflow. Hämta priser säger i klartext vad som hände, med resultatet som en egen rad bland stegen. Sök varor svarar med hur många sökningar som är kvar (`left`).
-   4. Blir Hämta priser rött står det på resultatraden vad du ska göra. Blir Sök varor rött står orsaken i `problem`: `noKey` (nyckeln saknas), `refused` (se nästa punkt), `busy` (någon annan frågade, kör igen) eller `failed` (en butik svarade inte, de andra är sparade). `usedUp` (dagens rader räckte inte) gör inte jobbet rött, eftersom det fortsätter en annan dag. GitHub kan stänga av jobben om ingen ändrar i repot på länge. Våra butiker visar när priserna senast hämtades.
+   3. Två jobb i GitHub sköter resten. **Sök varor** körs varje kväll tills allt är sökt. **Hämta priser** körs måndag och torsdag och hämtar priset på de produkter som appen har kopplat eller som ni har valt i listan. Räcker inte dagens rader fortsätter det tisdag, onsdag och fredag. Då söks inga varor förrän det har körts. Vill du inte vänta: öppna Actions, välj jobbet och tryck på Run workflow. Jobben säger i klartext vad som hände, med resultatet som en egen rad bland stegen.
+   4. Blir ett jobb rött står det på resultatraden vad du ska göra. Att dagens rader inte räckte gör inte jobbet rött, eftersom det fortsätter en annan dag. GitHub kan stänga av jobben om ingen ändrar i repot på länge. Våra butiker visar när priserna senast hämtades.
    5. Säger appen att Primat har sagt nej? Då görs inga fler försök. Svarskoden står i Hushåll i appen. 401 betyder att nyckeln är fel, 429 att gränsen är nådd. Rätta orsaken och öppna sedan igen i SQL Editor: `update private.primat set refused_status = null where is_only_row;`.
 
 10. **Notiser, bara om appen ska kunna skicka dem:** nyckeln består av två halvor. Den hemliga ska bara ligga i Supabase, den publika byggs in i appen.

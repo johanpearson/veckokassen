@@ -40,3 +40,18 @@ test("BR-24-C svarar inte Supabase säger raden det", async () => {
   expect(line).toBe("❌ Det är oklart om priserna hämtades: Supabase svarade inte. Gör så här: kör jobbet igen. Blir det rött då också, se i Supabase om projektet är pausat.");
   expect(isFailed).toBe(true);
 });
+
+async function search(answers: readonly { readonly left: number; readonly problem?: string }[]) {
+  let calls = 0;
+  const { line } = await runJob({ job: "search", query: "", url: "https://example.supabase.co", key: "hemlig" }, async () => Response.json(answers[calls++] ?? { left: 99 }));
+  return { calls, line };
+}
+
+test("BR-24-A sökningen frågar tills inget är kvar, och ger ett enda resultat", async () => {
+  expect(await search([{ left: 20 }, { left: 10 }, { left: 0 }])).toEqual({ calls: 3, line: "✅ Alla varor är sökta: ingen sökning är kvar." });
+});
+
+test("BR-24-A sökningen slutar när Primat inte tar fler frågor, och senast efter 25 omgångar", async () => {
+  expect((await search([{ left: 20 }, { left: 15, problem: "usedUp" }, { left: 0 }])).calls).toBe(2);
+  expect((await search([])).calls).toBe(25);
+});

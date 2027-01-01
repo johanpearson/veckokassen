@@ -3,8 +3,8 @@ import type { jobs } from "../src/jobs.ts";
 import { runJob } from "../src/run-job.ts";
 
 async function line(job: keyof typeof jobs, status: number, answer: unknown) {
-  const response = new Response(typeof answer === "string" ? answer : JSON.stringify(answer), { status });
-  return (await runJob({ job, query: "", url: "https://example.supabase.co", key: "hemlig" }, async () => response)).line;
+  const respond = async () => new Response(typeof answer === "string" ? answer : JSON.stringify(answer), { status });
+  return (await runJob({ job, query: "", url: "https://example.supabase.co", key: "hemlig" }, respond)).line;
 }
 
 test.each<[string, number, object, string]>([
@@ -33,6 +33,35 @@ test.each<[string, number, object, string]>([
   ["nyckeln saknas", 502, { problem: "noKey" }, "❌ Notiserna skickades inte: nyckeln för notiser saknas. Gör så här: lägg in PUSH_KEY i Supabase, se steg 10 i docs/SETUP.md."],
 ])("BR-24-B notiserna: %s", async (_, status, answer, text) => {
   expect(await line("notices", status, answer)).toBe(text);
+});
+
+test.each<[string, number, object, string]>([
+  ["inget är kvar", 200, { left: 0 }, "✅ Alla varor är sökta: ingen sökning är kvar."],
+  ["dagens rader är slut", 200, { left: 27, problem: "usedUp" }, "⏸️ Sökningen fortsätter nästa kväll: dagens rader hos Primat är slut eller sparade till priserna. 27 sökningar är kvar. Du behöver inte göra något."],
+  ["någon annan frågar just nu", 200, { left: 1, problem: "busy" }, "⏸️ Sökningen fortsätter nästa kväll: någon annan frågade Primat samtidigt. 1 sökning är kvar. Du behöver inte göra något."],
+  ["kvällens omgångar räckte inte", 200, { left: 40 }, "⏸️ Sökningen fortsätter nästa kväll: allt hanns inte med. 40 sökningar är kvar. Du behöver inte göra något."],
+  ["ingen butik svarade", 502, { left: 27, problem: "failed" }, "❌ Sökningen stannade: något gick fel på vägen. 27 sökningar är kvar. Gör så här: vänta till nästa kväll. Blir det rött då också, be Claude titta."],
+  ["nyckeln saknas", 502, { left: 27, problem: "noKey" }, "❌ Sökningen stannade: nyckeln till Primat saknas. 27 sökningar är kvar. Gör så här: lägg in PRIMAT_API_KEY i Supabase, se steg 9 i docs/SETUP.md."],
+  ["Primat har sagt nej", 502, { left: 27, problem: "refused" }, "❌ Sökningen stannade: Primat har sagt nej. 27 sökningar är kvar. Gör så här: kör inte jobbet igen. Följ steg 9 i docs/SETUP.md."],
+])("BR-24-B sökningen: %s", async (_, status, answer, text) => {
+  expect(await line("search", status, answer)).toBe(text);
+});
+
+test.each<[string, number, object, string]>([
+  ["det är inte dags", 200, {}, "✅ Inget att göra: ReceptAPI behöver bara frågas en gång i veckan, och bara när något därifrån är sparat."],
+  ["inget är borttaget", 200, { removed: 0 }, "✅ Inget att radera: ReceptAPI har inte tagit bort något som är sparat här."],
+  ["recept är borttagna", 200, { removed: 3 }, "✅ Borttagna recept är raderade: 3 recept."],
+  ["något gick fel", 502, { problem: "failed" }, "❌ Det är oklart om borttagna recept raderades: något gick fel på vägen. Gör så här: vänta till nästa natt. Blir det rött då också, be Claude titta."],
+  ["dagens frågor är slut", 502, { problem: "usedUp" }, "❌ Borttagna recept raderades inte: dagens frågor till ReceptAPI är slut. Gör så här: vänta till nästa natt. Blir det rött då också, be Claude titta."],
+  ["någon annan frågar just nu", 502, { problem: "busy" }, "❌ Borttagna recept raderades inte: någon annan frågade ReceptAPI samtidigt. Gör så här: kör jobbet igen om en stund."],
+  ["nyckeln saknas", 502, { problem: "noKey" }, "❌ Borttagna recept raderades inte: nyckeln till ReceptAPI saknas. Gör så här: lägg in RECEPTAPI_KEY i Supabase, se steg 8 i docs/SETUP.md."],
+  ["ReceptAPI har sagt nej", 502, { problem: "refused" }, "❌ Borttagna recept raderades inte: ReceptAPI har sagt nej. Gör så här: kör inte jobbet igen. Följ steg 8 i docs/SETUP.md."],
+])("BR-24-B borttagna recept: %s", async (_, status, answer, text) => {
+  expect(await line("removed", status, answer)).toBe(text);
+});
+
+test.each(["<html>", "null", "[]"])("BR-24-C svaret %s är inte detsamma som att det inte är dags", async (answer) => {
+  expect(await line("removed", 200, answer)).toBe("❌ Det är oklart om borttagna recept raderades: oväntat svar (200). Gör så här: be Claude titta. Hela svaret står i loggen.");
 });
 
 test.each<[string, number, unknown, string]>([

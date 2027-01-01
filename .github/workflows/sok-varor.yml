@@ -5,7 +5,8 @@ on:
     # Late in the evening, in the same day of Primat (UTC) as the prices, so that they have already taken their rows.
     - cron: "17 21 * * *"
   workflow_dispatch:
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: primat
 jobs:
@@ -15,14 +16,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      # Ten searches at a time, until nothing is left or the rows of the day are used up. The answers only say how many are left, or why it stopped. See docs/SETUP.md.
+      - name: Hämta koden
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: packages/job-report
+          persist-credentials: false
+      - name: Installera Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # Ten searches at a time, until nothing is left or the rows of the day are used up. The log only says how many are left, or why it stopped. See packages/job-report and docs/SETUP.md.
       - name: Sök tills allt är klart eller dagens gräns är nådd
-        run: |
-          for _ in $(seq 25); do
-            answer=$(curl --silent --show-error --fail-with-body --max-time 60 --request POST --header "apikey: $KEY" "$SUPABASE_URL/functions/v1/sok-varor") || { echo "$answer"; exit 1; }
-            echo "$answer"
-            jq --exit-status '.left > 0 and (has("problem") | not)' <<< "$answer" > /dev/null || exit 0
-          done
+        id: search
+        run: node packages/job-report/src/main.ts search
         env:
           SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      # The name is the result, since GitHub's app shows the names of the steps but not the summary. Red when the result is.
+      - name: ${{ steps.search.outputs.result || '❌ Det är oklart hur sökningen gick. Se stegen ovanför.' }}
+        if: ${{ !cancelled() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.search.outputs.result }}
+          OUTCOME: ${{ steps.search.outcome }}
