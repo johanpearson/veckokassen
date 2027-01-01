@@ -177,7 +177,7 @@ test("BR-3-B tas rätten bort flyttas lådorna till en annan, eller så säger a
   await expect(lunchboxes(page)).toHaveText("Matlådor2 från Aaa gryta och 2 från Aaa soppa");
   await pressAndSave(page, "Ta bort Aaa gryta");
   await pressAndSave(page, "Ta bort Aaa soppa");
-  await expect(page.getByText("4 matlådor saknar rätt. Välj först recept till veckan.")).toBeVisible();
+  await expect(page.getByText("4 matlådor saknar rätt. Välj först recept till veckan.").filter({ visible: true })).toBeVisible();
 });
 
 test("BR-3-B receptsidan räknar som listan med en rätt som nyss lades till, även när veckan inte går att hämta igen", async ({ page }) => {
@@ -273,7 +273,7 @@ test("BR-13-A Matlådor på Välj recept ser ut som senast godkända skärmbild,
   await openWeek(page, account);
   await lunchboxes(page).click();
   for (const name of [`Färre: ${longTitle}`, "Färre: Aaa gryta"]) await pressAndSave(page, name);
-  await expect(page.getByText("1 matlåda saknar rätt.")).toBeVisible();
+  await expect(page.getByText("1 matlåda saknar rätt.").filter({ visible: true })).toBeVisible();
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await expect(page).toHaveScreenshot("lunchboxes.png");
   await expectNoAxeErrors(page);

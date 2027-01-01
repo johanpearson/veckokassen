@@ -1,0 +1,54 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { createAccountWithHousehold, signIn } from "./accounts";
+import { planWeek } from "./choose-recipe";
+import { goTo, monday } from "./open-list";
+
+test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
+
+const suggestions = (page: Page) => page.getByRole("listitem").filter({ has: page.getByRole("button", { name: /^(Ta bort|Välj) / }) });
+const card = (page: Page) => page.locator("summary", { hasText: "Matlådor" });
+const clear = (page: Page) => page.getByRole("button", { name: "Rensa veckan" });
+const topOf = async (element: Locator) => (await element.boundingBox())?.y ?? Number.NaN;
+const bottomOf = (element: Locator) => element.evaluate((node) => node.getBoundingClientRect().bottom);
+const openWeek = async (page: Page, choices: object) => {
+  const account = await createAccountWithHousehold();
+  await planWeek(account, { lunchboxes: 4, ...choices });
+  await page.setViewportSize({ width: 360, height: 741 });
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  await expect(page.getByText(/^(\d) av \1 valda$/)).toBeVisible();
+};
+
+test("BR-2-B ett helt förslag syns i 360 x 741 px utan att skrolla, och Matlådor och Rensa veckan ligger under förslagen", async ({ page }) => {
+  await openWeek(page, { dinners: 5, fisk: 1, vego: 2, kyckling: 1, priceLevel: "cheapest" });
+  const facts = suggestions(page).first().getByText(/kcal\/portion/);
+  expect(await bottomOf(facts)).toBeLessThanOrEqual(await topOf(page.getByRole("contentinfo")));
+  const last = await topOf(suggestions(page).last());
+  expect(await topOf(card(page))).toBeGreaterThan(last);
+  expect(await topOf(clear(page))).toBeGreaterThan(await topOf(card(page)));
+
+  // With the keyboard, and not under the bar at the bottom.
+  await page.getByRole("button", { name: "Visa alla recept" }).focus();
+  const pressTabUntil = async (target: Locator) => {
+    for (let presses = 0; presses < 6 && !(await target.evaluate((node) => node === document.activeElement)); presses += 1) await page.keyboard.press("Tab");
+  };
+  for (const each of [card(page), clear(page)]) {
+    await pressTabUntil(each);
+    await expect(each).toBeFocused();
+    expect(await bottomOf(each)).toBeLessThanOrEqual(await topOf(page.getByRole("contentinfo")));
+  }
+});
+
+test("BR-3-B en matlåda som saknar rätt syns ovanför förslagen, och i kortet medan det är öppet", async ({ page }) => {
+  // A single dish has all of them, so what is taken from it has no other dish.
+  await openWeek(page, { dinners: 1 });
+  const lacking = page.getByText(/matlåd(a|or) saknar rätt/).filter({ visible: true });
+  await expect(lacking).toHaveCount(0);
+  await card(page).click();
+  await page.getByRole("button", { name: /^Färre: / }).click();
+  await expect(lacking).toHaveText("1 matlåda saknar rätt. Öppna Matlådor och välj en.");
+  expect(await topOf(lacking)).toBeGreaterThan(await topOf(card(page)));
+  await card(page).click();
+  await expect(lacking).toHaveText("1 matlåda saknar rätt. Öppna Matlådor under förslagen och välj en.");
+  expect(await topOf(lacking)).toBeLessThan(await topOf(suggestions(page).first()));
+});

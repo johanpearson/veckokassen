@@ -12,6 +12,7 @@ const whatToDo = (dishes: readonly LunchboxDish[], card: string) => (dishes.leng
 
 export const lunchboxesTexts = {
   title,
+  cardBelow: `${title} under förslagen`,
   count,
   summary: ({ inDish }: Lunchboxes, recipes: readonly SavedRecipe[]) =>
     list.format(recipes.filter(({ id }) => inDish.has(id)).map((recipe) => `${inDish.get(recipe.id)} från ${recipe.title}`)) || "Ingen rätt än",
