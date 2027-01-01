@@ -76,6 +76,37 @@ describe("SYN-6-C när en tom vecka fylls", () => {
     expect(week).not.toContain("dyr");
   });
 
+  test("SYN-6-G blir den billigaste veckan högst 50 kr dyrare för att något ska ätas upp", () => {
+    const dear = recipe("purjo dyr", ["1 st purjolök", "1 kg högrev"]);
+    const cream = recipe("grädde", ["1 dl grädde"]);
+    const cheapest = { priceLevel: "cheapest" as const };
+    for (const seed of seeds) {
+      expect(weekOf({ ...cheapest, recipes: [...plain, dear], seed })).not.toContain("purjo dyr");
+      expect(weekOf({ ...cheapest, recipes: [...plain, leek("purjo")], seed })).toContain("purjo");
+      // One of them is too dear, but not the other.
+      const one = weekOf({ ...cheapest, recipes: [...plain, dear, cream], useUp: ["purjolök", "grädde"], seed });
+      expect(one).toContain("grädde");
+      expect(one).not.toContain("purjo dyr");
+      // Each has room, but not both.
+      const both = [recipe("a", ["1 st purjolök", "1 kg ris"]), recipe("b", ["1 dl grädde", "500 g pasta"])];
+      expect(weekOf({ ...cheapest, recipes: [...plain, ...both], useUp: ["purjolök", "grädde"], seed }).filter((id) => id === "a" || id === "b")).toHaveLength(1);
+    }
+    // The leek costs as much as the dish that it takes the place of, so the week gets as much dearer as the meat costs.
+    const withMeat = (price: number, changes: Partial<SuggestionRequest> = {}) => weekOf({ ...cheapest, recipes: [...plain, recipe("purjo kött", ["1 st purjolök", "500 g högrev"])], store: { hasCard: false, prices: [], householdPrices: { högrev: price } }, ...changes });
+    expect(withMeat(49)).toContain("purjo kött");
+    expect(withMeat(51)).not.toContain("purjo kött");
+    // The dearer dish on the weekend is for free.
+    expect(withMeat(200, { weekendDish: "purjo kött" })).toContain("purjo kött");
+    // The one that fits, also when both are from last week, and nothing else from last week.
+    const lately = { weeksAgo: 1 as const };
+    const eaten = [leek("purjo", lately), recipe("grädde dyr", ["1 dl grädde", "1 kg högrev"], lately), recipe("nyss", ["1 burk majs"], lately)];
+    expect(weekOf({ ...cheapest, recipes: [...plain, ...eaten], useUp: ["purjolök", "grädde"] }).filter((id) => !id.startsWith("vanlig"))).toEqual(["purjo"]);
+    // Still first among those to change to.
+    const answer = suggest(requestOf({ ...cheapest, recipes: [...plain, dear] }));
+    expect(answer !== "tooFew" && answer.others[0]).toBe("purjo dyr");
+    expect(weekOf({ recipes: [...plain, dear], priceLevel: "any" })).toContain("purjo dyr");
+  });
+
   test("håller budgeten, hellre än att varan får en rätt", () => {
     const dear = recipe("dyr", ["1 st purjolök", "1 kg högrev"]);
     const request = { recipes: [...plain, dear], priceLevel: "budget" as const };

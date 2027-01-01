@@ -116,7 +116,7 @@
      "id": "SYN-6-C",
      "given": "en tom vecka och varor som behöver ätas upp",
      "when": "veckan fylls",
-     "then": "får varje vara en rätt om det går, men inte fler rätter för samma varas skull. Allergier, ogillat, hur ofta och budgeten går före. Rätterna går före hjärtan, stil, startpaketets plats som reserv och det som hushållet nyss har ätit, och med så billigt som möjligt väljs den billigaste veckan med dem. Får inte alla plats får så många varor som möjligt en rätt. Rätterna hamnar på de första lediga dagarna, utom helgens dyrare rätt. Rätten är märkt med varan, och appen säger vilka varor som inte fick någon rätt"
+     "then": "får varje vara en rätt om det går, men inte fler rätter för samma varas skull. Allergier, ogillat, hur ofta och budgeten går före. Rätterna går före hjärtan, stil, startpaketets plats som reserv och det som hushållet nyss har ätit, och med så billigt som möjligt väljs den billigaste veckan med dem, se SYN-6-G för taket. Får inte alla plats får så många varor som möjligt en rätt. Rätterna hamnar på de första lediga dagarna, utom helgens dyrare rätt. Rätten är märkt med varan, och appen säger vilka varor som inte fick någon rätt"
     },
     {
      "id": "SYN-6-D",
@@ -135,6 +135,12 @@
      "given": "en vara som färre än två av hushållets recept som följer valen använder",
      "when": "en tom vecka planeras",
      "then": "söker appen på varan hos ReceptAPI, även när recepten annars räcker. Högst två varor söks per gång, bara sådana som appen känner igen, och bara namnet skickas. En vara som hushållet utesluter söks inte. Hittas inget fylls veckan med de recept som finns"
+    },
+    {
+     "id": "SYN-6-G",
+     "given": "Så billigt som möjligt och varor som behöver ätas upp",
+     "when": "en tom vecka fylls",
+     "then": "blir den billigaste veckan högst 50 kr dyrare än om inget behövde ätas upp, för alla varor tillsammans. Ryms inte alla får så många varor som möjligt en rätt. Hjärtan får som vanligt göra veckan upp till 10 procent dyrare utöver det. Den dyrare rätten på helgen räknas inte. Är det därför en vara inte fick någon rätt kommer rätten först bland de andra förslagen, och texten om varan säger att taket finns. Väljer någon själv gäller inget tak"
     }
    ]
   }
@@ -2913,6 +2919,7 @@
     "SYN-6-C",
     "SYN-6-D",
     "SYN-6-E",
+    "SYN-6-G",
     "BR-5-C",
     "BR-5-D"
    ]

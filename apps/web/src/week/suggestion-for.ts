@@ -84,11 +84,10 @@ function cheapestFirst(ids: readonly string[], request: SuggestionRequest): read
   return [...new Set([...inOrder.map(({ id }) => id), ...ids])];
 }
 
-/** In a week that has recipes, those that use up what its dishes do not. An empty one is filled with them already. */
-function usingUpFirst(ids: readonly string[], request: SuggestionRequest): readonly string[] {
-  const { recipes, inWeek = [] } = request;
-  if (inWeek.length === 0) return ids;
-  const countIn = usesMoreOf(request)(recipes.filter(({ id }) => inWeek.some((dish) => dish.id === id)));
+/** First those that use up what the dishes of the week do not. */
+function usingUpFirst(ids: readonly string[], request: SuggestionRequest, week: readonly string[]): readonly string[] {
+  const { recipes } = request;
+  const countIn = usesMoreOf(request)(recipes.filter(({ id }) => week.includes(id)));
   const counts = new Map(recipes.map((recipe) => [recipe.id, countIn(recipe)]));
   return ids.toSorted((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));
 }
@@ -118,8 +117,9 @@ function planFor(asked: Asked): Plan {
   if (week.plan.priceLevel === "any") return planIn(request);
   const known = storeIn(week, { recipes });
   if (known || week.recipeIds.length > 0) return planIn(request, known ?? week.withoutStore);
+  // With "cheapest" in the store that is cheapest without what is to be used up, since the week may only cost a little more than that.
   // The lowest sum of a whole week takes long to find, and by price is near enough to choose a store.
-  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, priceLevel: "budget", budget: undefined }, each).week });
+  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, ...(week.plan.priceLevel === "cheapest" && { useUp: [] }), priceLevel: "budget", budget: undefined }, each).week });
   const plan = planIn(request, store ?? week.withoutStore);
   // Rare. Then the week is planned for the store that the list will have.
   const listStore = storeIn({ ...week, recipeIds: plan.week }, { recipes });
@@ -141,12 +141,12 @@ export function suggestionFor(asked: Asked): Suggested {
   const places = new Map(request.recipes.map((recipe) => [recipe.id, recipe.weeksAgo ? 2 : Number(recipe.isReserve)]));
   const placeOf = (id: string) => places.get(id) ?? 0;
   // A week that has recipes is not filled, so nothing from the reserve is needed before the others.
-  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : usingUpFirst([...weekIds, ...others].toSorted((a, b) => placeOf(a) - placeOf(b)), request);
+  const suggested = week.recipeIds.length === 0 ? [...weekIds, ...others] : usingUpFirst([...weekIds, ...others].toSorted((a, b) => placeOf(a) - placeOf(b)), request, week.recipeIds);
   const all = [...new Set([...week.recipeIds, ...suggested])];
   const shown = count < fewestPromised ? all : all.slice(0, Math.max(count, week.recipeIds.length));
   // When the price does not matter, the week is planned without a store.
   const store = request.store ?? storeIn({ ...week, recipeIds: week.recipeIds.length > 0 ? week.recipeIds : weekIds }, { recipes: asked.recipes });
-  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : usingUpFirst(cheapestFirst(shown, request), request), count, storeId: store?.storeId, seenWeeks }, weekIds, dearerDish: request.weekendDish };
+  return { suggestion: { week: name, choices: choicesOf(week), seed, recipeIds: request.priceLevel === "any" ? shown : usingUpFirst(cheapestFirst(shown, request), request, week.recipeIds.length > 0 ? week.recipeIds : weekIds), count, storeId: store?.storeId, seenWeeks }, weekIds, dearerDish: request.weekendDish };
 }
 
 /** The id of the recipe to change to. undefined when there is none. */
