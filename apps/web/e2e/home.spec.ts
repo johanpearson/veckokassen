@@ -272,6 +272,17 @@ test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte g
   await expect(offline.getByRole("checkbox")).toHaveCount(7);
 });
 
+test("BR-2-C menyn för en rätt har Byt recept, som öppnar veckans förslag utan att ändra något", async ({ page }) => {
+  await openHome(page, await createPlanned());
+  const planned = await days(page).allTextContents();
+  await days(page).filter({ hasText: "Högrevschili" }).getByRole("button").first().click();
+  await page.getByRole("dialog").getByRole("link", { name: "Byt recept" }).click();
+  await expect(title(page)).toHaveText("Vad blir det vecka 53?");
+  await expect(page.getByRole("button", { name: "Ta bort Högrevschili" })).toBeVisible();
+  await page.goBack();
+  await expect(days(page)).toHaveText(planned);
+});
+
 test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) => {
   await page.route("**/rest/v1/week_recipes*", (route) => route.fulfill({ status: 500 }));
   await signIn(page, await createPlanned(), "");

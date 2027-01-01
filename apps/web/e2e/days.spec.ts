@@ -69,7 +69,7 @@ test("BR-15-B dagens rätt går också att flytta och ta bort, och den borttagna
   const account = await createPlanned();
   await openHome(page, account);
   const family = await openOnAnotherPhone(browser, account);
-  await press(page, "Flytta eller ta bort Onsdagsrätt");
+  await press(page, "Byt, flytta eller ta bort Onsdagsrätt");
   await press(page, "Flytta till en annan dag");
   await press(page, /^Söndag/);
   await expect(title(page)).toHaveText("Ingen middag planerad");
