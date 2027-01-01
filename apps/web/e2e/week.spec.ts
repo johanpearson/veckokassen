@@ -300,9 +300,9 @@ test("BR-6-C varje recept visar sitt pris, räknat på mängden som går åt fö
   await save("Aab delvis", [{ item: "smör", amount: 500, unit: "g" }, { item: "drakfrukt", amount: 1, unit: "st" }]);
   await save("Aac okänd", [{ item: "drakfrukt", amount: 1, unit: "st" }]);
   await openWeek(page, account);
-  await expect(link(page, "Aaa hel")).toContainText(/20 min, ca 15 kr\/portion, 958\skcal\/portion, Eget recept$/);
-  await expect(link(page, "Aab delvis")).toContainText(/20 min, ca 15 kr\/portion och 1 vara utan pris, minst 950\skcal\/portion, Eget recept$/);
-  await expect(link(page, "Aac okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
+  await expect(link(page, "Aaa hel")).toContainText(/20 minca 15\skr\/portion958\skcal\/portion, Eget recept$/);
+  await expect(link(page, "Aab delvis")).toContainText(/20 minca 15\skr\/portion och 1 vara utan prisminst 950\skcal\/portion, Eget recept$/);
+  await expect(link(page, "Aac okänd")).toContainText(/20 min1 vara utan prisEget recept$/);
   await link(page, "Aab delvis").click();
   await expect(page.getByText("Vecka 53, för 2 vuxna: 2 portioner, ca 15 kr/portion och 1 vara utan pris.")).toBeVisible();
 });
@@ -313,8 +313,8 @@ test("BR-4-A förslagen visar kcal per portion, samma som på receptet, och BR-4
   await saveRecipe(account, { title, ingredients: [{ original: "400 g ris", status: "clear", item: "ris", amount: 400, unit: "g" }] });
   await saveRecipe(account, { title: "Aab okänd", ingredients: [{ original: "1 st drakfrukt", status: "clear", item: "drakfrukt", amount: 1, unit: "st" }] });
   await openWeek(page, account);
-  await expect(link(page, title)).toContainText(/20 min, ca \d+ kr\/portion, 352\skcal\/portion, Eget recept$/);
-  await expect(link(page, "Aab okänd")).toContainText(/20 min, 1 vara utan pris, Eget recept$/);
+  await expect(link(page, title)).toContainText(/20 minca \d+\skr\/portion352\skcal\/portion, Eget recept$/);
+  await expect(link(page, "Aab okänd")).toContainText(/20 min1 vara utan prisEget recept$/);
   await expect(page.getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toBeVisible();
   await expect(page.getByText("Appen har räknat ut värdena från ingredienserna.")).toBeVisible();
   await expectNoAxeErrors(page);

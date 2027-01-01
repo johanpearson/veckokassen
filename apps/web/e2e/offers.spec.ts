@@ -44,7 +44,7 @@ async function householdWithCampaigns() {
 test("BR-5-C, BR-5-A med budget kommer det billigaste i veckans butik först, förslaget säger varför och summan är listans", async ({ page }) => {
   await openWeek(page, await householdWithCampaigns());
   expect((await names(page).allInnerTexts()).slice(0, 4)).toEqual(["Ugnslax", "Stekt fläskfilé", "Nötfärsbiffar", "Kokt torsk"]);
-  await expect(row(page, "Ugnslax")).toContainText("20 min, ca 20 kr/portion");
+  await expect(row(page, "Ugnslax")).toContainText(/20 minca 20\skr\/portion/);
   await expect(row(page, "Ugnslax").locator(".offer")).toHaveText("Laxfilé på extrapris");
   await expect(page.locator(".choose-list .offer")).toHaveCount(1);
   // 40 + 60 + 70. With the cod instead of any of them it is more than 90 percent of the budget.

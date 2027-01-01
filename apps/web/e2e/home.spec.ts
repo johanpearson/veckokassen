@@ -101,13 +101,13 @@ test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är k
   await expect(page.getByRole("banner")).toContainText("20 min, Eget recept");
   await expect(days(page)).toHaveText([/^Tor Pasta med ärtor och citron 20 min, Eget recept/, /^Fre Högrevschili 20 min/, /^Lör Ingen middag Lägg till en rätt/, /^Sön Ingen middag/]);
   const left = page.getByRole("link", { name: /kvar$/ });
-  await expect(left).toHaveText(/^ca \d[\d\s]* kr 7 varor kvar$/);
+  await expect(left).toHaveText(/^ca \d[\d\s]*\skr 7 varor kvar$/);
 
   const phone = await browser.newPage();
   await phone.clock.setFixedTime(wednesday);
   await openHome(phone, await createAccountInHouseholdOf(account));
   await phone.getByRole("link", { name: /kvar$/ }).click();
-  const [sum = ""] = /^ca [\d\s]+ kr/.exec(await left.innerText()) ?? [];
+  const [sum = ""] = /^ca [\d\s]+\skr/.exec(await left.innerText()) ?? [];
   await expect(phone.getByRole("banner")).toContainText(sum.trim());
   await pressAndSave(phone, "citron 2 st");
   await expect(left).toContainText("6 varor kvar");
@@ -122,7 +122,7 @@ test("BR-14-B en dyr vecka med många varor får plats på en rad i 360 px", asy
   await openHome(page, account, "Ingen middag planerad");
   await page.setViewportSize({ width: 360, height: 741 });
   const left = page.getByRole("link", { name: /kvar$/ });
-  await expect(left).toHaveText(/^ca \d\s\d{3} kr 24 varor kvar$/);
+  await expect(left).toHaveText(/^ca \d\s\d{3}\skr 24 varor kvar$/);
   expect((await left.boundingBox())?.height).toBe(52);
 });
 

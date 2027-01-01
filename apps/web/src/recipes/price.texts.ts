@@ -3,7 +3,8 @@ import type { SavedRecipe } from "./saved-recipes";
 
 /** "ca 118 kr". For our own estimates, and sums with them. */
 export const priceText = (kronor: number) => `ca ${kronorText(kronor)}`;
-export const kronorText = (kronor: number) => `${kronor.toLocaleString("sv-SE", { maximumFractionDigits: 0 })} kr`;
+/** The number and the unit stay on the same row. */
+export const kronorText = (kronor: number) => `${kronor.toLocaleString("sv-SE", { maximumFractionDigits: 0 })}\u00a0kr`;
 /** With "ca" when some of the prices in it are our own estimates. */
 export const sumText = ({ toBuy, estimated }: Pick<StoreCost, "toBuy" | "estimated">) => (estimated > 0 ? priceText(toBuy) : kronorText(toBuy));
 

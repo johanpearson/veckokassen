@@ -20,7 +20,7 @@ export const correctPriceTexts = {
   /** Our own names are in lower case. */
   wareName: ({ name }: Pick<CorrectableWare, "name">) => name.charAt(0).toUpperCase() + name.slice(1),
   about: ({ pack, estimate, paid, holdsInAllStores }: CorrectableWare, source: PriceSource) =>
-    `${quantityText(pack)}${inStore(source)}. ${paid === undefined ? "" : `Ert pris: ${paidText(paid)} kr${source.chain && holdsInAllStores ? " i alla butiker" : ""}. `}Uppskattat pris: ${priceText(estimate)}.`,
+    `${quantityText(pack)}${inStore(source)}. ${paid === undefined ? "" : `Ert pris: ${paidText(paid)}\u00a0kr${source.chain && holdsInAllStores ? " i alla butiker" : ""}. `}Uppskattat pris: ${priceText(estimate)}.`,
   whatPaid: ({ pack }: CorrectableWare) => `Vad kostade ${quantityText(pack)}?`,
   paid: ({ paid }: CorrectableWare) => paid && paidText(paid),
   wrong: "Skriv ett belopp över 0 och högst 1 000 kr, till exempel 24,90.",
