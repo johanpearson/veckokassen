@@ -36,14 +36,19 @@ export const weekTexts = {
   nothingChosen: "Inget valt",
   /** For a day that cannot be planned any more. */
   hasBeen: "Har varit, inget valt",
-  /** "35 min, 4 matlådor, ca 30 kr/portion, 620 kcal/portion, exempel.se" */
-  facts: ({ recipe, lunchboxes, price, nutrition }: Facts) => [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes), price, nutrition, recipesTexts.from(recipe)].filter(Boolean).join(", "),
+  /** "35 min, 4 matlådor", "ca 30 kr/portion" and "620 kcal/portion, exempel.se". A row each, without those that are not known. */
+  facts: ({ recipe, lunchboxes, price, nutrition }: Facts) =>
+    [
+      [recipesTexts.minutes(recipe.minutes), lunchboxes && lunchboxesTexts.count(lunchboxes)],
+      [price],
+      [nutrition, recipesTexts.from(recipe)],
+    ].flatMap((group) => group.filter(Boolean).join(", ") || []),
   /** "Använder resten av dillen och crème fraichen" */
   usesRest: (wares: readonly string[]) => `Använder resten av ${list.format(new Set(wares.map((name) => freshWares.get(name) ?? name)))}`,
   /** "Använder upp purjo och grädde" */
   usesUp: (wares: readonly string[]) => `Använder upp ${list.format(wares)}`,
   /** "Ingen rätt i veckan använder purjo." */
-  notUsedUp: (wares: readonly string[], plan: Pick<WeekPlan, "priceLevel"> | undefined) => `Ingen rätt i veckan använder ${wares.join(" eller ")}.${plan?.priceLevel === "cheapest" ? ` Veckan får bli högst ${mostExtraToUseUp} kr dyrare för det.` : ""}`,
+  notUsedUp: (wares: readonly string[], plan: Pick<WeekPlan, "priceLevel"> | undefined) => `Ingen rätt i veckan använder ${wares.join(" eller ")}.${plan?.priceLevel === "cheapest" ? ` Veckan får bli högst ${mostExtraToUseUp}\u00a0kr dyrare för det.` : ""}`,
   /** "Laxfilé och räkor på extrapris" */
   offers: (wares: readonly string[]) => `${namesOf(wares)} på extrapris`,
   choose: ({ title }: SavedRecipe) => `Välj ${title}`,

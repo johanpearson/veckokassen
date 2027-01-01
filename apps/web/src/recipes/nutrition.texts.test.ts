@@ -45,7 +45,7 @@ test("BR-4-B ett recept utan någon vara att räkna på får ingen text", () => 
 });
 
 test("BR-4-D gränserna för de valda filtren och antalet recept utan näring går att läsa", () => {
-  expect(nutritionTexts.limits(["kalorisnål"])).toBe("Högst 500 kcal per portion.");
-  expect(nutritionTexts.limits(["proteinrik", "fiberrik"])).toBe("Minst 20 procent av energin från protein. Minst 1,5 g fiber per 100 kcal.");
+  expect(nutritionTexts.limits(["kalorisnål"])).toBe("Högst 500\u00a0kcal per portion.");
+  expect(nutritionTexts.limits(["proteinrik", "fiberrik"])).toBe("Minst 20 procent av energin från protein. Minst 1,5 g fiber per 100\u00a0kcal.");
   expect(nutritionTexts.missing(1)).toBe("1 recept visas inte, eftersom appen inte är säker på näringen.");
 });

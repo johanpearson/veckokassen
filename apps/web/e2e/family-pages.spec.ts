@@ -102,7 +102,7 @@ test("BR-18-A nedsatta varor står överst i Köper ofta med pris och butik", as
   await watch(account, "blöjor", "kaffe", "tvättmedel");
   await openWatched(page, account);
   const rows = page.getByRole("list", { name: "Varor ni bevakar" }).getByRole("listitem");
-  await expect(rows).toHaveText([/^tvättmedel.*Extrapris på ICA Exempel, 45 kr/, /^blöjor/, /^kaffe/]);
+  await expect(rows).toHaveText([/^tvättmedel.*Extrapris på ICA Exempel, 45\skr/, /^blöjor/, /^kaffe/]);
   await expectToWorkOnPhones(page);
 });
 

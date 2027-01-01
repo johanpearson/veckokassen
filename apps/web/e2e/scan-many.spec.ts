@@ -24,7 +24,7 @@ test("BR-17-A flera varor skannas i följd, och en kod som ligger kvar räknas e
   await page.waitForTimeout(600);
   await expect(card(page)).toHaveText("Laxfilé 89 kr Ligger i korgen");
   await show(page, crispbread);
-  await expect(card(page)).toHaveText(/^Ris ca \d+ kr Ligger i korgen$/);
+  await expect(card(page)).toHaveText(/^Ris ca \d+\skr Ligger i korgen$/);
   await expect(basket(page)).toHaveText("2 av 2 i korgen");
   expect(await camerasOn(page)).toEqual([true]);
 });

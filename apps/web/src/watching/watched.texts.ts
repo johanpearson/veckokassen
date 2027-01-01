@@ -12,7 +12,7 @@ type Named = Pick<WatchedWare, "ware">;
 
 const wareName = ({ ware }: Named) => correctPriceTexts.wareName({ name: ware });
 /** "49 kr" or "2 för 89 kr" */
-const price = ({ kronor, terms: { count } }: WatchedOffer) => (count > 1 ? `${count} för ${kronorText(kronor)}` : kronorText(kronor));
+const price = ({ kronor, terms: { count } }: WatchedOffer) => (count > 1 ? `${count}\u00a0för\u00a0${kronorText(kronor)}` : kronorText(kronor));
 /** After what is said about the offer. */
 const card = ({ terms: { needsCard } }: WatchedOffer) => (needsCard ? ". Kräver kort." : "");
 

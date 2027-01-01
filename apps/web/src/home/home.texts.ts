@@ -1,3 +1,4 @@
+import { recipesTexts } from "../recipes/recipes.texts";
 import type { SavedRecipe } from "../recipes/saved-recipes";
 import type { ItemToBuy } from "../shopping/by-place";
 import type { FetchedList } from "../shopping/phone-list";
@@ -36,7 +37,7 @@ export const homeTexts = {
   added: "Rätten är tillagd",
   dinnerOn: (day: number) => `Middag på ${fullDay(day).toLowerCase()}`,
   noSuggestions: "Vi når inte förslagen. Kontrollera nätet och försök igen.",
-  facts: (recipe: SavedRecipe) => weekTexts.facts({ recipe, lunchboxes: undefined, price: undefined, nutrition: undefined }),
+  facts: (recipe: SavedRecipe) => [recipesTexts.minutes(recipe.minutes), recipesTexts.from(recipe)].join(", "),
   /** Instead of a day, when the week has more dishes than days. */
   withoutDay: "Extra",
   /** "Fredag: Högrevschili" */

@@ -48,7 +48,7 @@ test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll fin
   await field(page).fill("1 200");
   await whenSaved(page, () => field(page).press("Enter"));
   await page.reload();
-  await expect(page.getByText(/^Budget 1.200 kr$/)).toBeVisible();
+  await expect(page.getByText(/^Budget 1.200\skr$/)).toBeVisible();
   await openChoices(page);
   await isChosen(page, "Budget i kronor");
   await expect(field(page)).toHaveValue("1200");
@@ -145,13 +145,13 @@ test("BR-5-B så billigt som möjligt väljer den billigaste veckan, sorterar ef
   await expect(page.getByRole("main").locator(".budget")).toHaveCount(0);
 
   // After the free ones, and without the one that has no price.
-  const ours = page.locator(".choose-list h2 + .support").filter({ hasText: "Veckokassen" });
-  const prices = (await ours.allInnerTexts()).map((text) => Number(/ca (\d+) kr\/portion, (?:[\d\s]+kcal\/portion, )?Veckokassen$/u.exec(text)?.[1]));
+  const ours = page.locator(".choose-list a").filter({ hasText: "Veckokassen" });
+  const prices = (await ours.allInnerTexts()).map((text) => Number(/ca (\d+)\skr\/portion\s/u.exec(text)?.[1]));
   expect(prices.length).toBeGreaterThan(2);
   expect(prices.every(Number.isFinite)).toBe(true);
   expect(prices).toEqual(prices.toSorted((a, b) => a - b));
   await button(page, "Visa alla recept").click();
-  await expect(page.getByRole("link", { name: "Aab okänd" })).toContainText("20 min, 1 vara utan pris");
+  await expect(page.getByRole("link", { name: "Aab okänd" })).toContainText("20 min1 vara utan pris");
 });
 
 test("BR-2-A med så billigt som möjligt ger Föreslå en ny vecka en annan som är lika billig, och säger när det inte finns fler", async ({ page }) => {
@@ -190,7 +190,7 @@ test("BR-5-A listan visar hur mycket som är kvar av budgeten, även utan nät o
   await expect(page).toHaveScreenshot("left-of-budget.png");
   await page.keyboard.press("Escape");
   await goToRecipes(page);
-  await expect(page.getByRole("main").locator(".budget")).toHaveText(/^Veckan kostar ca 28 kr\. Det är ca 22 kr kvar av budgeten\.1 vara saknar pris/);
+  await expect(page.getByRole("main").locator(".budget")).toHaveText(/^Veckan kostar ca 28\skr\. Det är ca 22\skr kvar av budgeten\.1 vara saknar pris/);
   await goTo(page, "Till inköpslistan");
   await context.setOffline(true);
   await expect(await openSum(page)).toContainText("Ca 22 kr kvar av budgeten");

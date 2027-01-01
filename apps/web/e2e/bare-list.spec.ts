@@ -46,7 +46,7 @@ test("BR-7-C, BR-7-B direkt syns bara butiken, summan, hur många som är i korg
   await expect(page.getByRole("checkbox")).toHaveCount(5);
   for (const text of ["City Gross Exempel", "kvar av budgeten", "blir över i förpackningarna"]) await expect(page.getByText(text).filter({ visible: true })).toHaveCount(0);
   // What the campaign takes has to be known in the shop.
-  await expect(page.getByRole("checkbox", { name: /^laxfilé 600 g 89 kr Extrapris .*Kräver kort\.$/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^laxfilé 600 g 89\skr Extrapris .*Kräver kort\.$/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toBeVisible();
 });
 
@@ -54,7 +54,7 @@ test("BR-7-C, BR-6-A ett tryck på summan öppnar jämförelsen, hur säkra pris
   await openIca(page);
   await top(page).getByText("127 kr").click({ force: true });
   const stores = sheet(page, "Hela listan i era butiker");
-  await expect(stores.getByRole("button", { name: /Exempel/ })).toHaveText([/^ICA Exempel Visas nu\. Alla priser är hämtade 127 kr$/, /^City Gross Exempel 3 priser är uppskattade ca 243 kr$/]);
+  await expect(stores.getByRole("button", { name: /Exempel/ })).toHaveText([/^ICA Exempel Visas nu\. Alla priser är hämtade 127\skr$/, /^City Gross Exempel 3 priser är uppskattade ca 243\skr$/]);
   for (const text of ["Tryck på en butik för att välja den.", "Skillnaden är osäker.", "Ca 773 kr kvar av budgeten", "1 vara saknar pris och är inte med i summan."]) await expect(stores).toContainText(text);
   await expect(stores.getByRole("link", { name: "Prisdata från primat.nu" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

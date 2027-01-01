@@ -1,5 +1,6 @@
 import { type ChildAge, countedTypes, type Frequency, isAtLeast, wishedStyles } from "@veckokassen/domain";
 import { nutritionTexts } from "../recipes/nutrition.texts";
+import { kronorText } from "../recipes/price.texts";
 import { tagsTexts } from "../recipes/tags.texts";
 import type { WeekPlan } from "../week/week-plan";
 import { hasDearerWeekend } from "../week/weekend";
@@ -15,7 +16,7 @@ const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåd
 /** "1 vuxen", "2 vuxna". Nothing for 0. */
 const counted = ([count, one, more]: readonly [number, string, string]) => (count === 0 ? [] : [`${count} ${count === 1 ? one : more}`]);
 
-const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr`, cheapest: "Så billigt som möjligt", any: "" })[priceLevel];
+const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${kronorText(budget)}`, cheapest: "Så billigt som möjligt", any: "" })[priceLevel];
 
 /** One for each kind of choice. Leaves out what does not matter to the household. */
 function summaryRows(plan: WeekPlan): readonly string[] {

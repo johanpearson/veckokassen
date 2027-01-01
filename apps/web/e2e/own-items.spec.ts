@@ -50,7 +50,7 @@ test("BR-16-A utan planerad vecka syns det man skriver på den andra mobilen ino
   await expect(field(page)).toBeFocused();
   await expect(field(page)).toHaveValue("");
   await expect(page.getByText("Tandkräm ligger på listan")).toBeVisible();
-  await expect(rows(family)).toHaveText([/^kaffe 2 st ca 130 kr Egen vara$/i, /^tandkräm ca 25 kr Egen vara$/i], live);
+  await expect(rows(family)).toHaveText([/^kaffe 2 st ca 130\skr Egen vara$/i, /^tandkräm ca 25\skr Egen vara$/i], live);
   await expect(family.getByRole("heading", { level: 2 })).toHaveText(["Skafferi och frys", "Övrigt"]);
   await expect(page.getByText("Listan är tom")).toHaveCount(0);
   await box(page, "kaffe").click();
@@ -159,7 +159,7 @@ test("BR-16-B finns ett pris i butiken eller hos oss visas det och räknas in, a
   await addStore(account, { chain: "ica", name: "ICA Exempel" }, [{ ware: "mjölk", size: [1, "l"], price: 14 }]);
   await openEmptyList(page, account);
   await write(page, "2 mjölk", "smör", "tandkräm", "xylofon");
-  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l 28 kr Egen vara$/i, /^smör 500 g ca \d+ kr Egen vara$/i, /^tandkräm ca 25 kr Egen vara$/i, /^xylofon Egen vara$/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l 28\skr Egen vara$/i, /^smör 500 g ca \d+\skr Egen vara$/i, /^tandkräm ca 25\skr Egen vara$/i, /^xylofon Egen vara$/i]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("ICA Exempel");
   await page.getByRole("banner").getByRole("button").click();
   await expect(sheet(page)).toContainText("1 vara saknar pris och är inte med i summan.");
@@ -172,18 +172,18 @@ test("BR-16-C en egen vara som också finns i ett recept står på en egen rad, 
   await chooseRecipe(account, "Aaa två", ["1 l mjölk"]);
   await openList(page, account);
   await write(page, "mjölk");
-  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^mjölk 1 l ca 15 kr Egen vara$/i, /^ris/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15\skr$/i, /^mjölk 1 l ca 15\skr Egen vara$/i, /^ris/i]);
   // Each is pressed for itself.
   await box(page, "mjölk 1 l ca 15 kr Egen vara").click();
   await expect(basket(page)).toHaveText("1 av 3 i korgen");
   await openBasket(page);
-  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^ris/i, /Egen vara$/]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15\skr$/i, /^ris/i, /Egen vara$/]);
   await page.getByRole("button", { name: "Mer om mjölk 1 l, egen vara" }).click();
   await sheet(page).getByRole("button", { name: /^Ta bort från listan/ }).click();
-  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr$/i, /^ris/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15\skr$/i, /^ris/i]);
 
   await write(page, "1 l mjölk");
-  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l ca 30 kr Till recept och det ni skrev själva$/i, /^ris/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 2 × 1 l ca 30\skr Till recept och det ni skrev själva$/i, /^ris/i]);
   await box(page, "mjölk").click();
   await expect(basket(page)).toHaveText("1 av 2 i korgen");
   await expect.poll(() => placesOf(account)).toEqual(["basket"]);
@@ -193,7 +193,7 @@ test("BR-16-C en egen vara som också finns i ett recept står på en egen rad, 
   await expect(box(page, "mjölk 1 l")).toBeChecked();
   // And when it is needed again, only that is left to buy.
   await write(page, "1 l mjölk");
-  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15 kr Egen vara$/i);
+  await expect(rows(page).first()).toHaveText(/^mjölk 1 l ca 15\skr Egen vara$/i);
   await expect(rows(page).first().getByRole("checkbox")).not.toBeChecked();
 });
 
@@ -261,7 +261,7 @@ test("BR-6-C menyn säger inte att ett ungefärligt pris är butikens", async ({
   await addStore(account, { chain: "ica", name: "ICA Exempel" }, []);
   await chooseRecipe(account, "Aaa ett", ["500 g lammfärs"]);
   await openList(page, account);
-  await expect(rows(page)).toHaveText([/^lammfärs 500 g ca 90 kr$/i]);
+  await expect(rows(page)).toHaveText([/^lammfärs 500 g ca 90\skr$/i]);
   await expect((await openMenu(page, "lammfärs")).getByRole("button", { name: /^Välj rätt produkt/ })).toHaveText("Välj rätt produkt Om butikens pris saknas eller är fel");
 });
 
@@ -276,7 +276,7 @@ test("BR-16-B Rensa veckan rör inte egna varor", async ({ page }) => {
   await sheet(page).getByRole("button", { name: /^Rensa veckan/ }).click();
   await expect(page.getByText("Veckan är rensad")).toBeVisible();
   await openTab(page, "Lista");
-  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15 kr Egen vara$/i, /^kaffe ca 65 kr Egen vara$/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l ca 15\skr Egen vara$/i, /^kaffe ca 65\skr Egen vara$/i]);
 });
 
 test("BR-13-A listan med egna varor ser ut som senast godkända skärmbild, utan axe-fel, och håller i 360 px", async ({ page }) => {

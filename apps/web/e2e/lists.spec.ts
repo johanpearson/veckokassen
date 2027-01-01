@@ -133,7 +133,7 @@ test("BR-16-D bara Mat har receptvaror, butik, pris och summa, och de andra räk
   await expect(rows(page)).toHaveCount(1);
   await tab(page, "Mat").click();
   await expect(page.getByRole("banner")).toContainText("14 kr");
-  await expect(rows(page)).toHaveText([/^mjölk 1 l 14 kr$/i]);
+  await expect(rows(page)).toHaveText([/^mjölk 1 l 14\skr$/i]);
 });
 
 test("BR-16-D appen minns vilken lista som visades senast, men Hem visar och öppnar Mat", async ({ page }) => {

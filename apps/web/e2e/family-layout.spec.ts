@@ -29,7 +29,7 @@ test("BR-20-B kostnaden och mattyperna ligger i två kort bredvid varandra, och 
   await signIn(page, account, "familj");
 
   const rows = (name: Card) => card(page, name).getByRole("listitem");
-  await expect(rows("Mat per vecka")).toHaveText([/^v\. 50\s500 kr$/, /^v\. 51\s1\s000 kr$/, /^v\. 52\sInga priser$/, /^v\. 53, nu\s250 kr$/]);
+  await expect(rows("Mat per vecka")).toHaveText([/^v\. 50\s500\skr$/, /^v\. 51\s1\s000\skr$/, /^v\. 52\sInga priser$/, /^v\. 53, nu\s250\skr$/]);
   await expect(rows("Vad ni har ätit")).toHaveText([/^Fisk\s50 %$/, /^Vego\s0 %$/, /^Kyckling\s50 %$/, /^Kött\s0 %$/]);
   expect(await barsIn(page, "Mat per vecka")).toEqual([50, 100, 0, 25]);
   expect(await barsIn(page, "Vad ni har ätit")).toEqual([50, 0, 50, 0]);

@@ -23,9 +23,9 @@ export function endsOf(nutrition: Exclude<RecipeNutrition, { readonly kind: "unk
 }
 
 const traits: Readonly<Record<NutritionTrait, { readonly name: string; readonly limit: string }>> = {
-  kalorisnål: { name: "Kalorisnålt", limit: `Högst ${nutritionLimits.kalorisnål} kcal per portion.` },
+  kalorisnål: { name: "Kalorisnålt", limit: `Högst ${nutritionLimits.kalorisnål}\u00a0kcal per portion.` },
   proteinrik: { name: "Proteinrikt", limit: `Minst ${nutritionLimits.proteinrik} procent av energin från protein.` },
-  fiberrik: { name: "Fiberrikt", limit: `Minst ${nutritionLimits.fiberrik.toLocaleString("sv-SE")} g fiber per 100 kcal.` },
+  fiberrik: { name: "Fiberrikt", limit: `Minst ${nutritionLimits.fiberrik.toLocaleString("sv-SE")} g fiber per 100\u00a0kcal.` },
 };
 
 export const nutritionTexts = {

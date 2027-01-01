@@ -52,3 +52,14 @@ test("BR-3-B en matlåda som saknar rätt syns ovanför förslagen, och i kortet
   await expect(lacking).toHaveText("1 matlåda saknar rätt. Öppna Matlådor under förslagen och välj en.");
   expect(await topOf(lacking)).toBeLessThan(await topOf(suggestions(page).first()));
 });
+
+test("BR-13-A fakta står i grupper, tal och enhet bryts inte isär, och kortet är inte högre än när det var en mening", async ({ page }) => {
+  await openWeek(page, { dinners: 5, fisk: 1, vego: 2, kyckling: 1, priceLevel: "cheapest" });
+  const card = suggestions(page).filter({ hasText: "matlåda" }).first();
+  const facts = card.locator("a .support");
+  await expect(facts).toHaveText([/^\d+ min, 1 matlåda$/, /^ca \d+\skr\/portion$/, /^\d+\skcal\/portion, Veckokassen$/]);
+  // The source is too long to be beside the kcal.
+  expect(await facts.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height))).toEqual([18, 18, 36]);
+  // As one sentence, each of its three rows was 22 px.
+  expect((await card.boundingBox())?.height).toBeLessThanOrEqual(170);
+});

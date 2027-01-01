@@ -36,7 +36,7 @@ test("BR-7-A, BR-7-B flera förpackningar skrivs ut, och utan kända priser visa
   const account = await createAccountWithHousehold();
   await chooseRecipe(account, "Aaa ett", ["600 g blandfärs", "3 st citron", "citron", "2 burk majs"]);
   await openList(page, account);
-  await expect(items(page)).toHaveText([/^citron 3 st och lite till ca \d+ kr$/, /^blandfärs 2 × 500 g ca \d+ kr$/, /^majs 2 burkar ca \d+ kr$/]);
+  await expect(items(page)).toHaveText([/^citron 3 st och lite till ca \d+\skr$/, /^blandfärs 2 × 500 g ca \d+\skr$/, /^majs 2 burkar ca \d+\skr$/]);
   await expect(await openSum(page)).not.toContainText("saknar pris");
 
   // Nothing is left over from whole lemons, so the list does not say so.

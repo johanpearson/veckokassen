@@ -58,7 +58,7 @@ test("BR-20-C ägaren återställer statistiken efter en fråga, och den räknas
   await eatSalmon(owner, thisWeek);
   await page.clock.setFixedTime(new Date(2021, 0, 4, 12));
   await page.reload();
-  await expect(costs(page).getByRole("listitem")).toHaveText([/v\. 51\s*Inga priser/, /v\. 52\s*Inga priser/, /v\. 53\s*100 kr/, /v\. 1, nu\s*Inga priser/]);
+  await expect(costs(page).getByRole("listitem")).toHaveText([/v\. 51\s*Inga priser/, /v\. 52\s*Inga priser/, /v\. 53\s*100\skr/, /v\. 1, nu\s*Inga priser/]);
   await expect(eaten(page)).toContainText("Fisk 100 %");
   await expect(common(page)).toContainText("Kommer efter två veckor med samma rätt.");
 });
