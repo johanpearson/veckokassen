@@ -4,7 +4,6 @@ import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import { UseUpForm } from "./UseUpForm";
 import { WeekChoices } from "./WeekChoices";
-import { WishedNutrition } from "./WishedNutrition";
 
 interface ChangeForWeekProps {
   plan: LoadedPlan;
@@ -29,8 +28,11 @@ export function ChangeForWeek({ plan, daysLeft, onChange }: ChangeForWeekProps) 
         <WeekChoices plan={plan} daysLeft={daysLeft} onChange={onChange} />
       ) : (
         <Surface look="milk" className="form-card">
-          <p>{planTexts.summary({ ...plan, dinners: Math.min(plan.dinners, daysLeft) })}</p>
-          <WishedNutrition wishes={plan} />
+          <ul className="plan-summary">
+            {planTexts.summaryRows({ ...plan, dinners: Math.min(plan.dinners, daysLeft) }).map((row) => (
+              <li key={row}>{row}</li>
+            ))}
+          </ul>
         </Surface>
       )}
       <UseUpForm wares={plan.useUp} onChange={onChange} />

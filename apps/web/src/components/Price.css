@@ -1,4 +1,5 @@
-.price {
+.price,
+.kronor {
   display: inline-flex;
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-s);
@@ -8,7 +9,7 @@
 }
 
 /* The numbers end where those in a badge do. */
-.price strong {
+.kronor strong {
   padding-right: var(--space-s);
   font-weight: 600;
   white-space: nowrap;

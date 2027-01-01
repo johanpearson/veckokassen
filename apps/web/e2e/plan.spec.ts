@@ -17,7 +17,7 @@ test("BR-13-B Planera har inga axe-fel", async ({ page }) => {
   // Other days have fewer dinners left.
   await page.clock.setFixedTime(monday);
   await page.goto("planera");
-  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
+  await expect(page.getByText("2 vuxna och 7 middagar")).toBeVisible();
   await expectNoAxeErrors(page);
 });
 
@@ -30,7 +30,7 @@ test("BR-13-A Planera ser likadan ut som senast godkända skärmbild", async ({ 
   await page.clock.setFixedTime(monday);
   await page.goto("planera");
   await expect(tabs(page)).toBeVisible();
-  await expect(page.getByText(/^2 vuxna, 1 barn, 5 middagar och 4 matlådor\./)).toBeVisible();
+  await expect(page.getByText(/^2 vuxna, 1 barn, 5 middagar och 4 matlådor$/)).toBeVisible();
   await expect(page).toHaveScreenshot("plan.png");
 });
 

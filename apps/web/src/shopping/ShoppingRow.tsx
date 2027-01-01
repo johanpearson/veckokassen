@@ -1,7 +1,9 @@
 import type { ShoppingItem, StorePurchase, StoreWithPrices } from "@veckokassen/domain";
 import type { RefCallback } from "react";
 import { CheckRow } from "../components/CheckRow";
-import { Price } from "../components/Price";
+import { Kronor } from "../components/Kronor";
+import { badgeOf } from "../components/price-badges";
+import { PriceBadge } from "../components/PriceBadge";
 import type { ListRow } from "./list-rows";
 import { isOnMat, rowPurchase } from "./on-list";
 import { ownText } from "./own-ware.texts";
@@ -21,7 +23,7 @@ interface ShoppingRowProps extends RowActions {
 }
 
 /** The color of an offer is for what is left to find in the shop. */
-const shownKind = ({ kind }: StorePurchase, isChecked: boolean) => (isChecked && kind === "offer" ? "fetched" : kind);
+const shownKind = ({ kind }: StorePurchase, isChecked: boolean) => ({ kind: isChecked && kind === "offer" ? ("fetched" as const) : kind });
 
 /** What the campaign asks for, or that no recipe says how much. */
 const aboutItem = (item: ShoppingItem, purchase: StorePurchase | undefined) => (purchase?.kind === "offer" ? shoppingTexts.offer(purchase) : item.quantities.length === 0 && shoppingTexts.noAmount);
@@ -29,10 +31,13 @@ const aboutItem = (item: ShoppingItem, purchase: StorePurchase | undefined) => (
 export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onHaveIt, onMore }: ShoppingRowProps) {
   const { item, isChecked } = row;
   const purchase = rowPurchase(row, store);
+  const shown = purchase && shownKind(purchase, isChecked);
   const quantity = shoppingTexts.rowQuantity(row, purchase);
   return (
     <CheckRow
-      name={`${item.name} ${quantity}`.trim()}
+      name={item.name}
+      quantity={quantity}
+      badge={shown && badgeOf(shown) && <PriceBadge kind={shown.kind} />}
       about={[ownText(row), aboutItem(item, purchase), item.isPartlyAtHome && shoppingTexts.partlyAtHome].filter(Boolean).join(". ")}
       isChecked={isChecked}
       onCheck={(isNowChecked) => onCheck(row, isNowChecked)}
@@ -42,7 +47,7 @@ export function ShoppingRow({ row, store, boxRef, buttonRef, onCheck, onHaveIt, 
       boxRef={boxRef(row)}
       moreRef={buttonRef(row)}
     >
-      {purchase && <Price kind={shownKind(purchase, isChecked)} kronor={purchase.kronor} />}
+      {purchase && <Kronor kind={purchase.kind} kronor={purchase.kronor} />}
     </CheckRow>
   );
 }

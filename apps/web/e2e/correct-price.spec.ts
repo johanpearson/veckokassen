@@ -57,7 +57,7 @@ test("BR-6-C ett uppskattat pris rättas, räknas om efter antalet och märks so
   await expect(dialog(page)).toHaveCount(0);
   await expect(page.getByText("Ert pris för smör på Lidl Exempel är sparat.")).toBeVisible();
   await expect(more(page)).toBeFocused();
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   await expect(top(page)).toContainText("137 kr");
   const sums = await openSum(page);
   for (const text of ["1 pris är uppskattat.", "Ert pris är vad ni har betalat. Övriga priser är butikens."]) await expect(sums).toContainText(text);
@@ -77,13 +77,13 @@ test("BR-6-C, BR-8-B det rättade priset gäller hela hushållet och nästa veck
   await openList(page, account, "Lidl Exempel");
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account), "Lidl Exempel");
   await correct(page, "50");
-  await expect(row(family, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(family, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   await correct(family, "44,9");
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 90 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 90 kr Ert pris");
   await goToRecipes(family);
   await family.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(family, "Till inköpslistan");
-  await expect(row(family, "smör")).toHaveText("smör 500 g Ert pris 45 kr");
+  await expect(row(family, "smör")).toHaveText("smör 500 g 45 kr Ert pris");
 
   await openButter(page);
   await expect(dialog(page)).toContainText("500 g på Lidl Exempel. Ert pris: 44,90 kr. Uppskattat pris: ca 60 kr.");
@@ -109,17 +109,17 @@ test("BR-6-C ett orimligt belopp stoppas med en förklaring", async ({ page }) =
 test("BR-6-C utan nät säger appen att priset inte sparades, och de rättade priserna går att läsa", async ({ page, context }) => {
   await openLidl(page);
   await correct(page, "50");
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await context.setOffline(true);
   await page.reload();
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   await correct(page, "40");
   await expect(dialog(page).getByRole("alert")).toHaveText("Priset sparades inte. Kontrollera nätet och försök igen.");
   await expect(dialog(page).getByLabel("Vad kostade 500 g?")).toHaveValue("40");
   await context.setOffline(false);
   await dialog(page).getByRole("button", { name: "Spara" }).click();
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 80 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 80 kr Ert pris");
 });
 
 test("BR-6-C när servern säger nej säger appen att priset inte sparades", async ({ page }) => {
@@ -147,11 +147,11 @@ test("BR-6-C på ett nät där hämtningen av listan hänger sparas priset änd�
   await hanging;
   await correct(page, "50");
   await expect(dialog(page)).toHaveCount(0, { timeout: 3000 });
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   const fetched = page.waitForResponse(prices);
   answer();
   await fetched;
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   // The app can have asked once more, and the question must not outlive the test.
   await page.unrouteAll({ behavior: "wait" });
 });
@@ -171,7 +171,7 @@ test("BR-6-C, BR-21-B utan butiker rättas priset för hela hushållet, och räk
   const family = await openListOnAnotherPhone(browser, await createAccountInHouseholdOf(account));
   await correct(page, "49,90");
   await expect(page.getByText("Ert pris för smör är sparat.")).toBeVisible();
-  for (const phone of [page, family]) await expectButter(phone, "2 × 500 g Ert pris 100 kr");
+  for (const phone of [page, family]) await expectButter(phone, "2 × 500 g 100 kr Ert pris");
   await expect(top(family)).toContainText("115 kr");
   await expect(title(page)).toHaveText("Inköpslista");
   await expect(await openSum(page)).toContainText("Ert pris är vad ni har betalat.");
@@ -179,17 +179,17 @@ test("BR-6-C, BR-21-B utan butiker rättas priset för hela hushållet, och räk
   await expect(family.getByText("Med hela förpackningar landar veckan på ca 115 kr. Budgeten är 100 kr.")).toBeVisible();
   await family.getByRole("radio", { name: "Nästa vecka" }).check();
   await goTo(family, "Till inköpslistan");
-  await expectButter(family, "500 g Ert pris 50 kr");
+  await expectButter(family, "500 g 50 kr Ert pris");
 });
 
 test("BR-6-C utan butiker går priset att läsa utan nät, och att ta bort", async ({ page, context }) => {
   await openList(page, await householdWithoutStore());
   await correct(page, "50");
-  await expectButter(page, "2 × 500 g Ert pris 100 kr");
+  await expectButter(page, "2 × 500 g 100 kr Ert pris");
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await context.setOffline(true);
   await page.reload();
-  await expectButter(page, "2 × 500 g Ert pris 100 kr");
+  await expectButter(page, "2 × 500 g 100 kr Ert pris");
   await expect(top(page)).toContainText("115 kr");
   await context.setOffline(false);
   await removePrice(page, "Ert pris för smör är borttaget.");
@@ -200,7 +200,7 @@ for (const refused of ["rpc/prices_for_list", "corrected_prices"]) {
   test(`BR-6-C utan butiker är priset kvar när servern säger nej till ${refused}`, async ({ page }) => {
     await openList(page, await householdWithoutStore());
     await correct(page, "50");
-    await expectButter(page, "2 × 500 g Ert pris 100 kr");
+    await expectButter(page, "2 × 500 g 100 kr Ert pris");
     const asked = `**/rest/v1/${refused}*`;
     await page.route(asked, (route) => route.fulfill({ status: 500, json: {} }));
     const answer = page.waitForResponse(asked);
@@ -208,7 +208,7 @@ for (const refused of ["rpc/prices_for_list", "corrected_prices"]) {
     await answer;
     // The list is saved again when all of it has arrived.
     await page.waitForLoadState("networkidle");
-    await expectButter(page, "2 × 500 g Ert pris 100 kr");
+    await expectButter(page, "2 × 500 g 100 kr Ert pris");
   });
 }
 
@@ -226,15 +226,15 @@ test("BR-6-C får hushållet butiker gäller priset i alla, tills det rättas i 
   await addStore(account, { chain: "coop", name: "Coop Exempel" }, []);
   await openList(page, account, "Lidl Exempel");
   await expect(row(page, "potatis")).toHaveText("potatis 1 kg 11 kr");
-  await expectButter(page, "500 g Ert pris 40 kr");
+  await expectButter(page, "500 g 40 kr Ert pris");
   await correct(page, "50");
-  await expectButter(page, "500 g Ert pris 50 kr");
+  await expectButter(page, "500 g 50 kr Ert pris");
   // 40 + 15 + 99 in the other store.
   await expect((await openSum(page)).getByRole("button", { name: /^Coop Exempel/ })).toContainText("154 kr");
   await page.keyboard.press("Escape");
   // First the store's own, and then the one that holds in all stores.
   await removePrice(page, "Ert pris för smör på Lidl Exempel är borttaget.");
-  await expectButter(page, "500 g Ert pris 40 kr");
+  await expectButter(page, "500 g 40 kr Ert pris");
   await openButter(page);
   await expect(dialog(page)).toContainText("500 g på Lidl Exempel. Ert pris: 40 kr i alla butiker. Uppskattat pris: ca 60 kr.");
   await dialog(page).getByRole("button", { name: "Stäng" }).click();
@@ -259,5 +259,5 @@ test("BR-6-A, BR-6-C utan hämtade priser väljer man butik, och då skiljer sig
   await expect(title(page)).toHaveText("Lidl Exempel");
   await expect(top(page)).toContainText("40 kr");
   await expect(await openSum(page)).toContainText("Visas nu. Inga priser är uppskattade 40 kr");
-  await expect(row(page, "smör")).toHaveText("smör 500 g Ert pris 40 kr");
+  await expect(row(page, "smör")).toHaveText("smör 500 g 40 kr Ert pris");
 });

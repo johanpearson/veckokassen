@@ -62,12 +62,12 @@ test("BR-1-C flera stilar går att välja, och de finns kvar efter omladdning, b
   for (const style of ["Snabbt", "Enkelt", "Långkok", "Bra matlåda"]) await isPressed(page, style, false);
   for (const style of ["Snabbt", "Enkelt", "Långkok", "Bra matlåda", "Enkelt"]) await pressAndSave(page, style);
   await page.reload();
-  await expect(page.getByText("Gärna snabbt, långkok, bra matlåda.")).toBeVisible();
+  await expect(page.getByText("Gärna snabbt, långkok, bra matlåda")).toBeVisible();
   await openChoices(page);
   for (const style of ["Snabbt", "Långkok", "Bra matlåda"]) await isPressed(page, style, true);
   await isPressed(page, "Enkelt", false);
   await press(page, "Nästa vecka");
-  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
+  await expect(page.getByText("2 vuxna och 7 middagar")).toBeVisible();
 });
 
 test("BR-1-C recept med vald stil kommer först, och hur ofta gäller fortfarande exakt", async ({ page }) => {

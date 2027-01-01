@@ -57,9 +57,9 @@ test("BR-3-A antalet matlådor väljs med minus och plus, och finns kvar efter o
   await expect(page.getByRole("button", { name: "Färre: Matlådor" })).toBeDisabled();
   for (const name of ["Fler: Matlådor", "Fler: Matlådor", "Fler: Matlådor", "Färre: Matlådor"]) await pressAndSave(page, name, "/rpc/change_week_plan");
   await page.reload();
-  await expect(page.getByText("2 vuxna, 7 middagar och 2 matlådor.")).toBeVisible();
+  await expect(page.getByText("2 vuxna, 7 middagar och 2 matlådor")).toBeVisible();
   await press(page, "Nästa vecka");
-  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
+  await expect(page.getByText("2 vuxna och 7 middagar")).toBeVisible();
 });
 
 test("BR-3-B appen sprider matlådorna, märkta rätter först, och BR-3-A receptsidan och inköpslistan räknar likadant", { tag: "@webkit" }, async ({ page }) => {

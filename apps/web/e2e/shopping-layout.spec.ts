@@ -45,6 +45,20 @@ test("BR-13-A menyn står i linje med namnet och kryssrutan, även när namnet t
   }
 });
 
+test("BR-13-A priserna slutar på samma ställe i alla rader, och mängden står hel bredvid priset", async ({ page }) => {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 844 });
+    const ends = new Set<number>();
+    for (const row of await rows(page).filter({ has: page.locator(".kronor") }).all()) {
+      const [price, amount] = [await row.locator(".kronor").boundingBox(), await row.locator(".check-row-quantity").boundingBox()];
+      ends.add(Math.round((price?.x ?? 0) + (price?.width ?? 0)));
+      expect(Math.abs((price?.y ?? 0) - (amount?.y ?? 99))).toBeLessThan(6);
+      expect(amount?.height).toBeLessThan(30);
+    }
+    expect(ends.size).toBe(1);
+  }
+});
+
 test("BR-13-A förklaringen av priserna ligger sist och täcker inte varorna", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   const about = page.getByRole("contentinfo");

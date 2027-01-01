@@ -43,7 +43,7 @@ test("BR-6-A, BR-6-B, BR-6-C listan visar den billigaste butiken, de andras summ
   await expect(compared).toContainText("Priser utan ca är butikens.");
   await page.keyboard.press("Escape");
   await expect(compared).toBeHidden();
-  const rows = ["potatis 2 × 1 kg 22 kr", "laxfilé 2 × 400 g Extrapris 89 kr Laxfilé Naturell, Exempelfisk. Kräver köp av 2.", "fläskfilé 600 g Extrapris 65 kr Fläskfilé Färsk", "gul lök 1 kg ca 15 kr"];
+  const rows = ["potatis 2 × 1 kg 22 kr", "laxfilé 2 × 400 g 89 kr Extrapris Laxfilé Naturell, Exempelfisk. Kräver köp av 2.", "fläskfilé 600 g 65 kr Extrapris Fläskfilé Färsk", "gul lök 1 kg ca 15 kr"];
   for (const text of rows) await expect(row(page, text.replace(/ \d.*/u, ""))).toHaveText(text);
   await expect(page.getByRole("contentinfo")).toContainText("ca är vårt uppskattade pris.");
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toHaveAttribute("href", "https://primat.nu");
@@ -101,7 +101,7 @@ test("BR-6-A utan nät går butikens priser och summor att läsa, och ett butiks
   await (await haveIt(page, "laxfilé 2 × 400 g")).click();
   await expect(top(page)).toContainText("132 kr");
   await expect(title(page)).toHaveText("Lidl Exempel");
-  await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g Extrapris 65 kr Fläskfilé Färsk");
+  await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g 65 kr Extrapris Fläskfilé Färsk");
 });
 
 test("BR-6-B, BR-6-D, BR-6-E extrapriset säger vilken produkt det gäller och vad det kräver, även när namnet är långt", async ({ page }) => {
@@ -114,8 +114,8 @@ test("BR-6-B, BR-6-D, BR-6-E extrapriset säger vilken produkt det gäller och v
     { ware: "fläskfilé", size: [600, "g"], price: 65, more: { name: "Fläskfilé Färsk", brand: "Exempelgården" } },
   ]);
   await openList(page, account, "ICA Exempel");
-  await expect(page.getByRole("checkbox", { name: "smör 2 × 500 g Extrapris 80 kr Smör Normalsaltat, Exempelmejeriet. Kräver kort och köp av 2." })).toBeVisible();
-  await expect(row(page, "laxfilé")).toHaveText(`laxfilé 600 g Extrapris 249 kr ${long}, Exempelfiskexportörernas Kvalitetssortiment. Kräver kort.`);
+  await expect(page.getByRole("checkbox", { name: "smör 2 × 500 g 80 kr Extrapris Smör Normalsaltat, Exempelmejeriet. Kräver kort och köp av 2." })).toBeVisible();
+  await expect(row(page, "laxfilé")).toHaveText(`laxfilé 600 g 249 kr Extrapris ${long}, Exempelfiskexportörernas Kvalitetssortiment. Kräver kort.`);
   await expect(row(page, "fläskfilé")).toHaveText("fläskfilé 600 g 65 kr");
   await expect(row(page, "mjölk")).toHaveText("mjölk 1 l ca 15 kr");
   for (const width of [390, 360]) {

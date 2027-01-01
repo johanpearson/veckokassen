@@ -117,7 +117,7 @@ test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är k
 
 test("BR-14-B receptet öppnas från Hem, och både pilen och mobilens bakåt leder tillbaka dit", async ({ page }) => {
   await openHome(page, await createPlanned());
-  await goTo(page, "Visa receptet");
+  await goTo(page, "Ugnslax med dill och potatis");
   await expect(page.getByText("Ligger i vecka 53.")).toBeVisible();
   await goTo(page, "Tillbaka till Hem");
   await expect(title(page)).toHaveText("Ugnslax med dill och potatis");
@@ -131,7 +131,7 @@ test("BR-14-B receptet öppnas från Hem, och både pilen och mobilens bakåt le
 
 test("BR-14-B en dag utan rätt och veckans sista dag säger det", async ({ page }) => {
   await openHome(page, await createPlanned(2), "Ingen middag planerad");
-  await expect(page.getByRole("link", { name: "Visa receptet" })).toHaveCount(0);
+  await expect(page.getByRole("banner").getByRole("heading").getByRole("link")).toHaveCount(0);
   await page.clock.setFixedTime(new Date(2021, 0, 3, 12));
   await page.evaluate(() => void document.dispatchEvent(new Event("visibilitychange")));
   await expect(page.getByRole("banner")).toContainText("I dag, söndag");

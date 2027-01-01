@@ -26,11 +26,11 @@ export const checkRowSampleTexts = {
 
 /** In the order of the list. */
 export const checkRowWares = [
-  { name: longWare, about: "Extrapris för medlemmar, 2 för 50 kr", kind: "offer", kronor: 25 },
-  { name: "Mellanmjölk, 1,5 l", kind: "fetched", kronor: 19 },
-  { name: "Färsk ekologisk västerbottensostfyllning med rostade solroskärnor, 2 förpackningar", about: "Räcker till två recept", kind: "estimated", kronor: 118 },
-  { name: "Toalettpapper", kind: "corrected", kronor: 59, isOwn: true },
-  { name: "Gul lök, 3 st", kind: "estimated", kronor: 9, isChecked: true },
+  { name: longWare, quantity: "", about: "Extrapris för medlemmar, 2 för 50 kr", kind: "offer", kronor: 25 },
+  { name: "Mellanmjölk", quantity: "1,5 l", kind: "fetched", kronor: 19 },
+  { name: "Färsk ekologisk västerbottensostfyllning med rostade solroskärnor", quantity: "2 förpackningar", about: "Räcker till två recept", kind: "estimated", kronor: 118 },
+  { name: "Toalettpapper", quantity: "", kind: "corrected", kronor: 59, isOwn: true },
+  { name: "Gul lök", quantity: "3 st", kind: "estimated", kronor: 9, isChecked: true },
 ] as const;
 
 export const choiceSampleTexts = {

@@ -34,7 +34,7 @@ test("BR-1-D ett tryck gör siffran exakt, och det finns kvar efter omladdning o
   await expect(fishButton(page)).toBeFocused();
   await change(page, "Fisk 1");
   await page.reload();
-  await expect(page.getByText("Gånger i veckan: fisk 1, vego minst 1.")).toBeVisible();
+  await expect(page.getByText("Gånger i veckan: fisk 1, vego minst 1")).toBeVisible();
 });
 
 test("BR-1-D fler rätter än minst är ingen avvikelse, men färre är det", async ({ page }) => {

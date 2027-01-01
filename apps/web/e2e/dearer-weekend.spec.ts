@@ -31,7 +31,7 @@ test("BR-5-D en dyrare rätt på helgen går att tillåta med en budget eller s�
   await expectToWorkOnPhones(page);
 
   await page.reload();
-  await expect(page.getByText(/Budget 900 kr\. En rätt på helgen får vara dyrare\.$/)).toBeVisible();
+  await expect(page.locator(".plan-summary li")).toHaveText(["2 vuxna och 7 middagar", "Budget 900 kr", "En rätt på helgen får vara dyrare"]);
   await page.getByRole("radio", { name: "Nästa vecka" }).check();
   await openChoices(page);
   await choose(page, "Så billigt som möjligt");
@@ -44,7 +44,7 @@ test("BR-5-D valet finns i Standardval och är ifyllt på Planera", async ({ pag
   await whenSaved(page, () => allowed(page).click());
   await openTab(page, "Hem");
   await goTo(page, "Planera veckan");
-  await expect(page.getByText(/Så billigt som möjligt\. En rätt på helgen får vara dyrare\.$/)).toBeVisible();
+  await expect(page.locator(".plan-summary li")).toHaveText(["2 vuxna och 7 middagar", "Så billigt som möjligt", "En rätt på helgen får vara dyrare"]);
 });
 
 test("BR-5-D lördagen får en dyrare rätt när resten av veckan är så billig som möjligt", async ({ page }) => {

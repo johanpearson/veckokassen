@@ -3,6 +3,7 @@ import { type Account, createAccountInHouseholdOf, createAccountWithHousehold, o
 import { chooseRecipe, planEveryWeek } from "./choose-recipe";
 import { goTo, monday, title } from "./open-list";
 import { openChoices, option } from "./plan-screen";
+import { expectSummary } from "./plan-summary";
 import { showWholePage } from "./whole-page";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -17,7 +18,6 @@ const whenSaved = async (page: Page, change: () => Promise<unknown>) => {
   expect((await saved).ok()).toBe(true);
 };
 const pressAndSave = (page: Page, name: string) => whenSaved(page, () => press(page, name));
-const expectSummary = (page: Page, text: string) => expect(page.getByText(text, { exact: true })).toBeVisible();
 const openPlan = async (page: Page) => {
   await openTab(page, "Hem");
   await goTo(page, "Planera veckan");
@@ -112,9 +112,10 @@ test("BR-4-E önskemål om näring sparas som standardval, är ifyllda på Plane
 
   await openPlan(page);
   await expectSummary(page, "2 vuxna och 7 middagar. Gärna snabbt, kalorisnålt, fiberrikt.");
-  await expect(source(page)).toBeVisible();
+  await expect(source(page)).toHaveCount(0);
   await expectToWorkOnPhones(page);
   await openChoices(page);
+  await expect(source(page)).toBeVisible();
   await expect(wishes(page).getByRole("button", { name: "Kalorisnålt" })).toHaveAttribute("aria-pressed", "true");
   await expectToWorkOnPhones(page);
 });

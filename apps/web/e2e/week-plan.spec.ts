@@ -4,6 +4,7 @@ import { chooseRecipe, planEveryWeek } from "./choose-recipe";
 import { goToRecipes } from "./list-sheets";
 import { goTo, monday, title } from "./open-list";
 import { expectPlan, openChoices, option } from "./plan-screen";
+import { expectSummary } from "./plan-summary";
 import { showWholePage } from "./whole-page";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -35,7 +36,6 @@ const expectChoices = async (page: Page, [adults, children, dinners]: [string, s
   await expect(value(page, "Barn")).toHaveText(children);
   await expect(value(page, "Middagar")).toHaveText(dinners);
 };
-const expectSummary = (page: Page, text: string) => expect(page.getByText(text, { exact: true })).toBeVisible();
 const items = (page: Page) => page.getByRole("main").getByRole("listitem");
 /** On the shopping list, without the buttons. */
 const itemsToBuy = (page: Page) => items(page).locator("label");

@@ -61,18 +61,26 @@
   cursor: pointer;
 }
 
-/* The price goes under the name when a word needs its room. */
+/* The amount and the price go under the name together when they do not fit after it. */
 .check-row-text {
   display: flex;
   flex: 1;
   flex-wrap: wrap;
-  gap: 0 var(--space-m);
+  gap: 0 0.3em;
   align-items: flex-start;
   min-width: 0;
 }
 
+/* The price ends at the same place in every row. */
+.check-row-amount {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 0 var(--space-m);
+  align-items: flex-start;
+}
+
 .check-row-name {
-  flex: 1 1 min-content;
   min-width: 0;
   overflow-wrap: break-word;
 }
@@ -90,17 +98,21 @@
   font: var(--font-support);
 }
 
-.check-row label:has(:checked) .check-row-name {
+.check-row small .badge {
+  margin-right: var(--space-xs);
+}
+
+.check-row label:has(:checked) :is(.check-row-name, .check-row-quantity) {
   color: var(--color-muted);
   text-decoration: line-through;
 }
 
-/* The badge goes above the number when the name would get less than half. */
-.check-row .price {
+.check-row .kronor {
   flex: none;
-  max-width: 50%;
+  /* Also when there is no amount. */
+  margin-left: auto;
   /* The badge is taller than the line. */
-  margin: -1px 0;
+  margin-block: -1px;
 }
 
 .check-row button {
