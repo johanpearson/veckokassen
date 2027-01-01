@@ -1166,10 +1166,6 @@ html:has(.basket) {
   outline: none;
 }
 
-.shopping > .chip-row {
-  margin-top: var(--space-xs);
-}
-
 .shopping .question-card {
   margin-bottom: var(--space-m);
 }

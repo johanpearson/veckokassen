@@ -52,7 +52,7 @@ test("BR-7-B raderna är högst 46 px höga, och allt som går att trycka på ä
 test("BR-7-B chips hoppar till avdelningen, och bara avdelningar med varor kvar har en", async ({ page }) => {
   await openWares(page, ["600 g potatis", "600 g laxfilé", "1 l mjölk", "2 dl ris", "600 g drakfrukt"]);
   await page.setViewportSize({ width: 390, height: 400 });
-  await expect(chips(page)).toHaveText(["Grönt", "Kött och fisk", "Mejeri", "Skafferi och frys", "Övrigt"]);
+  await expect(chips(page)).toHaveText(["Grönt", "Kött, fisk", "Mejeri", "Skafferi", "Övrigt"]);
   const heading = page.getByRole("heading", { name: "Mejeri och ägg" });
   await chips(page).filter({ hasText: "Mejeri" }).click();
   await expect(heading).toBeFocused();
@@ -63,7 +63,23 @@ test("BR-7-B chips hoppar till avdelningen, och bara avdelningar med varor kvar 
   expect(y - ((bar?.y ?? 0) + (bar?.height ?? 0))).toBeLessThan(24);
 
   await pressAndSave(page, "mjölk 1 l");
-  await expect(chips(page)).toHaveText(["Grönt", "Kött och fisk", "Skafferi och frys", "Övrigt"]);
+  await expect(chips(page)).toHaveText(["Grönt", "Kött, fisk", "Skafferi", "Övrigt"]);
+});
+
+test("BR-7-B, BR-13-A, BR-13-B alla avdelningar får plats på en rad i 360 px, och med större text syns de utan att skrolla i sidled", async ({ page }) => {
+  await openWares(page, ["600 g potatis", "600 g laxfilé", "1 l mjölk", "2 dl ris", "600 g drakfrukt"]);
+  await page.setViewportSize({ width: 360, height: 741 });
+  await expect(chips(page)).toHaveCount(5);
+  const boxes = async () => Promise.all((await chips(page).all()).map(async (chip) => (await chip.boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 }));
+  const lines = async () => new Set((await boxes()).map(({ y }) => Math.round(y))).size;
+  expect(await lines()).toBe(1);
+  for (const { width, height } of await boxes()) expect(Math.min(width, height)).toBeGreaterThanOrEqual(44);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Frukt och grönt", "Kött och fisk", "Mejeri och ägg", "Skafferi och frys", "Övrigt"]);
+
+  // As a phone with larger text makes them.
+  await page.addStyleTag({ content: ".chip { font-size: 26px !important; line-height: 36px !important; }" });
+  expect(await lines()).toBeGreaterThan(1);
+  for (const { x, width } of await boxes()) expect(x + width).toBeLessThanOrEqual(360 - 20);
 });
 
 test("BR-7-B I korgen är hopfälld, visar antalet och går att öppna", async ({ page }) => {

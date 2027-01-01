@@ -1,0 +1,12 @@
+.group-chips {
+  margin-top: var(--space-xs);
+}
+
+/* All five on one line in 360 px. */
+.group-chips .chip-row {
+  gap: 6px;
+}
+
+.group-chips.small-chips .chip {
+  padding: 0 var(--space-s);
+}

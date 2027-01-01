@@ -26,8 +26,8 @@ const groups: Record<ShopGroup, string> = {
   other: "Övrigt",
 };
 
-/** Shorter than the headings that they lead to, so that all of them fit on two lines. */
-const chips: Record<ShopGroup, string> = { ...groups, produce: "Grönt", dairy: "Mejeri" };
+/** Shorter than the headings that they lead to, so that all of them fit on one line in 360 px. */
+const chips: Record<ShopGroup, string> = { ...groups, produce: "Grönt", meat: "Kött, fisk", dairy: "Mejeri", pantry: "Skafferi" };
 
 const weightsAndVolumes = new Set(["g", "kg", "ml", "dl", "l"]);
 /** Packages of a weight or volume are counted, so that nobody looks for a package of 1 kg when there are two of 500 g. */
