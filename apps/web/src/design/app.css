@@ -1034,9 +1034,13 @@ html:has(.add-ware):has(.toast.surface-glass) {
   aspect-ratio: 1;
 }
 
-.week-row div:empty {
+.week-row li:not(.has-been) div:empty {
   border: 2px dashed var(--color-control);
   border-radius: 50%;
+}
+
+.week-row .has-been {
+  color: var(--color-muted);
 }
 
 .choose-main {
