@@ -7,6 +7,7 @@ import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";
 import { correctPriceTexts } from "./correct-price.texts";
+import { inSpoons, type ItemInRow } from "./in-spoons";
 import type { ListRow } from "./list-rows";
 import type { FetchedList } from "./phone-list";
 import type { StoreChoice } from "./store-choice";
@@ -46,12 +47,23 @@ function quantityIn({ quantities, hasUnmeasured }: ShoppingItem, purchase: Purch
 /** In our own packages. Also saved with a marked item, to see if the amount has changed since, so it must not depend on the store. */
 const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 
+/** undefined for a rough one too, since it says nothing about how much to buy. */
+const knownPurchase = ({ item }: ItemInRow, purchase: Purchase | undefined = purchaseOf(item)) => (purchase?.isRough ? undefined : purchase);
+
 /** An own ware without an amount and a known package is only its name. */
-function rowQuantity({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)): string {
-  // A rough one says nothing about how much to buy.
-  const known = purchase?.isRough ? undefined : purchase;
-  if (item.isAnyPack && !known) return "";
-  return quantityIn({ ...item, quantities: wholeQuantities(item) }, known);
+function rowQuantity(row: ItemInRow, purchase?: Purchase): string {
+  const known = knownPurchase(row, purchase);
+  if (known) return quantityIn(row.item, known);
+  const item = { ...row.item, quantities: inSpoons(row).rest };
+  return item.isAnyPack ? "" : quantityIn({ ...item, quantities: wholeQuantities(item) }, undefined);
+}
+
+/** "Receptet behöver 1,5 tsk". Empty when rowQuantity says it all. */
+function spoonText(row: ItemInRow, purchase?: Purchase): string {
+  const { spoons } = inSpoons(row);
+  if (spoons.length === 0 || knownPurchase(row, purchase)) return "";
+  const measured = list.format(spoons.map(quantityText));
+  return rowQuantity(row, purchase) ? `Receptet behöver också ${measured}` : `Receptet behöver ${withMore(measured, row.item.hasUnmeasured)}`;
 }
 
 /** "Kräver kort och köp av 2." */
@@ -130,6 +142,7 @@ export const shoppingTexts = {
   whyMore: ({ toBuy, used }: Cost) => (toBuy - used < 1 ? "" : `Ni behöver varor för ${priceText(used)}. Resten blir över i förpackningarna.`),
   /** In the packages of the store that the purchase is from. */
   rowQuantity,
+  spoonText,
   price: ({ kind, kronor }: StorePurchase) => (kind === "estimated" ? priceText(kronor) : kronorText(kronor)),
   offer: offerText,
   quantity: quantityOf,
