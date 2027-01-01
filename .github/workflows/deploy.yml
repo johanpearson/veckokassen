@@ -12,6 +12,8 @@ jobs:
   # True only if a green CI run of a pull request in this repository had exactly these files. A fork could have changed the tests, so its runs do not count.
   tested:
     name: Är filerna redan testade?
+    # If this fails everything is tested, so it must not make the run red.
+    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -89,6 +91,8 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -98,3 +102,32 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: ${{ needs.build.outputs.artifact }}
+  # Says in words how it went, see packages/job-report. Only main is published.
+  report:
+    name: Resultat
+    needs: [tested, ci, build, deploy]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hämta koden
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: packages/job-report
+          persist-credentials: false
+      - name: Installera Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Sammanfatta resultatet
+        id: report
+        run: node packages/job-report/src/ci.ts deploy
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+      # The name is the result, since GitHub's app shows the names of the steps but not the summary.
+      - name: ${{ steps.report.outputs.result || '❌ Det är oklart om appen är uppdaterad. Se stegen ovanför.' }}
+        if: ${{ always() }}
+        run: echo "$RESULT" && test "$OUTCOME" = success
+        env:
+          RESULT: ${{ steps.report.outputs.result }}
+          OUTCOME: ${{ steps.report.outcome }}

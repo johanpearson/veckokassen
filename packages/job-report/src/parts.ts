@@ -3,7 +3,7 @@ import { names } from "./names.ts";
 import { type Outcome, outcomeOf } from "./outcome.ts";
 import { replacedResult } from "./replaced.ts";
 import type { Result } from "./result.ts";
-import { again } from "./words.ts";
+import { again, openRed } from "./words.ts";
 
 interface AllParts {
   /** needs in GitHub. */
@@ -26,5 +26,5 @@ export function partsOutcome({ needs, status, isReplaced }: AllParts): Outcome {
 function allResult(red: readonly string[], status: string): Result {
   if (red.length === 0 && status === "success") return { state: "done", title: "Allt är grönt", reason: `alla ${Object.keys(names).length} delar godkändes` };
   if (red.length === 0) return { state: "failed", title: "Det är oklart hur det gick", reason: "alla delar är gröna men slutkontrollen är röd", action: again };
-  return { state: "failed", title: "Allt är inte grönt", reason: `${listed(red)} blev inte gröna`, action: "öppna den röda delen. Där står vad som hände" };
+  return { state: "failed", title: "Allt är inte grönt", reason: `${listed(red)} blev inte gröna`, action: openRed };
 }
