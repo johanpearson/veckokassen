@@ -24,8 +24,13 @@ export function RecipeNutrition({ recipe }: { recipe: SavedRecipe }) {
           <p className="support">{nutritionTexts.counted}</p>
           {nutrition.kind === "span" && <p className="support">{nutritionTexts.span}</p>}
           {nutrition.kind === "atLeast" && <p className="support">{nutritionTexts.without(nutrition.without)}</p>}
-          {nutrition.similar.length > 0 && <p className="support">{nutritionTexts.similar(nutrition.similar)}</p>}
-          {nutrition.leftOut.length > 0 && <p className="support">{nutritionTexts.leftOut(nutrition.leftOut)}</p>}
+          {nutrition.similar.length + nutrition.leftOut.length > 0 && (
+            <details className="folded how-counted">
+              <summary>{nutritionTexts.howCounted}</summary>
+              {nutrition.similar.length > 0 && <p className="support">{nutritionTexts.similar(nutrition.similar)}</p>}
+              {nutrition.leftOut.length > 0 && <p className="support">{nutritionTexts.leftOut(nutrition.leftOut)}</p>}
+            </details>
+          )}
           <NutritionSource />
         </>
       )}

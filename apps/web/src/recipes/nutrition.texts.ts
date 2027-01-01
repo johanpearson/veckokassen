@@ -3,6 +3,8 @@ import type { SavedRecipe } from "./saved-recipes";
 
 /** "2 tsk torkad oregano och 2 msk kalvfond" */
 const list = new Intl.ListFormat("sv-SE");
+/** A recipe can have the same row twice, for the sauce and for the meat. */
+const listOnce = (rows: readonly string[]) => list.format(rows.filter((row, index) => rows.findIndex((other) => other.toLowerCase() === row.toLowerCase()) === index));
 /** The number and the unit stay on the same line. */
 const whole = (value: number, unit: string) => `${value.toLocaleString("sv-SE", { maximumFractionDigits: 0 })}\u00a0${unit}`;
 type Unit = "kcal" | "g";
@@ -51,10 +53,11 @@ export const nutritionTexts = {
   missing: (count: number) => `${count} recept visas inte, eftersom appen inte är säker på näringen.`,
   counted: "Appen har räknat ut värdena från ingredienserna. De är ungefärliga.",
   span: "Värdena är ett spann, eftersom någon mängd eller vara är uppskattad.",
-  without: (rows: readonly string[]) => `Räknat utan ${list.format(rows)}, som appen är osäker på. Värdena kan vara högre.`,
-  similar: (rows: readonly { readonly row: string; readonly to: string }[]) => `Räknat som liknande vara: ${list.format(rows.map(({ row, to }) => `${row} (${to})`))}.`,
-  leftOut: (rows: readonly string[]) => `Inte medräknat: ${list.format(rows)}.`,
-  unknown: (rows: readonly string[]) => `Näringen går inte att räkna ut. Appen är osäker på: ${list.format(rows)}.`,
+  without: (rows: readonly string[]) => `Räknat utan ${listOnce(rows)}, som appen är osäker på. Värdena kan vara högre.`,
+  howCounted: "Så är det räknat",
+  similar: (rows: readonly { readonly row: string; readonly to: string }[]) => `Räknat som liknande vara: ${listOnce(rows.map(({ row, to }) => `${row} (${to})`))}.`,
+  leftOut: (rows: readonly string[]) => `Inte medräknat: ${listOnce(rows)}.`,
+  unknown: (rows: readonly string[]) => `Näringen går inte att räkna ut. Appen är osäker på: ${listOnce(rows)}.`,
   source: "Näringsvärden från Livsmedelsverket",
   license: "Licens CC BY 4.0",
 };
