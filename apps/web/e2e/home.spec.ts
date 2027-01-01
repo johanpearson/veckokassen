@@ -100,19 +100,30 @@ test("BR-14-B Hem visar dagens middag, resten av veckan och hur mycket som är k
   await expect(page.getByRole("banner")).toContainText("I dag, onsdag");
   await expect(page.getByRole("banner")).toContainText("20 min, Eget recept");
   await expect(days(page)).toHaveText([/^Tor Pasta med ärtor och citron 20 min, Eget recept/, /^Fre Högrevschili 20 min/, /^Lör Ingen middag Lägg till en rätt/, /^Sön Ingen middag/]);
-  const left = page.getByRole("link", { name: /kvar att handla$/ });
-  await expect(left).toHaveText(/^\d[\d\s]* kr 7 varor kvar att handla$/);
+  const left = page.getByRole("link", { name: /kvar$/ });
+  await expect(left).toHaveText(/^ca \d[\d\s]* kr 7 varor kvar$/);
 
   const phone = await browser.newPage();
   await phone.clock.setFixedTime(wednesday);
   await openHome(phone, await createAccountInHouseholdOf(account));
-  await phone.getByRole("link", { name: /kvar att handla$/ }).click();
-  const [sum = ""] = /^[\d\s]+ kr/.exec(await left.innerText()) ?? [];
+  await phone.getByRole("link", { name: /kvar$/ }).click();
+  const [sum = ""] = /^ca [\d\s]+ kr/.exec(await left.innerText()) ?? [];
   await expect(phone.getByRole("banner")).toContainText(sum.trim());
   await pressAndSave(phone, "citron 2 st");
-  await expect(left).toContainText("6 varor kvar att handla");
+  await expect(left).toContainText("6 varor kvar");
   await openTab(phone, "Hem");
-  await expect(phone.getByRole("link", { name: /kvar att handla$/ })).toContainText("6 varor kvar att handla");
+  await expect(phone.getByRole("link", { name: /kvar$/ })).toContainText("6 varor kvar");
+});
+
+test("BR-14-B en dyr vecka med många varor får plats på en rad i 360 px", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  const wares = "ris salt smör mjölk ägg potatis morötter citron bacon majs kaffe ketchup senap honung pasta bulgur keso gurka banan paprika avokado vitlök fetaost".split(" ");
+  await chooseRecipe(account, "Aaa fest", ["3 kg oxfilé", ...wares.map((ware) => `200 g ${ware}`)], { day: 5 });
+  await openHome(page, account, "Ingen middag planerad");
+  await page.setViewportSize({ width: 360, height: 741 });
+  const left = page.getByRole("link", { name: /kvar$/ });
+  await expect(left).toHaveText(/^ca \d\s\d{3} kr 24 varor kvar$/);
+  expect((await left.boundingBox())?.height).toBe(52);
 });
 
 test("BR-14-B receptet öppnas från Hem, och både pilen och mobilens bakåt leder tillbaka dit", async ({ page }) => {
@@ -146,7 +157,7 @@ test("BR-14-B när allt är handlat visar Hem ingen summa, och källan till pris
   await openHome(page, account, "Ccc ris");
   await expect(page.getByRole("main").getByRole("link", { name: "Prisdata från primat.nu" })).toBeVisible();
   await expectAccessible(page);
-  await goTo(page, "1 vara kvar att handla");
+  await goTo(page, "1 vara kvar");
   await page.getByRole("checkbox").click();
   await openTab(page, "Hem");
   await expect(page.getByRole("link", { name: "Allt är handlat" })).toHaveText("Allt är handlat");
@@ -216,7 +227,7 @@ test("BR-2-E på ett långsamt nät är veckan tom så fort den är rensad, och 
   const account = await createPlanned();
   const before = await chosenRecipes(account);
   await openHome(page, account);
-  await expect(page.getByText(/varor kvar att handla/)).toBeVisible();
+  await expect(page.getByText(/varor kvar/)).toBeVisible();
   let isCleared = false;
   let goOn = () => {};
   const waiting = new Promise<void>((resolve) => (goOn = resolve));
@@ -237,7 +248,7 @@ test("BR-2-E på ett långsamt nät är veckan tom så fort den är rensad, och 
 
 test("BR-14-B Hem och Lista går att läsa utan nät, och en rensning som inte gick säger det", async ({ page, context }) => {
   await openHome(page, await createPlanned());
-  await expect(page.getByText(/varor kvar att handla/)).toBeVisible();
+  await expect(page.getByText(/varor kvar/)).toBeVisible();
   await page.evaluate(async () => void (await navigator.serviceWorker.ready));
   await page.close();
   await context.setOffline(true);
@@ -274,7 +285,7 @@ test("BR-14-B utan nät och utan sparad vecka säger Hem det", async ({ page }) 
 
 test("BR-13-A Hem ser ut som senast godkända skärmbild, planerad, med arket och tom, utan axe-fel, och håller i 360 px", async ({ page }) => {
   await openHome(page, await createPlanned());
-  await expect(page.getByText("7 varor kvar att handla")).toBeVisible();
+  await expect(page.getByText("7 varor kvar")).toBeVisible();
   await expect(page).toHaveScreenshot("home.png");
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect(page).toHaveScreenshot("rest-of-week.png");

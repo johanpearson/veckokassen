@@ -14,6 +14,6 @@ export function useHomeWeek(name: string) {
 
   const { choice, cost } = listPrices(toBuy.map(({ item }) => item), list);
   const left = toBuy.filter(({ isChecked }) => !isChecked);
-  return { name, list, dishes, recipeIds, ...changes, lunchboxes, hasNetwork, isUnreachable: outcome === "unreachable", left, kronor: cost.toBuy, hasStorePrices: choice !== undefined };
+  return { name, list, dishes, recipeIds, ...changes, lunchboxes, hasNetwork, isUnreachable: outcome === "unreachable", left, cost, hasStorePrices: choice !== undefined };
 }
 export type HomeWeek = ReturnType<typeof useHomeWeek>;

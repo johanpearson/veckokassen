@@ -18,7 +18,7 @@ export const homeTexts = {
   showRecipe: "Visa receptet",
   left: (items: readonly ItemToBuy[]) => {
     if (items.length === 0) return "Allt är handlat";
-    return items.length === 1 ? "1 vara kvar att handla" : `${items.length} varor kvar att handla`;
+    return items.length === 1 ? "1 vara kvar" : `${items.length} varor kvar`;
   },
   /** undefined when we can't know. */
   missingTonight: (count: number | undefined) => {

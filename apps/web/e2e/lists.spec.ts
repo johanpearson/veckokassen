@@ -148,7 +148,7 @@ test("BR-16-D appen minns vilken lista som visades senast, men Hem visar och öp
   await openTab(page, "Lista");
   await expect(rows(page)).toHaveCount(2);
   await openTab(page, "Hem");
-  await page.getByRole("link", { name: "1 vara kvar att handla" }).click();
+  await page.getByRole("link", { name: "1 vara kvar" }).click();
   await expect(title(page)).toHaveText("Inköpslista");
   await expect(tab(page, "Mat")).toHaveAttribute("aria-pressed", "true");
 });

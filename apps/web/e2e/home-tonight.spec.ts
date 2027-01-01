@@ -24,7 +24,7 @@ async function createWeek(names = ["Mån", "Tis", "Ugnslax", "Pasta", "Chili"]) 
 async function openHome(page: Page, account: Account, shown = "Ugnslax") {
   await signIn(page, account, "");
   await expect(title(page)).toHaveText(shown);
-  await expect(page.getByRole("link", { name: /kvar att handla$|^Allt är handlat$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /kvar$|^Allt är handlat$/ })).toBeVisible();
 }
 
 async function expectToFit(page: Page) {
@@ -38,7 +38,7 @@ async function expectToFit(page: Page) {
 test("BR-14-B kortet säger hur många av kvällens varor som saknas, utan det som är avbockat eller hemma, och leder till listan", async ({ page }) => {
   await openHome(page, await createWeek());
   await expect(tonight(page)).toHaveText("3 varor saknas till i kväll");
-  await expect(page.getByRole("link", { name: /4 varor kvar att handla$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /4 varor kvar$/ })).toBeVisible();
   await tonight(page).click();
   await expect(title(page)).toHaveText("Inköpslista");
   await pressAndSave(page, "potatis 2 kg");
@@ -50,7 +50,7 @@ test("BR-14-B kortet säger hur många av kvällens varor som saknas, utan det s
   await page.getByRole("checkbox", { name: /^laxfilé/ }).click();
   await openTab(page, "Hem");
   await expect(tonight(page)).toHaveText("Inget att handla till i kväll");
-  await expect(page.getByRole("link", { name: /1 vara kvar att handla$/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /1 vara kvar$/ })).toBeVisible();
 });
 
 test("BR-14-B kvällens kort och början av karusellen syns utan skroll i 390 × 844", async ({ page }) => {

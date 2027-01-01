@@ -222,7 +222,7 @@
     {
      "id": "hem-handla",
      "type": "button",
-     "label": "792 kr, 8 varor kvar att handla",
+     "label": "ca 792 kr, 8 varor kvar",
      "satisfies": [
       "BR-14-B",
       "BR-15-D"
@@ -1705,15 +1705,15 @@
      "rows": [
       [
        "Lidl",
-       "792 kr"
+       "ca 792 kr"
       ],
       [
        "City Gross",
-       "846 kr"
+       "ca 846 kr"
       ],
       [
        "ICA",
-       "871 kr"
+       "ca 871 kr"
       ]
      ],
      "satisfies": [
@@ -1726,10 +1726,11 @@
       {
        "id": "total",
        "type": "stat",
-       "label": "Totalt, ca",
-       "value": "792 kr",
+       "label": "Totalt, 3 varor saknar pris",
+       "value": "ca 792 kr",
        "satisfies": [
-        "BR-7-B"
+        "BR-7-B",
+        "BR-7-C"
        ]
       },
       {
