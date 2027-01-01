@@ -48,3 +48,22 @@ test("BR-16-B en avbockad egen vara försvinner nästa dag, och en som är kvar 
   expect(shownOwn(items, new Date(2026, 11, 28, 23, 59))).toHaveLength(2);
   expect(shownOwn(items, new Date(2026, 11, 29, 0, 1)).map(({ id }) => id)).toEqual(["kaffe"]);
 });
+
+test("BR-7-A det som räknas i hela avrundas uppåt i listan, men inte vikt och mått", () => {
+  const shown = (amount: number, unit: "st" | "förpackning" | "g" | "nypa") => written(listRows(recipes(false, shoppingList([{ item: "drakfrukt", amount, unit }])), []));
+  expect(shown(3.38, "st")).toEqual(["drakfrukt 4 st ()"]);
+  expect(shown(1.35, "förpackning")).toEqual(["drakfrukt 2 förpackningar ()"]);
+  expect(shown(0.6, "förpackning")).toEqual(["drakfrukt 1 förpackning ()"]);
+  expect(shown(0.1 * 3 * 10, "st")).toEqual(["drakfrukt 3 st ()"]);
+  expect(shown(0.6, "nypa")).toEqual(["drakfrukt 0,6 nypa ()"]);
+  expect(shown(337.5, "g")).toEqual(["drakfrukt 337,5 g ()"]);
+});
+
+test("BR-7-A en halv vara som ni skrev själva avrundas inte", () => {
+  expect(written(listRows(nothing, [own("0,5 st drakfrukt")]))).toEqual(["drakfrukt 0,5 st (Egen vara)"]);
+});
+
+test("BR-7-A mängden som sparas med en bockad vara är exakt, så att en ändring fortfarande märks", () => {
+  const [item] = shoppingList([{ item: "drakfrukt", amount: 3.38, unit: "st" }]);
+  expect(item && shoppingTexts.quantity(item)).toBe("3,38 st");
+});

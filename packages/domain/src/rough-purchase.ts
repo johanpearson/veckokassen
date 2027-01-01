@@ -4,14 +4,15 @@ import type { Price } from "./read-prices.ts";
 import { roughPrice } from "./rough-prices.ts";
 import type { ShoppingItem } from "./shopping-list.ts";
 import { usualGrams } from "./usual-weights.ts";
+import { wholeQuantities } from "./whole-quantities.ts";
 
 /** Near enough to plan and sum with, at the price of the same kind of ware. The household cannot correct it, since the package is not the ware's own. undefined when a recipe gives no amount, or when the kind is not known. An own ware without an amount is one package. */
-export function roughPurchaseOf({ name, quantities, isAnyPack, isOwn }: ShoppingItem): (Purchase & { readonly kind: "estimated" }) | undefined {
-  const price = quantities.length > 0 ? roughPrice(name) : undefined;
+export function roughPurchaseOf(item: ShoppingItem): (Purchase & { readonly kind: "estimated" }) | undefined {
+  const price = item.quantities.length > 0 ? roughPrice(item.name) : undefined;
   if (!price) return undefined;
-  const needed = isAnyPack ? 1 : quantities.map((quantity) => packsFor(inBaseUnit(quantity), price, isOwn)).reduce((sum, packs) => sum + packs, 0);
-  const packs = Math.ceil(Number(needed.toFixed(6)));
-  return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: needed * price.kronor, kind: "estimated", isRough: true } : undefined;
+  const packsOf = (quantities: readonly Quantity[]) => (item.isAnyPack ? 1 : quantities.map((quantity) => packsFor(inBaseUnit(quantity), price, item.isOwn)).reduce((sum, packs) => sum + packs, 0));
+  const packs = Math.ceil(Number(packsOf(wholeQuantities(item)).toFixed(6)));
+  return packs > 0 ? { packs, pack: price.pack, kronor: packs * price.kronor, used: packsOf(item.quantities) * price.kronor, kind: "estimated", isRough: true } : undefined;
 }
 
 /** "2 kaffe" is two packages, but "24 blöjor" are pieces in one. Nobody counts the pieces of a drink or what is in a can. */

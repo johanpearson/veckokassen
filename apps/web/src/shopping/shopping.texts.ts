@@ -1,4 +1,4 @@
-import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase } from "@veckokassen/domain";
+import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGroup, type ShoppingItem, type StoreCost, type StorePurchase, wholeQuantities } from "@veckokassen/domain";
 import { storeName } from "@veckokassen/price-sources";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
@@ -49,7 +49,8 @@ const quantityOf = (item: ShoppingItem) => quantityIn(item, purchaseOf(item));
 function rowQuantity({ item }: Pick<ListRow, "item">, purchase: Purchase | undefined = purchaseOf(item)): string {
   // A rough one says nothing about how much to buy.
   const known = purchase?.isRough ? undefined : purchase;
-  return item.isAnyPack && !known ? "" : quantityIn(item, known);
+  if (item.isAnyPack && !known) return "";
+  return quantityIn({ ...item, quantities: wholeQuantities(item) }, known);
 }
 
 /** "Kräver kort och köp av 2." */
