@@ -201,6 +201,8 @@ test("BR-23-E guiden fortsätter på samma steg, och går att backa", async ({ p
   await page.reload();
   await expect(title(page)).toHaveText("Vad brukar ni laga?");
   await press(page, "Tillbaka");
+  // Another press on the same step is ignored while the move is saved.
+  await expect(title(page)).toHaveText("Vad äter ni inte?");
   await press(page, "Tillbaka");
   await expect(page.getByRole("group", { name: "Vuxna" }).getByRole("status")).toHaveText("3");
 
