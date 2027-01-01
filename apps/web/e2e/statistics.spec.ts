@@ -65,11 +65,11 @@ test("BR-20-B utan historik står det vad som behövs, i stället för diagram",
   await expectToWorkOnPhones(page);
 });
 
-test("BR-20-B en vecka utan priser säger det, i stället för att se gratis ut", async ({ page }) => {
+test("BR-20-B en vecka utan priser säger det, i stället för att se gratis ut, men inte före den första med pris", async ({ page }) => {
   const account = await createAccountWithHousehold();
-  buy(account, [["2020-12-28", 100]]);
+  buy(account, [["2020-12-14", 200], ["2020-12-28", 100]]);
   await signIn(page, account, "familj");
-  await expect(rows(page, costs)).toHaveText([/v\. 50\s*Inga priser/, /v\. 51\s*Inga priser/, /v\. 52\s*Inga priser/, /v\. 53, nu\s*100\skr/]);
+  await expect(rows(page, costs)).toHaveText([/v\. 51\s*200\skr/, /v\. 52\s*Inga priser/, /v\. 53, nu\s*100\skr/]);
 });
 
 test("BR-20-B recept som ReceptAPI har tagit bort räknas med namn, och det står att mattypen är okänd", async ({ page }) => {

@@ -14,6 +14,13 @@ test("BR-20-B kostnaden räknas ihop per vecka för den här veckan och de tre f
   ]);
 });
 
+test("BR-20-B veckorna börjar med den första som har ett pris, och den här veckan är alltid med", () => {
+  expect(weekCosts([bought("2020-12-28", 100)], wednesday)).toEqual([
+    { week: "2020-W53", kronor: 100 },
+    { week: "2021-W01", kronor: undefined },
+  ]);
+});
+
 test("BR-20-B utan något köpt med pris finns inga veckor att visa", () => {
   expect(weekCosts([], wednesday)).toEqual([]);
   expect(weekCosts([bought("2020-12-13", 1000)], wednesday)).toEqual([]);
@@ -21,5 +28,5 @@ test("BR-20-B utan något köpt med pris finns inga veckor att visa", () => {
 
 test("BR-20-B det som inte är mat räknas inte", () => {
   const costs = weekCosts([bought("2021-01-04", 20), bought("2021-01-04", 25, "tandkräm"), bought("2020-12-28", 90, "blöjor strl 4")], wednesday);
-  expect(costs.map(({ kronor }) => kronor)).toEqual([undefined, undefined, undefined, 20]);
+  expect(costs.map(({ kronor }) => kronor)).toEqual([20]);
 });

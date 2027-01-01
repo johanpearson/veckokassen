@@ -54,11 +54,11 @@ export function ShoppingScreen({ week, ...weeks }: Weeks & { week: Week }) {
       <main className="shopping-main">
         <ListTabs lists={lists} shown={shown} tabRef={tabRef} onShow={show} onMake={make} />
         {shown ? (
-          <BasketBar toBuy={toBuy} isKnown>
+          <BasketBar toBuy={toBuy}>
             {tell}
           </BasketBar>
         ) : (
-          <MatBasket week={week} {...weeks} toBuy={toBuy} isKnown={list !== undefined}>
+          <MatBasket week={week} {...weeks} toBuy={toBuy}>
             {tell}
           </MatBasket>
         )}

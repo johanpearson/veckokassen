@@ -4,15 +4,13 @@ import { shoppingTexts } from "./shopping.texts";
 
 export interface BasketBarProps {
   toBuy: readonly ItemToBuy[];
-  /** Without the week, only what the household has written is known. */
-  isKnown: boolean;
   children?: ReactNode;
 }
 
-/** How many that are in the basket. */
-export const BasketBar = ({ toBuy, isKnown, children }: BasketBarProps) => (
+/** How many that are in the basket. Nothing when there is nothing to buy. */
+export const BasketBar = ({ toBuy, children }: BasketBarProps) => (
   <div className="basket">
-    {(isKnown || toBuy.length > 0) && <output>{shoppingTexts.inBasket(toBuy)}</output>}
+    <output>{toBuy.length > 0 && shoppingTexts.inBasket(toBuy)}</output>
     {children}
   </div>
 );

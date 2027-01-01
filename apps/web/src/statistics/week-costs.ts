@@ -17,11 +17,12 @@ export interface WeekCost {
 
 export const weeksShown = 4;
 
-/** What the food cost this week and those before it, the latest last. Empty when none of them has food with a price. */
+/** What the food cost this week and those before it, the latest last. From the first that has a price, or a new household would see mostly empty weeks. Empty when none of them has food with a price. */
 export function weekCosts(purchases: readonly PricedPurchase[], today: Date): readonly WeekCost[] {
   const byWeek = Map.groupBy(purchases.filter(({ item }) => isFood(item)), ({ bought_on }) => weekOfDay(bought_on));
   const thisWeek = weekOf(today);
   const weeks = [...weeksBefore(thisWeek, weeksShown - 1).toReversed(), thisWeek];
   const costs = weeks.map((week) => ({ week, kronor: byWeek.get(week)?.reduce((sum, { kronor }) => sum + kronor, 0) }));
-  return costs.some(({ kronor }) => kronor !== undefined) ? costs : [];
+  const first = costs.findIndex(({ kronor }) => kronor !== undefined);
+  return first < 0 ? [] : costs.slice(first);
 }

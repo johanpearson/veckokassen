@@ -319,7 +319,7 @@ a.text-button {
   flex: none;
 }
 
-:is(.find-stores, .watch-field) .mark {
+.add-row .mark {
   align-self: auto;
   padding: 0 14px;
 }
