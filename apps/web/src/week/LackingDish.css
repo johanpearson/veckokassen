@@ -1,0 +1,10 @@
+/* Seen in one place at a time. In the card while it is open, so that its rows do not move under the finger. */
+.choose-main:has(.lunchboxes details[open]) > .lacking-dish,
+.choose-main > .lunchboxes details:not([open]) + output {
+  display: none;
+}
+
+.lacking-dish:not(:empty) {
+  display: block;
+  padding: var(--space-m) 20px 0;
+}

@@ -8,6 +8,7 @@ import { ChoosableRecipes } from "./ChoosableRecipes";
 import { ClearedWeek } from "./ClearedWeek";
 import { ClearWeek } from "./ClearWeek";
 import { rememberWeek } from "./last-shown-week";
+import { LackingDish } from "./LackingDish";
 import { NotUsedUp } from "./NotUsedUp";
 import { RemovedRecipes } from "./RemovedRecipes";
 import { useNewWeek } from "./use-new-week";
@@ -48,10 +49,11 @@ export function ChooseScreen({ week, ...weeks }: Weeks & { week: Week }) {
                 {week.plan && <TypeCounts recipes={recipes.filter(({ id }) => week.recipeIds.includes(id))} frequencies={week.plan} />}
               </div>
               <NotUsedUp week={week} recipes={recipes} />
-              <ClearWeek week={week} onPress={() => cleared.current?.focus({ preventScroll: true })} />
               <RemovedRecipes key={week.name} week={week.name} />
-              <WeekLunchboxes week={week} recipes={recipes} />
+              <LackingDish week={week} recipes={recipes} />
               <ChoosableRecipes recipes={recipes} status={status} week={week} reload={reload} />
+              <WeekLunchboxes week={week} recipes={recipes} />
+              <ClearWeek week={week} onPress={() => cleared.current?.focus({ preventScroll: true })} />
             </>
           )}
         </LoadedRecipes>
