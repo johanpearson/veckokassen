@@ -67,7 +67,7 @@ test("BR-3-A plus och minus ändrar antalet med samma gränser som i Planera, oc
   await expect(button(page, "Färre: Aaa gryta")).toBeDisabled();
   await pressAndSave(page, "Färre: Aaa lax");
   await expect(summary(page)).toHaveText("Planerade matlådor3 från Aaa lax och 1 från Aaa gryta");
-  await page.getByRole("banner").getByRole("link", { name: "Visa receptet" }).click();
+  await page.getByRole("banner").getByRole("heading").getByRole("link").click();
   await expect(page.getByText("för 2 vuxna och 3 matlådor: 5 portioner")).toBeVisible();
   await expectToBuy(page, ["Drakfrukt 500 g", "Jackfrukt 300 g"]);
 });

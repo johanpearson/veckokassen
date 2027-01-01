@@ -48,7 +48,7 @@ test("BR-5-A budget i kronor, så billigt som möjligt och spelar ingen roll fin
   await field(page).fill("1 200");
   await whenSaved(page, () => field(page).press("Enter"));
   await page.reload();
-  await expect(page.getByText(/ Budget 1.200 kr\.$/)).toBeVisible();
+  await expect(page.getByText(/^Budget 1.200 kr$/)).toBeVisible();
   await openChoices(page);
   await isChosen(page, "Budget i kronor");
   await expect(field(page)).toHaveValue("1200");

@@ -148,7 +148,7 @@ test("BR-15-B en dag utan middag i dag går att fylla, och utan nät säger arke
   await press(page, "Stäng");
   await page.getByRole("banner").getByRole("button", { name: "Lägg till en rätt" }).click();
   await sheet(page).getByRole("button", { name: /min, / }).first().click();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Visa receptet" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("heading").getByRole("link")).toBeVisible();
 });
 
 test("BR-15-B en flytt som inte sparades säger det, och rätten ligger kvar", async ({ page }) => {
@@ -176,7 +176,7 @@ test("BR-15-C, BR-15-A mitt i veckan läggs rätterna ut från i dag, och Rensa 
   const account = await createAccountWithHousehold();
   await signIn(page, account);
   await expect(page.getByText("Fem dagar är kvar, onsdag till söndag.")).toBeVisible();
-  await expect(page.getByText("2 vuxna och 5 middagar.")).toBeVisible();
+  await expect(page.getByText("2 vuxna och 5 middagar")).toBeVisible();
   await goTo(page, "Hitta recept");
   await expect(page.getByText("5 av 5 valda")).toBeVisible();
   await expect(chosenDays(page)).toHaveText([/^Ons/, /^Tor/, /^Fre/, /^Lör/, /^Sön/]);

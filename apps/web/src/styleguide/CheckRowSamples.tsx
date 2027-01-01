@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { CheckRow } from "../components/CheckRow";
-import { Price } from "../components/Price";
+import { Kronor } from "../components/Kronor";
+import { badgeOf } from "../components/price-badges";
+import { PriceBadge } from "../components/PriceBadge";
 import { Sheet } from "../components/Sheet";
 import type { LatestChange } from "../design/latest-change";
 import { checkRowSampleTexts as texts, checkRowWares } from "./component-samples.texts";
@@ -38,13 +40,15 @@ export function CheckRowSamples({ onChange }: { onChange: (latest: LatestChange 
           <CheckRow
             key={ware.name}
             name={ware.name}
+            quantity={ware.quantity}
+            badge={badgeOf(ware) && <PriceBadge kind={ware.kind} />}
             about={"about" in ware ? ware.about : undefined}
             isChecked={checked.includes(ware)}
             onCheck={(isNowChecked) => setChecked(isNowChecked ? [...checked, ware] : without(checked, ware))}
             onHaveIt={"isOwn" in ware ? undefined : () => haveIt(ware)}
             onMore={() => openMenu(ware)}
           >
-            <Price kind={ware.kind} kronor={ware.kronor} />
+            <Kronor kind={ware.kind} kronor={ware.kronor} />
           </CheckRow>
         ))}
       </ul>

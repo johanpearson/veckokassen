@@ -126,7 +126,7 @@ test("BR-21-B slås det av försvinner butikens priser direkt ur en öppen lista
 
   await setStorePrices(runner, account, false);
   await expect(row(page, "potatis")).toContainText("ca");
-  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g Ert pris 100 kr");
+  await expect(row(page, "smör")).toHaveText("smör 2 × 500 g 100 kr Ert pris");
   await expect(page.getByText("ca är vårt uppskattade pris.")).toBeVisible();
   await expect(attribution(page)).toHaveCount(0);
   await expect((await openMenu(page, "potatis")).getByRole("button", { name: /^Rätta priset/ })).toBeVisible();

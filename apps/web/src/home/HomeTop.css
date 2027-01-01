@@ -29,7 +29,60 @@
   width: 200px;
 }
 
-.home-card > .top-button,
-.home-card > .top-buttons {
+.home-card > .top-button {
   margin-top: var(--space-s);
+}
+
+.home-card h1:has(a) {
+  justify-self: stretch;
+}
+
+.home-card h1 a {
+  display: flex;
+  min-height: 44px;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* In line with the arrow of the row under it. */
+.home-card h1 svg {
+  flex: none;
+}
+
+/* The whole card, except for what can be pressed on its own. */
+.home-card h1 a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.home-card h1 a:focus-visible {
+  outline: none;
+}
+
+.home-card h1 a:focus-visible::after {
+  outline: 2px solid var(--color-pine);
+  outline-offset: -3px;
+}
+
+.home-card :is(.missing-tonight, .top-more) {
+  position: relative;
+  z-index: 1;
+}
+
+.home-facts {
+  display: flex;
+  gap: var(--space-s);
+  align-items: center;
+  justify-content: space-between;
+  justify-self: stretch;
+}
+
+/* The dots are in line with the arrows. */
+.home-facts > .top-more {
+  margin-right: -11px;
 }

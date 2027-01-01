@@ -62,7 +62,7 @@ test("BR-7 en avbockad vara stryks, räknas och finns kvar, BR-8 även för den 
   await pressAndSave(page, "salt");
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
   await openBasket(page);
-  await expect(page.getByText("potatis 2 kg", { exact: true })).toHaveCSS("text-decoration-line", "line-through");
+  for (const text of ["potatis", "2 kg"]) await expect(page.getByText(text, { exact: true })).toHaveCSS("text-decoration-line", "line-through");
   await page.reload();
   await expect(basket(page)).toHaveText("2 av 3 i korgen");
   await openBasket(page);

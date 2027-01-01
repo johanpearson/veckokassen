@@ -12,7 +12,7 @@ function nameOf(written: WareOnPlan): string {
 
 export const useUpTexts = {
   label: "Behöver ätas upp",
-  hint: "Skriv det ni har öppnat eller som snart blir gammalt. Appen försöker hitta en rätt till varje vara, tidigt i veckan. Skriver ni en mängd dras den av från inköpslistan.",
+  hint: "Det ni har öppnat eller som snart blir gammalt.",
   example: "t.ex. 2 dl grädde",
   add: "Lägg till",
   remove: (written: WareOnPlan) => `Ta bort ${nameOf(written)}`,

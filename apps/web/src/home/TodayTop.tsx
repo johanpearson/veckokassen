@@ -29,12 +29,9 @@ export function TodayTop({ week, date, today, onChange }: TodayTopProps) {
     );
   }
   return (
-    <HomeTop label={homeTexts.today(date)} title={dish.title} plate={plateOf(dish)}>
-      <p>{homeTexts.facts(dish)}</p>
-      <div className="top-buttons">
-        <a className="top-button" href={`${weekUrl(week.name)}/${dish.id}`}>
-          {homeTexts.showRecipe}
-        </a>
+    <HomeTop label={homeTexts.today(date)} title={dish.title} href={`${weekUrl(week.name)}/${dish.id}`} plate={plateOf(dish)}>
+      <div className="home-facts">
+        <p>{homeTexts.facts(dish)}</p>
         <DishMenu week={week} dish={dish} today={today} onChange={onChange} className="top-more" label={homeTexts.changeDish(dish)}>
           <EllipsisVertical aria-hidden="true" />
         </DishMenu>

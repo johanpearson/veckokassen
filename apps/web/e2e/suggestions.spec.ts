@@ -93,11 +93,11 @@ test("BR-1-B varje mattyp går att ställa in, finns kvar efter omladdning, bara
   const choices = ["Fisk 1", "Vego 2", "Kyckling 0", "Nöt 3"];
   for (const choice of [...choices, "Fläsk 1", "Fläsk Fritt"]) await pressAndSave(page, choice);
   await page.reload();
-  await expect(page.getByText("Gånger i veckan: fisk minst 1, vego minst 2, kyckling 0, nöt minst 3.")).toBeVisible();
+  await expect(page.getByText("Gånger i veckan: fisk minst 1, vego minst 2, kyckling 0, nöt minst 3")).toBeVisible();
   await openChoices(page);
   for (const choice of [...choices, "Fläsk Fritt"]) await isChosen(page, choice);
   await press(page, "Nästa vecka");
-  await expect(page.getByText("2 vuxna och 7 middagar.")).toBeVisible();
+  await expect(page.getByText("2 vuxna och 7 middagar")).toBeVisible();
 });
 
 test("BR-12-A hjärtmärkta recept får förtur, så att tre av dem är med i veckan av 74 recept", async ({ page }) => {

@@ -110,7 +110,7 @@ test("BR-14-B kortet säger inget antal förrän listan är hämtad efter att kv
   await page.getByRole("button", { name: "Flytta till en annan dag" }).click();
   await page.getByRole("button", { name: /^Onsdag/ }).click();
   await expect(title(page)).toHaveText("Pasta");
-  await expect(page.getByRole("banner").getByRole("link")).toHaveText(["Visa receptet", "Visa inköpslistan"]);
+  await expect(page.getByRole("banner").getByRole("link")).toHaveText(["Pasta", "Visa inköpslistan"]);
   goOn();
   await expect(tonight(page)).toHaveText("2 varor saknas till i kväll");
 });

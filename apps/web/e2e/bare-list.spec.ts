@@ -46,7 +46,7 @@ test("BR-7-C, BR-7-B direkt syns bara butiken, summan, hur många som är i korg
   await expect(page.getByRole("checkbox")).toHaveCount(5);
   for (const text of ["City Gross Exempel", "kvar av budgeten", "saknar pris", "blir över i förpackningarna"]) await expect(page.getByText(text).filter({ visible: true })).toHaveCount(0);
   // What the campaign takes has to be known in the shop.
-  await expect(page.getByRole("checkbox", { name: /^laxfilé 600 g Extrapris 89 kr .*Kräver kort\.$/ })).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /^laxfilé 600 g 89 kr Extrapris .*Kräver kort\.$/ })).toBeVisible();
   await expect(page.getByRole("link", { name: "Prisdata från primat.nu" })).toBeVisible();
 });
 
@@ -144,7 +144,7 @@ test("BR-7-C avbockade varor samlas längst ner, och med tangentbordet står man
 
 test("BR-7-C märket för extrapris försvinner när varan är avbockad, men priset och vad det kräver syns", async ({ page }) => {
   await openIca(page);
-  await pressAndSave(page, "laxfilé 600 g Extrapris 89 kr Laxfilé Naturell. Kräver kort\\.");
+  await pressAndSave(page, "laxfilé 600 g 89 kr Extrapris Laxfilé Naturell. Kräver kort\\.");
   await openBasket(page);
   await expect(inBasket(page)).toHaveText("laxfilé 600 g 89 kr Laxfilé Naturell. Kräver kort.");
 });

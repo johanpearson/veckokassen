@@ -15,22 +15,25 @@ const styles = { snabb: "Snabbt", enkel: "Enkelt", långkok: "Långkok", matlåd
 /** "1 vuxen", "2 vuxna". Nothing for 0. */
 const counted = ([count, one, more]: readonly [number, string, string]) => (count === 0 ? [] : [`${count} ${count === 1 ? one : more}`]);
 
-const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr.`, cheapest: "Så billigt som möjligt.", any: "" })[priceLevel];
-const priceIn = (plan: WeekPlan) => (hasDearerWeekend(plan) ? `${levelIn(plan)} En rätt på helgen får vara dyrare.` : levelIn(plan));
+const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${budget.toLocaleString("sv-SE")} kr`, cheapest: "Så billigt som möjligt", any: "" })[priceLevel];
 
-/** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." Leaves out what does not matter to the household. */
-function summary(plan: WeekPlan): string {
+/** One for each kind of choice. Leaves out what does not matter to the household. */
+function summaryRows(plan: WeekPlan): readonly string[] {
   const counts = ([[plan.adults, "vuxen", "vuxna"], [plan.children.length, "barn", "barn"], [plan.dinners, "middag", "middagar"], [plan.lunchboxes, "matlåda", "matlådor"]] as const).flatMap(counted);
   const frequencies = countedTypes.flatMap((type) => (plan[type] === null ? [] : [`${tagsTexts.names[type].toLowerCase()} ${isAtLeast(type, plan) ? "minst " : ""}${plan[type]}`]));
   const wishes = wishedStyles.filter((style) => plan[style]).map((style) => styles[style].toLowerCase());
-  const sentences = [
-    `${counts.join(", ").replace(/, ([^,]*)$/u, " och $1")}.`,
-    frequencies.length > 0 && `Gånger i veckan: ${frequencies.join(", ")}.`,
-    wishes.length > 0 && `Gärna ${wishes.join(", ")}.`,
-    priceIn(plan),
+  const rows = [
+    `${counts.join(", ").replace(/, ([^,]*)$/u, " och $1")}`,
+    frequencies.length > 0 && `Gånger i veckan: ${frequencies.join(", ")}`,
+    wishes.length > 0 && `Gärna ${wishes.join(", ")}`,
+    levelIn(plan),
+    hasDearerWeekend(plan) && "En rätt på helgen får vara dyrare",
   ];
-  return sentences.filter(Boolean).join(" ");
+  return rows.filter((row): row is string => Boolean(row));
 }
+
+/** "2 vuxna, 1 barn, 5 middagar och 4 matlådor. Gånger i veckan: fisk 2, vego 2. Gärna snabbt." */
+const summary = (plan: WeekPlan) => summaryRows(plan).map((row) => `${row}.`).join(" ");
 
 export const planTexts = {
   home: "Hem",
@@ -46,8 +49,9 @@ export const planTexts = {
   notAsUsual: "Veckans val",
   change: "Ändra för veckan",
   done: "Klar",
-  onlyThisWeek: "Ändringar här gäller bara den här planeringen. Standardvalen ligger under Hushåll.",
+  onlyThisWeek: "Gäller bara veckan ni planerar.",
   summary,
+  summaryRows,
   usual: {
     title: "Standardval",
     family: "Hushåll",

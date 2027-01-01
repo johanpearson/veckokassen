@@ -566,13 +566,6 @@ html:has(.add-ware):has(.toast.surface-glass) {
   text-decoration: none;
 }
 
-.top-buttons {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin-top: 8px;
-}
-
 .top-button {
   display: grid;
   place-items: center;
@@ -616,6 +609,19 @@ html:has(.add-ware):has(.toast.surface-glass) {
   min-width: 44px;
   text-align: right;
   padding: 0;
+}
+
+.plan-summary {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Who is eating, and how many dinners. */
+.plan-summary li:first-child {
+  font-weight: 600;
 }
 
 .week-choices {
