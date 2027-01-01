@@ -140,7 +140,7 @@ test("BR-7 när avbockningarna inte går att nå säger appen det, och inte att 
   await page.route("**/rest/v1/checked_items*", (route) => route.fulfill({ status: 500 }));
   await openList(page, account);
   await expect(page.getByRole("alert")).toHaveText("Vi når inte listan. Kontrollera nätet och försök igen.", { timeout: 12_000 });
-  await expect(basket(page)).toHaveCount(0);
+  await expect(basket(page)).toHaveText("");
   await expectNoAxeErrors(page);
   await page.unroute("**/rest/v1/checked_items*");
   await page.getByRole("button", { name: "Försök igen" }).click();

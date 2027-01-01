@@ -228,7 +228,7 @@ test("BR-16-E Ta bort från listan gäller egna varor och receptvaror, räknas i
   await expect(rows(page)).toHaveText([/^citron/i, /^ris/i]);
 });
 
-test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att lägga tillbaka", async ({ page }) => {
+test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att lägga tillbaka, och en tom lista säger inte 0 av 0", async ({ page }) => {
   const account = await createAccountWithHousehold();
   await addStore(account, { chain: "ica", name: "ICA Exempel" }, []);
   await openEmptyList(page, account);
@@ -237,7 +237,7 @@ test("BR-16-E, SYN-4-A en egen vara som finns hemma räknas inte in och går att
   // The stores are only searched for what the recipes need.
   await expect(menu.getByRole("listitem")).toHaveText([/^Har hemma/, /^Bevaka priset/, /^Ta bort från listan/]);
   await menu.getByRole("button", { name: /^Har hemma/ }).click();
-  await expect(basket(page)).toHaveText("0 av 0 i korgen");
+  await expect(basket(page)).toHaveText("");
   await page.getByRole("button", { name: "Lägg tillbaka tandkräm" }).click();
   await expect(basket(page)).toHaveText("0 av 1 i korgen");
 });

@@ -123,11 +123,11 @@ test("BR-17-C en känd vara som inte står på listan läggs till som köpt för
   await scan(page, crispbread);
   const offer = sheet(page, "Knäckebröd står inte på listan");
   await offer.getByRole("button", { name: "Stäng" }).click();
-  await expect(basket(page)).toHaveText("0 av 0 i korgen");
+  await expect(basket(page)).toHaveText("");
   await scanButton(page).click();
   await offer.getByRole("button", { name: "Skanna vidare" }).click();
   await expect.poll(() => camerasOn(page)).toEqual([false, false, true]);
-  await expect(basket(page)).toHaveText("0 av 0 i korgen");
+  await expect(basket(page)).toHaveText("");
   await stop(page);
   await scanButton(page).click();
   await offer.getByRole("button", { name: "Lägg till som köpt" }).click();
@@ -136,7 +136,7 @@ test("BR-17-C en känd vara som inte står på listan läggs till som köpt för
   await stop(page);
   await expect.poll(() => get(account, "purchases?select=item")).toEqual([{ item: "knäckebröd" }]);
   await page.getByRole("button", { name: "Mat", exact: true }).click();
-  await expect(basket(page)).toHaveText("0 av 0 i korgen");
+  await expect(basket(page)).toHaveText("");
 });
 
 test("BR-17-B en kod som blev kopplad fel rättas med Fel vara, och det som bockades av kommer tillbaka", async ({ page }) => {

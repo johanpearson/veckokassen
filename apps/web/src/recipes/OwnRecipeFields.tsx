@@ -47,7 +47,7 @@ export function OwnRecipeFields({ draft, left, onChange }: FormPart) {
               add();
             }}
           />
-          <button type="button" className="text-button" onClick={add}>
+          <button type="button" className="mark" onClick={add}>
             {ownRecipeTexts.add}
           </button>
         </div>
