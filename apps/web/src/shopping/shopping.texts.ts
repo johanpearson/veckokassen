@@ -2,6 +2,7 @@ import { type Cost, type OfferPurchase, type Purchase, purchaseOf, type ShopGrou
 import { storeName } from "@veckokassen/price-sources";
 import { kronorText, priceText } from "../recipes/price.texts";
 import { quantityText } from "../recipes/quantity.texts";
+import { productName } from "../stores/product-name";
 import type { Week } from "../week/use-week";
 import { lunchboxesTexts } from "../week/lunchboxes.texts";
 import { weekNumber } from "../week/week.texts";
@@ -59,10 +60,9 @@ function termsText({ count, needsCard }: OfferPurchase["terms"]): string {
   return asked.length > 0 ? `Kräver ${list.format(asked)}.` : "";
 }
 
-/** What to look for on the shelf, and what the price takes. */
+/** The product, and what the price takes. */
 function offerText({ product, terms }: OfferPurchase): string {
-  const name = [product?.name, product?.brand].filter(Boolean).join(", ");
-  return [name, termsText(terms)].filter(Boolean).join(". ");
+  return [product && productName(product), termsText(terms)].filter(Boolean).join(". ");
 }
 
 const noEstimates = ({ corrected }: StoreCost) => (corrected > 0 ? "Inga priser är uppskattade" : "Alla priser är hämtade");
