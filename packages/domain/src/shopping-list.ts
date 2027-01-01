@@ -2,6 +2,7 @@ import { addedQuantities, inBaseUnit, type Quantity } from "./added-quantities.t
 import type { Unit } from "./ingredient-words.ts";
 import { estimatedPrices } from "./prices.ts";
 import { type Product, productFor, shopGroups } from "./products.ts";
+import { shelfFor } from "./shelf-for.ts";
 
 /** An ingredient as a recipe has it. Both are null when there is no amount. */
 export interface ShoppingRow {
@@ -50,7 +51,7 @@ const freshUnits = new Set<Unit | null>(["kruka", "knippe", "g", "hg", "kg"]);
 /** Under the name that the list has for it. */
 export function productOf(name: string, unit: Unit | null): Product {
   const exact = freshHerbs.has(name) && freshUnits.has(unit) ? `färsk ${name}` : name;
-  return productFor(exact) ?? { name, group: "other" };
+  return productFor(exact) ?? { name, group: shelfFor(exact) };
 }
 
 /** Only the thing itself when there is nothing to choose between. */
@@ -67,10 +68,11 @@ const wantedIn = (row: ShoppingRow): readonly Wanted[] => namesIn(row).map((name
 
 const certainIn = ({ alternatives: [product, ...others], quantity }: Wanted): readonly Need[] => (product && others.length === 0 ? [{ product, quantity }] : []);
 
-/** What is bought anyway is enough for "smör eller margarin". Otherwise it stays as it is written, where the first known one is found. */
+/** What is bought anyway is enough for "smör eller margarin". Otherwise it stays as it is written, where the first known one is found, or else probably is. */
 function withoutChoices(wanted: readonly Wanted[], certain: readonly Need[]): readonly Need[] {
   return wanted.map(({ name, alternatives, quantity }) => {
-    const group = alternatives.find((each) => each.group !== "other")?.group ?? "other";
+    const known = alternatives.find((each) => productFor(each.name)) ?? alternatives.find((each) => each.group !== "other");
+    const group = known?.group ?? "other";
     const asWritten = alternatives.length === 1 ? alternatives[0] : undefined;
     return { product: asWritten ?? alternatives.find((each) => canAddTo(each, quantity, certain)) ?? { name, group }, quantity };
   });
