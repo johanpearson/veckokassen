@@ -107,19 +107,25 @@ test("BR-4-A BR-4-C receptet visar näring per portion, källan och vad som inte
   await openRecipe(page, await createRecipe({ ...salmon, ingredients }));
   // 200 g of rice and 110 g of lingonberries each.
   await expect(nutrition(page).getByRole("definition")).toHaveText(["826 kcal", "16 g", "2 g", "182 g", "3 g"]);
-  await expect(nutrition(page)).toContainText("Räknat som liknande vara: 2 dl rårörda lingon (lingonsylt).");
-  await expect(nutrition(page)).toContainText("Inte medräknat: 2 msk kalvfond.");
+  const details = [nutrition(page).getByText("Räknat som liknande vara: 2 dl rårörda lingon (lingonsylt)."), nutrition(page).getByText("Inte medräknat: 2 msk kalvfond.")];
+  await expect(nutrition(page).getByText("De är ungefärliga.")).toBeVisible();
+  for (const each of details) await expect(each).toBeHidden();
+  await nutrition(page).getByText("Så är det räknat").focus();
+  await page.keyboard.press("Enter");
+  for (const each of details) await expect(each).toBeVisible();
   await expect(nutrition(page).getByRole("link", { name: "Näringsvärden från Livsmedelsverket" })).toHaveAttribute("href", /^https:\/\/www\.livsmedelsverket\.se\//);
   await expect(nutrition(page).getByRole("link", { name: "Licens CC BY 4.0" })).toHaveAttribute("href", /creativecommons\.org\/licenses\/by\/4\.0/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   await expectStill(page);
-  for (const target of await nutrition(page).getByRole("link").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  for (const target of await nutrition(page).locator("a, summary").all()) expect((await target.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 });
 
 test("BR-4-B ett recept med en okänd vara visar minst det som resten har, och säger vilken rad som inte är med", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await openRecipe(page, await createRecipe({ ...salmon, ingredients: [...salmon.ingredients, clear("500 g drakfrukt", "drakfrukt", 500, "g")] }));
-  await expect(nutrition(page)).toContainText("Räknat utan 500 g drakfrukt, som appen är osäker på. Värdena kan vara högre.");
+  await expect(nutrition(page).getByText("Räknat utan 500 g drakfrukt, som appen är osäker på. Värdena kan vara högre.")).toBeVisible();
+  // No ware is counted as another or left out.
+  await expect(nutrition(page).getByText("Så är det räknat")).toHaveCount(0);
   await expect(nutrition(page).getByRole("definition").first()).toHaveText(/^minst [\d\s]+\skcal$/);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

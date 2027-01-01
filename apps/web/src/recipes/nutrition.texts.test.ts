@@ -25,6 +25,14 @@ test("BR-4-B BR-4-C raderna namnges som de stod i receptet", () => {
   expect(nutritionTexts.leftOut(["2 msk kalvfond"])).toBe("Inte medräknat: 2 msk kalvfond.");
 });
 
+test("BR-4-B BR-4-C en rad som står två gånger i receptet nämns en gång", () => {
+  const twice = ["1 tsk torkad timjan", "1 tsk kummin", "1 tsk Torkad timjan"];
+  expect(nutritionTexts.leftOut(twice)).toBe("Inte medräknat: 1 tsk torkad timjan och 1 tsk kummin.");
+  expect(nutritionTexts.without(twice)).toContain("Räknat utan 1 tsk torkad timjan och 1 tsk kummin,");
+  expect(nutritionTexts.unknown(twice)).toContain(": 1 tsk torkad timjan och 1 tsk kummin.");
+  expect(nutritionTexts.similar([...twice, "1 st lök"].map((row) => ({ row, to: "x" })))).toBe("Räknat som liknande vara: 1 tsk torkad timjan (x), 1 tsk kummin (x) och 1 st lök (x).");
+});
+
 const dragonFruit = { status: "clear", original: "1 st drakfrukt", item: "drakfrukt", amount: 1, unit: "st" } as const;
 const rice = { status: "clear", original: "400 g ris", item: "ris", amount: 400, unit: "g" } as const;
 

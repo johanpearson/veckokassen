@@ -27,3 +27,13 @@
   margin: 0;
   font: var(--font-section);
 }
+
+/* As a row of the text above, but 44 px to press. */
+.folded.how-counted summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 0;
+  color: var(--color-pine);
+  font: var(--font-support);
+  font-weight: 600;
+}
