@@ -568,7 +568,7 @@
      "id": "BR-18-E",
      "given": "att en person har slagit på notiser, och att mobilen har slutat ta emot dem utan att personen har stängt av dem",
      "when": "personen öppnar appen",
-     "then": "är valen i profilen kvar och appen slår på notiserna igen av sig själv. Tillåter mobilen inte notiser säger profilen det, och ett tryck slår på dem"
+     "then": "är valen i profilen kvar och appen slår på notiserna igen av sig själv, utan att samma kampanjer kommer en gång till. Tillåter mobilen inte notiser säger profilen det, och ett tryck slår på dem"
     }
    ]
   },
