@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { isSameWeek, toUseUp } from "@veckokassen/domain";
+import { isSameWeek } from "@veckokassen/domain";
 import { recall, remember } from "../navigation/memory";
 import type { AnyRecipe } from "../recipes/saved-recipes";
 import { choicesOf, limitsFor, type Suggestion, suggestionFor } from "./suggestion-for";
@@ -63,7 +63,7 @@ function anotherFor(week: Week, recipes: readonly AnyRecipe[], notOnWeekend: rea
 
 /** The whole week, on the days that are left. false when it cannot be changed now. */
 const layOut = (week: Week, { weekIds, dearerDish }: Shown, recipes: readonly AnyRecipe[]) =>
-  week.recipeIds !== undefined && week.replaceWith(laidOut(weekIds.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }, { dearerDish, useUp: toUseUp(week.plan.useUp).useUp }));
+  week.recipeIds !== undefined && week.replaceWith(laidOut(weekIds.flatMap((id) => recipes.filter((recipe) => recipe.id === id)), { ...week, recipeIds: [] }, { dearerDish, plan: week.plan }));
 
 /** Remembers the suggestion. True once after the person has asked for it, or for the next choices when nothing could be suggested then. */
 function isToBeFilled(week: Week, suggestion: Suggestion): boolean {

@@ -64,6 +64,8 @@ function* attemptsFor(recipes: Week, request: Request, varied: Week, hasWished: 
   yield { toFill: request, target: budget * aim, from };
   if (!hasWished) yield { toFill: request, target: budget, from: [varied] };
   yield { toFill: request, target: budget, from };
+  // Slow food is a wish, and a wish does not bring more from the starter pack.
+  if (request.slowDishes !== undefined) return;
   const withReserve = { ...request, exactly: { ...exactly, reserve: undefined } };
   yield { toFill: withReserve, target: budget, from: [cheapest] };
   yield { toFill: withReserve, target: budget, from: [lowWeeks(recipes, withReserve, cheapest).lowest] };
@@ -114,11 +116,14 @@ function fewestUnused(weeks: Iterable<Found>, unusedIn: Scoring["unusedIn"]): We
 /**
  * The varied week, with only as many recipes changed as it takes to fit the budget. The starter pack is only used when nothing else fits, and as little as possible.
  * What is to be used up may cost all of the budget, and as little as possible of it is left out when not all fits. When no week fits it is the cheapest one.
+ * undefined when no week with the chosen number of dishes of slow food fits.
  * "exactly" has how many the varied week has from the starter pack and from the latest weeks.
  */
-export function budgetWeek(recipes: Week, request: Request, varied: Week): Week {
+export function budgetWeek(recipes: Week, request: Request, varied: Week): Week | undefined {
   const { useUp = [] } = request;
   const { unusedIn } = usingUp(useUp);
   const withAll = useUp.length > 0 ? firstWithin(weeksFor(recipes, request, varied, unusedIn)) : undefined;
-  return withAll ?? fewestUnused(weeksFor(recipes, { ...request, useUp: [] }, varied, unusedIn), unusedIn);
+  if (withAll) return withAll;
+  const week = fewestUnused(weeksFor(recipes, { ...request, useUp: [] }, varied, unusedIn), unusedIn);
+  return request.slowDishes !== undefined && !isWithin(pricing(recipes, request)(week), request.budget) ? undefined : week;
 }

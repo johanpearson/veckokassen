@@ -1,11 +1,11 @@
 import { withinMostExtra } from "./affordable-use-up.ts";
-import type { SuggestionRequest } from "./candidates.ts";
+import { candidatesFor, type SuggestionRequest } from "./candidates.ts";
 import { resortsIn } from "./last-resort.ts";
 import { scoringNear } from "./near-cheapest.ts";
 import { possibleNext, type WeekToFill } from "./possible-next.ts";
 import { usedIn } from "./use-up.ts";
 import { wishesMetIn } from "./style-wish.ts";
-import { pricing } from "./week-price.ts";
+import { type Priced, pricing } from "./week-price.ts";
 import { choosing, improving, type LowWeeks, othersIn, type Week } from "./week-search.ts";
 
 /** So that many recipes do not make the phone slow. With 24 made up banks of about 80 recipes, more starts gave the same weeks. */
@@ -34,8 +34,8 @@ export function lowWeeks(recipes: Week, request: SuggestionRequest & WeekToFill,
   return { lowest: bestOf(ends) ?? known, ends };
 }
 
-/** The week with the lowest sum, or one that costs nearly the same and meets more of the chosen styles, or as many of them and has more hearts. What is to be used up may make the lowest sum a little higher. "variedFor" has a week to start from, with dishes for the given wares. */
-export function cheapestWeek(recipes: Week, asked: SuggestionRequest, variedFor: (wares: readonly string[]) => Week): Week {
+/** The week with the lowest sum, or one that costs nearly the same and meets more of the chosen styles, or as many of them and has more hearts. What is to be used up may make the lowest sum a little higher. "variedFor" has a week to start from, with dishes for the given wares. undefined when the chosen number of dishes of slow food would make it too dear. */
+export function cheapestWeek(recipes: Week, asked: SuggestionRequest, variedFor: (wares: readonly string[]) => Week): Week | undefined {
   const { useUp = [] } = asked;
   const lowFor = (wares: readonly string[], known: Week) => {
     const request = { ...asked, useUp: wares, exactly: resortsIn(known) };
@@ -51,9 +51,19 @@ interface Low extends LowWeeks {
   readonly request: SuggestionRequest & WeekToFill;
 }
 
-function withWishes(recipes: Week, { request, lowest, ends }: Low): Week {
+/** With any number of dishes of slow food, so also with the recipes that the chosen number leaves out. */
+function lowestWithAny(asked: Low["request"], known: Week): Priced {
+  const request = { ...asked, slowDishes: undefined };
+  const recipes = possibleNext(candidatesFor(request), [], request);
+  return pricing(recipes, request)(lowWeeks(recipes, request, known).lowest);
+}
+
+function withWishes(recipes: Week, { request, lowest, ends }: Low): Week | undefined {
   const priced = pricing(recipes, request);
-  const nearScore = scoringNear(priced(lowest), { priced, wishesMet: wishesMetIn(recipes, request.styles), ...request });
+  // How much slow food there is in the week is a wish too, so the limit is from the cheapest week with any number.
+  const cheapest = request.slowDishes === undefined ? priced(lowest) : lowestWithAny(request, lowest);
+  const nearScore = scoringNear(cheapest, { priced, wishesMet: wishesMetIn(recipes, request.styles), ...request });
   const chosen = choosing(nearScore)([lowest, ...ends].map(improving({ recipes, toFill: request, scoreOf: nearScore }))) ?? lowest;
-  return nearScore(chosen) === Infinity ? lowest : chosen;
+  if (nearScore(chosen) < Infinity) return chosen;
+  return request.slowDishes === undefined ? lowest : undefined;
 }

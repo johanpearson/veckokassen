@@ -1,25 +1,34 @@
 import type { PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { type CountedType, countedTypes, isAtLeast, limitedTypes } from "./frequency.ts";
+import { isSlow } from "./is-slow.ts";
 import { type LastResort, lastResortsOf } from "./last-resort.ts";
 import { beyondMost, mainWareOf } from "./main-ware.ts";
 
 type Recipes = readonly PlannableRecipe[];
-type Choices = Pick<SuggestionRequest, "dinners" | "frequencies">;
+type Choices = Pick<SuggestionRequest, "dinners" | "frequencies" | "slowDishes">;
 
 /** Each is more than a week of what comes after it: rather one from last week than a third dinner with the same main ware, rather one from the week before than from last week, and rather one from the reserve than any of them. */
 const penalties = { reserve: 1, 4: 8, 3: 8 ** 2, 2: 8 ** 3, 1: 8 ** 4 } as const satisfies Record<LastResort, number>;
 const sameMainWare = 8 ** 5;
 
-/** The kinds of food in a recipe that have a chosen number. */
+/** What a week can have a chosen number of. */
+type Counted = CountedType | "långkok";
+const counted: readonly Counted[] = [...countedTypes, "långkok"];
+
+/** What in a recipe has a chosen number. */
 interface Kinds {
-  readonly exact: readonly CountedType[];
+  readonly exact: readonly Counted[];
   /** More of them is fine too. */
   readonly atLeast: readonly CountedType[];
 }
 
-function kindsIn(recipe: PlannableRecipe, { frequencies }: Choices): Kinds {
+/** In a week that has a chosen number of them. */
+const countsAsSlow = (recipe: PlannableRecipe, { slowDishes }: Choices) => slowDishes !== undefined && isSlow(recipe);
+
+function kindsIn(recipe: PlannableRecipe, choices: Choices): Kinds {
+  const { frequencies } = choices;
   const types = limitedTypes(recipe, frequencies);
-  return { exact: types.filter((type) => !isAtLeast(type, frequencies)), atLeast: types.filter((type) => isAtLeast(type, frequencies)) };
+  return { exact: [...types.filter((type) => !isAtLeast(type, frequencies)), ...(countsAsSlow(recipe, choices) ? ["långkok" as const] : [])], atLeast: types.filter((type) => isAtLeast(type, frequencies)) };
 }
 
 /** Recipes that are the same for the numbers of the week. */
@@ -30,14 +39,14 @@ interface Group {
 }
 
 // possibleNext answers a simpler question for the many weeks that cheapestWeek tries. This one also compares how good the weeks are, which takes longer.
-/** What is left of the week to fill, as a number with three bits for the dinners and three for each kind of food. None is ever more than 7. */
+/** What is left of the week to fill, as a number with three bits for the dinners and three for each kind of food and for slow food. None is ever more than 7. */
 type Left = number;
-const unitOf = (type: CountedType) => 8 ** (countedTypes.indexOf(type) + 1);
+const unitOf = (type: Counted) => 8 ** (counted.indexOf(type) + 1);
 const has = (left: Left, unit: number) => Math.floor(left / unit) % 8 > 0;
 
 /** undefined when one more recipe of these kinds is too many. */
 function afterOne(left: Left, { exact, atLeast }: Kinds): Left | undefined {
-  const isNeeded = (type: CountedType) => has(left, unitOf(type));
+  const isNeeded = (type: Counted) => has(left, unitOf(type));
   return has(left, 1) && exact.every(isNeeded) ? [...exact, ...atLeast.filter(isNeeded)].reduce((sum, type) => sum - unitOf(type), left - 1) : undefined;
 }
 
@@ -80,12 +89,12 @@ function groupsOf(recipes: Recipes, choices: Choices): ReadonlyMap<string | unde
 }
 
 const penaltyOf = (recipe: PlannableRecipe) => lastResortsOf(recipe).reduce((sum, kind) => sum + penalties[kind], 0);
-const keyOf = (recipe: PlannableRecipe, { frequencies }: Choices) => `${String(limitedTypes(recipe, frequencies))} ${penaltyOf(recipe)}`;
+const keyOf = (recipe: PlannableRecipe, choices: Choices) => `${String(limitedTypes(recipe, choices.frequencies))} ${countsAsSlow(recipe, choices)} ${penaltyOf(recipe)}`;
 
 /** The lowest penalty of all weeks with the chosen recipes. Infinity when there is no such week. */
 function lowestPenalty(recipes: Recipes, chosen: Recipes, choices: Choices): number {
-  const { dinners, frequencies } = choices;
-  const start = countedTypes.reduce((sum, type) => sum + (frequencies[type] ?? 0) * unitOf(type), dinners);
+  const { dinners, frequencies, slowDishes = 0 } = choices;
+  const start = countedTypes.reduce((sum, type) => sum + (frequencies[type] ?? 0) * unitOf(type), dinners + slowDishes * unitOf("långkok"));
   const left = chosen.reduce<Left | undefined>((before, recipe) => (before === undefined ? before : afterOne(before, kindsIn(recipe, choices))), start);
   if (left === undefined) return Number.POSITIVE_INFINITY;
   let ways: Ways = new Map([[left, chosen.reduce((sum, recipe) => sum + penaltyOf(recipe), 0)]]);

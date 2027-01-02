@@ -10,11 +10,12 @@ import { StyleWishes } from "./StyleWishes";
 interface WeekChoicesProps {
   plan: WeekPlan;
   mostDinners: number;
+  hasWeekend?: boolean;
   onChange: (change: Partial<WeekPlan>) => void;
 }
 
 // The database has the same limits, see supabase/migrations/20261231120000_usual_choices.sql, the wishes in 20270114100000_nutrition_wishes.sql, atLeast in 20270117100000_at_least.sql and dearerWeekend in 20270120100000_dearer_weekend.sql.
-export function WeekChoices({ plan, mostDinners, onChange }: WeekChoicesProps) {
+export function WeekChoices({ plan, mostDinners, hasWeekend, onChange }: WeekChoicesProps) {
   const { dinners, lunchboxes } = plan;
   return (
     <>
@@ -24,7 +25,7 @@ export function WeekChoices({ plan, mostDinners, onChange }: WeekChoicesProps) {
         <Stepper label={planTexts.lunchboxes} value={lunchboxes} min={0} max={12} onChange={(count) => onChange({ lunchboxes: count })} />
       </Surface>
       <HowOften frequencies={plan} onChange={onChange} />
-      <StyleWishes wishes={plan} onChange={onChange} />
+      <StyleWishes wishes={plan} hasWeekend={hasWeekend} onChange={onChange} />
       <PriceChoice plan={plan} onChange={onChange} />
     </>
   );

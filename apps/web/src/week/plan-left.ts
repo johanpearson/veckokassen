@@ -7,8 +7,13 @@ interface WeekLeft {
   readonly dishes: readonly Pick<WeekDish, "day">[];
 }
 
+const passedIn = ({ firstDay, dishes }: WeekLeft) => dishes.filter(({ day }) => day && day < firstDay).length;
+
 /** The most dinners that the week can have, with the dishes on days that have passed. */
-export const mostDinners = ({ firstDay, dishes }: WeekLeft) => dishes.filter(({ day }) => day && day < firstDay).length + 8 - firstDay;
+export const mostDinners = (week: WeekLeft) => passedIn(week) + 8 - week.firstDay;
+
+/** Whether a dinner is for Saturday or Sunday: one is there already, or the days that are left get theirs in order. */
+export const plansWeekend = (dinners: number, week: WeekLeft) => week.dishes.some(({ day }) => day && day >= 6 && day >= week.firstDay) || (dinners > passedIn(week) && dinners >= mostDinners(week) - 1);
 
 /** The choices when only the days that are left count, and the dishes on those that have passed. */
 export const planLeft = <Plan extends Parameters<typeof forDaysLeft>[0]>(plan: Plan, week: WeekLeft): Plan => forDaysLeft(plan, mostDinners(week));

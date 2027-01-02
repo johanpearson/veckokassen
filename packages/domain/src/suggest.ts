@@ -5,6 +5,7 @@ import { cheapestWeek } from "./cheapest-week.ts";
 import { inBestWeek } from "./in-best-week.ts";
 import { resortsIn } from "./last-resort.ts";
 import { dishesFor } from "./dishes-for.ts";
+import { withSlowFood } from "./slow-week.ts";
 import { usingUp } from "./use-up.ts";
 import { possibleNext } from "./possible-next.ts";
 
@@ -59,12 +60,12 @@ function sorting(request: SuggestionRequest) {
 const mixFor = (request: SuggestionRequest): SuggestionRequest => (request.budget !== undefined && request.priceLevel === "budget" ? { ...request, priceLevel: "any" } : request);
 
 /** The cheapest first. With "cheapest" it is also the week with the lowest sum, that is as good otherwise, and with a budget one that fits it. */
-function pricedWeek(variedFor: (wares: readonly string[]) => Recipes, possible: Recipes, request: SuggestionRequest): Recipes {
+function pricedWeek(variedFor: (wares: readonly string[]) => Recipes, possible: Recipes, request: SuggestionRequest): Recipes | undefined {
   const varied = variedFor(request.useUp ?? []);
   const { priceLevel, budget } = request;
   const withBudget = budget === undefined ? varied : budgetWeek(possible, { ...request, budget, exactly: resortsIn(varied) }, varied);
   const recipes = priceLevel === "cheapest" ? cheapestWeek(possible, request, variedFor) : withBudget;
-  return recipes.toSorted(bestFirst({ ...request, recipes }));
+  return recipes?.toSorted(bestFirst({ ...request, recipes }));
 }
 
 /** The week as it is when it has the kept one already, or else filled around it. */
@@ -73,15 +74,10 @@ function filledAround(kept: Recipes, fillFrom: (kept: Recipes) => Recipes): Reci
   return kept.every((recipe) => free.includes(recipe)) ? free : fillFrom(kept);
 }
 
-/** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
-export function suggest(asked: SuggestionRequest): Suggestions | "tooFew" {
-  const request = withoutUsed(asked);
+/** undefined when the chosen number of dishes of slow food does not fit in the price. */
+function chosenWeek(possible: Recipes, request: SuggestionRequest): Recipes | undefined {
   const { dinners, priceLevel } = request;
-  // Only those that fit in some week that follows the choices.
-  const mix = mixFor(request);
-  const possible = possibleNext(candidatesFor(mix), [], request);
-  if (possible.length === 0) return "tooFew";
-  const sortedForMix = sorting(mix);
+  const sortedForMix = sorting(mixFor(request));
 
   const fillFrom = (kept: Recipes): Recipes => {
     const canFollow = inBestWeek(possible, request, kept);
@@ -94,13 +90,28 @@ export function suggest(asked: SuggestionRequest): Suggestions | "tooFew" {
   };
   const onWeekend = possible.filter(({ id }) => id === request.weekendDish);
   const variedFor = (useUp: readonly string[]) => filledAround(dishesFor(possible, { ...request, useUp }, sortedForMix)(onWeekend), fillFrom);
-  const week = priceLevel === "any" ? variedFor(request.useUp ?? []) : pricedWeek(variedFor, possible, request);
+  return priceLevel === "any" ? variedFor(request.useUp ?? []) : pricedWeek(variedFor, possible, request);
+}
 
-  const sorted = mix === request ? sortedForMix : sorting(request);
+/** With exactly as many dishes of slow food as the request says. */
+function weekFor(request: SuggestionRequest): Suggestions | "tooFew" {
+  const { dinners } = request;
+  // Only those that fit in some week that follows the choices.
+  const possible = possibleNext(candidatesFor(mixFor(request)), [], request);
+  const week = possible.length > 0 ? chosenWeek(possible, request) : undefined;
+  if (!week) return "tooFew";
+
+  const sorted = sorting(request);
   const addOthers = (chosen: Recipes): Recipes => {
     const [next] = chosen.length < mostSuggested ? sorted(othersAfter(possible, chosen), week, chosen.length) : [];
     return next ? addOthers([...chosen, next]) : chosen;
   };
   const ids = addOthers(week).map(({ id }) => id);
   return { week: ids.slice(0, dinners), others: ids.slice(dinners) };
+}
+
+/** A week that follows every choice, and others to change to. "tooFew" when there is no such week. */
+export function suggest(asked: SuggestionRequest): Suggestions | "tooFew" {
+  const request = withoutUsed(asked);
+  return request.slowDishes === undefined ? weekFor(request) : withSlowFood(request, weekFor);
 }

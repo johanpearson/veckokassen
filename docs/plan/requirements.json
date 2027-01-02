@@ -27,7 +27,7 @@
      "id": "BR-1-C",
      "given": "att veckan ska planeras",
      "when": "användaren väljer stil som snabbt, enkelt eller långkok",
-     "then": "prioriteras recept med den stilen, före hjärtmärkta. Är flera önskemål valda, här och i BR-4-E, går de recept som uppfyller flest först, och alla önskemål väger lika. Hur ofta, allergier, ogillat, det som behöver ätas upp, de fyra senaste veckorna och priset går före, se BR-5-B och BR-5-C"
+     "then": "prioriteras recept med den stilen, före hjärtmärkta. Är flera önskemål valda, här och i BR-4-E, går de recept som uppfyller flest först, och alla önskemål väger lika. Är både snabbt och långkok valda får veckan ett långkok på lördag, eller på söndag om lördag inte planeras, och snabbt gäller de andra dagarna. Långkoket följer samma ordning som andra önskemål och får komma från startpaketet. Planeras ingen av dagarna blir det inget, och Planera säger det. Hur ofta, allergier, ogillat, det som behöver ätas upp, de fyra senaste veckorna och priset går före, se BR-5-B och BR-5-C"
     },
     {
      "id": "BR-1-D",
