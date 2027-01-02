@@ -1,6 +1,6 @@
 import type { PlannableRecipe } from "./candidates.ts";
 import { canReplaceIn } from "./frequency.ts";
-import { countedResorts, type WeekToFill } from "./possible-next.ts";
+import { countedBesides, type WeekToFill } from "./possible-next.ts";
 
 export type Week = readonly PlannableRecipe[];
 
@@ -18,10 +18,10 @@ export const othersIn = (recipes: Week) => (week: Week): Week => recipes.filter(
 /** The weeks where one recipe is another, so that the week still has the chosen numbers. */
 function oneChanged(recipes: Week, toFill: WeekToFill) {
   const others = othersIn(recipes);
-  const resortsOf = new Map(recipes.map((recipe) => [recipe, String(countedResorts(recipe, toFill.exactly))]));
+  const countedOf = new Map(recipes.map((recipe) => [recipe, String(countedBesides(recipe, toFill))]));
   return (week: Week) => {
     const canReplace = canReplaceIn(week, toFill.frequencies);
-    return week.flatMap((before, place) => (before.id === toFill.weekendDish ? [] : others(week)).filter((recipe) => resortsOf.get(recipe) === resortsOf.get(before) && canReplace(before, recipe)).map((recipe) => week.with(place, recipe)));
+    return week.flatMap((before, place) => (before.id === toFill.weekendDish ? [] : others(week)).filter((recipe) => countedOf.get(recipe) === countedOf.get(before) && canReplace(before, recipe)).map((recipe) => week.with(place, recipe)));
   };
 }
 

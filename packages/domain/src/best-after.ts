@@ -1,5 +1,5 @@
 import { byPrice } from "./by-price.ts";
-import { byKind, type KronorOver, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
+import { byKind, type Misfit, type PlannableRecipe, type SuggestionRequest } from "./candidates.ts";
 import { type LunchboxDish, lunchboxesIn } from "./lunchboxes.ts";
 import { usesMoreOf } from "./use-up.ts";
 import { type FreshNeeds, freshNeeds, reuseAfter } from "./opened-wares.ts";
@@ -44,20 +44,20 @@ function reuseIn({ portions, lunchboxes, inWeek = [] }: SuggestionRequest) {
   };
 }
 
-/** What is to be used up does not go before the budget. */
-function usesMoreWithin(request: SuggestionRequest, kronorOver: KronorOver = () => 0) {
+/** What is to be used up does not go before the budget or what else the recipe is for. */
+function usesMoreWithin(request: SuggestionRequest, misfit: Misfit = () => 0) {
   const usesMore = usesMoreOf(request);
   return (week: Recipes) => {
     const countOf = usesMore(week);
-    return (recipe: PlannableRecipe) => (kronorOver(recipe) > 0 ? 0 : countOf(recipe));
+    return (recipe: PlannableRecipe) => (misfit(recipe) > 0 ? 0 : countOf(recipe));
   };
 }
 
-/** Compares the given recipes, which are sorted by bestFirst already. First the one that uses the most of what is to be used up and that the week does not use, or leaves enough of, as long as it fits in the budget. Between those that are as good, the one that uses the most of what the week opens. */
-export function bestAfter(request: SuggestionRequest, kronorOver?: KronorOver) {
-  const kind = byKind(request, kronorOver);
+/** Compares the given recipes, which are sorted by bestFirst already. First the one that uses the most of what is to be used up and that the week does not use, or leaves enough of, as long as it suits the week. Between those that are as good, the one that uses the most of what the week opens. */
+export function bestAfter(request: SuggestionRequest, misfit?: Misfit) {
+  const kind = byKind(request, misfit);
   const [price, reuse] = [byPrice(request, kind), reuseIn(request)];
-  const usesMore = usesMoreWithin(request, kronorOver);
+  const usesMore = usesMoreWithin(request, misfit);
   return (week: Recipes, among: Recipes, isPreferred: (recipe: PlannableRecipe) => boolean = () => false) => {
     const [usesMoreIn, priceAmong] = [usesMore(week), price(among)];
     const kronor = new Map(request.recipes.map((recipe) => [recipe, 0]));

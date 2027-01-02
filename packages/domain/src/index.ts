@@ -67,6 +67,8 @@ export { limitsOf } from "./easing.ts";
 export type { EasedChoice, Easing, Limits } from "./easing.ts";
 export { replacementFor } from "./replacement-for.ts";
 export type { Swap } from "./replacement-for.ts";
+export { isSlow } from "./is-slow.ts";
+export { slowDishesIn } from "./slow-dishes.ts";
 export { noWishes, wishedStyles } from "./style-wish.ts";
 export type { StyleWishes, WishedStyle } from "./style-wish.ts";
 export { usedUp } from "./opened-wares.ts";

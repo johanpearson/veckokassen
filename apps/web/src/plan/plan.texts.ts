@@ -87,6 +87,7 @@ export const planTexts = {
   atLeast: { name: "minst", change: "Byt till exakt" },
   gladly: "Gärna",
   styles,
+  noSlowWeekend: "Långkok läggs på helgen, och den här veckan har ingen middag då.",
   price: "Pris",
   priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },
   budget: "Budget, kr per vecka",

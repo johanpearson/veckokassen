@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { acceptInvite, callSupabase, chooseStartTab, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn, tabs } from "./accounts";
+import { acceptInvite, callSupabase, chooseStartTab, createAccountInHouseholdOf, createAccountWithHousehold, openTab, runSql, signIn, tabs, signOut } from "./accounts";
 import { noticesOn } from "./delivered-notices";
 import { title } from "./open-list";
 import { openProfile } from "./open-profile";
@@ -72,7 +72,7 @@ test("BR-18-B, BR-18-E den som loggar ut får inga fler notiser på mobilen för
   const account = await createAccountWithHousehold();
   await openProfile(page, account);
   await turnOn(page);
-  await press(page, "Logga ut");
+  await signOut(page);
   await expect(title(page)).toHaveText("Logga in");
   expect(await isListening(page)).toBe(false);
   expect(await phonesOf(account)).toEqual([]);

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Surface } from "../components/Surface";
-import { mostDinners, planLeft } from "../week/plan-left";
+import { mostDinners, planLeft, plansWeekend } from "../week/plan-left";
 import type { LoadedPlan, WeekPlan } from "../week/week-plan";
 import { planTexts } from "./plan.texts";
 import { UseUpForm } from "./UseUpForm";
@@ -30,7 +30,7 @@ export function ChangeForWeek({ plan, firstDay, onChange }: ChangeForWeekProps) 
         </button>
       </div>
       {isChanging ? (
-        <WeekChoices plan={plan} mostDinners={mostDinners(week)} onChange={onChange} />
+        <WeekChoices plan={plan} mostDinners={mostDinners(week)} hasWeekend={plansWeekend(left.dinners, week)} onChange={onChange} />
       ) : (
         <Surface look="milk" className="form-card">
           <ul className="plan-summary">

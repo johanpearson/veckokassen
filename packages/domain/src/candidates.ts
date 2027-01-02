@@ -27,6 +27,8 @@ export interface SuggestionRequest {
   readonly dinners: number;
   readonly frequencies: Frequencies;
   readonly styles: StyleWishes;
+  /** Exactly this many dishes of slow food, if it can be done without breaking what goes before the styles. Then slow food is not one of the styles. See slow-week.ts. */
+  readonly slowDishes?: 0 | 1 | undefined;
   readonly exclusions: Exclusions;
   /** The same number gives the same suggestions. */
   readonly seed: number;
@@ -56,16 +58,16 @@ const follows = ({ frequencies, exclusions }: SuggestionRequest) => (recipe: Pla
 
 export type Compare = (a: PlannableRecipe, b: PlannableRecipe) => number;
 
-/** How many whole kronor over the budget a recipe makes the week. */
-export type KronorOver = (recipe: PlannableRecipe) => number;
+/** How badly a recipe suits the week that it is for. 0 is not at all. */
+export type Misfit = (recipe: PlannableRecipe) => number;
 
-/** More than any week is over its budget. */
-const mostOver = 1e6;
+/** More than any recipe is. */
+const mostMisfit = 1e6;
 
-/** Those that meet the most of the chosen styles, then the others, then the reserve, then those that do not fit in the budget, and after them all those that the household had lately, last week's at the end. With "cheapest" a style is only worth a little, see byPrice. */
-export const byKind = ({ recipes, styles, priceLevel }: SuggestionRequest, kronorOver: KronorOver = () => 0): Compare => {
+/** Those that meet the most of the chosen styles, then the others, then the reserve, then those that do not suit the week, and after them all those that the household had lately, last week's at the end. With "cheapest" a style is only worth a little, see byPrice. */
+export const byKind = ({ recipes, styles, priceLevel }: SuggestionRequest, misfit: Misfit = () => 0): Compare => {
   const unmet = (recipe: PlannableRecipe) => wishedStyles.length - (priceLevel === "cheapest" ? 0 : wishesMet(recipe, styles));
-  const countedPlace = (recipe: PlannableRecipe) => (((recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * mostOver + kronorOver(recipe)) * 2 + Number(recipe.isReserve)) * (wishedStyles.length + 1) + unmet(recipe);
+  const countedPlace = (recipe: PlannableRecipe) => (((recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * mostMisfit + misfit(recipe)) * 2 + Number(recipe.isReserve)) * (wishedStyles.length + 1) + unmet(recipe);
   // Counted once for each recipe, since sorting asks many times.
   const places = new Map(recipes.map((recipe) => [recipe, countedPlace(recipe)]));
   const place = (recipe: PlannableRecipe) => places.get(recipe) ?? countedPlace(recipe);

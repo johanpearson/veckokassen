@@ -29,6 +29,28 @@ test("BR-1, BR-5 Planera visar valen i grupper med segment, chips och plus och m
   await expectToWorkOnPhones(page);
 });
 
+test("BR-1-C Planera säger att det inte blir något långkok när Snabbt och Långkok är valda men helgen inte planeras", async ({ page }) => {
+  await signIn(page, await createAccountWithHousehold());
+  await page.getByRole("radio", { name: "Nästa vecka" }).check();
+  await openChoices(page);
+  const about = page.getByText("Långkok läggs på helgen, och den här veckan har ingen middag då.");
+  await page.getByRole("button", { name: "Långkok" }).click();
+  await expect(page.getByRole("button", { name: "Långkok" })).toHaveAttribute("aria-pressed", "true");
+  await expect(about).toBeHidden();
+  await page.getByRole("button", { name: "Snabbt" }).click();
+  // Seven dinners.
+  await expect(about).toBeHidden();
+  for (const left of ["6", "5"]) {
+    await page.getByRole("button", { name: "Färre: Middagar" }).click();
+    await expect(page.getByRole("group", { name: "Middagar" }).getByRole("status")).toHaveText(left);
+  }
+  await expect(about).toBeVisible();
+  await expectToWorkOnPhones(page);
+  // Saturday too.
+  await page.getByRole("button", { name: "Fler: Middagar" }).click();
+  await expect(about).toBeHidden();
+});
+
 test("BR-13-A Hitta recept går fritt från dockan när sidan är längst ner", async ({ page }) => {
   await signIn(page, await createAccountWithHousehold());
   const button = page.getByRole("link", { name: "Hitta recept" });
