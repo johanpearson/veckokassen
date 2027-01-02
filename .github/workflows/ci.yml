@@ -183,6 +183,14 @@ jobs:
         run: npm run test:webkit
         env:
           PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3333/
+      # What the page showed when a test failed.
+      - name: Spara resultaten från fel
+        uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: test-results-webkit
+          path: apps/web/test-results
+          if-no-files-found: ignore
       - name: Sammanfatta resultatet
         id: report
         if: ${{ always() }}
