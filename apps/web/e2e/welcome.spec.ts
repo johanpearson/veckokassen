@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
-import { acceptInvite, callFunction, createAccount, createAccountWithHousehold, fillAndSignIn, signIn, tabs } from "./accounts";
-import { title } from "./open-list";
+import { acceptInvite, callFunction, createAccount, createAccountWithHousehold, fillAndSignIn, openTab, signIn, tabs } from "./accounts";
+import { goTo, title } from "./open-list";
 import { answerStartTab } from "./start-tab";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
@@ -41,7 +41,9 @@ test("BR-23-H den som går med ser vad hushållet delar, anger sitt namn och få
   // Only once, also for the person who opens the app from the home screen now.
   await page.goto("");
   await expect(title(page)).toHaveText("Vad vill ni äta i veckan?");
-  await page.goto("profil");
+  // Not with page.goto: the network process in Playwright's WebKit sometimes crashes when a page is left while it still fetches, see #343.
+  await openTab(page, "Hushåll");
+  await goTo(page, "Min profil");
   await expect(page.getByLabel("Namn")).toHaveValue("Kim");
 });
 
