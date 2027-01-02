@@ -1,5 +1,6 @@
 /* Values from docs/design/DESIGN.md. Colors are written here and nowhere else. */
 :root {
+  color-scheme: light;
   --color-bg: #F6F5F1;
   --color-milk: #FEFEFD;
   --color-white: #FFFFFF;
@@ -48,6 +49,8 @@
   /* Thinner glass makes muted text too weak over the darkest plates, see glass.test.ts. */
   --glass-fill: rgb(255 255 255 / 0.88);
   --glass-filter: blur(20px) saturate(140%);
+  /* For what floats without blur. */
+  --floating-fill: var(--color-milk);
   --glass-edge: 1px solid rgb(255 255 255 / 0.85);
   --glass-shadow: 0 8px 24px rgb(22 24 23 / 0.14);
   --backdrop: rgb(22 24 23 / 0.4);
@@ -147,6 +150,10 @@
   --food-unknown: #C9BBA6;
   --food-unknown-dark: #A8977F;
 
+  /* Around the camera image, in both modes. */
+  --camera-fill: #161817;
+  --camera-edge: #FFFFFF;
+
   /* The kinds of food on Hushåll. */
   --group-fisk: #7E9DB0;
   --group-vego: #7F9F7C;
@@ -159,4 +166,32 @@
     --spring-short: 0s;
     --spring-long: 0s;
   }
+}
+
+/* Set by the script in index.html. The rest is the same in both modes. */
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --color-bg: #121A16;
+  --color-milk: #1D2823;
+  --color-white: #0F1F16;
+  --color-ink: #F2F0E9;
+  --color-muted: #A8B4AC;
+  --color-pine: #A8D1B5;
+  --color-control: #7D8B83;
+  --color-sage: #B2DDBE;
+  --color-sageTint: #264533;
+  --color-terracotta: #F6B699;
+  --color-terracottaTint: #50291A;
+  --color-ochre: #F0CF82;
+  --color-ochreTint: #443510;
+  --color-mist: #B3D3E6;
+  --color-mistTint: #223A4B;
+
+  --line: 1px solid rgb(242 240 233 / 0.1);
+  /* Less see-through than in the light mode, see glass.test.ts. */
+  --glass-fill: rgb(38 51 44 / 0.92);
+  --floating-fill: rgb(38 51 44);
+  --glass-edge: 1px solid rgb(255 255 255 / 0.09);
+  --glass-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+  --backdrop: rgb(5 9 7 / 0.62);
 }

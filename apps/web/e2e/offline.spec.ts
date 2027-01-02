@@ -11,7 +11,7 @@ const savedFiles = (page: Page) =>
   });
 
 const readerFile = /^(own-reader|zxing_reader)-/;
-const scriptOf = (page: Page) => page.locator("script").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
+const scriptOf = (page: Page) => page.locator("script[src]").evaluate((script: HTMLScriptElement) => new URL(script.src).pathname);
 
 /** Resolves when the app's files are saved. */
 const savedForOffline = (page: Page) => page.evaluate(async () => void (await navigator.serviceWorker.ready));

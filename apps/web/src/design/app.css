@@ -32,6 +32,12 @@ a {
   color: var(--color-pine);
 }
 
+/* The browser's own is too weak on dark. */
+[data-look="dark"] ::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
 button {
   font: inherit;
   cursor: pointer;
@@ -1089,7 +1095,7 @@ html:has(.add-ware):has(.toast.surface-glass) {
   margin: var(--space-m) var(--space-m) var(--space-s);
   padding-left: var(--space-l);
   border-radius: var(--radius-card);
-  background: var(--color-milk);
+  background: var(--floating-fill);
   box-shadow: var(--glass-shadow);
 }
 

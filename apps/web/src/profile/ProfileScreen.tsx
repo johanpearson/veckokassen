@@ -10,6 +10,7 @@ import { Tabs } from "../navigation/Tabs";
 import { tabsTexts } from "../navigation/tabs.texts";
 import { NoticesRows } from "../notices/NoticesRows";
 import { AboutData } from "./AboutData";
+import { LookChoice } from "./LookChoice";
 import { NameField } from "./NameField";
 import { howItWorksUrl, passwordUrl } from "./profile-url";
 import { profileTexts } from "./profile.texts";
@@ -31,6 +32,7 @@ export function ProfileScreen() {
         </Group>
       )}
       <ProfileStatusText status={status} />
+      <LookChoice />
       <NoticesRows />
       <Group title={groups.account} look="rows-card">
         <a className="link-row" href={passwordUrl}>

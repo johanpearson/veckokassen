@@ -384,6 +384,10 @@
     {
      "id": "BR-13-B",
      "text": "All text klarar kontrast 4,5:1 och alla knappar är minst 44 px."
+    },
+    {
+     "id": "BR-13-C",
+     "text": "Appen har ett ljust och ett mörkt läge. I Min profil väljer man Följ mobilen, Ljust eller Mörkt, och Följ mobilen är valt från början. Valet sparas på mobilen, inte på kontot, och gäller utan nät, på inloggningen och efter en utloggning. Rätt läge visas från första bilden. Mobilens egen startbild är alltid ljus. BR-13-A och BR-13-B gäller i båda lägena."
     }
    ]
   },
