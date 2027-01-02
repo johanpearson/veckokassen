@@ -4,7 +4,7 @@ import { resortsIn } from "./last-resort.ts";
 import { scoringNear } from "./near-cheapest.ts";
 import { possibleNext, type WeekToFill } from "./possible-next.ts";
 import { usedIn } from "./use-up.ts";
-import { wishedIn } from "./style-wish.ts";
+import { wishesMetIn } from "./style-wish.ts";
 import { pricing } from "./week-price.ts";
 import { choosing, improving, type LowWeeks, othersIn, type Week } from "./week-search.ts";
 
@@ -34,7 +34,7 @@ export function lowWeeks(recipes: Week, request: SuggestionRequest & WeekToFill,
   return { lowest: bestOf(ends) ?? known, ends };
 }
 
-/** The week with the lowest sum, or one that costs nearly the same and has more recipes with a chosen style, or as many of them and more hearts. What is to be used up may make the lowest sum a little higher. "variedFor" has a week to start from, with dishes for the given wares. */
+/** The week with the lowest sum, or one that costs nearly the same and meets more of the chosen styles, or as many of them and has more hearts. What is to be used up may make the lowest sum a little higher. "variedFor" has a week to start from, with dishes for the given wares. */
 export function cheapestWeek(recipes: Week, asked: SuggestionRequest, variedFor: (wares: readonly string[]) => Week): Week {
   const { useUp = [] } = asked;
   const lowFor = (wares: readonly string[], known: Week) => {
@@ -53,7 +53,7 @@ interface Low extends LowWeeks {
 
 function withWishes(recipes: Week, { request, lowest, ends }: Low): Week {
   const priced = pricing(recipes, request);
-  const nearScore = scoringNear(priced(lowest), { priced, isWished: wishedIn(recipes, request.styles), ...request });
+  const nearScore = scoringNear(priced(lowest), { priced, wishesMet: wishesMetIn(recipes, request.styles), ...request });
   const chosen = choosing(nearScore)([lowest, ...ends].map(improving({ recipes, toFill: request, scoreOf: nearScore }))) ?? lowest;
   return nearScore(chosen) === Infinity ? lowest : chosen;
 }

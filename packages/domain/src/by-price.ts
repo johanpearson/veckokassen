@@ -1,7 +1,7 @@
 import type { Compare, PlannableRecipe, SuggestionRequest } from "./candidates.ts";
 import { kronorWithoutPrice } from "./purchase.ts";
 import { offersIn, recipeCost } from "./recipe-cost.ts";
-import { wishedIn } from "./style-wish.ts";
+import { wishesMetIn } from "./style-wish.ts";
 
 /** "budget" and "cheapest" sort by price. Only "cheapest" chooses the week with the lowest sum, and with "any" the price does not matter. */
 export type PriceLevel = "budget" | "cheapest" | "any";
@@ -40,16 +40,16 @@ function lowestIn(among: readonly PlannableRecipe[], { kind, priceOf }: Grouping
 /** Trues first. */
 const first = (a: boolean, b: boolean) => Number(b) - Number(a);
 
-/** Compares by price among the given recipes. In a group a chosen style goes first, then a heart, then a campaign, and then the price. Only recipes that are equal by kind share a group. */
+/** Compares by price among the given recipes. In a group the one that meets the most of the chosen styles goes first, then a heart, then a campaign, and then the price. Only recipes that are equal by kind share a group. */
 export function byPrice(request: SuggestionRequest, kind: Compare): (among: readonly PlannableRecipe[]) => Compare {
   if (request.priceLevel === "any") return () => () => 0;
   const prices = new Map(request.recipes.map((recipe) => [recipe.id, portionPrice(recipe, request)]));
   // With a budget byKind has sorted them already.
-  const isWished = request.priceLevel === "cheapest" ? wishedIn(request.recipes, request.styles) : () => false;
+  const met = request.priceLevel === "cheapest" ? wishesMetIn(request.recipes, request.styles) : () => 0;
   const priceOf = (recipe: PlannableRecipe) => prices.get(recipe.id) ?? portionPrice(recipe, request);
   return (among) => {
     const lowest = lowestIn(among, { kind, priceOf });
     const groupOf = (recipe: PlannableRecipe) => lowest.get(recipe.id) ?? priceOf(recipe).ore;
-    return (a, b) => groupOf(a) - groupOf(b) || first(isWished(a), isWished(b)) || first(a.isSaved, b.isSaved) || first(priceOf(a).hasOffer, priceOf(b).hasOffer) || priceOf(a).ore - priceOf(b).ore;
+    return (a, b) => groupOf(a) - groupOf(b) || met(b) - met(a) || first(a.isSaved, b.isSaved) || first(priceOf(a).hasOffer, priceOf(b).hasOffer) || priceOf(a).ore - priceOf(b).ore;
   };
 }

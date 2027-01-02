@@ -9,7 +9,7 @@ import type { RecipeToBuy } from "./recipe-cost.ts";
 import type { RecipeTag } from "./recipe-tags.ts";
 import type { Stock } from "./stock.ts";
 import type { StoreWithPrices } from "./store-purchase.ts";
-import { hasWishedStyle, type StyleWishes } from "./style-wish.ts";
+import { type StyleWishes, wishedStyles, wishesMet } from "./style-wish.ts";
 import { hasFoodType } from "./tag-choice.ts";
 
 export interface PlannableRecipe extends RecipeToBuy, MaybeLastResort, Pick<RecipeContents, "statedAllergies"> {
@@ -62,10 +62,10 @@ export type KronorOver = (recipe: PlannableRecipe) => number;
 /** More than any week is over its budget. */
 const mostOver = 1e6;
 
-/** Those with a chosen style, then the others, then the reserve, then those that do not fit in the budget, and after them all those that the household had lately, last week's at the end. With "cheapest" a style is only worth a little, see byPrice. */
+/** Those that meet the most of the chosen styles, then the others, then the reserve, then those that do not fit in the budget, and after them all those that the household had lately, last week's at the end. With "cheapest" a style is only worth a little, see byPrice. */
 export const byKind = ({ recipes, styles, priceLevel }: SuggestionRequest, kronorOver: KronorOver = () => 0): Compare => {
-  const isWished = (recipe: PlannableRecipe) => priceLevel !== "cheapest" && hasWishedStyle(recipe, styles);
-  const countedPlace = (recipe: PlannableRecipe) => ((recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * mostOver + kronorOver(recipe)) * 4 + (recipe.isReserve ? 2 : 0) + (isWished(recipe) ? 0 : 1);
+  const unmet = (recipe: PlannableRecipe) => wishedStyles.length - (priceLevel === "cheapest" ? 0 : wishesMet(recipe, styles));
+  const countedPlace = (recipe: PlannableRecipe) => (((recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * mostOver + kronorOver(recipe)) * 2 + Number(recipe.isReserve)) * (wishedStyles.length + 1) + unmet(recipe);
   // Counted once for each recipe, since sorting asks many times.
   const places = new Map(recipes.map((recipe) => [recipe, countedPlace(recipe)]));
   const place = (recipe: PlannableRecipe) => places.get(recipe) ?? countedPlace(recipe);
