@@ -1,6 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { createAccountWithHousehold, openTab, signIn, signOut } from "./accounts";
-import { goTo, title } from "./open-list";
+import { createAccountWithHousehold, signOut } from "./accounts";
 import { openProfile } from "./open-profile";
 import { expectToWorkOnPhones } from "./works-on-phones";
 
