@@ -17,20 +17,20 @@ interface Styled extends RecipeToBuy {
   readonly tags: readonly RecipeTag[];
 }
 
-/** One of them is enough. Nothing is both quick and slow. */
-export const hasWishedStyle = (recipe: Styled, wishes: StyleWishes) =>
-  cookingStyles.some((style) => wishes[style] && (style === "snabb" ? isQuick(recipe) : recipe.tags.includes(style))) || hasWishedTrait(recipe, wishes);
+/** How many of the chosen ones a recipe meets. Nothing is both quick and slow. */
+export const wishesMet = (recipe: Styled, wishes: StyleWishes): number =>
+  cookingStyles.filter((style) => wishes[style] && (style === "snabb" ? isQuick(recipe) : recipe.tags.includes(style))).length + traitsMet(recipe, wishes);
 
-/** Reads every row of the recipe, but only when there is such a wish. Without counted nutrition nobody knows, so then it is false. */
-function hasWishedTrait(recipe: RecipeToBuy, wishes: StyleWishes): boolean {
+/** Reads every row of the recipe, but only when there is such a wish. Without counted nutrition nobody knows, so then it is none. */
+function traitsMet(recipe: RecipeToBuy, wishes: StyleWishes): number {
   const wished = nutritionTraits.filter((trait) => wishes[trait]);
-  if (wished.length === 0) return false;
+  if (wished.length === 0) return 0;
   const nutrition = nutritionOf(recipe);
-  return wished.some((trait) => hasTraitsForCertain(nutrition, [trait]));
+  return wished.filter((trait) => hasTraitsForCertain(nutrition, [trait])).length;
 }
 
 /** Reads each recipe only once, since the planner compares very many weeks. */
-export function wishedIn<T extends Styled>(recipes: readonly T[], wishes: StyleWishes): (recipe: T) => boolean {
-  const wished = new Set(recipes.filter((recipe) => hasWishedStyle(recipe, wishes)));
-  return (recipe) => wished.has(recipe);
+export function wishesMetIn<T extends Styled>(recipes: readonly T[], wishes: StyleWishes): (recipe: T) => number {
+  const met = new Map(recipes.map((recipe) => [recipe, wishesMet(recipe, wishes)]));
+  return (recipe) => met.get(recipe) ?? 0;
 }
