@@ -3,14 +3,14 @@
   height: 210px;
   overflow: hidden;
   border-radius: var(--radius-field);
-  background: var(--color-ink);
+  background: var(--camera-fill);
 }
 
 /* Where to hold the barcode. The dark edge makes it show on something light. */
 .camera::after {
   position: absolute;
   inset: 20% 14%;
-  border: 2px solid var(--color-white);
+  border: 2px solid var(--camera-edge);
   border-radius: var(--radius-field);
   box-shadow: 0 0 0 1px var(--backdrop);
   content: "";

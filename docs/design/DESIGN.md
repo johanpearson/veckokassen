@@ -8,25 +8,29 @@ Varmt vitt papper, tallgrönt för det man trycker på och dämpade toner som s�
 
 ## Färger
 
-En `Tint` är bakgrunden till texten med samma namn. Värdena finns bara i `tokens.css`. Rader delas av `--line`, som är `ink` med 12 %.
+En `Tint` är bakgrunden till texten med samma namn. Värdena finns bara i `tokens.css`. Rader delas av `--line`, som är `ink` med 12 %, och med 10 % i mörkt läge.
 
-| Token | Värde | Används till | Kontrast |
-|---|---|---|---|
-| `bg` | #F6F5F1 | bakgrund | |
-| `milk` | #FEFEFD | kort | |
-| `white` | #FFFFFF | text på `pine` | |
-| `ink` | #161817 | text | 16,4:1 mot `bg` |
-| `muted` | #595E5B | stödtext | 6,1:1 mot `bg` |
-| `pine` | #1B3B2B | knappar och aktivt val | 12,3:1 med vit text |
-| `control` | #7C827E | ram på fält och kryssrutor | 3,6:1 mot `bg` |
-| `sage` | #2F5A41 | besparing | 6,3:1 |
-| `sageTint` | #DDE8DC | | |
-| `terracotta` | #8A3F24 | extrapris och varning | 6,0:1 |
-| `terracottaTint` | #F6E2D8 | | |
-| `ochre` | #6B4A0B | uppskattat pris | 6,6:1 |
-| `ochreTint` | #F5E8C8 | | |
-| `mist` | #2F4C61 | information | 7,3:1 |
-| `mistTint` | #DEE8EE | | |
+| Token | Ljust | Mörkt | Används till | Kontrast i ljust läge |
+|---|---|---|---|---|
+| `bg` | #F6F5F1 | #121A16 | bakgrund | |
+| `milk` | #FEFEFD | #1D2823 | kort | |
+| `white` | #FFFFFF | #0F1F16 | text på `pine` | |
+| `ink` | #161817 | #F2F0E9 | text | 16,4:1 mot `bg` |
+| `muted` | #595E5B | #A8B4AC | stödtext | 6,1:1 mot `bg` |
+| `pine` | #1B3B2B | #A8D1B5 | knappar och aktivt val | 12,3:1 med vit text |
+| `control` | #7C827E | #7D8B83 | ram på fält och kryssrutor | 3,6:1 mot `bg` |
+| `sage` | #2F5A41 | #B2DDBE | besparing | 6,3:1 |
+| `sageTint` | #DDE8DC | #264533 | | |
+| `terracotta` | #8A3F24 | #F6B699 | extrapris och varning | 6,0:1 |
+| `terracottaTint` | #F6E2D8 | #50291A | | |
+| `ochre` | #6B4A0B | #F0CF82 | uppskattat pris | 6,6:1 |
+| `ochreTint` | #F5E8C8 | #443510 | | |
+| `mist` | #2F4C61 | #B3D3E6 | information | 7,3:1 |
+| `mistTint` | #DEE8EE | #223A4B | | |
+
+I mörkt läge är bakgrunden mörk tallgrön och `pine` ljust salviagrönt med mörk text. Kort är ljusare än bakgrunden, och ark och dockan är ljusare än korten. Tallrikarna och kameran har samma färger i båda lägena. `glass.test.ts` räknar på att text har minst 4,5:1 och att ramar och reglage har minst 3:1 i båda.
+
+Läget väljs under Utseende i Min profil: Följ mobilen, Ljust eller Mörkt. Det gäller mobilen, inte kontot. Startbilden är alltid ljus, eftersom den inte kan följa valet.
 
 Färg får aldrig vara det enda som skiljer två saker åt. Uppskattade priser skrivs fortfarande med "ca".
 
@@ -57,7 +61,7 @@ Priser och antal använder `tabular-nums`.
 - Bara dockan, inmatningsfältet, toasten och arken har oskärpa. Högst två suddiga ytor syns samtidigt.
 - Kort är mjölkvita (`milk`) utan oskärpa.
 - Vitt med `0.88` bakom text. Med `0.72` får `muted` bara 3,6:1 över mörkt innehåll. `glass.test.ts` räknar på varje färg en tallrik kan ha, eftersom axe sällan kan bedöma text på genomskinliga ytor.
-- `blur(20px) saturate(140%)`, kanten `1px solid rgb(255 255 255 / 0.85)` och en mjuk skugga. Allt finns som `--glass-*`.
+- `blur(20px) saturate(140%)`, kanten `1px solid rgb(255 255 255 / 0.85)` och en mjuk skugga. I mörkt läge är glaset `rgb(38 51 44 / 0.92)` med kanten `rgb(255 255 255 / 0.09)` och skuggan `0 10px 30px rgb(0 0 0 / 0.45)`, och det bakom ett ark täcks av `rgb(5 9 7 / 0.62)`. Det som flyter utan oskärpa har samma färg, men helt tät. Det är tätare, eftersom `muted` med `0.88` bara får 4,2:1 över vit mat. Allt finns som `--glass-*`.
 
 ## Rörelse
 
@@ -87,7 +91,6 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 - Utgå från 390 px. Rader delas av tunna linjer, inte av kort i kort. Respektera `safe-area-inset`.
 - Text ligger under en tallrik, aldrig ovanpå, eftersom vissa tallrikar är ljusa.
 - Val för en rad och jämförelser öppnas i ett ark. Bekräftelser visas som toast, med Ångra när något har tagits bort.
-- Mörkt läge ingår inte i första versionen.
 
 **Lista**: varorna ligger i mjölkvita kort, ett för varje avdelning, med en `CheckRow` för varje vara. Överst hoppar chips till avdelningarna som har varor kvar. De visas från två avdelningar, i stödtextens storlek och med kortare namn än rubrikerna. Det är 8 px mellan texten och kanten och 6 px mellan chipen, så att alla fem får plats på en rad i 360 px. Med större text i mobilen bryts raden. En avbockad vara står kvar tills bocken har fjädrat klart och flyttas sedan till I korgen. Den gruppen är hopfälld tills någon öppnar den. Därför har toasten Ångra även efter en avbockning.
 
@@ -119,7 +122,7 @@ Recept, priser och `exempel.se` på bilderna är påhittade.
 
 **Hushåll**: överst ligger namnet, medlemmarna och knappen Bjud in någon. Under dem ligger två `BentoCard` bredvid varandra, matkostnaden per vecka, från den första veckan med ett pris, och fördelningen mellan mattyper. Båda har en rad för varje stapel med namn och värde i text, och stapeln under. Den här veckans stapel är `pine` och märkt "nu", eftersom summan kan växa. Era vanligaste rätter har ett kort i hela bredden med liten tallrik och antal. Inställningarna ligger i två mjölkvita kort. Planering och butiker har Standardval, Våra butiker och Köper ofta. Hushåll och konto har Min profil, Byt namn på hushållet och sist Återställ statistiken, så att ingen råkar trycka på den. Medlemmarna har ett eget kort. Ett kort utan historik har bara en kort text om när den kommer.
 
-**Hushålls undersidor**: alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Notiser, Konto och Lämna appen. Våra butiker har ett kort för sökningen och ett för raderna. Vilken produkt ett pris kommer från visas och ändras i ett ark från varan i listan, under Välj rätt produkt. Rätta priset finns bredvid när priset är vårt eget.
+**Hushålls undersidor**: alla har vägen tillbaka överst, och `Group` är en rubrik med ett mjölkvitt kort under. I Köper ofta står nedsatta varor först, med butik och pris i ett märke. Plusknappen lägger varan på listan. Ligger den redan där visar raden märket "Ligger på listan" och en bock, och knappen gör inget förrän varan är köpt eller borttagen. Min profil har grupperna Du, Utseende, Notiser, Konto och Lämna appen. Våra butiker har ett kort för sökningen och ett för raderna. Vilken produkt ett pris kommer från visas och ändras i ett ark från varan i listan, under Välj rätt produkt. Rätta priset finns bredvid när priset är vårt eget.
 
 **Planera och Standardval**: båda har samma grupper i mjölkvita kort. Först kommer antalen med minus och plus, sedan Hur ofta? med ett `Segmented` för varje mattyp. Under namnet på en mattyp med 1, 2 eller 3 står exakt eller minst i `pine`, och ett tryck på namnet byter. Sist kommer Gärna och Pris med små chips. Är både Snabbt och Långkok valda och veckan inte har någon middag på helgen står det i stödtext under Gärna: Långkok läggs på helgen, och den här veckan har ingen middag då. När Budget i kronor eller Så billigt som möjligt är valt ligger en `toggle` längst ner i Pris: Tillåt dyrare rätt på helgen, med en rad under om vilken dag det gäller. Planera visar bara en sammanfattning i ett kort, med en kort rad för varje sorts val, tills någon trycker på Ändra för veckan. Under den har bara Planera ett kort för Behöver ätas upp, med ett fält, Lägg till och ett chip med kryss för varje vara, till exempel Grädde 2 dl. Har veckan börjat kan en mattyp få färre rätter än ni har valt, och då står det i stödtext under valen: Färre vego, eftersom tre dagar är kvar. Hitta recept ligger kvar 12 px ovanför dockan när valen inte får plats. Standardval har också ett hopfällt kort för allergier och ogillat. När Planera är längst ner är det 40 px mellan Hitta recept och dockan.
 

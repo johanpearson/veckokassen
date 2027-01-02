@@ -9,7 +9,7 @@
 
 /* At most two blurred surfaces at once, and the dock and the message are the others. */
 .week-bottom:has(.toast.surface-glass) .add-ware {
-  background: var(--color-milk);
+  background: var(--floating-fill);
   backdrop-filter: none;
 }
 

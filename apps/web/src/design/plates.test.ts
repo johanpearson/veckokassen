@@ -63,9 +63,10 @@ test("BR-13-A varje råvara syns mot varje botten, även i listans storlek", () 
   expect(hidden).toEqual([]);
 });
 
-test("BR-13-A kanten syns mot bottnen och mot sidan", () => {
+test("BR-13-A, BR-13-C kanten syns mot bottnen och mot sidan och korten, i båda lägena", () => {
   const wells = new Map(colors("well").map((well) => [well.name, well]));
-  const page = { name: "page", hex: tokens.match(/--color-bg: #(\w{6});/)?.[1] ?? "no color" };
-  const hidden = colors("rim").filter((rim) => difference(rim, wells.get(rim.name) ?? rim) < 0.08 || difference(rim, page) < 0.08);
+  const surfaces = [...tokens.matchAll(/--color-(bg|milk): #(\w{6});/g)].map(([, name = "", hex = ""]) => ({ name, hex }));
+  expect(surfaces).toHaveLength(4);
+  const hidden = colors("rim").filter((rim) => [wells.get(rim.name) ?? rim, ...surfaces].some((other) => difference(rim, other) < 0.08));
   expect(hidden).toEqual([]);
 });

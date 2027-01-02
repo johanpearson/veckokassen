@@ -560,6 +560,20 @@
      ]
     },
     {
+     "id": "pr-utseende",
+     "type": "radio",
+     "label": "Utseende",
+     "options": [
+      "Följ mobilen",
+      "Ljust",
+      "Mörkt"
+     ],
+     "value": "Följ mobilen",
+     "satisfies": [
+      "BR-13-C"
+     ]
+    },
+    {
      "id": "pr-notis",
      "type": "toggle",
      "label": "Notiser om nedsatta varor",

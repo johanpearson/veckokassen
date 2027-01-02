@@ -6,6 +6,23 @@
     <meta name="theme-color" content="#F6F5F1" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/icon.svg" />
+    <script>
+      // Before anything is drawn, or the other mode would be seen first. The choice is made in src/profile/look.ts.
+      (() => {
+        const phone = matchMedia("(prefers-color-scheme: dark)");
+        const show = () => {
+          const look = localStorage.getItem("veckokassen-look");
+          const isDark = look ? look === "dark" : phone.matches;
+          document.documentElement.dataset.look = isDark ? "dark" : "light";
+          document.querySelector("meta[name=theme-color]").content = isDark ? "#121A16" : "#F6F5F1";
+        };
+        phone.addEventListener("change", show);
+        addEventListener("veckokassen-look", show);
+        // Chosen in another tab.
+        addEventListener("storage", show);
+        show();
+      })();
+    </script>
     <title>Veckokassen</title>
   </head>
   <body>
