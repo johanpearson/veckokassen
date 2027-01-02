@@ -1,22 +1,24 @@
 import type { SuggestionRequest } from "./candidates.ts";
 import { lowWeeks } from "./cheapest-week.ts";
 import type { WeekToFill } from "./possible-next.ts";
+import { wishedIn } from "./style-wish.ts";
 import { usingUp } from "./use-up.ts";
-import { type Priced, pricing } from "./week-price.ts";
-import { improving, type Week } from "./week-search.ts";
+import { type Priced, pricing, slack } from "./week-price.ts";
+import { choosing, improving, type Week } from "./week-search.ts";
 
 /** The part of the budget that the week should cost at most, so that there is room for more on the list. */
 const aim = 0.9;
-/** What is left over adds less than this to the price of a week, see pricing. */
-const slack = 0.1;
 
-/** Each is more than a week of all that comes after it: a krona over, one from the starter pack, a ware that is not used up, one that is changed, and a heart or a new one that is lost. */
-const [over, reserve, notUsedUp, changed, lost] = [2e4, 2e3, 300, 30, 2];
+/** Each is more than a week of all that comes after it: a krona over, one from the starter pack, a ware that is not used up, one without a chosen style, one that is changed, and a heart or a new one that is lost. */
+const [over, reserve, notUsedUp, notWished, changed, lost] = [2e5, 2e4, 3e3, 300, 30, 2];
+/** A whole week is less than one without a chosen style. */
+const krona = 0.01;
 
 const countOf = (week: Week, of: "isReserve" | "isSaved" | "isNew") => week.filter((recipe) => recipe[of]).length;
 
 interface Scoring extends Pick<ReturnType<typeof usingUp>, "unusedIn"> {
   readonly priced: (week: Week) => Priced;
+  readonly isWished: (recipe: Week[number]) => boolean;
   /** In kronor. */
   readonly target: number;
   /** The week that the household would get if the price did not matter. */
@@ -25,14 +27,20 @@ interface Scoring extends Pick<ReturnType<typeof usingUp>, "unusedIn"> {
 
 const isWithin = ({ kronor }: Priced, target: number) => kronor <= target + slack;
 
-/** The lower the better: rather the varied week than a cheaper one, as long as it is within the target. */
-function scoringBudget({ priced, target, varied, unusedIn }: Scoring) {
+/** The lower the better. "mostWished" makes room for more of the chosen style by also making the week cheaper. "nearVaried" takes rather the varied week than a cheaper one, as long as it is within the target. */
+function scoringBudget({ priced, isWished, target, varied, unusedIn }: Scoring) {
   const lostOf = (week: Week, of: "isSaved" | "isNew") => Math.max(0, countOf(varied, of) - countOf(week, of));
-  return (week: Week): number => {
-    const price = priced(week);
+  const before = (week: Week, price: Priced): number => {
     const kronorOver = isWithin(price, target) ? 0 : Math.ceil(price.kronor - target);
-    const isChanged = week.filter((recipe) => !varied.includes(recipe)).length;
-    return price.penalty + kronorOver * over + countOf(week, "isReserve") * reserve + unusedIn(week).length * notUsedUp + isChanged * changed + (lostOf(week, "isSaved") + lostOf(week, "isNew")) * lost;
+    return price.penalty + kronorOver * over + countOf(week, "isReserve") * reserve + unusedIn(week).length * notUsedUp + week.filter((recipe) => !isWished(recipe)).length * notWished;
+  };
+  return {
+    mostWished: (week: Week): number => {
+      const price = priced(week);
+      return before(week, price) + price.kronor * krona;
+    },
+    nearVaried: (week: Week): number =>
+      before(week, priced(week)) + week.filter((recipe) => !varied.includes(recipe)).length * changed + (lostOf(week, "isSaved") + lostOf(week, "isNew")) * lost,
   };
 }
 
@@ -40,22 +48,23 @@ interface Attempt {
   readonly toFill: Request;
   /** In kronor. */
   readonly target: number;
-  readonly from: Week;
+  readonly from: readonly Week[];
 }
 
 type Request = SuggestionRequest & WeekToFill & { readonly budget: number };
 
-/** Best first. The cheapest week takes much longer to find than to change the varied one, so it is only used when that was not enough. */
-function* attemptsFor(recipes: Week, request: Request, varied: Week): Generator<Attempt> {
+/** Best first. The cheapest week takes much longer to find than to change the varied one, so it is only used when that was not enough. With a chosen style it always is, since changing one recipe at a time can stop before the week has as many of them as fit. */
+function* attemptsFor(recipes: Week, request: Request, varied: Week, hasWished: boolean): Generator<Attempt> {
   const { budget, exactly } = request;
-  yield { toFill: request, target: budget * aim, from: varied };
+  if (!hasWished) yield { toFill: request, target: budget * aim, from: [varied] };
   const cheapest = lowWeeks(recipes, request, varied).lowest;
-  yield { toFill: request, target: budget * aim, from: cheapest };
-  yield { toFill: request, target: budget, from: varied };
-  yield { toFill: request, target: budget, from: cheapest };
+  const from = hasWished ? [varied, cheapest] : [cheapest];
+  yield { toFill: request, target: budget * aim, from };
+  if (!hasWished) yield { toFill: request, target: budget, from: [varied] };
+  yield { toFill: request, target: budget, from };
   const withReserve = { ...request, exactly: { ...exactly, reserve: undefined } };
-  yield { toFill: withReserve, target: budget, from: cheapest };
-  yield { toFill: withReserve, target: budget, from: lowWeeks(recipes, withReserve, cheapest).lowest };
+  yield { toFill: withReserve, target: budget, from: [cheapest] };
+  yield { toFill: withReserve, target: budget, from: [lowWeeks(recipes, withReserve, cheapest).lowest] };
 }
 
 interface Found {
@@ -63,12 +72,23 @@ interface Found {
   readonly isWithinBudget: boolean;
 }
 
+/** The best week that can be reached from those that an attempt starts from. */
+function searching(recipes: Week, asked: Omit<Scoring, "target">) {
+  const hasWished = recipes.some(asked.isWished);
+  return ({ toFill, target, from }: Attempt): Week => {
+    const { mostWished, nearVaried } = scoringBudget({ ...asked, target });
+    const starts = hasWished ? [...from, ...from.map(improving({ recipes, toFill, scoreOf: mostWished }))] : from;
+    return choosing(nearVaried)(starts.map(improving({ recipes, toFill, scoreOf: nearVaried }))) ?? asked.varied;
+  };
+}
+
 /** With "useUp" in the request, every week that it finds within the budget uses all of it that the bank can. */
 function* weeksFor(recipes: Week, request: Request, varied: Week, unusedIn: Scoring["unusedIn"]): Generator<Found> {
-  const priced = pricing(recipes, request);
-  for (const { toFill, target, from } of attemptsFor(recipes, request, varied)) {
-    const week = improving({ recipes, toFill, scoreOf: scoringBudget({ priced, target, varied, unusedIn }) })(from);
-    yield { week, isWithinBudget: isWithin(priced(week), target) };
+  const [priced, isWished] = [pricing(recipes, request), wishedIn(recipes, request.styles)];
+  const weekFrom = searching(recipes, { priced, isWished, varied, unusedIn });
+  for (const attempt of attemptsFor(recipes, request, varied, recipes.some(isWished))) {
+    const week = weekFrom(attempt);
+    yield { week, isWithinBudget: isWithin(priced(week), attempt.target) };
   }
 }
 

@@ -241,11 +241,12 @@ test("SYN-5-B, V-SYN-5 med 1 000 slumpade val följs hur ofta och uteslutningar,
     const least = Math.min(...possible.map(badness));
     expect(possible, JSON.stringify({ request, answer })).toContainEqual(week);
     expect(badness(week), JSON.stringify({ request, answer })).toBe(least);
-    // Nothing with the chosen style is left that could take the place of one without it.
+    required += Number(least >= 1_000_000);
+    // Nothing with the chosen style is left that could take the place of one without it. With "cheapest" it can be too dear.
+    if (request.priceLevel === "cheapest") continue;
     const sameNumbers = (each: PlannableRecipe) => String([mainOf(each), each.tags.filter((tag) => tag !== "enkel"), each.isReserve, each.weeksAgo]);
     const plain = new Set(week.filter(({ tags }) => !tags.includes("enkel")).map(sameNumbers));
     expect(allowed.filter((each) => each.tags.includes("enkel") && !week.includes(each) && plain.has(sameNumbers(each))), JSON.stringify({ request, answer })).toEqual([]);
-    required += Number(least >= 1_000_000);
   }
   expect(required).toBeGreaterThan(30);
 });

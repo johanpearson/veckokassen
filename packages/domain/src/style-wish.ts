@@ -10,6 +10,7 @@ const cookingStyles = ["snabb", "enkel", "långkok", "matlåda"] as const satisf
 export const wishedStyles = [...cookingStyles, ...nutritionTraits] as const;
 export type WishedStyle = (typeof wishedStyles)[number];
 export type StyleWishes = Readonly<Record<WishedStyle, boolean>>;
+export const noWishes: StyleWishes = { snabb: false, enkel: false, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
 
 interface Styled extends RecipeToBuy {
   readonly minutes: number;
@@ -26,4 +27,10 @@ function hasWishedTrait(recipe: RecipeToBuy, wishes: StyleWishes): boolean {
   if (wished.length === 0) return false;
   const nutrition = nutritionOf(recipe);
   return wished.some((trait) => hasTraitsForCertain(nutrition, [trait]));
+}
+
+/** Reads each recipe only once, since the planner compares very many weeks. */
+export function wishedIn<T extends Styled>(recipes: readonly T[], wishes: StyleWishes): (recipe: T) => boolean {
+  const wished = new Set(recipes.filter((recipe) => hasWishedStyle(recipe, wishes)));
+  return (recipe) => wished.has(recipe);
 }

@@ -79,7 +79,7 @@ describe("BR-5-B så billigt som möjligt", () => {
     expect(suggested({ recipes: [recipe("nypa", ["159 g röda linser", "salt"]), unknown, shrimps], dinners: 1 }).week).toEqual(["nypa"]);
   });
 
-  test("hur ofta, vald stil och förra veckan går före priset", () => {
+  test("hur ofta och förra veckan går före priset, men inte en vald stil som kostar mer än 10 procent extra", () => {
     const recipes = [
       recipe("dyr fisk", ["500 g laxfilé"], { tags: ["fisk"] }),
       recipe("dyrare fisk", ["1 kg laxfilé"], { tags: ["fisk"] }),
@@ -89,7 +89,7 @@ describe("BR-5-B så billigt som möjligt", () => {
     ];
     const styles = { snabb: false, enkel: true, långkok: false, matlåda: false, kalorisnål: false, proteinrik: false, fiberrik: false };
     expect(suggested({ recipes, frequencies: { ...free, fisk: 1 } }).week.toSorted()).toEqual(["dyr fisk", "linser"]);
-    expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, styles }).week.toSorted()).toEqual(["dyr fisk", "enkel"]);
+    expect(suggested({ recipes, frequencies: { ...free, fisk: 1 }, styles }).week.toSorted()).toEqual(["dyr fisk", "linser"]);
     expect(suggested({ recipes }).week).not.toContain("förra");
   });
 

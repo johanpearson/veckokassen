@@ -28,7 +28,7 @@ const holding = (count: number, kind: keyof typeof contents, changes: Partial<Pl
 const fatty = holding(20, "inget");
 
 test.each(["kalorisnål", "proteinrik", "fiberrik"] as const)("BR-4-E %s kommer först, och de andra fyller på när de inte räcker", (trait) => {
-  for (const priceLevel of ["any", "budget", "cheapest"] as const) {
+  for (const priceLevel of ["any", "budget"] as const) {
     const { week, all } = suggested({ recipes: [...fatty, ...holding(9, trait)], styles: { [trait]: true }, priceLevel });
     expect(countOf(week, trait)).toBe(7);
     expect([countOf(all, trait), countOf(all, "inget")]).toEqual([9, 3]);

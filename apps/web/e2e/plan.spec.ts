@@ -72,6 +72,8 @@ test("BR-13-A Hitta recept visas när valen är hämtade, så att den inte flytt
 });
 
 test("BR-13-B tryckytor är minst 44 px och fokus syns", async ({ page }) => {
+  // On the weekend the next week is chosen instead, and Tab goes there.
+  await page.clock.setFixedTime(monday);
   await page.goto("planera");
   // With the keyboard, so that the focus shows.
   await page.getByRole("button", { name: "Ändra för veckan" }).press("Enter");

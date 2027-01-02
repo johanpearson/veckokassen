@@ -1,4 +1,4 @@
-import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, toUseUp, usesMoreOf, wishedStyles } from "@veckokassen/domain";
+import { bestFirst, countedTypes, fewestPromised, isAtLeast, type Limits, limitsOf, noWishes, portionsFor, rememberedWeeks, replacementFor, suggest, type SuggestionRequest, weekendDish, type WeeksAgo, toUseUp, usesMoreOf, wishedStyles } from "@veckokassen/domain";
 import { isReserve } from "../recipes/is-reserve";
 import { isNew } from "../recipes/receptapi";
 import type { AnyRecipe } from "../recipes/saved-recipes";
@@ -118,8 +118,9 @@ function planFor(asked: Asked): Plan {
   const known = storeIn(week, { recipes });
   if (known || week.recipeIds.length > 0) return planIn(request, known ?? week.withoutStore);
   // With "cheapest" in the store that is cheapest without what is to be used up, since the week may only cost a little more than that.
+  // The wishes come after the price, so they do not choose the store either.
   // The lowest sum of a whole week takes long to find, and by price is near enough to choose a store.
-  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, ...(week.plan.priceLevel === "cheapest" && { useUp: [] }), priceLevel: "budget", budget: undefined }, each).week });
+  const store = storeForEmpty({ week, recipes, planIn: (each) => planIn({ ...request, styles: noWishes, ...(week.plan.priceLevel === "cheapest" && { useUp: [] }), priceLevel: "budget", budget: undefined }, each).week });
   const plan = planIn(request, store ?? week.withoutStore);
   // Rare. Then the week is planned for the store that the list will have.
   const listStore = storeIn({ ...week, recipeIds: plan.week }, { recipes });
@@ -153,7 +154,8 @@ export function suggestionFor(asked: Asked): Suggested {
 export function replacementIn({ recipeId, suggestion, ...asked }: Omit<Asked, "name"> & { readonly recipeId: string; readonly suggestion: Pick<Suggestion, "recipeIds" | "storeId"> }): string | undefined {
   const { week } = asked;
   const { recipeIds } = week;
-  const mayCostMore = dearerDishIn(week.plan, week) === recipeId;
+  const dearerDish = dearerDishIn(week.plan, week);
+  const mayCostMore = dearerDish === recipeId;
   const store = storeIn(week, { recipes: asked.recipes, suggestion }) ?? week.withoutStore;
-  return replacementFor({ ...requestFor({ ...asked, week: mayCostMore ? withAnyPrice(week) : week }), store }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
+  return replacementFor({ ...requestFor({ ...asked, week: mayCostMore ? withAnyPrice(week) : week }), store, weekendDish: dearerDish }, { recipeId, isInWeek: recipeIds.includes(recipeId), taken: [...suggestion.recipeIds, ...recipeIds, ...asked.swappedOut] });
 }
