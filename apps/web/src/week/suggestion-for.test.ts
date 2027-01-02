@@ -136,6 +136,13 @@ describe.each(["budget", "cheapest"] as const)("BR-5-C med %s", (priceLevel) => 
     expect(replacementIn({ ...asked, recipeId: "laxfilé", suggestion: { recipeIds: [], storeId: undefined } })).toBe("räkor");
   });
 
+  test("väljs butiken utan hänsyn till önskemålen, eftersom de kommer efter priset", () => {
+    const wished = { ...dish("räkor"), tags: ["vego", "enkel"] } as const;
+    const stores = [storeWith("billig", { laxfilé: 10, räkor: 90 }), storeWith("dyr", { laxfilé: 60, räkor: 50 })];
+    const { suggestion, weekIds } = suggestionFor({ ...askedFor({ stores, plan: { ...priced.plan, enkel: true } }), recipes: [dish("laxfilé"), wished] });
+    expect([suggestion.storeId, weekIds]).toEqual(["billig", ["laxfilé"]]);
+  });
+
   test("gäller den butik som är vald för veckan, även när en annan är billigare", () => {
     expect(idsFor({ stores: [fishShop, { ...meatShop, isForWeek: true }] })).toEqual(["nötfärs", "räkor", "laxfilé"]);
   });

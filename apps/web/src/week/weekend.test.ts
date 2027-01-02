@@ -79,6 +79,14 @@ describe.each(["budget", "cheapest"] as const)("BR-5-D med %s och en dyrare rät
   });
 });
 
+test("BR-5-D Byt på en annan rätt räknar inte helgens rätt mot budgeten", () => {
+  const wished = using("lövbiff", { tags: ["vego", "enkel"] });
+  const planned = { ...week, plan: { ...plan, enkel: true, budget: 110 }, ...onDays({ ris: 1, högrev: 6 }) };
+  const swapped = (asked: typeof planned) => replacementIn({ recipeId: "ris", week: asked, recipes: [...recipes.filter(({ id }) => id !== "lövbiff"), wished], seed: 1, swappedOut: [], suggestion: { recipeIds: [], storeId: undefined } });
+  expect(swapped(planned)).toBe("lövbiff");
+  expect(dearIn([swapped({ ...planned, plan: { ...planned.plan, dearerWeekend: false } })])).toEqual([]);
+});
+
 test("BR-5-D valet ger nya förslag, men inte när priset inte spelar någon roll", () => {
   const choicesWith = (change: Partial<WeekPlan>) => choicesOf({ ...week, plan: { ...plan, ...change } });
   expect(choicesWith({})).not.toBe(choicesWith({ dearerWeekend: false }));

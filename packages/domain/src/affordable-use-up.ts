@@ -1,12 +1,10 @@
 import type { SuggestionRequest } from "./candidates.ts";
-import { pricing } from "./week-price.ts";
+import { pricing, slack } from "./week-price.ts";
 import { choosing, improving, type Week } from "./week-search.ts";
 
 /** How many kronor more than the cheapest week one may cost, so that what the household has at home is used up. For all the wares together. */
 export const mostExtraToUseUp = 50;
 
-/** What is left over adds less than this to the price of a week, see pricing. */
-const slack = 0.1;
 /** More than all that pricing counts before the price. */
 const over = 1e13;
 
