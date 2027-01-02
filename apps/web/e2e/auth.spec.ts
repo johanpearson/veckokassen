@@ -37,6 +37,8 @@ test("BR-8-C skapa konto, få ett hushåll med skriptet och se det i appen", { t
 test("BR-8-C inloggningen finns kvar när appen öppnas igen, tills man loggar ut", { tag: "@webkit" }, async ({ page, context }) => {
   const account = await createAccountWithHousehold();
   await signIn(page, account);
+  // The network process in Playwright's WebKit can crash when a page is closed while it still fetches, and then everything that the browser stored is gone. See #337.
+  await page.waitForLoadState("networkidle");
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto("");
