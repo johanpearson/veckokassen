@@ -66,7 +66,7 @@ const mostMisfit = 1e6;
 
 /** Those that meet the most of the chosen styles, then the others, then the reserve, then those that do not suit the week, and after them all those that the household had lately, last week's at the end. With "cheapest" a style is only worth a little, see byPrice. */
 export const byKind = ({ recipes, styles, priceLevel }: SuggestionRequest, misfit: Misfit = () => 0): Compare => {
-  const unmet = (recipe: PlannableRecipe) => wishedStyles.length - (priceLevel === "cheapest" ? 0 : wishesMet(recipe, styles));
+  const unmet = (recipe: PlannableRecipe) => wishedStyles.length - (priceLevel === "cheapest" ? 0 : wishesMet(recipe, styles).length);
   const countedPlace = (recipe: PlannableRecipe) => (((recipe.weeksAgo ? rememberedWeeks.length + 1 - recipe.weeksAgo : 0) * mostMisfit + misfit(recipe)) * 2 + Number(recipe.isReserve)) * (wishedStyles.length + 1) + unmet(recipe);
   // Counted once for each recipe, since sorting asks many times.
   const places = new Map(recipes.map((recipe) => [recipe, countedPlace(recipe)]));

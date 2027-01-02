@@ -17,20 +17,22 @@ interface Styled extends RecipeToBuy {
   readonly tags: readonly RecipeTag[];
 }
 
-/** How many of the chosen ones a recipe meets. Nothing is both quick and slow. */
-export const wishesMet = (recipe: Styled, wishes: StyleWishes): number =>
-  cookingStyles.filter((style) => wishes[style] && (style === "snabb" ? isQuick(recipe) : recipe.tags.includes(style))).length + traitsMet(recipe, wishes);
+/** The chosen ones that a recipe meets, in the same order as on the screen. Nothing is both quick and slow. */
+export const wishesMet = (recipe: Styled, wishes: StyleWishes): readonly WishedStyle[] => [
+  ...cookingStyles.filter((style) => wishes[style] && (style === "snabb" ? isQuick(recipe) : recipe.tags.includes(style))),
+  ...traitsMet(recipe, wishes),
+];
 
 /** Reads every row of the recipe, but only when there is such a wish. Without counted nutrition nobody knows, so then it is none. */
-function traitsMet(recipe: RecipeToBuy, wishes: StyleWishes): number {
+function traitsMet(recipe: RecipeToBuy, wishes: StyleWishes): readonly WishedStyle[] {
   const wished = nutritionTraits.filter((trait) => wishes[trait]);
-  if (wished.length === 0) return 0;
+  if (wished.length === 0) return [];
   const nutrition = nutritionOf(recipe);
-  return wished.filter((trait) => hasTraitsForCertain(nutrition, [trait])).length;
+  return wished.filter((trait) => hasTraitsForCertain(nutrition, [trait]));
 }
 
-/** Reads each recipe only once, since the planner compares very many weeks. */
+/** How many each recipe meets. Reads each recipe only once, since the planner compares very many weeks. */
 export function wishesMetIn<T extends Styled>(recipes: readonly T[], wishes: StyleWishes): (recipe: T) => number {
-  const met = new Map(recipes.map((recipe) => [recipe, wishesMet(recipe, wishes)]));
+  const met = new Map(recipes.map((recipe) => [recipe, wishesMet(recipe, wishes).length]));
   return (recipe) => met.get(recipe) ?? 0;
 }
