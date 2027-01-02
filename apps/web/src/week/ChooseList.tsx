@@ -15,6 +15,7 @@ import { weekTexts } from "./week.texts";
 import { weekLunchboxes } from "./week-lunchboxes";
 import type { Rests } from "./week-rests";
 import { weekUrl } from "./week-url";
+import { WishesText } from "./WishesText";
 
 interface ChooseListProps {
   recipes: readonly SavedRecipe[];
@@ -42,6 +43,7 @@ export function ChooseList({ recipes, week, store, swapping, rests }: ChooseList
               <div>
                 <h2>{title}</h2>
                 <RecipeFacts recipe={recipe} plan={week.plan} lunchboxes={inDish.get(id)} store={store} />
+                <WishesText recipe={recipe} plan={week.plan} />
                 <UsesUpText recipe={recipe} plan={week.plan} />
                 <RestText recipeId={id} rests={rests} />
               </div>

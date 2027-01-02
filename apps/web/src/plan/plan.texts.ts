@@ -1,4 +1,4 @@
-import { type ChildAge, countedTypes, type Frequency, isAtLeast, wishedStyles } from "@veckokassen/domain";
+import { type ChildAge, countedTypes, type Frequency, isAtLeast, type WishedStyle, wishedStyles } from "@veckokassen/domain";
 import { nutritionTexts } from "../recipes/nutrition.texts";
 import { kronorText } from "../recipes/price.texts";
 import { tagsTexts } from "../recipes/tags.texts";
@@ -22,11 +22,11 @@ const levelIn = ({ priceLevel, budget }: WeekPlan) => ({ budget: `Budget ${krono
 function summaryRows(plan: WeekPlan): readonly string[] {
   const counts = ([[plan.adults, "vuxen", "vuxna"], [plan.children.length, "barn", "barn"], [plan.dinners, "middag", "middagar"], [plan.lunchboxes, "matlåda", "matlådor"]] as const).flatMap(counted);
   const frequencies = countedTypes.flatMap((type) => (plan[type] === null ? [] : [`${tagsTexts.names[type].toLowerCase()} ${isAtLeast(type, plan) ? "minst " : ""}${plan[type]}`]));
-  const wishes = wishedStyles.filter((style) => plan[style]).map((style) => styles[style].toLowerCase());
+  const wishes = wishesText(wishedStyles.filter((style) => plan[style]));
   const rows = [
     `${counts.join(", ").replace(/, ([^,]*)$/u, " och $1")}`,
     frequencies.length > 0 && `Gånger i veckan: ${frequencies.join(", ")}`,
-    wishes.length > 0 && `Gärna ${wishes.join(", ")}`,
+    wishes.length > 0 && `Gärna ${wishes}`,
     levelIn(plan),
     hasDearerWeekend(plan) && "En rätt på helgen får vara dyrare",
   ];
@@ -51,6 +51,9 @@ function fewer({ plan, left, firstDay }: FewerDays): string {
   const days = 8 - firstDay;
   return types.length === 0 ? "" : `Färre ${list.format(types)}, eftersom ${numbers[days]} ${days === 1 ? "dag" : "dagar"} är kvar.`;
 }
+
+/** "snabbt, enkelt" */
+const wishesText = (wished: readonly WishedStyle[]) => wished.map((style) => styles[style].toLowerCase()).join(", ");
 
 export const planTexts = {
   home: "Hem",
@@ -87,6 +90,8 @@ export const planTexts = {
   atLeast: { name: "minst", change: "Byt till exakt" },
   gladly: "Gärna",
   styles,
+  /** "Snabbt, enkelt" */
+  wishesMet: (met: readonly WishedStyle[]) => capitalized(wishesText(met)),
   noSlowWeekend: "Långkok läggs på helgen, och den här veckan har ingen middag då.",
   price: "Pris",
   priceLevels: { budget: "Budget i kronor", cheapest: "Så billigt som möjligt", any: "Spelar ingen roll" },

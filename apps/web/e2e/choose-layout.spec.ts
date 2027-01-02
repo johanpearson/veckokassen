@@ -1,7 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { createAccountWithHousehold, signIn } from "./accounts";
-import { planWeek } from "./choose-recipe";
+import { chooseRecipe, planWeek } from "./choose-recipe";
 import { goTo, monday } from "./open-list";
+import { expectToWorkOnPhones } from "./works-on-phones";
 
 test.beforeEach(({ page }) => page.clock.setFixedTime(monday));
 
@@ -20,8 +21,10 @@ const openWeek = async (page: Page, choices: object) => {
 };
 
 test("BR-2-B ett helt förslag syns i 360 x 741 px utan att skrolla, och Matlådor och Rensa veckan ligger under förslagen", async ({ page }) => {
-  await openWeek(page, { dinners: 5, fisk: 1, vego: 2, kyckling: 1, priceLevel: "cheapest" });
-  const facts = suggestions(page).first().getByText(/kcal\/portion/);
+  await openWeek(page, { dinners: 5, fisk: 1, vego: 2, kyckling: 1, snabb: true, enkel: true, priceLevel: "cheapest" });
+  // The rows with kcal and the wishes that the recipe meets.
+  const facts = suggestions(page).filter({ hasText: /Snabbt|Enkelt/ }).first().locator("a .support").last();
+  await expect(facts).toHaveText(/^(Snabbt|Enkelt|Snabbt, enkelt)$/);
   expect(await bottomOf(facts)).toBeLessThanOrEqual(await topOf(page.getByRole("contentinfo")));
   const last = await topOf(suggestions(page).last());
   expect(await topOf(card(page))).toBeGreaterThan(last);
@@ -51,6 +54,35 @@ test("BR-3-B en matlåda som saknar rätt syns ovanför förslagen, och i kortet
   await card(page).click();
   await expect(lacking).toHaveText("1 matlåda saknar rätt. Öppna Matlådor under förslagen och välj en.");
   expect(await topOf(lacking)).toBeLessThan(await topOf(suggestions(page).first()));
+});
+
+test("BR-1-C, BR-4-E varje recept säger vilka av de valda önskemålen som det uppfyller", async ({ page }) => {
+  const account = await createAccountWithHousehold();
+  // Quick and simple, and nobody knows its nutrition.
+  await chooseRecipe(account, "Okänd gryta", ["kyckling", "gojibär"], { day: 2 });
+  await planWeek(account, { snabb: true, enkel: true });
+  await signIn(page, account);
+  await goTo(page, "Hitta recept");
+  const inWeek = suggestions(page).filter({ has: page.getByRole("button", { name: /^Ta bort / }) });
+  const wishes = (recipes: Locator) => recipes.locator("a .support").filter({ hasText: /^(snabbt|enkelt|kalorisnålt|bra matlåda)/i });
+  await expect(wishes(inWeek)).toHaveText("Snabbt, enkelt");
+  await expectToWorkOnPhones(page);
+
+  const choose = async (choices: object) => {
+    await planWeek(account, choices);
+    await page.reload();
+    await expect(inWeek).toContainText("Okänd gryta");
+  };
+  await choose({ snabb: false, enkel: false });
+  await expect(wishes(suggestions(page))).toHaveCount(0);
+  await choose({ kalorisnål: true });
+  await expect(wishes(suggestions(page)).first()).toHaveText("Kalorisnålt");
+  await expect(wishes(inWeek)).toHaveCount(0);
+  await choose({ kalorisnål: false, matlåda: true });
+  await expect(wishes(inWeek)).toHaveCount(0);
+  await page.getByRole("button", { name: "Byt Okänd gryta" }).click();
+  await expect(inWeek).not.toContainText("Okänd gryta");
+  await expect(wishes(inWeek)).toHaveText("Bra matlåda");
 });
 
 test("BR-13-A fakta står i grupper, tal och enhet bryts inte isär, och kortet är inte högre än när det var en mening", async ({ page }) => {
